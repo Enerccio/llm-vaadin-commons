@@ -183,7 +183,10 @@ public class ApiDispatcher {
         }
         require(call, ApiScope.READ);
         if (call.is("GET", "books")) {
-            return ApiResponse.json(200, books());
+            return ApiResponse.json(200, targets().list(all(call.request())));
+        }
+        if (call.is("GET", "folders")) {
+            return ApiResponse.json(200, targets().folders(all(call.request())));
         }
         if (call.is("GET", "commands")) {
             return ApiResponse.json(200, commands(call.principal()));
@@ -296,10 +299,6 @@ public class ApiDispatcher {
         key.addProperty("expires", iso(principal.key().getExpires()));
         json.add("key", key);
         return json;
-    }
-
-    private JsonArray books() throws Exception {
-        return targets().list();
     }
 
     private ApiTargets targets() {
@@ -646,6 +645,22 @@ public class ApiDispatcher {
         } catch (JsonParseException | IllegalStateException | NumberFormatException e) {
             throw new ApiException(400, "The body is not valid JSON");
         }
+    }
+
+    /**
+     * The {@code all} parameter of the lists: present without a value, {@code true}, {@code 1} or {@code yes} is all, absent,
+     * {@code false}, {@code 0} or {@code no} the default list.
+     */
+    static boolean all(ApiRequest request) {
+        String all = request.query("all");
+        if (all == null) {
+            return false;
+        }
+        return switch (all.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "", "true", "1", "yes" -> true;
+            case "false", "0", "no" -> false;
+            default -> throw new ApiException(400, "all is true or false");
+        };
     }
 
     private static int logBytes(ApiRequest request) {

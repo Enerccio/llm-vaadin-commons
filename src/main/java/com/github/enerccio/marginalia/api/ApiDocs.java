@@ -53,6 +53,12 @@ final class ApiDocs {
     static final String TAG_EXTENSIONS = "Extensions";
     static final String TAG_EACH_COMMAND = "Each command on a book";
 
+    private static final Map<String, String> ALL = Map.of("all",
+            "Also the books marked *Only in the extended API* (true; without it they are left out)");
+
+    /** The query parameters that are true or false, the others are numbers. */
+    private static final Set<String> BOOLEAN_QUERY = Set.of("all");
+
     private static final Map<String, String> BYTES = Map.of("bytes", "How many bytes of the end of the log (default 65536, at most 4 MB)");
 
     static final List<Route> ROUTES = List.of(
@@ -62,7 +68,12 @@ final class ApiDocs {
             new Route("GET", "/openapi.json", null, TAG_GENERAL, "This description of the API",
                     "Without a key only the fixed calls; with a key also a call for every command the key may run.", false, Body.NONE,
                     Answer.OBJECT, Map.of()),
-            new Route("GET", "/books", ApiScope.READ, TAG_COMMANDS, "The books of the user", null, false, Body.NONE, Answer.ARRAY, Map.of()),
+            new Route("GET", "/books", ApiScope.READ, TAG_COMMANDS, "The books of the user",
+                    "Each with its uuid, name, folder (uuid, name and path of the folder it is in, null at the top level) and whether"
+                            + " it is only in the extended API.", false, Body.NONE, Answer.ARRAY, ALL),
+            new Route("GET", "/folders", ApiScope.READ, TAG_COMMANDS, "The folders of the user",
+                    "Each with its uuid, name, parent (the uuid of the folder it is in, null at the top level), path and the uuids of the"
+                            + " books directly in it (those only in the extended API with all).", false, Body.NONE, Answer.ARRAY, ALL),
             new Route("GET", "/commands", ApiScope.READ, TAG_COMMANDS, "The commands the key may run",
                     "With their forms (overloads), parameters and what they return.", false, Body.NONE, Answer.ARRAY, Map.of()),
             new Route("POST", "/commands/{command}", ApiScope.READ, TAG_COMMANDS, "Run a command that needs no book",
@@ -192,7 +203,7 @@ final class ApiDocs {
         }
         route.query().forEach((name, description) -> {
             JsonObject schema = new JsonObject();
-            schema.addProperty("type", "integer");
+            schema.addProperty("type", BOOLEAN_QUERY.contains(name) ? "boolean" : "integer");
             parameters.add(parameter(name, "query", description, false, schema));
         });
         if (!parameters.isEmpty()) {

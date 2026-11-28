@@ -25,8 +25,20 @@ public interface ApiTargets {
 
     /**
      * The targets of the user of the call (each with at least its {@code uuid} and {@code name}).
+     *
+     * @param all also the targets kept for the extended API (those the default list leaves out), {@code ?all} of the call
      */
-    default JsonArray list() throws Exception {
+    default JsonArray list(boolean all) throws Exception {
+        return new JsonArray();
+    }
+
+    /**
+     * The folders the targets of the user of the call are kept in (each with at least its {@code uuid} and {@code name}), for
+     * {@code GET folders}; empty when the targets have none.
+     *
+     * @param all whether the targets each folder names include those kept for the extended API, as for {@link #list(boolean)}
+     */
+    default JsonArray folders(boolean all) throws Exception {
         return new JsonArray();
     }
 
