@@ -82,8 +82,13 @@ Never call a model inside a transaction or on the UI thread: run it on a worker 
   (one queue per AI, shared by all users). A place is one request in flight: it is given back while a function the
   model called runs. `onWaiting(ahead)` tells the caller its position.
 - **`AILimitService`**: an administrator sets per-user limits of a shared AI (`UNLIMITED`, `TOKEN_LIMIT` with a reset
-  period, `NOT_AVAILABLE`), stored in the AI. `check` runs before each request; the reset is lazy (when the period
-  changed since the last use).
+  period, `NOT_AVAILABLE`), stored in the AI. Before each request the inference service takes a **hold**
+  (`hold(ai, promptTokens, reservedTokens)`): the check and the reservation in one step, so parallel requests of a user
+  count each other's holds and can't all pass against the same rest of the limit. A hold is the prompt tokens plus half
+  the reserved response (`HELD_RESPONSE_SHARE`; answers are usually far shorter than their budget, what goes over is
+  counted for real); it is closed once the first round recorded its usage, or failed, and expires after 15 minutes when
+  a path never closed it. The holds are in memory (nothing runs across a restart). `check` stays for callers that hold
+  nothing (the extension AIs use it). The reset is lazy (when the period changed since the last use).
 - **`UsageService`**: one `Usage` row per AI and user counts the prefill and generated tokens, also of the current
   period (added in SQL, so parallel requests lose nothing).
 - **Session id**: `InferenceServices.currentSessionId()` is a stable, derived id of the user and the kind of work

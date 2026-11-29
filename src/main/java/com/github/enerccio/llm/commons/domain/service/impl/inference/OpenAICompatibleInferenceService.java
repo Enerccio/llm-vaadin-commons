@@ -180,13 +180,12 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         // read here, the request goes on in other threads
         boolean metered = !UnmeteredScope.isActive();
         // the limits an administrator set for the user, before anything is sent: the prompt is known, so it must fit
-        if (metered) {
-            limitService.check(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol));
-        }
+        AILimitService.Hold hold = metered
+                ? limitService.hold(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol)) : AILimitService.Hold.NONE;
         Request request = new Request(openClient(), protocol, functions != null && !functions.isEmpty() ? functions : null,
                 callback, new CancellationToken(),
                 // the request ends on other threads, the user it counts for is the one who started it
-                ThreadCopyRequestAttributes.create(), schema, metered, UsageContext.current());
+                ThreadCopyRequestAttributes.create(), schema, metered, UsageContext.current(), hold);
         startRound(request, new ArrayList<>(payload), 0);
         return request.cancellationToken();
     }
@@ -195,11 +194,10 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     public CancellationToken infer(List<LLMChatMessage> payload, Protocol protocol, JsonNode schema,
                                    FunctionSet functions, InferenceResultCallback callback) throws Exception {
         boolean metered = !UnmeteredScope.isActive();
-        if (metered) {
-            limitService.check(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol));
-        }
+        AILimitService.Hold hold = metered
+                ? limitService.hold(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol)) : AILimitService.Hold.NONE;
         Request request = new Request(openClient(), protocol, functions != null && !functions.isEmpty() ? functions : null,
-                null, new CancellationToken(), ThreadCopyRequestAttributes.create(), schema, metered, UsageContext.current());
+                null, new CancellationToken(), ThreadCopyRequestAttributes.create(), schema, metered, UsageContext.current(), hold);
         Outcome outcome = new Outcome(callback::isDead, callback::onFunctionCall, callback::onCancel, callback::onError);
         inferRound(request, outcome, callback, schema, new ArrayList<>(payload), 0);
         return request.cancellationToken();
@@ -215,9 +213,8 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     public CancellationToken round(List<LLMChatMessage> payload, Protocol protocol, FunctionSet functions, boolean noFunctionCalls,
                                    InferenceRoundCallback callback) throws Exception {
         boolean metered = !UnmeteredScope.isActive();
-        if (metered) {
-            limitService.check(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol));
-        }
+        AILimitService.Hold hold = metered
+                ? limitService.hold(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol)) : AILimitService.Hold.NONE;
         boolean functionsOffered = functions != null && !functions.isEmpty();
         OpenAIClient client = openClient();
         CancellationToken token = new CancellationToken();
@@ -323,6 +320,9 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                 } catch (Exception ex) {
                     log.error("Error during callback.onError", ex);
                 }
+            } finally {
+                // the round recorded its usage (or failed): the real count stands for it now
+                hold.close();
             }
         }));
         return token;
@@ -399,6 +399,9 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                 } catch (Exception ex) {
                     log.error("Error during callback.onError", ex);
                 }
+            } finally {
+                // the round recorded its usage (or failed); later rounds of the request find it closed
+                request.hold().close();
             }
         }));
     }
@@ -419,9 +422,10 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         return activityTracker == null ? RequestActivity.NONE : activityTracker.generate(contextId);
     }
 
+    /** {@code hold}: the tokens held for the request ({@link AILimitService#hold}), given back once its first round recorded its usage. */
     private record Request(OpenAIClient client, Protocol protocol, FunctionSet functions, InferenceAsyncCallback callback,
                            CancellationToken cancellationToken, RequestAttributes attributes, JsonNode schema,
-                           boolean metered, Long contextId) {
+                           boolean metered, Long contextId, AILimitService.Hold hold) {
 
         /** The part of the callback the function calls need, the same for a stream and for infer. */
         Outcome outcome() {
@@ -461,6 +465,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                 wrapper.run(() -> {
                     if (request.cancellationToken().isCancelled()) {
                         // stopped before the request went out: the caller still hears that it ended
+                        request.hold().close();
                         request.callback().onCancel();
                         return;
                     }
@@ -472,6 +477,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                     } catch (CancellationException e) {
                         // stopped while the server was still reading the prompt: nothing arrived, nothing to wait for
                         generating.close();
+                        request.hold().close();
                         request.callback().onCancel();
                         return;
                     } catch (Throwable e) {
@@ -485,6 +491,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                                 if (request.metered()) {
                                     recordUsage(request.attributes(), conversation, reported, generated, request.contextId());
                                 }
+                                request.hold().close();
                             },
                             functionsOffered && !finalRound
                                     ? (text, thought, calls) -> callFunctions(request, request.outcome(), conversation, text, thought, calls,
@@ -495,6 +502,8 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                     controller.continueInference();
                 });
             } catch (Throwable e) {
+                // the reader never started: no usage callback will give the hold back
+                request.hold().close();
                 log.error("Failed to start streaming inference: {}", e.getMessage(), e);
                 try {
                     request.callback().onError(translate(e));

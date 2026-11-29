@@ -167,6 +167,50 @@ class AILimitServiceTest extends PlatformTestBase {
     }
 
     @Test
+    void parallelRequestsCountTheHoldsOfTheOthers() throws Exception {
+        sharedAi();
+        User reader = loginAs(createUser());
+        limit(reader, tokens(100L, null, 200L, ResetStrategy.DAILY));
+
+        // 60 of 100 sent tokens held by the first request: a second one of 60 would go over
+        AILimitService.Hold first = limitService.hold(shared, 60, 40);
+        assertThatThrownBy(() -> limitService.hold(shared, 60, 40)).isInstanceOf(InferenceException.class)
+                .extracting("type").isEqualTo(Type.LIMIT_REACHED);
+        AILimitService.Hold small = limitService.hold(shared, 30, 40);
+
+        // the first records what it really used and gives the hold back: the real count stands for it
+        usageService.record(shared, 50, 10);
+        first.close();
+        first.close();
+        small.close();
+        AILimitService.Hold again = limitService.hold(shared, 40, 40);
+        again.close();
+        assertThatThrownBy(() -> limitService.hold(shared, 60, 40)).as("50 used + 60 > 100").isInstanceOf(InferenceException.class);
+    }
+
+    @Test
+    void aHoldCountsPartOfTheResponseBudgetForTheTotal() throws Exception {
+        sharedAi();
+        User reader = loginAs(createUser());
+        limit(reader, tokens(null, null, 100L, ResetStrategy.DAILY));
+
+        // the total counts prompt + half the response budget of a hold: 10 + 40
+        AILimitService.Hold first = limitService.hold(shared, 10, 80);
+        AILimitService.Hold second = limitService.hold(shared, 10, 80);
+        assertThatThrownBy(() -> limitService.hold(shared, 10, 80)).as("100 held").isInstanceOf(InferenceException.class);
+        first.close();
+        second.close();
+        limitService.hold(shared, 10, 80).close();
+    }
+
+    @Test
+    void aUserWithoutATokenLimitHoldsNothing() throws Exception {
+        sharedAi();
+        loginAs(createUser());
+        assertThat(limitService.hold(shared, 1_000_000, 1_000_000)).isSameAs(AILimitService.Hold.NONE);
+    }
+
+    @Test
     void theLimitReachedFirstStopsTheUser() throws Exception {
         sharedAi();
         User reader = loginAs(createUser());

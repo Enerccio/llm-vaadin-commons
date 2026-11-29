@@ -76,6 +76,22 @@ delete (`permanentDeleteHint()`, `permanentDeleteConfirmation()`; the defaults s
 A service whose entity owns other rows overrides `delete` and soft deletes the owned rows first, so the trash and the
 cleanup see the group as one.
 
+**Restore points.** A soft delete marks the row with the restore point of its transaction (`ExtendableEntity.deletedIn`,
+an extended attribute; `RestorePoints.mark`, done by `JpaBaseRepository.delete`): a delete and the deletes of what it
+owns share it. A restore leaves the owned rows that another restore point marks in the trash, so an entry the user
+deleted on its own before stays there when its lorebook comes back (it can then be restored by itself). A row that is
+already deleted keeps its mark. A row without one comes back with its owner, as before: deleted before there were
+restore points, or by a bulk update of its owner (`softDeleteByManuscript`), which marks nothing. Code that deletes a
+single row by setting `deleted` itself calls `RestorePoints.mark` too, so a row deleted on its own is always marked.
+
+`TrashPolicy.beforePermanentDelete` runs before the checks of a delete for good (what it moves no longer blocks it) and
+touches only the database: a refused delete is rolled back. Work outside the database (files) goes into
+`afterPermanentDelete`, called after the commit.
+
+The cleanup (`purge`) analyses in a read-only transaction (a write transaction of SQLite begins with the write lock)
+and purges in a short write one; when the trash changed in between it analyses again under the lock. The soft
+references in extended attributes, which SQL can't search, are read once per transaction.
+
 ### Cleanup references
 
 `CleanupService` builds a reference model from the Hibernate metamodel and `@CleanupReference`:

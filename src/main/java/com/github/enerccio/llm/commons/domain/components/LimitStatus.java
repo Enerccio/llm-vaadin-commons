@@ -21,6 +21,11 @@ public record LimitStatus(AILimit limit, long usedPrefill, long usedGenerated, D
         NOT_AVAILABLE, PREFILL, GENERATED, TOTAL
     }
 
+    /** The status with more tokens counted as used: the holds of the requests that are still running. */
+    public LimitStatus plus(long prefill, long generated) {
+        return new LimitStatus(limit, usedPrefill + prefill, usedGenerated + generated, resetsAt);
+    }
+
     /** The tokens sent and generated in the current period, added up. */
     public long usedTotal() {
         return usedPrefill + usedGenerated;

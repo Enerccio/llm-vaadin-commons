@@ -37,6 +37,14 @@ public class ExtendableEntity extends OwnedEntity {
     private JsonObject attributes = new JsonObject();
 
     /**
+     * The restore point of the last soft delete: every row one delete took (in one transaction, the owned rows with the object) has
+     * the same one, so a restore brings back only those, not what was deleted on its own before. Left as it is by a restore.
+     */
+    @Transient
+    @ExtendedAttribute
+    private String deletedIn;
+
+    /**
      * @return the extended content as plain text (JSON); it is stored gzipped, see {@link #setExtendedContent}
      */
     public byte[] getExtendedContent() {
@@ -94,6 +102,16 @@ public class ExtendableEntity extends OwnedEntity {
             throw new UncheckedIOException(e);
         }
         return bytes.toByteArray();
+    }
+
+    /** The restore point of the last soft delete, {@code null} for a row deleted before there were any. */
+    public String getDeletedIn() {
+        return deletedIn;
+    }
+
+    /** Sets the restore point; {@link RestorePoints#mark} does it for a soft delete. */
+    public void setDeletedIn(String deletedIn) {
+        this.deletedIn = deletedIn;
     }
 
     /** The dynamic attributes: data of extensions, each under its own key, stored with the entity and carried by backups and exports. */

@@ -38,7 +38,9 @@ Deletes are hard: a GPU takes its locks with it, a step is taken out of the lock
 
 `GpuArbiter` (`domain.service.gpu`, no Spring and no database, tested on its own by `GpuArbiterTest`) keeps one state per GPU: the
 loaded lock (null: unknown), the jobs that hold it, whether steps run, and a FIFO queue. `GpuServiceImpl` gives it the locks through a
-resolver over an in-memory snapshot of the entities (read in a read-only transaction, dropped after every change).
+resolver over an in-memory snapshot of the entities (read in a read-only transaction, dropped after every change; a read that a
+change overtook is not kept). A switch or the steps before a job that end with an `Error` (not only an exception) still free the turn
+and fail the job.
 
 - A job of the **loaded lock** joins at once while `maxConcurrent` allows and nobody waits ahead of it. No step runs, except the lock's
   **always steps** (`LockDef.always`, `eachJob()`), which run before every job of it (`recheck`, on a virtual thread, its place already counted;

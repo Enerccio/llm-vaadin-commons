@@ -371,6 +371,25 @@ public final class GpuArbiter {
      * Frees the GPU of the lock it is loaded with and loads the lock of the waiter (or nothing, for an unload). Runs on a thread of its own.
      */
     private void switchTo(State state, LockDef from, Map<String, String> fromVariables, Waiter waiter, Map<String, String> variables) {
+        boolean[] finished = {false};
+        try {
+            switchSteps(state, from, fromVariables, waiter, variables, finished);
+        } catch (Throwable e) {
+            // an Error too (out of memory, a class of a plugin that went away): the turn must not stay taken
+            log.error("GPU {}: the switch failed: {}", state.gpuUuid, e.toString(), e);
+            if (!finished[0]) {
+                finished[0] = true;
+            finish(state, null, Map.of(), null);
+                fail(waiter, e);
+            }
+            if (e instanceof Error error) {
+                throw error;
+            }
+        }
+    }
+
+    private void switchSteps(State state, LockDef from, Map<String, String> fromVariables, Waiter waiter, Map<String, String> variables,
+                             boolean[] finished) {
         String releaseError = null;
         if (from != null) {
             // the steps as they are now (the administrator may have changed them since the lock was loaded)
@@ -381,6 +400,7 @@ public final class GpuArbiter {
         }
         if (waiter.lock() == null) {
             // the administrator asked: the GPU is taken as free whatever the steps answered (a dead server must not block it for ever)
+            finished[0] = true;
             finish(state, null, Map.of(), null);
             waiter.unload().complete(releaseError);
             return;
@@ -388,6 +408,7 @@ public final class GpuArbiter {
         if (releaseError != null) {
             // the GPU may still be full: nothing is loaded on it, it stays with the lock it had (the next switch tries to free it again)
             log.warn("GPU {}: freeing it of \"{}\" failed, \"{}\" is not loaded: {}", state.gpuUuid, from.name(), waiter.lock().name(), releaseError);
+            finished[0] = true;
             finish(state, from, fromVariables, null);
             waiter.lease().completeExceptionally(new GpuException("Freeing the GPU of \"" + from.name() + "\" failed: " + releaseError));
             return;
@@ -397,11 +418,13 @@ public final class GpuArbiter {
             runner.runAll(fill(waiter.lock().onSwitch(), variables));
         } catch (GpuException | RuntimeException e) {
             log.warn("GPU {}: the acquire steps of \"{}\" failed: {}", state.gpuUuid, waiter.lock().name(), e.getMessage());
+            finished[0] = true;
             finish(state, null, Map.of(), null);
             waiter.lease().completeExceptionally(e instanceof GpuException ? e : new GpuException(e.getMessage(), e));
             return;
         }
         Held held = new Held(state, waiter.lock(), variables);
+        finished[0] = true;
         finish(state, waiter.lock(), variables, held);
         grant(waiter, held);
     }
@@ -411,22 +434,54 @@ public final class GpuArbiter {
      * place is already counted. A failure fails the job and leaves the GPU unknown. Runs on a thread of its own.
      */
     private void recheck(State state, Waiter waiter, Map<String, String> variables, Held held) {
+        boolean[] done = {false};
+        try {
+            recheckSteps(state, waiter, variables, held, done);
+        } catch (Throwable e) {
+            log.error("GPU {}: the steps before a job failed: {}", state.gpuUuid, e.toString(), e);
+            if (!done[0]) {
+                unloadIfLoaded(state, waiter);
+                held.close();
+                fail(waiter, e);
+            }
+            if (e instanceof Error error) {
+                throw error;
+            }
+        }
+    }
+
+    private void unloadIfLoaded(State state, Waiter waiter) {
+        synchronized (state) {
+            if (state.loaded != null && state.loaded.uuid().equals(waiter.lock().uuid())) {
+                state.loaded = null;
+            }
+        }
+    }
+
+    /** Tells the waiter that its switch failed: an unload gets the message, a job the exception. */
+    private static void fail(Waiter waiter, Throwable e) {
+        if (waiter.lock() == null) {
+            waiter.unload().complete(e.toString());
+        } else {
+            waiter.lease().completeExceptionally(e instanceof GpuException ? e : new GpuException(e.toString(), e));
+        }
+    }
+
+    private void recheckSteps(State state, Waiter waiter, Map<String, String> variables, Held held, boolean[] done) {
         LockDef current = resolver.apply(waiter.lock().uuid());
         try {
             log.debug("GPU {}: the steps of \"{}\" before a job", state.gpuUuid, waiter.lock().name());
             runner.runAll(fill((current != null ? current : waiter.lock()).eachJob(), variables));
         } catch (GpuException | RuntimeException e) {
             log.warn("GPU {}: the acquire steps of \"{}\" failed: {}", state.gpuUuid, waiter.lock().name(), e.getMessage());
-            synchronized (state) {
-                if (state.loaded != null && state.loaded.uuid().equals(waiter.lock().uuid())) {
-                    state.loaded = null;
-                }
-            }
+            done[0] = true;
+            unloadIfLoaded(state, waiter);
             // gives the place back and lets the queue go on (a job of the same lock now switches: its steps run again)
             held.close();
             waiter.lease().completeExceptionally(e instanceof GpuException ? e : new GpuException(e.getMessage(), e));
             return;
         }
+        done[0] = true;
         grant(waiter, held);
     }
 

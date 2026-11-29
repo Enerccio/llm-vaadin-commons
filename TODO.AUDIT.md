@@ -99,21 +99,32 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
 
 ## 4. Concurrency and behaviour, low
 
-- [ ] **Token limits can be overshot** by parallel requests: `AILimitService.check` runs before the request, the
+- [x] **Token limits can be overshot** by parallel requests: `AILimitService.check` runs before the request, the
       count is added after it.
-- [ ] **`GpuServiceImpl` snapshot cache can go stale** after a change of the locks.
-- [ ] **`GpuArbiter.switchTo` and `recheck` have no `finally` for an `Error`**; a turn can stay taken.
-- [ ] **Cleanup is one write transaction** (`CleanupServiceImpl.purge`): it holds the write lock for the whole run,
+      Done: `AILimitService.hold` checks and reserves in one step (prompt + half the response budget), closed after the
+      first round or a failure, 15 minutes expiry; the extension AIs still use `check`.
+- [x] **`GpuServiceImpl` snapshot cache can go stale** after a change of the locks.
+      Done: a change counter; a read that a change overtook is not kept.
+- [x] **`GpuArbiter.switchTo` and `recheck` have no `finally` for an `Error`**; a turn can stay taken.
+      Done: any `Throwable` before the end frees the turn and fails the waiter; an `Error` is thrown on.
+- [x] **Cleanup is one write transaction** (`CleanupServiceImpl.purge`): it holds the write lock for the whole run,
       and a soft reference check (`edgesByTarget`, not persistent) loads the whole referrer table each time.
-- [ ] **`deletePermanently` calls `TrashPolicy.beforePermanentDelete` before its checks** and relies on rollback;
+      Done: the analysis in a read-only transaction, the purge in a short write one (analysed again when the trash
+      changed), the soft references read once per transaction.
+- [x] **`deletePermanently` calls `TrashPolicy.beforePermanentDelete` before its checks** and relies on rollback;
       what the hook does outside the database is not undone.
-- [ ] **Restore brings back too much**: everything deleted that the restored object owns, also what the user had
+      Kept in that place (what it moves no longer blocks the delete), the contract says database only;
+      `afterPermanentDelete` after the commit for work outside it.
+- [x] **Restore brings back too much**: everything deleted that the restored object owns, also what the user had
       deleted on its own before (`CleanupServiceImpl.deletedOwned`).
+      Done: restore points (`ExtendableEntity.deletedIn`, one per transaction of the delete); a restore brings back the
+      owned rows of the same one.
 - [x] **`TrashService.find` loads every deleted row** of every type and pages in memory. Now each type reads at most
       `offset + limit` rows (id and time, sorted by the database), the page is cut from their merge and only its rows are
       read in full.
-- [ ] **Session grace**: in the app only reloads were tried; that a session with its tab closed still ends after the
+- [x] **Session grace**: in the app only reloads were tried; that a session with its tab closed still ends after the
       30 seconds is covered by the unit test of the decision only.
+      Done: `SessionWatcherTest` runs `checkSession` on a session with fake pages (closed tab, reload, a session in use).
 
 ## 5. Test gaps
 

@@ -23,6 +23,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.annotation.Lazy;
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The implementation of {@link com.github.enerccio.llm.commons.domain.service.AILimitService}: the limits of the users of shared AIs and
@@ -44,6 +48,49 @@ public class AILimitServiceImpl implements AILimitService {
 
     @Autowired
     private User currentUser;
+
+    @Autowired
+    @Lazy
+    private AILimitService self;
+
+    /**
+     * The part of the reserved response a hold counts: answers are usually far shorter than their budget, so holding it all would
+     * refuse parallel requests that fit; what goes over is counted for real at the end.
+     */
+    static final double HELD_RESPONSE_SHARE = 0.5;
+
+    /** A hold nobody closed (a path that ended without recording) stops counting after this. */
+    static final Duration HOLD_EXPIRY = Duration.ofMinutes(15);
+
+    // per AI and user: the holds of the running requests; the list is also the lock of the check and the hold
+    private final Map<String, List<OpenHold>> holds = new ConcurrentHashMap<>();
+
+    private final class OpenHold implements Hold {
+        private final List<OpenHold> of;
+        private final long prefill;
+        private final long generated;
+        private final long expires = System.nanoTime() + HOLD_EXPIRY.toNanos();
+        private final AtomicBoolean closed = new AtomicBoolean();
+
+        private OpenHold(List<OpenHold> of, long prefill, long generated) {
+            this.of = of;
+            this.prefill = prefill;
+            this.generated = generated;
+        }
+
+        private boolean expired(long now) {
+            return now - expires > 0;
+        }
+
+        @Override
+        public void close() {
+            if (closed.compareAndSet(false, true)) {
+                synchronized (of) {
+                    of.remove(this);
+                }
+            }
+        }
+    }
 
     @Override
     @CommonTxReadOnly
@@ -121,6 +168,45 @@ public class AILimitServiceImpl implements AILimitService {
         }
         throw new InferenceException(block == LimitStatus.Block.NOT_AVAILABLE ? Type.NOT_AVAILABLE : Type.LIMIT_REACHED,
                 null, null, null);
+    }
+
+    /**
+     * Not in a transaction of its own: the status is read inside the lock (through the proxy, a new read), so it sees the usage a
+     * request recorded before it gave its hold back.
+     */
+    @Override
+    public Hold hold(AI ai, long promptTokens, long reservedTokens) throws Exception {
+        LimitStatus first = self.getStatus(ai);
+        if (first.limit().getStrategy() != LimitStrategy.TOKEN_LIMIT) {
+            throwIfBlocked(first.block(promptTokens, reservedTokens));
+            return Hold.NONE;
+        }
+        List<OpenHold> open = holds.computeIfAbsent(ai.getId() + ":" + currentUserKey(), _ -> new ArrayList<>());
+        synchronized (open) {
+            long now = System.nanoTime();
+            open.removeIf(hold -> hold.expired(now));
+            long prefill = 0;
+            long generated = 0;
+            for (OpenHold hold : open) {
+                prefill += hold.prefill;
+                generated += hold.generated;
+            }
+            throwIfBlocked(self.getStatus(ai).plus(prefill, generated).block(promptTokens, reservedTokens));
+            OpenHold hold = new OpenHold(open, Math.max(0, promptTokens), (long) Math.ceil(Math.max(0, reservedTokens) * HELD_RESPONSE_SHARE));
+            open.add(hold);
+            return hold;
+        }
+    }
+
+    private String currentUserKey() throws Exception {
+        return currentUser.getId() == null ? "" : String.valueOf(currentUser.getId());
+    }
+
+    private static void throwIfBlocked(LimitStatus.Block block) {
+        if (block != null) {
+            throw new InferenceException(block == LimitStatus.Block.NOT_AVAILABLE ? Type.NOT_AVAILABLE : Type.LIMIT_REACHED,
+                    null, null, null);
+        }
     }
 
     private AI findAi(AI ai) throws Exception {

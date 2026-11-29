@@ -32,6 +32,13 @@ import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.util.concurrent.Callable;
+import com.github.enerccio.llm.commons.domain.traits.NoTx;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 /**
  * Cleanup of soft deleted entities and, on the same reference model, listing and restoring them ({@link TrashService}).
@@ -67,6 +74,10 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
     private EntityManager entityManager;
     private volatile Model model;
 
+    @Autowired
+    @Qualifier("common")
+    private PlatformTransactionManager transactionManager;
+
     @Override
     @CommonTxReadOnly
     public List<ReferenceDescriptor> getReferenceModel() throws Exception {
@@ -85,22 +96,75 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
         return plan;
     }
 
+    private record Planned(Set<EntityKey> softDeleted, CleanupPlan plan) {
+    }
+
+    /**
+     * The analysis runs in a read-only transaction: it reads every deleted row and what points at them, and a write transaction begins
+     * with the write lock of the database (every other write would wait for it). The purge itself is a short write transaction; when the
+     * deleted rows changed since the analysis (a restore, a new delete) or the plan is blocked now, it analyses again under the lock.
+     */
     @Override
-    @CommonTx
+    @NoTx
     public CleanupPlan purge() throws Exception {
         adminGuard.requireAdmin();
         Model m = getModel();
-        CleanupPlan plan = computePlan(m);
-        Set<EntityKey> purge = Collections.unmodifiableSet(plan.getPurge());
-        if (!purge.isEmpty()) {
-            executePurge(m, purge);
+        TransactionTemplate read = new TransactionTemplate(transactionManager);
+        read.setReadOnly(true);
+        Planned planned = inTransaction(read, () -> new Planned(softDeletedKeys(m), computePlan(m)));
+        return inTransaction(new TransactionTemplate(transactionManager), () -> {
+            CleanupPlan plan = planned.plan();
+            if (!softDeletedKeys(m).equals(planned.softDeleted()) || !findBlocked(m, plan.getPurge()).isEmpty()) {
+                log.info("Cleanup: the trash changed during the analysis, analysed again");
+                plan = computePlan(m);
+            }
+            Set<EntityKey> purge = Collections.unmodifiableSet(plan.getPurge());
+            if (!purge.isEmpty()) {
+                executePurge(m, purge);
+            }
+            plan.setExecuted(true);
+            log.info("Cleanup purged {} entities, {} soft deleted entities blocked", purge.size(), plan.getBlocked().size());
+            return plan;
+        });
+    }
+
+    private <V> V inTransaction(TransactionTemplate template, Callable<V> work) throws Exception {
+        try {
+            return template.execute(status -> {
+                try {
+                    return work.call();
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new WrappedException(e);
+                }
+            });
+        } catch (WrappedException e) {
+            throw (Exception) e.getCause();
         }
-        plan.setExecuted(true);
-        log.info("Cleanup purged {} entities, {} soft deleted entities blocked", purge.size(), plan.getBlocked().size());
-        return plan;
+    }
+
+    private static final class WrappedException extends RuntimeException {
+        WrappedException(Exception cause) {
+            super(cause);
+        }
+    }
+
+    /** The keys of every soft deleted row. */
+    private Set<EntityKey> softDeletedKeys(Model m) {
+        Set<EntityKey> softDeleted = new LinkedHashSet<>();
+        for (Map.Entry<Class<?>, String> root : m.rootEntities.entrySet()) {
+            for (Long id : entityManager.createQuery("SELECT e.id FROM " + root.getValue() + " e WHERE e.deleted = true", Long.class)
+                    .getResultList()) {
+                softDeleted.add(new EntityKey(root.getKey(), id));
+            }
+        }
+        return softDeleted;
     }
 
     private void executePurge(Model m, Set<EntityKey> purge) throws Exception {
+        // the writes start: what the index of the soft references holds may change
+        SoftEdges.drop();
         clearWeakReferences(m, purge);
         for (CleanupContributor contributor : contributors) {
             contributor.beforePurge(purge);
@@ -263,14 +327,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
     }
 
     private CleanupPlan computePlan(Model m) throws Exception {
-        Set<EntityKey> softDeleted = new LinkedHashSet<>();
-        for (Map.Entry<Class<?>, String> root : m.rootEntities.entrySet()) {
-            List<Long> ids = entityManager.createQuery("SELECT e.id FROM " + root.getValue() + " e WHERE e.deleted = true", Long.class)
-                    .getResultList();
-            for (Long id : ids) {
-                softDeleted.add(new EntityKey(root.getKey(), id));
-            }
-        }
+        Set<EntityKey> softDeleted = softDeletedKeys(m);
 
         Set<EntityKey> blockedRoots = new HashSet<>();
         // soft deleted objects owned by a blocked one (a soft delete takes the owned objects with it): they stay while
@@ -575,11 +632,11 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
         }
         List<Edge> edges = new ArrayList<>();
         if (!descriptor.isPersistent()) {
+            // a soft reference in the extended attributes can't be queried: every referrer is read, once per transaction
             Set<Long> idSet = new HashSet<>(ids);
-            for (Object entity : entityManager.createQuery("SELECT e FROM " + descriptor.getReferrerEntity() + " e", Object.class).getResultList()) {
-                EntityKey target = readSoftReference(m, descriptor, entity);
-                if (target != null && target.type() == targetType && idSet.contains(target.id())) {
-                    edges.add(new Edge(new EntityKey(descriptor.getReferrerType(), ((BaseEntity) entity).getId()), target, descriptor));
+            for (Edge edge : SoftEdges.of(descriptor, () -> allSoftEdges(m, descriptor))) {
+                if (edge.target().type() == targetType && idSet.contains(edge.target().id())) {
+                    edges.add(edge);
                 }
             }
             return edges;
@@ -592,6 +649,56 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
             addEdges(m, descriptor, rows, edges, targetType);
         }
         return edges;
+    }
+
+    private List<Edge> allSoftEdges(Model m, ReferenceDescriptor descriptor) {
+        List<Edge> edges = new ArrayList<>();
+        for (Object entity : entityManager.createQuery("SELECT e FROM " + descriptor.getReferrerEntity() + " e", Object.class).getResultList()) {
+            EntityKey target;
+            try {
+                target = readSoftReference(m, descriptor, entity);
+            } catch (Exception e) {
+                throw new IllegalStateException("Cannot read the soft reference " + descriptor.getField() + ": " + e.getMessage(), e);
+            }
+            if (target != null) {
+                edges.add(new Edge(new EntityKey(descriptor.getReferrerType(), ((BaseEntity) entity).getId()), target, descriptor));
+            }
+        }
+        return edges;
+    }
+
+    /** The edges of the soft references read in this transaction, by descriptor; dropped at the end of it or before a write. */
+    private static final class SoftEdges {
+        private static final Object KEY = new Object();
+
+        @SuppressWarnings("unchecked")
+        static List<Edge> of(ReferenceDescriptor descriptor, java.util.function.Supplier<List<Edge>> read) {
+            if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+                return read.get();
+            }
+            Map<ReferenceDescriptor, List<Edge>> index = (Map<ReferenceDescriptor, List<Edge>>) TransactionSynchronizationManager.getResource(KEY);
+            if (index == null) {
+                index = new HashMap<>();
+                TransactionSynchronizationManager.bindResource(KEY, index);
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        TransactionSynchronizationManager.unbindResourceIfPossible(KEY);
+                    }
+                });
+            }
+            return index.computeIfAbsent(descriptor, _ -> read.get());
+        }
+
+        static void drop() {
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                @SuppressWarnings("unchecked")
+                Map<ReferenceDescriptor, List<Edge>> index = (Map<ReferenceDescriptor, List<Edge>>) TransactionSynchronizationManager.getResource(KEY);
+                if (index != null) {
+                    index.clear();
+                }
+            }
+        }
     }
 
     private List<Edge> edgesByReferrer(Model m, ReferenceDescriptor descriptor, List<Long> referrerIds) throws Exception {
@@ -996,7 +1103,27 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
         executePurge(m, purge);
         result.getDeleted().addAll(purge);
         log.info("Permanently deleted {} entities from the trash", purge.size());
+        // what is outside the database (files) only once the delete is committed: a rollback can't undo it
+        Set<EntityKey> deleted = Set.copyOf(purge);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    afterPermanentDelete(deleted);
+                }
+            });
+        } else {
+            afterPermanentDelete(deleted);
+        }
         return result;
+    }
+
+    private void afterPermanentDelete(Set<EntityKey> deleted) {
+        try {
+            policy.afterPermanentDelete(deleted);
+        } catch (RuntimeException e) {
+            log.warn("The work after a permanent delete failed: {}", e.getMessage(), e);
+        }
     }
 
     /**
@@ -1075,6 +1202,14 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
      * of an object deletes these too.
      */
     private Set<EntityKey> deletedOwned(Model m, Set<EntityKey> selection) throws Exception {
+        // the restore points of the selection: an owned row marked by another delete (one of its own before) stays in the trash; a
+        // row without a mark comes back (deleted before there were restore points, or by a bulk delete of its owner, which marks
+        // nothing)
+        Set<String> points = new HashSet<>();
+        Map<EntityKey, String> selected = restorePoints(m, selection);
+        for (EntityKey key : selection) {
+            points.add(selected.get(key));
+        }
         Set<EntityKey> owned = new LinkedHashSet<>();
         Set<EntityKey> frontier = new LinkedHashSet<>(selection);
         while (!frontier.isEmpty()) {
@@ -1099,6 +1234,8 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
             candidates.removeAll(selection);
             candidates.removeAll(owned);
             candidates = new LinkedHashSet<>(deletedAmong(m, candidates));
+            Map<EntityKey, String> marked = restorePoints(m, candidates);
+            candidates.removeIf(key -> marked.get(key) != null && !points.contains(marked.get(key)));
             owned.addAll(candidates);
             frontier = candidates;
         }
@@ -1158,6 +1295,42 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
             }
         }
         return blocked;
+    }
+
+    /**
+     * The restore points ({@code deletedIn}) of the extendable rows among the keys, {@code null} for a row without one; a key of a type
+     * that is not extendable is not in the map (it has no restore point and is restored as before).
+     */
+    private Map<EntityKey, String> restorePoints(Model m, Collection<EntityKey> keys) {
+        Map<EntityKey, String> points = new HashMap<>();
+        for (Map.Entry<Class<?>, List<Long>> group : group(keys).entrySet()) {
+            String entityName = m.rootEntities.get(group.getKey());
+            if (entityName == null || !ExtendableEntity.class.isAssignableFrom(group.getKey())) {
+                continue;
+            }
+            for (List<Long> chunk : chunks(group.getValue())) {
+                for (Object[] row : entityManager.createQuery("SELECT e.id, e.extendedContent FROM " + entityName + " e WHERE e.id IN :ids",
+                        Object[].class).setParameter("ids", chunk).getResultList()) {
+                    points.put(new EntityKey(group.getKey(), ((Number) row[0]).longValue()), deletedIn((byte[]) row[1]));
+                }
+            }
+        }
+        return points;
+    }
+
+    private static String deletedIn(byte[] content) {
+        if (content == null || content.length == 0) {
+            return null;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(new String(ExtendableEntity.plain(content), StandardCharsets.UTF_8));
+            if (parsed.isJsonObject() && parsed.getAsJsonObject().has("deletedIn") && !parsed.getAsJsonObject().get("deletedIn").isJsonNull()) {
+                return parsed.getAsJsonObject().get("deletedIn").getAsString();
+            }
+        } catch (RuntimeException e) {
+            log.debug("Unreadable extended content in a restore: {}", e.getMessage());
+        }
+        return null;
     }
 
     private Set<EntityKey> deletedAmong(Model m, Set<EntityKey> keys) {

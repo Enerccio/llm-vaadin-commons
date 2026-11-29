@@ -40,10 +40,18 @@ public interface TrashPolicy {
     }
 
     /**
-     * Right before these are deleted for good, in the same transaction (a rollback undoes it when the delete is refused): what
-     * must not point at them any more is moved.
+     * Right before these are deleted for good, in the same transaction, before the checks (what it moves no longer blocks the
+     * delete): what must not point at them any more is moved. Database only: when the delete is refused the transaction is rolled
+     * back, which undoes the database but nothing else; work outside it (files) belongs in {@link #afterPermanentDelete}.
      */
     default void beforePermanentDelete(Set<EntityKey> selection) {
+    }
+
+    /**
+     * After these were deleted for good and the delete is committed: for work outside the database (files of the objects). Not
+     * called for a refused delete. A failure is logged, the delete stands.
+     */
+    default void afterPermanentDelete(Set<EntityKey> deleted) {
     }
 
     /**

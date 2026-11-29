@@ -150,7 +150,8 @@ the library on the server's own classpath (Jetty's `lib/ext`, Tomcat's `lib`): t
 
 `SessionManager` tracks every HTTP session (fed by `SessionTrackingListener`), binds the logged-in user to it and
 closes UIs that stopped sending heartbeats; a session whose pages are all closed is ended once it stays so for 30
-seconds (`setPageGrace`: a reload closes the page before it opens the new one). `SessionPoint` (session scope, subclassed by the application) holds the
+seconds (`setPageGrace`: a reload closes the page before it opens the new one; `SessionWatcherTest` runs the watcher on a
+session whose tab was closed). `SessionPoint` (session scope, subclassed by the application) holds the
 session's state: the language, the workspace, problems, the data of extensions. `ApplicationPoint` is its
 application-wide counterpart.
 

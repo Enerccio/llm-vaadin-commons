@@ -59,6 +59,9 @@ public class GpuServiceImpl implements GpuService {
     /** Null when the locks are to be read again. */
     private volatile Snapshot snapshot;
 
+    // counts the changes: a read that a change overtook (it began before the change committed) does not keep what it read
+    private final java.util.concurrent.atomic.AtomicLong changes = new java.util.concurrent.atomic.AtomicLong();
+
     private final GpuArbiter arbiter = new GpuArbiter(this::resolve, GpuArbiter.HTTP);
 
     // --- for everybody ---
@@ -113,6 +116,7 @@ public class GpuServiceImpl implements GpuService {
             if (snapshot != null) {
                 return snapshot;
             }
+            long version = changes.get();
             TransactionTemplate template = new TransactionTemplate(transactionManager);
             template.setReadOnly(true);
             return template.execute(status -> {
@@ -132,7 +136,10 @@ public class GpuServiceImpl implements GpuService {
                     throw new IllegalStateException(e.getMessage(), e);
                 }
                 Snapshot read = new Snapshot(Map.copyOf(defs), Map.copyOf(found));
-                snapshot = read;
+                // kept only when no change came in while it was read; otherwise the next use reads again
+                if (changes.get() == version) {
+                    snapshot = read;
+                }
                 return read;
             });
         }
@@ -144,11 +151,13 @@ public class GpuServiceImpl implements GpuService {
 
     /** The locks are read again on the next use, after the transaction of the change (or now, without one). */
     private void changed() {
+        changes.incrementAndGet();
         snapshot = null;
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCompletion(int status) {
+                    changes.incrementAndGet();
                     snapshot = null;
                 }
             });

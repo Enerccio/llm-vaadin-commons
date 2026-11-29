@@ -25,6 +25,8 @@ class GpuArbiterTest {
     private final List<String> log = new CopyOnWriteArrayList<>();
     private final Map<String, LockDef> locks = new ConcurrentHashMap<>();
     private final Set<String> failing = ConcurrentHashMap.newKeySet();
+    // a step whose name is here throws an Error, not an exception
+    private final Set<String> erroring = ConcurrentHashMap.newKeySet();
     // a step whose name is here waits for its latch
     private final Map<String, CountDownLatch> blocking = new ConcurrentHashMap<>();
 
@@ -33,6 +35,9 @@ class GpuArbiterTest {
         public void runAll(List<Step> steps) throws GpuException {
             for (Step step : steps) {
                 run(step);
+                if (erroring.contains(step.name())) {
+                    throw new AssertionError(step.name() + " broke");
+                }
                 if (failing.contains(step.name())) {
                     throw new GpuException(step.name() + " failed");
                 }
@@ -100,6 +105,33 @@ class GpuArbiterTest {
         assertThat(log).containsExactly("load llm");
         assertThat(arbiter.loadedLock("gpu")).as("sticky: still loaded after the jobs").isEqualTo("llm");
         assertThat(arbiter.status("gpu").active()).isZero();
+    }
+
+    @Test
+    void anErrorInASwitchFailsTheJobAndFreesTheTurn() throws Exception {
+        lock("llm", "gpu", 0);
+        erroring.add("load llm");
+        CompletableFuture<GpuLease> broken = arbiter.acquireAsync("llm", null);
+        assertThatThrownBy(() -> get(broken)).hasCauseInstanceOf(GpuException.class).hasMessageContaining("load llm broke");
+
+        erroring.clear();
+        GpuLease next = get(arbiter.acquireAsync("llm", null));
+        assertThat(arbiter.loadedLock("gpu")).as("the next job switches as usual").isEqualTo("llm");
+        next.close();
+    }
+
+    @Test
+    void anErrorInTheStepsBeforeAJobFailsItAndGivesThePlaceBack() throws Exception {
+        locks.put("llm", new LockDef("llm", "llm", "gpu", 0, List.of(step("load llm")), List.of(step("free llm")), false,
+                List.of(step("check llm"))));
+        get(arbiter.acquireAsync("llm", null)).close();
+        erroring.add("check llm");
+        CompletableFuture<GpuLease> broken = arbiter.acquireAsync("llm", null);
+        assertThatThrownBy(() -> get(broken)).hasCauseInstanceOf(GpuException.class);
+        assertThat(arbiter.status("gpu").active()).isZero();
+
+        erroring.clear();
+        get(arbiter.acquireAsync("llm", null)).close();
     }
 
     private void outsideLock(String uuid, String gpu) {

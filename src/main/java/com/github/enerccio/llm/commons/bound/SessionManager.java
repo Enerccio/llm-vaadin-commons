@@ -46,6 +46,9 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
     static final long DEFAULT_PAGE_GRACE_MILLIS = 30_000L;
     private volatile long pageGrace = DEFAULT_PAGE_GRACE_MILLIS;
 
+    // the clock of the watcher, for tests
+    volatile java.util.function.LongSupplier clock = System::currentTimeMillis;
+
     /** The session watcher, a daemon thread started with the bean. */
     public SessionManager() {
         setDaemon(true);
@@ -204,7 +207,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
      * UI detach detection based on session; once every UI of the session is closed and stays closed for the grace
      * time, the session is invalidated.
      */
-    private void checkSession(SessionInformation sinfo) {
+    void checkSession(SessionInformation sinfo) {
         VaadinSession session = sinfo.boundVaadinSession;
         if (session == null)
             return;
@@ -223,7 +226,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
             }
 
             boolean hasLivePage = !session.getUIs().stream().allMatch(UI::isClosing);
-            invalidate = isDueToEnd(sinfo, hasLivePage, System.currentTimeMillis(), pageGrace);
+            invalidate = isDueToEnd(sinfo, hasLivePage, clock.getAsLong(), pageGrace);
         } finally {
             session.unlock();
         }
@@ -245,19 +248,19 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
 
         // somebody (request thread or background task) is waiting for the session, it is alive
         if (sessionLock instanceof ReentrantLock rl && rl.hasQueuedThreads()) {
-            ui.getInternals().setLastHeartbeatTimestamp(System.currentTimeMillis());
+            ui.getInternals().setLastHeartbeatTimestamp(clock.getAsLong());
             return true;
         }
 
         long timeout = getHeartbeatTimeout(ui);
-        return timeout < 0 || System.currentTimeMillis() - ui.getInternals().getLastHeartbeatTimestamp() < timeout;
+        return timeout < 0 || clock.getAsLong() - ui.getInternals().getLastHeartbeatTimestamp() < timeout;
     }
 
     /**
      * Heartbeat timeout for the UI, never shorter than three heartbeat intervals, otherwise idle (but open) UIs
      * would be closed between two heartbeats.
      */
-    private long getHeartbeatTimeout(UI ui) {
+    long getHeartbeatTimeout(UI ui) {
         long timeout = getHeartbeatTimeout();
         if (timeout < 0)
             return timeout;

@@ -82,4 +82,28 @@ public interface AILimitService {
      */
     void check(AI ai, long promptTokens, long reservedTokens) throws Exception;
 
+    /**
+     * {@link #check(AI, long, long)} and a hold on the tokens in one step, so parallel requests of the user can't all pass against the
+     * same rest of the limit: the check counts the holds of the user's requests that are still running as used. A hold is the prompt
+     * tokens plus a part of the reserved response (the answer is usually much shorter than the budget; the rest of the overshoot is
+     * corrected by the real count). Close it once the request has recorded its usage, or failed; an unclosed hold expires.
+     *
+     * @return the hold, {@link Hold#NONE} when the user has no token limit
+     * @throws InferenceException as {@link #check(AI, long, long)}
+     */
+    default Hold hold(AI ai, long promptTokens, long reservedTokens) throws Exception {
+        check(ai, promptTokens, reservedTokens);
+        return Hold.NONE;
+    }
+
+    /** Tokens held for a running request; closing it again is harmless. */
+    interface Hold extends AutoCloseable {
+        /** No hold. */
+        Hold NONE = () -> {
+        };
+
+        @Override
+        void close();
+    }
+
 }

@@ -8,6 +8,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- `AILimitService.hold(ai, promptTokens, reservedTokens)` and `AILimitService.Hold`; `LimitStatus.plus`.
+- `ExtendableEntity.getDeletedIn()` / `setDeletedIn` and `RestorePoints.mark(entity, wasDeleted)` (code that sets
+  `deleted` itself calls it); `TrashPolicy.afterPermanentDelete(deleted)`, after the commit of a delete for good, for
+  work outside the database (`beforePermanentDelete` is database only).
 - `MenuRegistry<K, H, T, I>` (`ui.menu`): the items of the menus of an editor that an application and its extensions fill,
   for any enum of menus `K`, host `H` and target `T`, with plain string keys; `MenuItemDefinition` (the application's item
   class extends it), `MenuDefinition`, `MenuNode` and `BuiltMenu` build them into Vaadin menus. Groups, positions, owners
@@ -67,6 +71,13 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- Section 4 of the audit (concurrency and behaviour): parallel requests of a user can't overshoot a token limit
+  together (`AILimitService.hold`: the check and a hold of the prompt plus half the response budget in one step, given
+  back after the first round, expiring after 15 minutes); a restore brings back only what the same delete took
+  (restore points: `ExtendableEntity.deletedIn`, `RestorePoints`), not what was deleted on its own before; the cleanup
+  analyses in a read-only transaction and purges in a short write one (the write lock is no longer held for the
+  analysis), reading the soft references once per transaction; the GPU locks cache no longer keeps a read that a change
+  overtook, and an `Error` in a switch or in the steps before a job no longer leaves the turn taken.
 - `TrashService.find` no longer reads every deleted row for each page: each type reads at most `offset + limit` rows
   (the id and the time, sorted and limited by the database), the uuid, owner and label are read for the rows of the
   page only. The order and the pages are the same.

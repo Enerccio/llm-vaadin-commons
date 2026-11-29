@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 
 import java.util.*;
+import com.github.enerccio.llm.commons.domain.model.RestorePoints;
 
 /**
  * The JPA implementation of {@link com.github.enerccio.llm.commons.domain.repository.BaseRepository}: saves with the uuid, the creation and
@@ -145,6 +146,7 @@ public abstract class JpaBaseRepository<T extends BaseEntity> implements BaseRep
     @Override
     public T delete(T entity, boolean hard) throws Exception {
         if (!hard) {
+            RestorePoints.mark(entity, entity.isDeleted());
             entity.setDeleted(true);
             return save(entity);
         }
