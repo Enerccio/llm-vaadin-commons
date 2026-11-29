@@ -523,6 +523,7 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "El archivo es más largo: solo se muestran los primeros %d de %d caracteres (… truncado); descárgalo para leer el resto.");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "El agente está trabajando. Páusalo para cambiar sus archivos.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "El archivo %s no es un archivo de texto. El agente trabaja con texto, así que solo se pueden subir archivos de texto (UTF-8), imágenes (PNG, JPEG, GIF, WebP) y archivos zip.");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "Este nombre de usuario no se puede usar: no debe contener / \\ : * ? \" < > |, empezar o terminar con un punto, ni terminar en -deleted.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto hora día-del-mes mes día-de-la-semana - p. ej. \"0 3 * * *\" todos los días a las 3:00, \"0 */6 * * *\" cada 6 horas, \"30 2 * * 1\" los lunes a las 2:30. También funcionan @daily, @weekly y @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Las copias programadas más antiguas se eliminan; 0 las conserva todas. Las copias manuales nunca se eliminan.");

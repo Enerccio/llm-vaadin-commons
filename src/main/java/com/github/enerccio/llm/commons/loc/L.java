@@ -510,6 +510,7 @@ public enum L implements LocalizationKey {
     MSG_AGENT_FILE_CUT,
     MSG_AGENT_WORKSPACE_BUSY,
     MSG_AGENT_UPLOAD_NOT_TEXT,
+    MSG_LOGIN_NOT_ALLOWED,
 
     // --- HELP ---
     HELP_BACKUP_SCHEDULE,

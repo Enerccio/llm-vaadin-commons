@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.domain.security.service.impl;
 
 import com.github.enerccio.llm.commons.bound.SessionManager;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.security.LoginRules;
 import com.github.enerccio.llm.commons.domain.security.PersistedLoginInfo;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.repository.UserRepository;
@@ -99,8 +100,95 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTxReadOnly
     public boolean isLoginAvailable(User user, String login) throws Exception {
-        User existing = findByName(login);
-        return existing == null || (user != null && existing.getId().equals(user.getId()));
+        // not only the same text: the login names the data folder, and "Bob" and "bob" are one folder on a file system
+        // that ignores the case
+        for (Map.Entry<Long, String> other : getRepository().findLogins().entrySet()) {
+            if (LoginRules.sameName(other.getValue(), login) && (user == null || !other.getKey().equals(user.getId()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    @CommonTx
+    public User save(User user) throws Exception {
+        String renamedFrom = checkLogin(user);
+        User saved = super.save(user);
+        afterRename(saved, renamedFrom);
+        return saved;
+    }
+
+    @Override
+    @CommonTx
+    public User saveWithoutEvent(User user) throws Exception {
+        String renamedFrom = checkLogin(user);
+        User saved = super.saveWithoutEvent(user);
+        afterRename(saved, renamedFrom);
+        return saved;
+    }
+
+    @Override
+    @CommonTx
+    public User saveWithoutModification(User user) throws Exception {
+        String renamedFrom = checkLogin(user);
+        User saved = super.saveWithoutModification(user);
+        afterRename(saved, renamedFrom);
+        return saved;
+    }
+
+    /**
+     * The rules of a login ({@link LoginRules}), for a new user and for a login that changes; a login that stays is not
+     * looked at, so a user from before the rules can still log in (a login saves the user).
+     *
+     * @return the login the user had when it changes, else null
+     * @throws IllegalArgumentException the login is not allowed
+     * @throws IllegalStateException    another user has the login, or the folder of the new login exists
+     */
+    private String checkLogin(User user) throws Exception {
+        String stored = getRepository().findStoredLogin(user.getId());
+        if (stored != null && stored.equals(user.getLogin())) {
+            return null;
+        }
+        LoginRules.check(user.getLogin());
+        if (!isLoginAvailable(user, user.getLogin())) {
+            throw new IllegalStateException("A user with this login exists already");
+        }
+        if (stored == null) {
+            return null;
+        }
+        File target = new File(configuration.getDataFolder(), user.getLogin());
+        File source = new File(configuration.getDataFolder(), stored);
+        // a rename that only changes the case is the same folder on some file systems
+        if (target.exists() && !(source.exists() && Files.isSameFile(source.toPath(), target.toPath()))) {
+            throw new IllegalStateException("The data folder " + user.getLogin() + " exists already, choose another login");
+        }
+        return stored;
+    }
+
+    /**
+     * The data folder is named by the login and goes with it. The sessions of the user hold the old login, so the
+     * caller's own is told the new one and the others are ended (they would write into a folder of the old name).
+     */
+    private void afterRename(User saved, String renamedFrom) throws Exception {
+        if (renamedFrom == null) {
+            return;
+        }
+        File source = new File(configuration.getDataFolder(), renamedFrom);
+        if (source.exists()) {
+            File target = new File(configuration.getDataFolder(), saved.getLogin());
+            try {
+                Files.move(source.toPath(), target.toPath());
+            } catch (IOException e) {
+                // unchecked: the transaction is rolled back, the login stays with its folder
+                throw new IllegalStateException("The data folder of " + renamedFrom + " can't be renamed", e);
+            }
+        }
+        log.info("User {} renamed to {}", renamedFrom, saved.getLogin());
+        if (saved.getId().equals(currentUser.getId())) {
+            currentUser.setLogin(saved.getLogin());
+        }
+        endSessions(saved);
     }
 
     @Override

@@ -18,6 +18,14 @@ verified: 8e4b4ba
 `UserService` creates, changes, unlocks and deletes users; deleting a user and the purge of their data are
 administrator operations.
 
+The login names the user's data folder (`Configuration.getUserDataFolder`, `data/<login>`), so `UserService.save` checks
+a new or changed login against `LoginRules` (`domain.security`): a plain file name (none of `/ \ : * ? " < > |`, no
+control character, no dot or space at its ends, not a Windows device name, not `...-deleted`, the name of the folder of a
+deleted user), and not the login of another user in another case (`isLoginAvailable`; one folder on a file system that
+ignores the case). A login that stays is not checked, so a user from before the rules still logs in. A rename moves the
+data folder with the login, tells the caller's session the new login and ends the other sessions of the user; it is
+refused when a folder of the new name exists.
+
 Pages log in through `LoginCheckRoute` ([Getting started](getting-started.md#6-pages-that-log-in)):
 
 - The password is checked by the application's `authenticate`, through `UserService`; repeated failures lock the

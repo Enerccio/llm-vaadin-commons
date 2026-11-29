@@ -526,6 +526,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "Il file è più lungo: sono mostrati solo i primi %d di %d caratteri (… troncato), scaricalo per leggere il resto.");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "L'agente sta lavorando. Mettilo in pausa per modificare i suoi file.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "Il file %s non è un file di testo. L'agente lavora con il testo, quindi si possono caricare solo file di testo (UTF-8), immagini (PNG, JPEG, GIF, WebP) e file zip.");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "Questo nome utente non può essere usato: non deve contenere / \\ : * ? \" < > |, iniziare o finire con un punto, né finire con -deleted.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");

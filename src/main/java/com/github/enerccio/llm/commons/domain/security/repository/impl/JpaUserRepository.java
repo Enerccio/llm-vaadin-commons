@@ -33,6 +33,30 @@ public class JpaUserRepository extends JpaBaseRepository<User> implements UserRe
     }
 
     @Override
+    public String findStoredLogin(Long id) throws Exception {
+        if (id == null) {
+            return null;
+        }
+        // COMMIT: a changed entity of this transaction must not be written first, the stored value is asked for
+        List<String> results = getEntityManager().createQuery("SELECT u.login FROM User u WHERE u.id = :id", String.class)
+                .setParameter("id", id)
+                .setFlushMode(jakarta.persistence.FlushModeType.COMMIT)
+                .getResultList();
+        return results.isEmpty() ? null : results.getFirst();
+    }
+
+    @Override
+    public java.util.Map<Long, String> findLogins() throws Exception {
+        java.util.Map<Long, String> logins = new java.util.LinkedHashMap<>();
+        for (Object[] row : getEntityManager().createQuery("SELECT u.id, u.login FROM User u WHERE u.deleted = false", Object[].class)
+                .setFlushMode(jakarta.persistence.FlushModeType.COMMIT)
+                .getResultList()) {
+            logins.put((Long) row[0], (String) row[1]);
+        }
+        return logins;
+    }
+
+    @Override
     public boolean existsUsers() throws Exception {
         return getEntityManager().createQuery("SELECT count(u) FROM User u WHERE u.deleted = false", Long.class)
                 .setMaxResults(1)

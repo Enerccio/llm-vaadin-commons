@@ -526,6 +526,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "ファイルが長いため、%d 文字目まで（全 %d 文字）のみ表示しています（…省略）。残りはダウンロードして確認してください。");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "エージェントが作業中です。ファイルを変更するには一時停止してください。");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "ファイル %s はテキストファイルではありません。エージェントはテキストを扱うため、アップロードできるのはテキストファイル（UTF-8）、画像（PNG、JPEG、GIF、WebP）、zipファイルだけです。");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "このユーザー名は使えません。/ \\ : * ? \" < > | を含めること、ドットで始めるまたは終えること、-deleted で終えることはできません。");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");

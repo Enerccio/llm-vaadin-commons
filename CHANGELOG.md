@@ -12,6 +12,8 @@ All notable changes to this library are documented in this file. The format is b
   for any enum of menus `K`, host `H` and target `T`, with plain string keys; `MenuItemDefinition` (the application's item
   class extends it), `MenuDefinition`, `MenuNode` and `BuiltMenu` build them into Vaadin menus. Groups, positions, owners
   (`ExtensionRegistrations`) and the key bindings of the items are the registry's.
+- `LoginRules` (`domain.security`): what a login may be (`isValid`, `check`, `sameName`); the text `L.MSG_LOGIN_NOT_ALLOWED`.
+- `UserRepository.findStoredLogin(id)` and `findLogins()`.
 
 ### Changed
 
@@ -19,6 +21,17 @@ All notable changes to this library are documented in this file. The format is b
   generic), the keys of its items the application's constants.
 - The Javadoc, the comments and the developer manual name no application: the examples use neutral names (an item,
   a document) and the links to an application's classes are gone. No code, text or stored name changed.
+
+### Fixed
+
+- A login is the name of the user's data folder and was not checked: one with `..` or a path separator put the folder
+  (uploads, backups) outside the data folder or onto the folder of another user, and two logins that differ only in
+  case shared a folder on macOS and Windows. `UserService.save` now refuses such a login for a new user and for a
+  rename (`IllegalArgumentException`; `IllegalStateException` when another user has it in any case), and
+  `isLoginAvailable` ignores the case. Logins that exist are not touched.
+- Renaming a user left their files in the folder of the old login. The folder is moved with the login, the other
+  sessions of the user are ended, and a rename onto a folder that exists is refused.
+- `UserDialog`: a login, name or role changed together with the password was not saved.
 
 ## [1.0.0] - 2026-11-29
 

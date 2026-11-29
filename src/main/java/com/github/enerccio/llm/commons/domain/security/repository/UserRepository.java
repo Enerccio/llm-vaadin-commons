@@ -15,4 +15,14 @@ public interface UserRepository extends BaseRepository<User> {
     /** How many administrators there are that are not deleted. */
     long countAdmins() throws Exception;
 
+    /**
+     * @return the login the database holds for the user, whatever the entity in memory says; null for no such user
+     */
+    String findStoredLogin(Long id) throws Exception;
+
+    /**
+     * @return the logins of the users that are not deleted, by id
+     */
+    java.util.Map<Long, String> findLogins() throws Exception;
+
 }

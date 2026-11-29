@@ -526,6 +526,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "파일이 더 깁니다: %d / %d자까지만 표시됩니다 (… 잘림). 나머지는 다운로드하여 읽으세요.");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "에이전트가 작업 중입니다. 파일을 변경하려면 일시 정지하세요.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "파일 %s은(는) 텍스트 파일이 아닙니다. 에이전트는 텍스트로 작업하므로 텍스트 파일(UTF-8), 이미지(PNG, JPEG, GIF, WebP), zip 파일만 업로드할 수 있습니다.");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "이 사용자 이름은 사용할 수 없습니다. / \\ : * ? \" < > | 문자를 포함하거나, 마침표로 시작하거나 끝나거나, -deleted로 끝날 수 없습니다.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");

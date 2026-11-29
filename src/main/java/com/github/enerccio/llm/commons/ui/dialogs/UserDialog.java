@@ -1,6 +1,7 @@
 package com.github.enerccio.llm.commons.ui.dialogs;
 
 import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.domain.security.LoginRules;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -219,6 +220,12 @@ public class UserDialog extends Dialog implements LLMInteract {
             }
         }
 
+        // a login that stays is not judged: a user from before the rules keeps theirs
+        if (!login.trim().equals(user.getLogin()) && !LoginRules.isValid(login.trim())) {
+            Notification.warning(loc.getValue(L.MSG_LOGIN_NOT_ALLOWED));
+            return;
+        }
+
         try {
             if (!userService.isLoginAvailable(user, login.trim())) {
                 Notification.warning(loc.getValue(L.MSG_LOGIN_ALREADY_EXISTS));
@@ -235,16 +242,14 @@ public class UserDialog extends Dialog implements LLMInteract {
                     user.setFullName(fullName != null ? fullName.trim() : null);
                     user.setAdmin(isAdminCheckbox.getValue());
 
-                    if (user.getId() == null) {
-                        user = userService.save(user);
-                    }
+                    // first what the form holds: changePassword saves the stored user, not this copy, so a login or a
+                    // name changed together with the password would be lost
+                    user = userService.save(user);
 
                     if (clearPassword) {
                         userService.clearPassword(user);
                     } else if (StringUtils.isNotBlank(password)) {
                         userService.changePassword(user, password);
-                    } else {
-                        userService.save(user);
                     }
 
                     if (unlockCheckbox.getValue()) {

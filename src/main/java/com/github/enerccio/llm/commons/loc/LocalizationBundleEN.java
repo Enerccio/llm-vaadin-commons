@@ -526,6 +526,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "The file is longer: only the first %d of %d characters are shown (… truncated), download it to read the rest.");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "The agent is working. Pause it to change its files.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "The file %s is not a text file. The agent works with text, so only text files (UTF-8), images (PNG, JPEG, GIF, WebP) and zip files can be uploaded.");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "This user name can't be used: it must not contain / \\ : * ? \" < > |, start or end with a dot, or end with -deleted.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
