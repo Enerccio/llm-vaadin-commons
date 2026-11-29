@@ -26,6 +26,12 @@ All notable changes to this library are documented in this file. The format is b
   `list(ApiRequest)` replaces `list(boolean all)`, and `folders` left `ApiTargets`. The application and extensions add
   calls with `ApiRoute` (a bean, or `ApiDispatcher.registerRoute`), listed in the OpenAPI description;
   `ApiRequest.flag(name)` reads a true/false query parameter.
+- Places in the UI for plugins that name no application class: `UserExtensionContainer` (panels of the user's
+  settings, shown by `UserExtensionAccordion`) and `InferenceScopeActions` (buttons next to a run of a kind of
+  inference, shown by `InferenceScopeActionBar`), both on `KeyedExtensionRegistry` (an `ExtensionRegistrations`, an
+  application adds its own registries on it). The application declares the two beans.
+- `PromptViewerDialog` and `PromptDescriptor` (`ui.dialogs`): a read-only dialog of prompts and requests, described by its
+  columns and sections, for a history or a single prompt.
 - The developer documentation: a Retype manual (`manual/`) and the Javadoc, published to GitHub Pages
   (https://enerccio.github.io/llm-vaadin-commons/) by the Docs workflow, built locally with `tools/docs_build.sh`;
   `tools/check_dev_docs.py` lists the pages whose covered code changed.

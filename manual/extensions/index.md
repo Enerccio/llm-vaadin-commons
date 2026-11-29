@@ -87,6 +87,36 @@ removed on unload) and `ExtensionHasLocalization` (languages: `getLocalizationBu
 and the formats, `getTextBundles()` with the texts of the application's own key enums; see
 [Localization](../localization.md)).
 
+## Places in the UI
+
+A plugin that should work in any application does not decorate the application's screens: the library has registries
+of places the application shows, so the plugin names no class of the application. Both are beans (the application
+declares them) and `ExtensionRegistrations`, so what a bundle registered goes with it when it is unloaded; an entry with
+the same key replaces the old one and keeps its place.
+
+- **`UserExtensionContainer`**: panels of the user's settings. A `Panel(key, title, content)` gives the title (looked up
+  in the session's language) and a supplier of a new component for every screen that shows it. The application puts a
+  `UserExtensionAccordion` where its settings are; it shows the panels while it is attached and follows the registry
+  (closed by default; panels another code added to the accordion are left alone).
+- **`InferenceScopeActions`**: buttons next to a run of a kind of inference (the kinds of `InferenceSession`, for example
+  `InferenceSession.AGENT`, with the scope a request carries, the id of the run). An `Action(key, kinds, label, icon,
+  run)` is shown for its kinds; `run` gets the `InferenceScope(kind, scope)` on screen at the click. The application
+  puts an `InferenceScopeActionBar(kind, scope supplier, iconsOnly)` where it shows such a run; the bar hides itself
+  while it has no button.
+
+```java
+userExtensions.register(bundle.getSymbolicName(),
+        new UserExtensionContainer.Panel("my-plugin.settings", loc -> T.localized(MY_PLUGIN), this::createPanel));
+scopeActions.register(bundle.getSymbolicName(), new InferenceScopeActions.Action("my-plugin.agent",
+        Set.of(InferenceSession.AGENT), loc -> T.localized(SHOW), Solid.CLOCK_ROTATE_LEFT::create,
+        scope -> openDialog(scope.scope())));
+// onExtensionUnload: userExtensions.unregister("my-plugin.settings"); scopeActions.unregister("my-plugin.agent");
+```
+
+An application adds registries of its own places the same way, by extending `KeyedExtensionRegistry<T>` (register,
+unregister, `getEntries`, `addListener` returning a `Registration`; listeners are told on the thread of the change, so
+a component changes itself in `UIUtils.accessComponent`).
+
 ## Lifecycle
 
 `OsgiServiceImpl` starts Felix when the root context is refreshed (its storage is wiped on every start, so the JARs are

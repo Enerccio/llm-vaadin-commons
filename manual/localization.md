@@ -14,7 +14,7 @@ verified: e292d81
 
 Every text of the UI is a key of an enum of keys, a `LocalizationKey`, looked up in the language of the session. The
 library's keys are **`L`** (`loc/L.java`), with texts in eight languages: the `LocalizationBundle*` classes for English
-(`EN`, the default, complete), Japanese, French, Spanish, German, Korean and Italian (plus Chinese from a plugin).
+(`EN`, the default, complete), Japanese, French, Spanish, German, Korean and Italian (plus Chinese from the extension `chinese-localization` of llm-vaadin-commons-extensions).
 A `LocalizationBundle` also gives the language's formats (dates, numbers).
 
 ```java

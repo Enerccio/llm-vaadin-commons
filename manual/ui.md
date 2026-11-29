@@ -20,9 +20,9 @@ and the scripts of `JavascriptLibrary`.
 | Package | |
 |---|---|
 | `ui.main` | `LoginCheckRoute` (pages that log in), `JobsView`, `ApiServlet`, `HealthServlet`, `CssRegistry` |
-| `ui.dialogs` | `ConfirmDialog`, `TextInputDialog`, `ListSelectDialog`, `ErrorDialog`, `ProgressBarDialog`, `CommandProgressDialog`, and the dialogs of the library's entities: `AIDialog`, `ProtocolDialog`, `UserDialog`, `AILimitsDialog`, `UsageDialog`, `GpuDialog`, `GpuLockDialog`, `GpuStepDialog`, `ToolSelectionDialog`, `ExtensionLogDialog`, the permissions dialog |
+| `ui.dialogs` | `ConfirmDialog`, `TextInputDialog`, `ListSelectDialog`, `ErrorDialog`, `ProgressBarDialog`, `CommandProgressDialog`, `PromptViewerDialog`, and the dialogs of the library's entities: `AIDialog`, `ProtocolDialog`, `UserDialog`, `AILimitsDialog`, `UsageDialog`, `GpuDialog`, `GpuLockDialog`, `GpuStepDialog`, `ToolSelectionDialog`, `ExtensionLogDialog`, the permissions dialog |
 | `ui.workspace.parts.admin` | Panels of an administration page: database backups, GPUs, jobs, ... |
-| `ui.widgets` | `Notification`, `DialogFocus`, `DialogShortcuts`, `TabDock`, `FloatingWindow`, `HostWindow`, `ScrollPanel`, `ResizableTextArea`, `TagMultiComboBox`, `ModelProtocolPicker`, `GpuLockSelect`, `ToolSelectionButton`, `TemplateHints`, `TrashGrid`, `WordDiffView`, `WorkspaceBrowser`, `LanguageSelector`, `ThemeSwitch`, `ChartJs`, `GraphView`, `MarkdownEditor`, ... |
+| `ui.widgets` | `Notification`, `DialogFocus`, `DialogShortcuts`, `TabDock`, `FloatingWindow`, `HostWindow`, `ScrollPanel`, `ResizableTextArea`, `TagMultiComboBox`, `ModelProtocolPicker`, `GpuLockSelect`, `ToolSelectionButton`, `TemplateHints`, `TrashGrid`, `WordDiffView`, `WorkspaceBrowser`, `LanguageSelector`, `ThemeSwitch`, `UserExtensionAccordion`, `InferenceScopeActionBar` ([Places in the UI](extensions/index.md#places-in-the-ui)), `ChartJs`, `GraphView`, `MarkdownEditor`, ... |
 | `ui.components` | `CommandBar` and its result views, `TagsView`, `ApiKeysView`, `RunCorner` (the panel of the runs), `InvalidExtensionsWarning`, `BuildInfoFooter`, `TreantTree` |
 | `ui.menu`, `ui.shortcuts` | Menu definitions (`MenuGroup`, `MenuPath`, `MenuPosition`), key bindings (`ShortcutRegistry`, `KeyBindingsEditor`) |
 | `ui.notifications` | The settings of the desktop notifications ([Notifications](extensions/notifications.md)) |
@@ -56,6 +56,30 @@ request copied, change the components inside `ui.access(...)` and push with `UIP
 **The help assistant.** A class that implements `LLMInteract` describes what the user sees to the model of the help
 assistant (`getLLMState()`, `getLLMChildren()`, `getInteraction()` for what the model may do there,
 `getLLMProblems()` for what is wrong in a form). Describe only what the user can see: no secrets, no ids.
+
+## Prompts and requests
+
+**`PromptViewerDialog<T>`** shows texts sent to or received from a model, read only: a list of items (a history) with the
+text of the one selected, or a single item. What it shows is a **`PromptDescriptor<T>`**: the title, the columns of the
+list (`column(header, fn)`, `growColumn` for the one that takes the room; none for a single item), the sections
+(`section(name, fn)`, one text area each, tabs when there are several; `stableSection` for a text that never changes,
+computed once per item), the tab selected at first (`selected(i)`) and the text of an empty list (`emptyText`).
+
+```java
+PromptDescriptor<Entry> descriptor = PromptDescriptor.<Entry>titled("History")
+        .column("Date", e -> dates.format(e.at()))
+        .growColumn("Model", Entry::model)
+        .stableSection("Request", Entry::request)
+        .section("Response", Entry::answer)
+        .selected(1);
+PromptViewerDialog<Entry> dialog = new PromptViewerDialog<>(descriptor, store::entries);
+dialog.getFooter().add(new Button("Close", e -> dialog.close()));
+dialog.open();
+```
+
+The footer is the caller's. `refresh()` reads the items again (the selection stays); `refreshFromAnyThread()` does it
+from a worker (an answer that streams). It is draggable, resizable and modal; a subclass changes what it needs (a
+question that must be answered turns off `setCloseOnEsc`).
 
 ## JavaScript
 

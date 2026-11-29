@@ -24,8 +24,10 @@ Boot, Hibernate + SQLite + Flyway, OSGi (Felix) extensions. Packages `com.github
 - Weaving: `@Configurable` via AspectJ compile-time weaving, `@Extendable` via `BuildTimeWeaver` in `process-classes`.
   Keep `-parameters` and `preserveAllLocals`. Always run tests with `clean`.
 - Localization: the keys are `L` (`loc/L.java`), the texts the `LocalizationBundle*` classes (EN complete; JP, FR, ES,
-  DE, KO, IT checked by `BundleCompletenessTest` to have every key, with the placeholders of the English text). Add a
-  key at the end of its prefix group in the enum and every bundle; reuse a key with the same English text first.
+  DE, KO, IT checked by `BundleCompletenessTest` to have every key, with the placeholders of the English text; Chinese
+  is `LocalizationBundleZH` of the extension `chinese-localization` in llm-vaadin-commons-extensions). Add a key at the
+  end of its prefix group in the enum and every bundle (the Chinese one too); reuse a key with the same English text
+  first.
 - Styles: `src/main/resources/META-INF/frontend/styles/platform-styles.css` with the constants in `CssStyles`.
 - Schema: the library has no migrations of its own; applications own the schema. The test schema is
   `src/test/resources/platform-test-migration/V1__platform.sql` and must match the applications' tables.
