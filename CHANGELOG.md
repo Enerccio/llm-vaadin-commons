@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this library are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the library follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-29
+
+### Added
+
+- The platform layer of Marginalia 1.9 as a library of its own: packages `com.github.enerccio.llm.commons.*` (were
+  `com.github.enerccio.marginalia.*`), artifact `io.github.enerccio:llm-vaadin-commons` (was
+  `com.github.enerccio:marginalia-platform`), no parent POM. The history before this version is Marginalia's.
+- The application names itself through `BuildInfo` (`application-name`, `application-id`, `application-manual`); the
+  id prefixes the settings, cookies, browser storage, backups and the data folder (default `llmc`).
+- `Configuration.secretLabel`: the label of the derived secrets, the id by default.
+
+### Changed
+
+- `MarginaliaExtension` is `ApplicationExtension`; the browser events, JS globals, custom elements and Handlebars
+  data keys use the prefix `llmc` instead of `marginalia`.
+- `LoginCheckRoute.getAppAdditionalInformation()` and `JobsView` are abstract; the application supplies its texts.
+- No text names an application: `LABEL_USED_OUTSIDE_MARGINALIA` is `LABEL_USED_OUTSIDE_THIS_APPLICATION`,
+  `LABEL_APP_DESC` left the library.
+- `ProgressBarDialog.endWithoutResult()` and `isEndingWithoutResult()` are public, as are the menu, API and
+  extension-log members applications used from the same package.
+
+[Unreleased]: https://github.com/enerccio/llm-vaadin-commons/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/enerccio/llm-vaadin-commons/releases/tag/v1.0.0

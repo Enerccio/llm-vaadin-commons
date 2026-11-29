@@ -1,0 +1,26 @@
+# Dependency updates, weekly, grouped.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      vaadin:
+        patterns: ['com.vaadin*', 'com.vaadin:*']
+      spring:
+        patterns: ['org.springframework*']
+      hibernate:
+        patterns: ['org.hibernate*']
+      maven-plugins:
+        patterns: ['org.apache.maven.plugins:*', 'org.codehaus.mojo:*', 'org.jacoco:*']
+      other-patch:
+        update-types: [patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
