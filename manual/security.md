@@ -34,7 +34,11 @@ refused when a folder of the new name exists.
 Pages log in through `LoginCheckRoute` ([Getting started](getting-started.md#6-pages-that-log-in)):
 
 - The password is checked by the application's `authenticate`, through `UserService`; repeated failures lock the
-  user for a growing time (`failedLogins`, `lockedUntil` of the user), which an administrator can unlock.
+  user for a growing time (`failedLogins`, `lockedUntil` of the user), which an administrator can unlock. The
+  password is hashed with no transaction open (a write transaction holds the only write lock of the database): the
+  user is read first, and a write transaction is opened only to store a failure, the end of a lockout or a hash with
+  more rounds, on the user as it is by then (a password changed in between makes the attempt neither a login nor a
+  failure). An address that is blocked gets its answer without a hash.
 - **Saved logins** ("keep me logged in") are cookies `_<id>_rememberMe_*` holding a login, an identifier and a secret
   (`PersistedLoginInfo`, stored hashed). `Configuration.allowPersistentLogin` turns them off (the
   login page does not offer them and `UserService` accepts none, also not one saved before),

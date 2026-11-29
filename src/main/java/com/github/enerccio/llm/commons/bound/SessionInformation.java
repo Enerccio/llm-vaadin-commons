@@ -22,6 +22,8 @@ public class SessionInformation {
 	public volatile User boundUser;
 	public volatile RequestAttributes accessAttributes;
 	public volatile boolean initialized = false;
+	/** When the session watcher first saw the session without a live page (milliseconds), 0 while it has one. */
+	public volatile long withoutPageSince;
 	public final Set<SessionCloseListener> sessionCloseListeners = ConcurrentHashMap.newKeySet();
 
 	/** The page of the session whose workspace is of the class (or a subclass), {@code null} when it has none. */

@@ -15,6 +15,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -81,6 +83,9 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
 
     @Autowired
     private AdminGuard adminGuard;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private User currentUser;
@@ -316,24 +321,53 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
 
     /**
      * Password check with a constant amount of work: a hash is computed whether or not the user exists, has a
-     * password or is locked, and there are no early returns, so timing does not reveal which case it was. After
+     * password or is locked, so timing does not reveal which case it was (only an address that is blocked gets its
+     * answer at once, and that says nothing of the user). After
      * {@link #FREE_LOGIN_ATTEMPTS} failures the user is locked out for an exponentially growing time. The same
      * applies to a client address after {@link #FREE_ADDRESS_ATTEMPTS} failures (any user name), tracked in memory.
      */
     @Override
-    @CommonTx
+    @NoTx
     public boolean authenticate(String username, String password) throws Exception {
         return authenticate(username, password, null);
     }
 
-    @Override
-    @CommonTx
-    public boolean authenticate(String username, String password, String clientAddress) throws Exception {
-        User user = findByName(username);
-        long now = System.currentTimeMillis();
-        boolean addressLocked = isAddressLocked(clientAddress, now);
+    /** What the password check needs of a user, read before the hash is computed. */
+    private record LoginRecord(Long id, String passwordHash, int failedLogins, long lockedUntil) {
+    }
 
-        String storedPasswordData = user == null ? null : user.getPasswordHash();
+    /**
+     * Not in a transaction of its own: the hash takes a good part of a second and a write transaction holds the only
+     * write lock of the database, so a row of logins would stall every save of the application. The user is read in a
+     * short read only transaction, the hash is computed with no transaction open, and a write transaction is opened
+     * only when something has to be stored (a failure, the end of a lockout, a hash with more rounds).
+     */
+    @Override
+    @NoTx
+    public boolean authenticate(String username, String password, String clientAddress) throws Exception {
+        long now = System.currentTimeMillis();
+        if (isAddressLocked(clientAddress, now)) {
+            // nothing is hashed for a blocked address: the answer is no whatever the password is, and the hash is the
+            // expensive part (a blocked address must not be able to keep the processor busy). Not counted against the
+            // user, otherwise a blocked address could keep extending their lockout; not logged as a warning either, the
+            // block itself was
+            log.debug("Login attempt for {} from blocked address {}", username, clientAddress);
+            return false;
+        }
+
+        TransactionTemplate read = new TransactionTemplate(transactionManager);
+        read.setReadOnly(true);
+        LoginRecord record = read.execute(_ -> {
+            try {
+                User user = findByName(username);
+                return user == null ? null
+                        : new LoginRecord(user.getId(), user.getPasswordHash(), user.getFailedLogins(), user.getLockedUntil());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+
+        String storedPasswordData = record == null ? null : record.passwordHash();
         StoredHash stored = StoredHash.parse(storedPasswordData);
         boolean wellFormed = stored != null;
         String salt = wellFormed ? stored.salt : DUMMY_SALT;
@@ -350,47 +384,91 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         boolean hashMatches = MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8), computed.getBytes(StandardCharsets.UTF_8));
 
-        boolean noPasswordSet = user != null && StringUtils.isBlank(storedPasswordData);
-        boolean ok = user != null
+        boolean noPasswordSet = record != null && StringUtils.isBlank(storedPasswordData);
+        boolean ok = record != null
                 && ((noPasswordSet && !passwordGiven) || (wellFormed && passwordGiven && hashMatches));
-        boolean locked = user != null && user.getLockedUntil() > now;
+        boolean locked = record != null && record.lockedUntil() > now;
 
-        if (addressLocked) {
-            // not counted against the user, otherwise a blocked address could keep extending their lockout; not logged
-            // as a warning either, the block itself was
-            log.debug("Login attempt for {} from blocked address {}", username, clientAddress);
-            return false;
-        }
-
-        if (user != null) {
-            if (ok && !locked) {
-                boolean rehash = wellFormed && passwordGiven && iterations < ITERATIONS;
-                if (rehash) {
-                    user.setPasswordHash(newPasswordHash(password));
+        boolean accepted = false;
+        if (record == null) {
+            log.warn("Failed login for unknown user {} from {}", username, clientAddress);
+        } else if (ok && !locked) {
+            boolean rehash = wellFormed && passwordGiven && iterations < ITERATIONS;
+            if (rehash || record.failedLogins() != 0 || record.lockedUntil() != 0) {
+                // the new hash is computed here, before the write lock is taken
+                String upgraded = rehash ? newPasswordHash(password) : null;
+                accepted = Boolean.TRUE.equals(new TransactionTemplate(transactionManager)
+                        .execute(_ -> storeSuccessfulLogin(record, upgraded, now)));
+                if (accepted && rehash) {
                     log.info("Password hash of user {} upgraded from {} to {} rounds", username, iterations, ITERATIONS);
                 }
-                if (rehash || user.getFailedLogins() != 0 || user.getLockedUntil() != 0) {
-                    user.setFailedLogins(0);
-                    user.setLockedUntil(0);
-                    // the service's own save: nobody is logged in yet
-                    super.save(user);
-                }
-            } else if (!locked) {
-                int failed = user.getFailedLogins() + 1;
-                user.setFailedLogins(failed);
-                if (failed > FREE_LOGIN_ATTEMPTS) {
-                    user.setLockedUntil(now + backoffMillis(failed - FREE_LOGIN_ATTEMPTS));
-                }
-                super.save(user);
+            } else {
+                // nothing to store: the usual login takes no write lock at all
+                accepted = true;
+            }
+        } else if (!locked) {
+            Integer failed = new TransactionTemplate(transactionManager).execute(_ -> storeFailedLogin(record, now));
+            if (failed != null) {
                 log.warn("Failed login for user {} from {} (consecutive failures: {})", username, clientAddress, failed);
             }
-        } else {
-            log.warn("Failed login for unknown user {} from {}", username, clientAddress);
         }
-        if (!ok || locked) {
+        if (!accepted) {
             recordAddressFailure(clientAddress, now);
         }
-        return ok && !locked;
+        return accepted;
+    }
+
+    /**
+     * The user as it is stored now, {@code null} when it is gone or its password is not the one the hash was checked
+     * against (changed or cleared while the hash was computed: that attempt is neither a login nor a failure).
+     */
+    private User stillThe(LoginRecord record) throws Exception {
+        User user = find(record.id());
+        return user == null || user.isDeleted() || !Objects.equals(user.getPasswordHash(), record.passwordHash()) ? null : user;
+    }
+
+    /** Called in a write transaction. @return whether the login stands */
+    private boolean storeSuccessfulLogin(LoginRecord record, String upgradedHash, long now) {
+        try {
+            User user = stillThe(record);
+            // locked by failures that were stored while this hash was computed
+            if (user == null || user.getLockedUntil() > now) {
+                return false;
+            }
+            if (upgradedHash != null) {
+                user.setPasswordHash(upgradedHash);
+            }
+            user.setFailedLogins(0);
+            user.setLockedUntil(0);
+            // the service's own save: nobody is logged in yet
+            super.save(user);
+            return true;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Called in a write transaction; counts on the stored number, so failures of parallel attempts add up.
+     *
+     * @return the consecutive failures, {@code null} when nothing was counted
+     */
+    private Integer storeFailedLogin(LoginRecord record, long now) {
+        try {
+            User user = stillThe(record);
+            if (user == null || user.getLockedUntil() > now) {
+                return null;
+            }
+            int failed = user.getFailedLogins() + 1;
+            user.setFailedLogins(failed);
+            if (failed > FREE_LOGIN_ATTEMPTS) {
+                user.setLockedUntil(now + backoffMillis(failed - FREE_LOGIN_ATTEMPTS));
+            }
+            super.save(user);
+            return failed;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private synchronized boolean isAddressLocked(String address, long now) {

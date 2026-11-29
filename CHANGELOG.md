@@ -47,6 +47,14 @@ All notable changes to this library are documented in this file. The format is b
   an administrator; `SecurityException` otherwise. A login page that saved the user to keep a saved login calls
   `rememberLogin` instead (`LoginCheckRoute` does). Tests: `TestUserService` runs with the checks off, `setGuarded(true)`
   switches them on.
+- A login hashed the password inside a write transaction, which holds the only write lock of the database: several
+  logins at once (or a flood of wrong ones) stalled every save of the application. `UserService.authenticate` now
+  hashes with no transaction open and takes the write lock only to store a failure, the end of a lockout or an upgraded
+  hash; the usual login takes none. Failures of parallel attempts add up, and an address that is blocked is answered
+  without a hash.
+- Reloading the page could log the user out: the session watcher ended a session at the moment it had no live page,
+  which is the case between the old page of a reload and the new one. It now waits 30 seconds
+  (`SessionManager.setPageGrace`) for a new page.
 
 ## [1.0.0] - 2026-11-29
 

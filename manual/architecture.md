@@ -137,7 +137,8 @@ Long work is tracked twice, in memory:
 ## Sessions
 
 `SessionManager` tracks every HTTP session (fed by `SessionTrackingListener`), binds the logged-in user to it and
-closes UIs that stopped sending heartbeats. `SessionPoint` (session scope, subclassed by the application) holds the
+closes UIs that stopped sending heartbeats; a session whose pages are all closed is ended once it stays so for 30
+seconds (`setPageGrace`: a reload closes the page before it opens the new one). `SessionPoint` (session scope, subclassed by the application) holds the
 session's state: the language, the workspace, problems, the data of extensions. `ApplicationPoint` is its
 application-wide counterpart.
 

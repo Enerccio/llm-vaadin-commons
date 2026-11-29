@@ -37,6 +37,13 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
 
     private final ConcurrentHashMap<String, SessionInformation> activeSessions = new ConcurrentHashMap<>();
     private long timeout = 1000L * Constants.DEAD_SESSION_CHECK_TIMEOUT;
+    /**
+     * How long a session may be without a live page before it is ended. A reload closes the page first and opens the
+     * new one with the next request, so for a moment the session has none; without the wait a check in that moment
+     * would log the user out.
+     */
+    static final long DEFAULT_PAGE_GRACE_MILLIS = 30_000L;
+    private volatile long pageGrace = DEFAULT_PAGE_GRACE_MILLIS;
 
     /** The session watcher, a daemon thread started with the bean. */
     public SessionManager() {
@@ -163,8 +170,30 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         }
     }
 
+    /** Sets how long a session may be without a live page before it is ended, in milliseconds (0: ended at once). */
+    public void setPageGrace(long pageGrace) {
+        this.pageGrace = Math.max(0, pageGrace);
+    }
+
     /**
-     * UI detach detection based on session; once every UI of the session is closed, the session is invalidated.
+     * Whether a session is to be ended now; keeps the time it was first seen without a live page in
+     * {@link SessionInformation#withoutPageSince}.
+     */
+    static boolean isDueToEnd(SessionInformation sinfo, boolean hasLivePage, long now, long grace) {
+        if (hasLivePage) {
+            sinfo.withoutPageSince = 0;
+            return false;
+        }
+        long since = sinfo.withoutPageSince;
+        if (since == 0) {
+            sinfo.withoutPageSince = since = now;
+        }
+        return now - since >= grace;
+    }
+
+    /**
+     * UI detach detection based on session; once every UI of the session is closed and stays closed for the grace
+     * time, the session is invalidated.
      */
     private void checkSession(SessionInformation sinfo) {
         VaadinSession session = sinfo.boundVaadinSession;
@@ -184,7 +213,8 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
                 }
             }
 
-            invalidate = session.getUIs().stream().allMatch(UI::isClosing);
+            boolean hasLivePage = !session.getUIs().stream().allMatch(UI::isClosing);
+            invalidate = isDueToEnd(sinfo, hasLivePage, System.currentTimeMillis(), pageGrace);
         } finally {
             session.unlock();
         }

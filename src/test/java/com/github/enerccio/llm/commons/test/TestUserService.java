@@ -39,8 +39,19 @@ public class TestUserService extends UserServiceImpl {
         }
     }
 
+    private volatile Runnable hashProbe;
+
+    /** Runs the code each time a password is hashed (a test looks at what is open at that moment), null: nothing. */
+    public void setHashProbe(Runnable hashProbe) {
+        this.hashProbe = hashProbe;
+    }
+
     @Override
     protected String hashPassword(String password, String salt, int iterations) throws Exception {
+        Runnable probe = hashProbe;
+        if (probe != null) {
+            probe.run();
+        }
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         digest.update(Base64.getDecoder().decode(salt));
         digest.update(password.getBytes(StandardCharsets.UTF_8));
