@@ -24,7 +24,7 @@ and the scripts of `JavascriptLibrary`.
 | `ui.workspace.parts.admin` | Panels of an administration page: database backups, GPUs, jobs, ... |
 | `ui.widgets` | `Notification`, `DialogFocus`, `DialogShortcuts`, `TabDock`, `FloatingWindow`, `HostWindow`, `ScrollPanel`, `ResizableTextArea`, `TagMultiComboBox`, `ModelProtocolPicker`, `GpuLockSelect`, `ToolSelectionButton`, `TemplateHints`, `TrashGrid`, `WordDiffView`, `WorkspaceBrowser`, `LanguageSelector`, `ThemeSwitch`, `UserExtensionAccordion`, `InferenceScopeActionBar` ([Places in the UI](extensions/index.md#places-in-the-ui)), `ChartJs`, `GraphView`, `MarkdownEditor`, ... |
 | `ui.components` | `CommandBar` and its result views, `TagsView`, `ApiKeysView`, `RunCorner` (the panel of the runs), `InvalidExtensionsWarning`, `BuildInfoFooter`, `TreantTree` |
-| `ui.menu`, `ui.shortcuts` | Menu definitions (`MenuGroup`, `MenuPath`, `MenuPosition`), key bindings (`ShortcutRegistry`, `KeyBindingsEditor`) |
+| `ui.menu`, `ui.shortcuts` | Menus filled from a registry ([Menus](#menus): `MenuRegistry`, `MenuItemDefinition`, `MenuGroup`, `MenuPath`, `MenuPosition`, `BuiltMenu`), key bindings (`ShortcutRegistry`, `KeyBindingsEditor`) |
 | `ui.notifications` | The settings of the desktop notifications ([Notifications](extensions/notifications.md)) |
 
 Most of them are `@Configurable` (created with `new`, services injected) and many are `@Extendable`, so plugins can
@@ -105,6 +105,57 @@ An application's stylesheet `@import`s the library's first and adds its own rule
 a rule where it belongs (a style used by one application stays in it, one of a single plugin in the plugin's CSS,
 `ExtensionHasCss`), reuse an existing class before adding one, and use Lumo variables (`var(--lumo-...)`). No
 `getStyle().set(...)`, no `style='...'` in `Html` strings, except for a value computed at run time.
+
+## Menus
+
+A **`MenuRegistry<K, H, T, I>`** holds the items of the menus of an editor that the application and its extensions fill. `K` is
+an enum of the application, one constant per menu (the menu of the editor, the menu of a row, the right click menu of its
+text...), `H` the host the items act on (the editor), `T` the target of a menu of one of its items (a row; null in a menu
+of the host), `I` the application's subclass of **`MenuItemDefinition`**, whose builder methods return it. Items and groups
+are named by plain string keys: the application keeps its own keys in a class of its own, where its extensions find them, and
+an extension prefixes its keys with its name.
+
+```java
+public enum DocumentMenu { TOOLS, ROW }
+
+public final class DocumentMenuItem extends MenuItemDefinition<DocumentMenu, DocumentEditor, Row, DocumentMenuItem> {
+    private DocumentMenuItem(String key, DocumentMenu kind, Function<Localization, String> label,
+                             Consumer<DocumentEditor> hostAction, BiConsumer<DocumentEditor, Row> rowAction) {
+        super(key, kind, label, hostAction, rowAction);
+    }
+    public static DocumentMenuItem tools(String key, LocalizationKey label, Consumer<DocumentEditor> action) {
+        return new DocumentMenuItem(key, DocumentMenu.TOOLS, loc -> loc.getValue(label), action, null);
+    }
+    public static DocumentMenuItem row(String key, LocalizationKey label, BiConsumer<DocumentEditor, Row> action) {
+        return new DocumentMenuItem(key, DocumentMenu.ROW, loc -> loc.getValue(label), null, action);
+    }
+    @Override protected DocumentMenuItem self() { return this; }
+}
+
+public class DocumentMenuRegistry extends MenuRegistry<DocumentMenu, DocumentEditor, Row, DocumentMenuItem>
+        implements InitializingBean {
+    @Override public void afterPropertiesSet() {
+        group("app", DocumentMenu.TOOLS, "export", AppL.LABEL_EXPORT);                 // the application's keys
+        register("app", DocumentMenuItem.tools("tools.print", AppL.LABEL_PRINT, DocumentEditor::print).path("export"));
+    }
+}
+```
+
+An item has a key, a label, an action, and when it is shown (`visibleWhen`, `enabledWhen`, `checkedWhen`, asked every
+time its menu opens), a `contextLabel`, an `icon`, a `path` (the groups it is in, `/` separated, made when a menu is built and
+shared by everyone who names them; `group(owner, kind, path, label)` gives one a text, an icon and a place), a `position`
+(`MenuPosition.first()`, `last()`, `index(i)`, `before(id)`, `after(id)`), `separatorAfter`, a `parent` (an item of the
+sub menu of another item), `choices` (a sub menu worked out each time) and `phone(false)` for the desktop only. An item
+with an action is also a `ShortcutAction` (id `menu.<key>`, or `actionId(...)`; `defaultKey(...)`), listed in the key
+bindings the moment it is registered.
+
+`register(owner, item)` and `group(...)` take the owner (an extension's symbolic name); the registry is an
+`ExtensionRegistrations`, so `unregisterAll(owner)` takes an unloaded extension's items away, and an item that is gone does
+nothing in the menus already built with it. The editor asks `definition(kind, phone, bindings)` for the tree of a menu as it is
+now and builds it into a `ContextMenu` or the sub menu of a menu bar item, `build(menu, loc, host, () -> target)`; the
+`BuiltMenu` finds an item by key (`get(key)`) and works out the texts, the visibility, the state and the keys again on
+`refresh()` (call it when the menu opens). `children(kind, path)` and `positionOf(kind, id)` tell an extension where things
+are now.
 
 ## Keyboard shortcuts
 

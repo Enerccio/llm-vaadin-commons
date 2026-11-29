@@ -2,7 +2,7 @@ package com.github.enerccio.llm.commons.ui.menu;
 
 /**
  * Where an item or a group stands among the entries of its level of a menu. Positions are worked out when a menu is built
- * ({@link StoryMenuRegistry#definition}), not when the item is registered, so they do not depend on the order the extensions load in:
+ * ({@link MenuRegistry#definition}), not when the item is registered, so they do not depend on the order the extensions load in:
  * an entry that has none is placed after the others in the order of registration, an anchor that is not there (an extension that
  * is not loaded) leaves the entry at the end of its level.
  * <p>
@@ -55,7 +55,7 @@ public final class MenuPosition {
     }
 
     /**
-     * Right after the entry (and after its separator, if it has one, see {@link StoryMenuItem#separatorAfter}); entries placed after
+     * Right after the entry (and after its separator, if it has one, see {@link MenuItemDefinition#separatorAfter}); entries placed after
      * the same one keep the order of their registration.
      */
     public static MenuPosition after(String anchor) {

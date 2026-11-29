@@ -6,8 +6,17 @@ All notable changes to this library are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- `MenuRegistry<K, H, T, I>` (`ui.menu`): the items of the menus of an editor that an application and its extensions fill,
+  for any enum of menus `K`, host `H` and target `T`, with plain string keys; `MenuItemDefinition` (the application's item
+  class extends it), `MenuDefinition`, `MenuNode` and `BuiltMenu` build them into Vaadin menus. Groups, positions, owners
+  (`ExtensionRegistrations`) and the key bindings of the items are the registry's.
+
 ### Changed
 
+- **Breaking:** `MenuKind` and `StoryMenuKeys` are gone: the kinds of menus are the application's enum (`MenuGroup<K>` is
+  generic), the keys of its items the application's constants.
 - The Javadoc, the comments and the developer manual name no application: the examples use neutral names (an item,
   a document) and the links to an application's classes are gone. No code, text or stored name changed.
 
