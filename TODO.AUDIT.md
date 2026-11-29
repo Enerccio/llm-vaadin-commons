@@ -53,8 +53,11 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       (it is erased, so a changed repository does not break a compiled plugin), and plugins get the services by
       their interface, which has no `getRepository()`. `BaseServiceImpl.getRepository()` is protected now (nothing
       outside the service called it), so nothing can go around a service's checks.
-- [ ] **`throws Exception`** on about 209 methods of the service interfaces in `domain.service`. Hard to narrow after
-      the freeze.
+- [x] **`throws Exception`** on about 209 methods of the service interfaces in `domain.service`. Hard to narrow after
+      the freeze. Kept on purpose: it carries the checked exceptions some services do throw (I/O of files and
+      backups, security, interrupts) through the Spring proxies; the database's are unchecked anyway. Narrowing later
+      is binary compatible (the JVM does not check `throws`) and breaks only source that catches a specific checked
+      exception, not the usual `catch (Exception e)`.
 - [x] **`bound.SessionInformation` is public mutable fields** (`mainUi`, `boundSession`, `boundVaadinSession`,
       `boundUser`, `accessAttributes`, `initialized`, `withoutPageSince`). Getters, and the watcher's field not public.
       Done: the fields are package-private (only `SessionManager` writes them; no application or plugin used them),
