@@ -54,8 +54,10 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       their interface, which has no `getRepository()`. `BaseServiceImpl.getRepository()` is protected now (nothing
       outside the service called it), so nothing can go around a service's checks.
 - [x] **`throws Exception`** on about 209 methods of the service interfaces in `domain.service`. Hard to narrow after
-      the freeze. Kept on purpose: it carries the checked exceptions some services do throw (I/O of files and
-      backups, security, interrupts) through the Spring proxies; the database's are unchecked anyway. Narrowing later
+      the freeze. Kept on purpose: a service call can always fail (the database above all, whose Hibernate and
+      Spring exceptions are unchecked and would otherwise go unhandled), so every caller must deal with a failure; it
+      also carries the checked exceptions some services throw (I/O of files and backups, security, interrupts)
+      through the Spring proxies. Narrowing later
       is binary compatible (the JVM does not check `throws`) and breaks only source that catches a specific checked
       exception, not the usual `catch (Exception e)`.
 - [x] **`bound.SessionInformation` is public mutable fields** (`mainUi`, `boundSession`, `boundVaadinSession`,
