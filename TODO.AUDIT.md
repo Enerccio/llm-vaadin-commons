@@ -1,0 +1,157 @@
+# Audit: open changes
+
+What the audit of November 2026 found and did not fix. Packages are under `com.github.enerccio.llm.commons`.
+
+Already fixed (see `CHANGELOG.md`): the login as a folder name, the API reading the body before the key,
+`allowPersistentLogin`, the write checks of `UserService`, the password hash inside the write transaction, the session
+watcher ending a session during a reload.
+
+The public API (pass 3) was a survey of the extension-facing surface, not a read of every class. The test gaps
+(pass 5) were found by which classes the tests name, not by a coverage tool.
+
+## 1. Application neutrality (breaking for plugins and for Marginalia)
+
+The platform never names Marginalia, but it has story concepts in its API. Each rename needs the plugins, Marginalia's
+own code, the `@PublicAPI` annotations and the developer docs changed with it.
+
+- [ ] **Runs speak of books.** `domain.service.run.Runs`: `Builder.book`, `Run.getBookId`, `Run.getBookName`,
+      `ofBook`, `generationOf(bookId)`, `Hold.bookId`, the constant `BOOK_WINDOW` (`"book-window"`). The runs already
+      have a neutral model (`RunScope`: containers and items), the names should follow it (`container`).
+- [ ] **Widgets on the runs.** `ui.widgets.FloatingWindow`: `book(...)`, `setParts`, `holdParts`, `SOURCE`
+      (`"story-window"`). `ui.widgets.WindowRun.book(...)`. `ui.components.RunCorner` shows `getBookName`.
+- [ ] **Usage.** `domain.service.UsageContext.open(BaseEntity book)`; the parameter `book` through
+      `OpenAICompatibleInferenceService` and `GatedInferenceService`; `RequestActivity.generate(book)`.
+- [ ] **Jobs page.** `ui.main.JobsView` ("Runs on the books"), `ui.jobs.RunsGrid` and `ActiveJobsGrid` (column
+      `LABEL_BOOK`), `domain.service.job.ActiveJob` and `Jobs` (the field `book`).
+- [ ] **Help tools about books.** `domain.service.manual.BookHelpTools`, `BookDataSource`, `BookHelpToolsImpl`, with
+      the model-facing tools `list_folder`, `search_books`, `get_book_settings` and their descriptions. They belong to
+      Marginalia (the platform keeps `ManualTools`, `HelpTools`, `AdminHelpTools`).
+- [ ] **Shortcuts.** `ui.shortcuts.ShortcutActions.STORY_*` and `ORGANISE_TAG_BOOKS`, registered by default in
+      `ShortcutRegistry` (new turn, generate, stop, swipe, regenerate, edit, save edited part, command bar, search this
+      branch, annotate, search and replace). The application should register its own actions.
+- [ ] **Notification sources.** `domain.service.impl.NotificationServiceImpl` registers "Story generation", annotate,
+      redraft and impersonate as built in. The application should register them.
+- [ ] **Texts in `L`.** `LABEL_BOOK`, `LABEL_TAG_BOOKS`, `LABEL_SEARCH_THIS_BRANCH`, `LABEL_STORY_GENERATION`,
+      `LABEL_RUNS_ON_BOOKS`, `MSG_RUNS_NONE`, `ENUM_API_SCOPE_READ` ("Read: books ..."),
+      `MSG_DELETE_PERMANENTLY_HINT` and `MSG_CONFIRM_DELETE_PERMANENTLY` (story parts, lorebook entries),
+      `LABEL_OPEN_NEW_TURN_FORM`, `LABEL_GENERATE_FROM_NEW_TURN_FORM`, `LABEL_SAVE_EDITED_PART`. Move to `M_L` or
+      reword, in every bundle (EN, JP, FR, ES, DE, KO, IT, and ZH in the extensions repository).
+- [ ] **Templates (lower).** `domain.templates.TemplateContext` and `TemplateData` carry scene, branch, summary,
+      group and scenario. It is the SillyTavern macro model; decide whether it stays in the platform as it is.
+
+## 2. Public API before it freezes
+
+- [ ] **JVM-wide static state.** `Runs` (`setScope`, the run list, listeners), `Jobs` (`setOwnerResolver`: the last
+      context wins; sinks), `InferenceSession` listeners, `StaleSaves.setMode`. Every Spring context in the JVM shares
+      them (the tests keep several; `JobServiceImpl` already works around it for `JobRecorder`). Decide: document as
+      one application per JVM, or move the state into beans.
+- [ ] **Service interfaces leak the repository type.** `BaseService<T, R extends BaseRepository<T>>` and its
+      subinterfaces, with a public `getRepository()` on `BaseServiceImpl`. A plugin that names a service names its
+      repository too.
+- [ ] **`throws Exception`** on about 209 methods of the service interfaces in `domain.service`. Hard to narrow after
+      the freeze.
+- [ ] **`bound.SessionInformation` is public mutable fields** (`mainUi`, `boundSession`, `boundVaadinSession`,
+      `boundUser`, `accessAttributes`, `initialized`, `withoutPageSince`). Getters, and the watcher's field not public.
+- [ ] **Misplaced classes.** `ui.dialogs.UIPushGuard` is not a dialog; `domain.service.ExtensionService` is apart
+      from the rest of the extension API in `extensions`.
+- [ ] **`OwnedServiceImpl.save` has no `@CommonTx`**, unlike `saveWithoutEvent` and `saveWithoutModification` next to
+      it. It is taken to inherit the annotation of `BaseServiceImpl.save`; not tested on its own. Add the annotation.
+- [ ] **Owned services scope reads only.** `save` and `delete` of `OwnedService` do not check the owner; the callers
+      do (`findForUser`). Write it into `manual/entities-and-services.md`, or add the check as `UserService` now has.
+
+## 3. Security, low
+
+- [ ] **GPU step variables are inserted raw.** A model id comes from any user with `CREATE_AI`; a line break in it
+      adds a header to the step's HTTP request. Refuse control characters, encode by place (URL, header, body).
+- [ ] **`CREATE_AI` reaches the server's network.** A user who may create an AI can point it at an internal address.
+      `OutboundAddressGuard.isPrivate` also misses 198.18.0.0/15, 240.0.0.0/4 and 6to4 addresses.
+- [ ] **Failed logins log the typed user name** (`UserServiceImpl.authenticate`); a password typed into the name field
+      lands in the log.
+- [ ] **A cleared password leaves the account open**: anyone logs in with the user name alone until the user sets a
+      password (`UserService.clearPassword`). A one-time token, or a time limit.
+- [ ] **`Configuration.encrypt` passes through a value that starts with `enc:`**, so a stored text of that form is
+      taken as already encrypted.
+- [ ] **The secret key comes from a UUID** (122 random bits, not 256). Use `SecureRandom` for new keys.
+- [ ] **Handlebars default resolvers** apply to nested template values (properties and methods of the objects a
+      template is given).
+- [ ] **`DatabaseBackupService.createScheduledBackup` is not admin-only.**
+- [ ] **Running work survives a logout or a password change** (generations, agents keep going on the ended session).
+- [ ] **`JobService.persist` and `log` are unguarded**: any code can write job history.
+- [ ] **The trash tells that an id exists**: a key of another user's object throws `SecurityException`, a key that
+      does not exist is skipped (`CleanupServiceImpl.deletedAccessible`).
+
+## 4. Concurrency and behaviour, low
+
+- [ ] **Token limits can be overshot** by parallel requests: `AILimitService.check` runs before the request, the
+      count is added after it.
+- [ ] **`GpuServiceImpl` snapshot cache can go stale** after a change of the locks.
+- [ ] **`GpuArbiter.switchTo` and `recheck` have no `finally` for an `Error`**; a turn can stay taken.
+- [ ] **Cleanup is one write transaction** (`CleanupServiceImpl.purge`): it holds the write lock for the whole run,
+      and a soft reference check (`edgesByTarget`, not persistent) loads the whole referrer table each time.
+- [ ] **`deletePermanently` calls `TrashPolicy.beforePermanentDelete` before its checks** and relies on rollback;
+      what the hook does outside the database is not undone.
+- [ ] **Restore brings back too much**: everything deleted that the restored object owns, also what the user had
+      deleted on its own before (`CleanupServiceImpl.deletedOwned`).
+- [ ] **`TrashService.find` loads every deleted row** of every type and pages in memory.
+- [ ] **Session grace**: in the app only reloads were tried; that a session with its tab closed still ends after the
+      30 seconds is covered by the unit test of the decision only.
+
+## 5. Test gaps
+
+How it was measured: which platform classes the platform's tests (120 files, 899 tests) and Marginalia's tests name,
+by class, interface and bean name. A name in a test is not coverage, and a class reached only through another one is
+missed; no coverage tool was run. Of 391 classes, 214 (31,600 of 70,600 lines) are named in no platform test; about
+half of that is UI.
+
+**The main gap: features of the platform that only Marginalia's tests cover.** A change in the platform repository
+passes its own suite and breaks in the application. Each of these needs tests on the platform's own context
+(`PlatformTestBase`, test entities in `platform-test`):
+
+- [ ] **Cleanup and trash** (`CleanupServiceImpl`, 1,222 lines: the reference model, the purge plan, restore,
+      permanent delete, who may see what). Platform: only `ResourceGarbageServiceTest`. Marginalia: 26 test files.
+- [ ] **Templates and macros** (`MacroTranslator`, `ExpressionEvaluator`, `Macros`, `MacroHelpers`,
+      `TemplateServiceImpl`, about 1,600 lines). Platform: `TemplateHelpersTest` only.
+- [ ] **Extension verification and weaving** (`instruct/verify/ExtensionVerifier`, `ContextInterpreter`,
+      `ContextValue`, `ExtendableWeaving`, `ExtendableMethodVisitor`, about 2,000 lines). Platform:
+      `PublicAPISignatureTest` only; a decorator that runs before and after a method, and one that replaces the return
+      value, are not tried here.
+- [ ] **Commands** (`CommandService`, `CommandContextImpl`, `CommandValues`, `CommandRun`). Platform: the help and the
+      line parser only. Marginalia: 29 files.
+- [ ] **Tags** (`TagServiceImpl`, `TagRelationServiceImpl`, `JpaTagRelationRepository`), **text search**
+      (`search/replace/TextSearch`), **settings** (`SettingService`), **`StaleSaves`**, **`DatabaseCheck`**, the
+      **restore of a database backup** (the schedule is tested, the restore is not), the **manual** (`ManualParser`,
+      `ManualIndex`, `ManualServiceImpl`), **extended attributes** (`ExtendableEntityListener`: serialise, read back,
+      the `attributes` of extensions).
+- [ ] **The HTTP API.** `ApiDispatcher` has four route tests and five servlet tests here; the scopes, the errors and
+      the calls on targets are tested in Marginalia (`ApiDispatcherTest`).
+
+**Named in no test of either suite:**
+
+- [ ] **Sessions.** `SessionManager` beyond the grace decision: `userLoggedIn`, `getOpenedSessions`,
+      `runForUsers`, the close listeners; and `UserServiceImpl.endSessions` (a password change or a rename ends the
+      other sessions: asserted nowhere).
+- [ ] **Secrets.** `Configuration.encrypt` / `decrypt` (round trip, a wrong key, the `enc:` prefix; one use in
+      Marginalia's tests, none here), `InferenceServices.protectSecret` / `revealSecret`.
+- [ ] **Extension install.** `OsgiService.installPackage`, stop, start, uninstall, the log (one use in Marginalia).
+- [ ] **`ObservedInferenceService`** (402 lines) by name; `InferenceListenerTest` may reach it. Check, then test the
+      error and cancel paths.
+- [ ] **`OpenAICompatibleInferenceService`** (1,525 lines) and **`GatedInferenceService`** (629) are reached through
+      `MockLLMServer` in 8 inference tests; not checked which paths (retries, a stream cut in the middle, a cancelled
+      request giving back the gate and the GPU lock, the usage of a failed request).
+- [ ] **`FunctionCompiler`** (205 lines), **`VirtualGlob`**, **`DetachedRequestAttributes`**,
+      **`NaturalOrderComparator`**, **`PluginLocalizationBundle`**, **`ApiTargets`**, **`JpaJobRepository`** search and
+      purge filters, **`ThreadUtils`**, **`UIPushGuard`**.
+- [ ] **Migrations.** One mention of Flyway in the platform's tests: no test that the migrations of the platform
+      build a schema the entities validate against from an empty database and from an older one.
+- [ ] **UI.** 9,500 of 18,700 lines of `ui` are named in no test of either suite (`TabDock`, `CommandBar`,
+      `HTabSheet`, `TrashGrid`, `PermissionsDialog`, `UserDialog`, the admin panels, `LoginCheckRoute` beyond the
+      cookie encoding). The login page (`LoginCheckRoute`) and `UserDialog` decide who gets in; they were tried by hand
+      in this audit only.
+
+**For the findings of this audit that are still open**, a test that fails today would pin each one: a line break in a
+GPU step variable, the addresses `OutboundAddressGuard` misses, `encrypt` of a text that starts with `enc:`, parallel
+requests against a token limit, an `Error` in `GpuArbiter.switchTo`, `createScheduledBackup` as a non-administrator.
+
+## 6. Not done
+
+- [ ] Marginalia: the platform pointer and `CHANGELOG.MD` for the commits `f967f49` and `2d1e0bf` (not pushed).
