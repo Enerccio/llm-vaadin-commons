@@ -16,7 +16,12 @@ verified: 8e4b4ba
 
 `User` (`domain.security.model`) is a `BaseEntity`: a login, a full name, a password hash, the administrator flag.
 `UserService` creates, changes, unlocks and deletes users; deleting a user and the purge of their data are
-administrator operations.
+administrator operations. The service checks who writes a user itself, the screens only hide what is not allowed:
+`create(user, password)` and a `save` of a new user are for whoever sets the installation up (no user exists yet) and
+for administrators after that; `save` of an existing user is for an administrator or the user themselves, who can't
+make themselves an administrator; `changePassword` is for an administrator or the user; `delete` for administrators
+(`SecurityException` otherwise). What the service saves on its own (the counters of a login, a saved login through
+`rememberLogin`) is not checked this way: nobody is logged in at that moment.
 
 The login names the user's data folder (`Configuration.getUserDataFolder`, `data/<login>`), so `UserService.save` checks
 a new or changed login against `LoginRules` (`domain.security`): a plain file name (none of `/ \ : * ? " < > |`, no
@@ -31,7 +36,8 @@ Pages log in through `LoginCheckRoute` ([Getting started](getting-started.md#6-p
 - The password is checked by the application's `authenticate`, through `UserService`; repeated failures lock the
   user for a growing time (`failedLogins`, `lockedUntil` of the user), which an administrator can unlock.
 - **Saved logins** ("keep me logged in") are cookies `_<id>_rememberMe_*` holding a login, an identifier and a secret
-  (`PersistedLoginInfo`, stored hashed). `Configuration.allowPersistentLogin` turns them off,
+  (`PersistedLoginInfo`, stored hashed). `Configuration.allowPersistentLogin` turns them off (the
+  login page does not offer them and `UserService` accepts none, also not one saved before),
   `persistentLoginInfoTTL` (seconds, 30 days by default) limits them; `cookieNamespace` separates two installations on
   one host.
 - The **session cookie** is `JSESSIONID` unless the setting `<id>.session-cookie` names another

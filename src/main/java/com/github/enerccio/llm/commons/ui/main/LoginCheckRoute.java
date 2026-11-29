@@ -184,6 +184,11 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
                 // no saved login of this application: nothing to delete
                 return null;
             }
+            if (!configuration.isAllowPersistentLogin()) {
+                // saved logins are switched off: one from before is worth nothing
+                deleteRememberMeCookies();
+                return null;
+            }
             if (StringUtils.isAnyBlank(cookieLogin, cookieIdentifier, cookieSecret)) {
                 deleteRememberMeCookies();
                 return null;
@@ -299,6 +304,8 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
                 saveLoginCheckBox.setValue(Arrays.stream(VaadinService.getCurrentRequest().getCookies()).anyMatch(cookie ->
                         wasSavedCookie.equals(cookie.getName())));
 
+            // not offered when saved logins are switched off (allowPersistentLogin)
+            saveLoginCheckBox.setVisible(configuration.isAllowPersistentLogin());
             loginOverlay.getCustomFormArea().add(saveLoginCheckBox);
 
             loginOverlay.addLoginListener(event -> {
@@ -310,12 +317,11 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
 
                     if (authenticated) {
                         if (canEnterApp(userName)) {
-                            if (saveLoginCheckBox.getValue()) {
+                            if (configuration.isAllowPersistentLogin() && saveLoginCheckBox.getValue()) {
                                 User user = userService.findByName(userName);
                                 PersistedLoginInfo persistedLoginInfo = userService.generateNewPersistentInfo(user);
                                 addRememberMeCookies(user, persistedLoginInfo);
-                                userService.addPersistedLoginInfo(user, persistedLoginInfo);
-                                userService.save(user);
+                                userService.rememberLogin(user, persistedLoginInfo);
                             } else {
                                 String cookiePrefix = getCookiePrefix();
                                 Cookie cookieSaved = new Cookie(cookiePrefix + PERSISTED_LOGIN_COOKIE_WAS_SAVED, "");

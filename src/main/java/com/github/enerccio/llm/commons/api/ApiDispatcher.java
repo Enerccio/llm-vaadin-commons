@@ -123,7 +123,46 @@ public class ApiDispatcher {
      * Answers a call of the API: checks the key, finds the call (a command, a target, a run, an administration call or an {@link
      * ApiRoute}), runs it as the key's user and turns exceptions into error answers.
      */
+    /**
+     * The user and the key of an {@code Authorization} header, before anything else of the call is looked at: the servlet reads the
+     * body of a call only when this is not null, so a caller without a key can't make the server hold a body in memory.
+     *
+     * @return null for no key or one that is not valid
+     * @throws Exception the key could not be checked
+     */
+    public Principal authenticate(String authorization) throws Exception {
+        // nobody yet: a session bean asked for meanwhile must not open a session of the container
+        try (ApiRequestAttributes anonymous = new ApiRequestAttributes(new User(), targets().newSessionPoint());
+             InRequestScope _ = new InRequestScope(anonymous)) {
+            return apiKeyService.authenticate(bearer(authorization));
+        }
+    }
+
+    /**
+     * Whether the call is the upload of an extension by a key that may do it: the only call with a large body.
+     */
+    public static boolean isExtensionUpload(String method, String path, Principal principal) {
+        return principal != null && principal.has(ApiScope.EXTENSIONS) && "PUT".equalsIgnoreCase(method) && path != null
+                && path.startsWith(PREFIX + "/admin/extensions/");
+    }
+
     public ApiResponse handle(ApiRequest request) {
+        Principal principal;
+        try {
+            principal = authenticate(request.authorization());
+        } catch (Exception e) {
+            log.error("API: the key could not be checked", e);
+            return ApiResponse.error(500, "Internal error");
+        }
+        return handle(request, principal);
+    }
+
+    /**
+     * Answers the call of a caller that {@link #authenticate} checked already.
+     *
+     * @param principal what {@link #authenticate} returned for the header of the request, null for no valid key
+     */
+    public ApiResponse handle(ApiRequest request, Principal principal) {
         List<String> path = split(request.path());
         if (path == null) {
             return ApiResponse.error(404, "Not found");
@@ -137,15 +176,6 @@ public class ApiDispatcher {
             if (path.equals(List.of("openapi.json")) && request.authorization() == null) {
                 return ApiResponse.json(200, ApiDocs.spec(BuildInfo.current().getVersion(), description(), null, this::text));
             }
-        }
-        Principal principal;
-        // nobody yet: a session bean asked for meanwhile must not open a session of the container
-        try (ApiRequestAttributes anonymous = new ApiRequestAttributes(new User(), targets().newSessionPoint());
-             InRequestScope _ = new InRequestScope(anonymous)) {
-            principal = apiKeyService.authenticate(bearer(request.authorization()));
-        } catch (Exception e) {
-            log.error("API: the key could not be checked", e);
-            return ApiResponse.error(500, "Internal error");
         }
         if (principal == null) {
             return ApiResponse.error(401, "A valid API key is needed: Authorization: Bearer <key>")

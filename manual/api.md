@@ -24,7 +24,9 @@ administration calls.
 ## Wiring
 
 `ApiServlet` is mapped to `/api/*` (before Vaadin's `/*`, see [Getting started](getting-started.md#5-the-web-application)).
-It only adapts the request to an `ApiRequest` (the body up to 16 MB, 256 MB for an extension JAR) and hands it to the
+It only adapts the request to an `ApiRequest` (the body up to 16 MB, 256 MB for an extension JAR sent with a key
+that has the scope `EXTENSIONS`; the key is checked first, `ApiDispatcher.authenticate`, and the body of a call without a
+valid key is not read) and hands it to the
 `ApiDispatcher` bean, which returns an `ApiResponse`, so the API is tested without HTTP.
 
 What the commands work on comes from the application through an **`ApiTargets`** bean: the name of its objects in the

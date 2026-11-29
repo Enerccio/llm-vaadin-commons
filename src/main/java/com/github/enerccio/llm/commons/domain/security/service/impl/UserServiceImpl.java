@@ -113,6 +113,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTx
     public User save(User user) throws Exception {
+        checkMayWrite(user);
         String renamedFrom = checkLogin(user);
         User saved = super.save(user);
         afterRename(saved, renamedFrom);
@@ -122,6 +123,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTx
     public User saveWithoutEvent(User user) throws Exception {
+        checkMayWrite(user);
         String renamedFrom = checkLogin(user);
         User saved = super.saveWithoutEvent(user);
         afterRename(saved, renamedFrom);
@@ -131,10 +133,86 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTx
     public User saveWithoutModification(User user) throws Exception {
+        checkMayWrite(user);
         String renamedFrom = checkLogin(user);
         User saved = super.saveWithoutModification(user);
         afterRename(saved, renamedFrom);
         return saved;
+    }
+
+    /**
+     * Removing a user is {@link #deleteUser}; this is for administrators too.
+     */
+    @Override
+    @CommonTx
+    public User delete(User user, boolean hard) throws Exception {
+        adminGuard.requireAdmin();
+        return super.delete(user, hard);
+    }
+
+    /**
+     * Who may save a user, checked here and not only by the screens: the first user of an installation is created by
+     * whoever sets it up, later ones by an administrator; a user is changed by an administrator or by themselves, and
+     * nobody makes themselves an administrator. What the service saves itself (the counters of a login, a new password,
+     * the saved logins) does not come through here.
+     *
+     * @throws SecurityException the caller may not
+     */
+    protected void checkMayWrite(User user) throws Exception {
+        if (user.getId() == null) {
+            if (existsUsers()) {
+                adminGuard.requireAdmin();
+            }
+            return;
+        }
+        if (adminGuard.isAdmin()) {
+            return;
+        }
+        if (!user.getId().equals(currentUser.getId())) {
+            throw new SecurityException("Only administrators can change another user");
+        }
+        if (user.isAdmin()) {
+            throw new SecurityException("Only administrators can make a user an administrator");
+        }
+    }
+
+    /**
+     * Who may set the password of a user: an administrator or the user themselves.
+     *
+     * @throws SecurityException the caller may not
+     */
+    protected void checkMayChangePassword(User user) throws Exception {
+        if (user.getId() == null || !user.getId().equals(currentUser.getId())) {
+            adminGuard.requireAdmin();
+        }
+    }
+
+    @Override
+    @CommonTx
+    public User create(User user, String password) throws Exception {
+        if (user.getId() != null) {
+            throw new IllegalArgumentException("The user exists already");
+        }
+        checkMayWrite(user);
+        checkLogin(user);
+        if (StringUtils.isNotBlank(password)) {
+            user.setPasswordHash(newPasswordHash(password));
+        }
+        return super.save(user);
+    }
+
+    @Override
+    @CommonTx
+    public void rememberLogin(User user, PersistedLoginInfo persistedLoginInfo) throws Exception {
+        if (!configuration.isAllowPersistentLogin()) {
+            throw new IllegalStateException("Saved logins are switched off");
+        }
+        User stored = user == null || user.getId() == null ? null : find(user.getId());
+        if (stored == null || stored.isDeleted()) {
+            throw new IllegalArgumentException("The user does not exist");
+        }
+        addPersistedLoginInfo(stored, persistedLoginInfo);
+        super.save(stored);
     }
 
     /**
@@ -294,7 +372,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
                 if (rehash || user.getFailedLogins() != 0 || user.getLockedUntil() != 0) {
                     user.setFailedLogins(0);
                     user.setLockedUntil(0);
-                    save(user);
+                    // the service's own save: nobody is logged in yet
+                    super.save(user);
                 }
             } else if (!locked) {
                 int failed = user.getFailedLogins() + 1;
@@ -302,7 +381,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
                 if (failed > FREE_LOGIN_ATTEMPTS) {
                     user.setLockedUntil(now + backoffMillis(failed - FREE_LOGIN_ATTEMPTS));
                 }
-                save(user);
+                super.save(user);
                 log.warn("Failed login for user {} from {} (consecutive failures: {})", username, clientAddress, failed);
             }
         } else {
@@ -348,6 +427,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTx
     public User changePassword(User user, String password) throws Exception {
+        checkMayChangePassword(user);
         String hash = newPasswordHash(password);
         // the stored user, not the copy of the caller: a login saves the user too (its counters, the saved logins)
         User stored = user.getId() == null ? null : find(user.getId());
@@ -357,7 +437,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
             target.setFailedLogins(0);
             target.setLockedUntil(0);
         }
-        User saved = save(stored != null ? stored : user);
+        User saved = super.save(stored != null ? stored : user);
         endSessions(saved);
         return saved;
     }
@@ -429,6 +509,10 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     @Override
     @CommonTx
     public PersistedLoginInfo authenticateFromCookie(User user, String identifier, String secret) throws Exception {
+        if (!configuration.isAllowPersistentLogin()) {
+            // switched off: a saved login from before is not accepted either
+            return null;
+        }
         List<PersistedLoginInfo> loginInfos = user == null ? Collections.emptyList() : getPersistedLoginInfo(user);
         String computed = user == null ? DUMMY_HASH : hashPersistedLoginSecret(user, secret);
         byte[] computedBytes = computed.getBytes(StandardCharsets.UTF_8);
@@ -453,7 +537,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
             if (ctime >= matched.getCreate()) {
                 // we passed the max login window
                 deletePersistedLoginInfo(user, matched);
-                save(user);
+                super.save(user);
                 return null;
             }
         }
@@ -462,7 +546,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         newLoginInfo.setCreate(matched.getCreate());
         deletePersistedLoginInfo(user, matched);
         addPersistedLoginInfo(user, newLoginInfo);
-        save(user);
+        super.save(user);
         return newLoginInfo;
     }
 

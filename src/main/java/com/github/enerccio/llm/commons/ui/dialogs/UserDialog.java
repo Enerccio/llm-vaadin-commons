@@ -244,12 +244,16 @@ public class UserDialog extends Dialog implements LLMInteract {
 
                     // first what the form holds: changePassword saves the stored user, not this copy, so a login or a
                     // name changed together with the password would be lost
-                    user = userService.save(user);
-
-                    if (clearPassword) {
-                        userService.clearPassword(user);
-                    } else if (StringUtils.isNotBlank(password)) {
-                        userService.changePassword(user, password);
+                    if (user.getId() == null) {
+                        // with the password in one step: the first user is created before anybody is logged in
+                        user = userService.create(user, password);
+                    } else {
+                        user = userService.save(user);
+                        if (clearPassword) {
+                            userService.clearPassword(user);
+                        } else if (StringUtils.isNotBlank(password)) {
+                            userService.changePassword(user, password);
+                        }
                     }
 
                     if (unlockCheckbox.getValue()) {

@@ -14,6 +14,9 @@ All notable changes to this library are documented in this file. The format is b
   (`ExtensionRegistrations`) and the key bindings of the items are the registry's.
 - `LoginRules` (`domain.security`): what a login may be (`isValid`, `check`, `sameName`); the text `L.MSG_LOGIN_NOT_ALLOWED`.
 - `UserRepository.findStoredLogin(id)` and `findLogins()`.
+- `UserService.create(user, password)` (a new user and its password in one step) and `rememberLogin(user, info)` (keeps
+  a saved login of a user who has just logged in); `ApiDispatcher.authenticate(authorization)`,
+  `handle(request, principal)` and `isExtensionUpload`.
 
 ### Changed
 
@@ -32,6 +35,18 @@ All notable changes to this library are documented in this file. The format is b
 - Renaming a user left their files in the folder of the old login. The folder is moved with the login, the other
   sessions of the user are ended, and a rename onto a folder that exists is refused.
 - `UserDialog`: a login, name or role changed together with the password was not saved.
+- The HTTP API read the body of a call (up to 16 MB, 256 MB for the upload of an extension) before it checked the key,
+  so callers without a key could fill the memory of the server. `ApiServlet` checks the key first and reads no body
+  without a valid one; the 256 MB limit is only for a key with the scope `EXTENSIONS`.
+- `Configuration.allowPersistentLogin` had no effect. Switched off, the login page no longer offers to save the login,
+  a saved login from before is not accepted (its cookies are deleted) and `UserService.authenticateFromCookie` returns
+  null.
+- **Breaking for callers without a user:** `UserService` checks who writes a user (was left to the screens): `save` of a
+  new user and `create` need an administrator once a user exists, `save` of an existing user an administrator or the
+  user themselves (who can't set their own administrator flag), `changePassword` an administrator or the user, `delete`
+  an administrator; `SecurityException` otherwise. A login page that saved the user to keep a saved login calls
+  `rememberLogin` instead (`LoginCheckRoute` does). Tests: `TestUserService` runs with the checks off, `setGuarded(true)`
+  switches them on.
 
 ## [1.0.0] - 2026-11-29
 

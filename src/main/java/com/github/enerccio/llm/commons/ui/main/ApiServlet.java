@@ -3,6 +3,7 @@ package com.github.enerccio.llm.commons.ui.main;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -41,20 +42,41 @@ public class ApiServlet extends HttpServlet {
         }
 
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        int limit = "PUT".equalsIgnoreCase(request.getMethod()) && path.startsWith(ApiDispatcher.PREFIX + "/admin/extensions/")
-                ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
-        if (request.getContentLengthLong() > limit) {
-            write(response, ApiResponse.error(413, "The body is larger than " + limit + " bytes"));
+        ApiDispatcher dispatcher = context.getBean(ApiDispatcher.class);
+        String authorization = request.getHeader("Authorization");
+        // the key first: the body of a caller without one is never read into memory
+        ApiKeyService.Principal principal;
+        try {
+            principal = dispatcher.authenticate(authorization);
+        } catch (Exception e) {
+            log("API: the key could not be checked", e);
+            write(response, ApiResponse.error(500, "Internal error"));
             return;
         }
-        byte[] body = read(request.getInputStream(), limit);
-        if (body == null) {
-            write(response, ApiResponse.error(413, "The body is larger than " + limit + " bytes"));
-            return;
+        byte[] body = new byte[0];
+        if (principal != null) {
+            int limit = bodyLimit(request.getMethod(), path, principal);
+            if (request.getContentLengthLong() > limit) {
+                write(response, ApiResponse.error(413, "The body is larger than " + limit + " bytes"));
+                return;
+            }
+            body = read(request.getInputStream(), limit);
+            if (body == null) {
+                write(response, ApiResponse.error(413, "The body is larger than " + limit + " bytes"));
+                return;
+            }
         }
 
-        ApiRequest apiRequest = new ApiRequest(request.getMethod(), path, query(request.getQueryString()), request.getHeader("Authorization"), body);
-        write(response, context.getBean(ApiDispatcher.class).handle(apiRequest));
+        ApiRequest apiRequest = new ApiRequest(request.getMethod(), path, query(request.getQueryString()), authorization, body);
+        write(response, dispatcher.handle(apiRequest, principal));
+    }
+
+    /**
+     * The most bytes of a body that are read: {@link #MAX_UPLOAD_BYTES} for the upload of an extension by a key with the scope for
+     * it, {@link #MAX_BODY_BYTES} for every other call.
+     */
+    static int bodyLimit(String method, String path, ApiKeyService.Principal principal) {
+        return ApiDispatcher.isExtensionUpload(method, path, principal) ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
     }
 
     /**

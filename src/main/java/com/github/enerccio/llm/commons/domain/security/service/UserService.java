@@ -27,8 +27,32 @@ public interface UserService extends BaseService<User, UserRepository> {
      * @param clientAddress address the attempt came from, used for in-memory throttling; null or blank to skip it
      */
     boolean authenticate(String username, String password, String clientAddress) throws Exception;
-    /** Sets a new password of the user. */
+
+    /**
+     * Creates a user with the password (blank: none, the user then logs in with the login only). The first user of an
+     * installation is created by whoever sets it up, every other one by an administrator.
+     *
+     * @throws SecurityException        users exist and the caller is not an administrator
+     * @throws IllegalArgumentException the login is not allowed ({@code LoginRules})
+     * @throws IllegalStateException    another user has the login
+     */
+    User create(User user, String password) throws Exception;
+
+    /**
+     * Sets a new password and ends the saved logins and the other sessions of the user. For the user themselves or an
+     * administrator.
+     *
+     * @throws SecurityException for anybody else
+     */
     User changePassword(User user, String password) throws Exception;
+
+    /**
+     * Keeps a saved (remember-me) login of a user who has just logged in with the password; the session has no current
+     * user yet at that moment, so {@link #save} would refuse it.
+     *
+     * @throws IllegalStateException saved logins are switched off ({@code Configuration.allowPersistentLogin})
+     */
+    void rememberLogin(User user, PersistedLoginInfo persistedLoginInfo) throws Exception;
     /** Removes the password of the user, their saved logins and the lockout, and ends their sessions; an administrator's action. */
     User clearPassword(User user) throws Exception;
     /** Ends a login lockout and forgets the failed attempts; an administrator's action. */

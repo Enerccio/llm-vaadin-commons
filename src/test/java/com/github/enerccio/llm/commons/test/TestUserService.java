@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.test;
 
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.impl.UserServiceImpl;
 
 import java.nio.charset.StandardCharsets;
@@ -12,6 +13,31 @@ import java.util.Base64;
  * spent, while only the tests of the login check the password.
  */
 public class TestUserService extends UserServiceImpl {
+
+    private volatile boolean guarded;
+
+    /**
+     * The tests create and change users as fixtures, with nobody or an ordinary user logged in, so the checks of who may
+     * write a user ({@code checkMayWrite}, {@code checkMayChangePassword}) are off; a test of the checks switches them on
+     * and off again in a {@code finally}.
+     */
+    public void setGuarded(boolean guarded) {
+        this.guarded = guarded;
+    }
+
+    @Override
+    protected void checkMayWrite(User user) throws Exception {
+        if (guarded) {
+            super.checkMayWrite(user);
+        }
+    }
+
+    @Override
+    protected void checkMayChangePassword(User user) throws Exception {
+        if (guarded) {
+            super.checkMayChangePassword(user);
+        }
+    }
 
     @Override
     protected String hashPassword(String password, String salt, int iterations) throws Exception {
