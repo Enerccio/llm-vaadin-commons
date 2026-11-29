@@ -351,7 +351,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
             // expensive part (a blocked address must not be able to keep the processor busy). Not counted against the
             // user, otherwise a blocked address could keep extending their lockout; not logged as a warning either, the
             // block itself was
-            log.debug("Login attempt for {} from blocked address {}", username, clientAddress);
+            log.debug("Login attempt from blocked address {}", clientAddress);
             return false;
         }
 
@@ -391,7 +391,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
 
         boolean accepted = false;
         if (record == null) {
-            log.warn("Failed login for unknown user {} from {}", username, clientAddress);
+            // not the typed name: it may be a password typed into the wrong field
+            log.warn("Failed login for an unknown user from {}", clientAddress);
         } else if (ok && !locked) {
             boolean rehash = wellFormed && passwordGiven && iterations < ITERATIONS;
             if (rehash || record.failedLogins() != 0 || record.lockedUntil() != 0) {

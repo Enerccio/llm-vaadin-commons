@@ -18,13 +18,8 @@ import java.util.List;
 public interface JobService extends BaseService<Job, JobRepository> {
 
     /**
-     * Queues an ended job for the log; never throws and never waits for the database. Called by {@link Jobs}, not by the code that
-     * does the work.
-     */
-    void log(FinishedJob job);
-
-    /**
-     * Writes the job and its calls. Only for {@link #log}, which calls it from its own thread.
+     * Writes the job and its calls. The service logs every job that ends ({@link Jobs} hands them to it, it writes them from its
+     * own thread); called from another thread, only an administrator may write (an import of a job log, the tests).
      */
     void persist(FinishedJob job) throws Exception;
 

@@ -36,9 +36,13 @@ public class JobServiceImpl extends BaseServiceImpl<Job, JobRepository> implemen
     // one thread writes, in the order the jobs ended: SQLite has one writer anyway and the jobs must not wait for it
     private final java.util.function.Consumer<FinishedJob> sink = this::log;
 
+    // the thread of the writer: persist checks it (another thread may write only as an administrator)
+    private volatile Thread writerThread;
+
     private final ExecutorService writer = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "job-log");
         thread.setDaemon(true);
+        writerThread = thread;
         return thread;
     });
 
@@ -81,9 +85,8 @@ public class JobServiceImpl extends BaseServiceImpl<Job, JobRepository> implemen
         return id == null ? null : new Jobs.Owner(id, currentUser.getLogin());
     }
 
-    @Override
-    @NoTx
-    public void log(FinishedJob job) {
+    /** The sink of {@link Jobs}: queues an ended job for the log, never throws and never waits for the database. */
+    private void log(FinishedJob job) {
         try {
             writer.execute(() -> {
                 try {
@@ -101,6 +104,9 @@ public class JobServiceImpl extends BaseServiceImpl<Job, JobRepository> implemen
     @Override
     @CommonTx
     public void persist(FinishedJob finished) throws Exception {
+        if (Thread.currentThread() != writerThread) {
+            adminGuard.requireAdmin();
+        }
         Job job = new Job();
         if (finished.userId() != null) {
             job.setOwner(userService.find(finished.userId()));

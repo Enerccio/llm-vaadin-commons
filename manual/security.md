@@ -82,8 +82,9 @@ owner is one). A key of a user who loses the `API` permission stops working.
 
 - **Encrypted columns.** Secrets stored in the database (the API keys of model servers, the headers of GPU steps) are
   encrypted with `Configuration.encrypt` / `decrypt` (AES-GCM, prefix `enc:`). The key is `secret.key` in the data
-  folder, created on the first start with mode 600 and **never in the database**, so a database backup alone reveals
-  no secret. Keep the file with the backups.
+  folder, created on the first start (256 random bits) with mode 600 and **never in the database**, so a database
+  backup alone reveals no secret. Keep the file with the backups. `encrypt` leaves a value that is already encrypted (with
+  this key or another installation's) as it is; a typed secret that only starts with `enc:` is encrypted like any other.
 - **Derived identifiers.** `Configuration.hmac(purpose, data)` derives identifiers that leave the application (for
   example the session ids sent to model servers) under the label `<secretLabel>:<purpose>`. The label is the
   application id unless `secretLabel` is set: an application that changes its id sets the old one to keep its
@@ -94,4 +95,23 @@ owner is one). A key of a user who loses the `API` permission stops working.
 `OutboundAddressGuard` is the one place that decides whether the server may call an address someone typed (a webhook, a
 backend of a plugin). A client built with `OutboundAddressGuard.publicOnly(builder)` resolves the host once, refuses
 private and local addresses (unless the permission allows them) and connects to the address it checked, which closes
-DNS rebinding. It is plain JDK, usable by plugins.
+DNS rebinding. It is plain JDK, usable by plugins. `isPrivate` refuses the loopback, private, link-local, shared
+(100.64/10), benchmarking (198.18/15), reserved (240/4) and multicast ranges and the IPv4 addresses inside IPv6 ones
+(mapped, compatible, 6to4 `2002::/16`, NAT64). The address of an AI is not checked: a model server on the local network
+is the usual case, so the permission to create AIs is also the permission to reach the server's network.
+
+## What else is guarded
+
+- **Failed logins** are logged with the address, and with the login only when the user exists: a password typed into
+  the name field does not land in the log.
+- **The end of a session** (a logout, a password change, *log out everywhere*, a timeout) stops the generations its
+  pages started (`Runs.stopGenerationsOf`, from `SessionManager.onSessionDestroy`): no one is there to see them. Agents
+  and other runs of the user keep going.
+- **The trash** skips the key of another user's object like a key that does not exist (restore, delete for good, the
+  extended content), so a user can't learn which ids exist.
+- **The job log** is written only by `JobService` itself, from its writer thread (the sink of `Jobs`); `persist` from
+  another thread needs an administrator. `DatabaseBackupService.createScheduledBackup` is for administrators too (the
+  scheduled job goes around it).
+- **Templates** reach nested values (`{{item.name}}`) through `GuardedValueResolver`: the getters of beans and maps,
+  methods without arguments only on the JDK's types (`{{list.size}}`), never a `User`, an `AI`, the `Configuration`,
+  the security classes, the framework or reflection.

@@ -34,7 +34,8 @@ public final class MacroHelpers {
     public static Context createContext(TemplateData data, MacroTranslator.Result translated, String templateKey) {
         List<ValueResolver> resolvers = new ArrayList<>();
         resolvers.add(TemplateDataValueResolver.INSTANCE);
-        resolvers.addAll(ValueResolver.defaultValueResolvers());
+        // not Handlebars' defaults: those read any getter and call any method of the nested values
+        resolvers.addAll(GuardedValueResolver.RESOLVERS);
         Context context = Context.newBuilder(data).resolver(resolvers.toArray(ValueResolver[]::new)).build();
         context.data(DATA_TEMPLATE_DATA, data);
         context.data(DATA_LITERALS, translated.literals());

@@ -10,6 +10,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.WrappedHttpSession;
 import com.vaadin.flow.server.WrappedSession;
 import jakarta.servlet.http.HttpSession;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
@@ -65,6 +66,14 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         SessionInformation sessionInformation = activeSessions.remove(session.getId());
         if (sessionInformation == null)
             return;
+        // the generations its pages started end with it; agents and jobs of the user keep going
+        if (sessionInformation.boundVaadinSession != null) {
+            try {
+                Runs.stopGenerationsOf(sessionInformation.boundVaadinSession);
+            } catch (RuntimeException e) {
+                log.warn("The generations of an ended session could not be stopped: {}", e.getMessage());
+            }
+        }
 
         for (SessionInformation otherSession : new ArrayList<>(activeSessions.values())) {
             VaadinSession otherVaadinSession = otherSession.boundVaadinSession;

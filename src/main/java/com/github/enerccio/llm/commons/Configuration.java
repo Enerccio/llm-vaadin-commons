@@ -202,7 +202,10 @@ public class Configuration implements InitializingBean {
      */
     private SecretKeySpec loadOrCreateSecretKey(File keyFile) throws IOException, GeneralSecurityException {
         if (!keyFile.exists()) {
-            createOwnerOnly(keyFile.toPath(), UUID.randomUUID().toString());
+            // 256 random bits (a UUID has only 122)
+            byte[] bytes = new byte[32];
+            random.nextBytes(bytes);
+            createOwnerOnly(keyFile.toPath(), Base64.getEncoder().encodeToString(bytes));
             log.info("Generated secret key {}", keyFile.getAbsolutePath());
         }
         warnWhenReadableByOthers(keyFile.toPath());
@@ -254,10 +257,13 @@ public class Configuration implements InitializingBean {
     }
 
     /**
-     * Encrypts a secret with the installation key, returns {@code enc:<base64 of iv + ciphertext>}.
+     * Encrypts a secret with the installation key, returns {@code enc:<base64 of iv + ciphertext>}. A value that is already
+     * encrypted is returned as it is (also one of another installation's key, restored from its backup: it stays readable with
+     * that key); a value that only starts with {@code enc:} without being an encrypted one (a secret someone typed) is
+     * encrypted, so it is never stored in plain text.
      */
     public String encrypt(String value) {
-        if (value == null || value.isEmpty() || isEncrypted(value)) {
+        if (value == null || value.isEmpty() || isCiphertext(value)) {
             return value;
         }
         try {
@@ -272,6 +278,18 @@ public class Configuration implements InitializingBean {
             return ENCRYPTED_PREFIX + Base64.getEncoder().encodeToString(result);
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("Cannot encrypt secret", e);
+        }
+    }
+
+    /** The prefix and then base64 of at least an IV and a GCM tag: what {@link #encrypt} makes, with whatever key. */
+    private boolean isCiphertext(String value) {
+        if (!isEncrypted(value)) {
+            return false;
+        }
+        try {
+            return Base64.getDecoder().decode(value.substring(ENCRYPTED_PREFIX.length())).length >= IV_LENGTH + TAG_LENGTH / 8;
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 

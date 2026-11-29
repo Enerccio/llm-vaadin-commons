@@ -26,6 +26,7 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Changed
 
+- **Breaking:** `JobService.log(FinishedJob)` is gone from the interface: the service is the sink of `Jobs` itself.
 - **Breaking:** `MenuKind` and `StoryMenuKeys` are gone: the kinds of menus are the application's enum (`MenuGroup<K>` is
   generic), the keys of its items the application's constants.
 - **Breaking:** the runs speak of containers, not books: `Runs.Builder.container(entity)`, `Run.getContainerId()`,
@@ -55,6 +56,17 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- Security (the low findings of the audit): the variables of a GPU step are made safe for where they go (control
+  characters removed in the name, address and headers, the address percent-encoded, a JSON body escaped), so a model id
+  can't add a header; `OutboundAddressGuard.isPrivate` also refuses 198.18.0.0/15, 240.0.0.0/4 and 6to4 addresses;
+  a failed login of an unknown user no longer logs the typed name; `Configuration.encrypt` encrypts a typed value that
+  only starts with `enc:` (it was stored in plain text and then read as lost); new secret keys are 256 random bits
+  (were a UUID); templates read nested values through `GuardedValueResolver` (getters and maps, methods only of the
+  JDK's types, never a user, an AI, the configuration or reflection) instead of Handlebars' defaults;
+  `DatabaseBackupService.createScheduledBackup` and `JobService.persist` (outside the job log's own thread) are for
+  administrators; the trash skips another user's key like a missing one instead of throwing `SecurityException`; the
+  end of a session (logout, password change, timeout) stops the generations its pages started (`Runs.stopGenerationsOf`),
+  agents keep running.
 - A login is the name of the user's data folder and was not checked: one with `..` or a path separator put the folder
   (uploads, backups) outside the data folder or onto the folder of another user, and two logins that differ only in
   case shared a folder on macOS and Windows. `UserService.save` now refuses such a login for a new user and for a

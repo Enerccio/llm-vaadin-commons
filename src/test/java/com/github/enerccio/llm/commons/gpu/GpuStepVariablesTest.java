@@ -30,10 +30,28 @@ class GpuStepVariablesTest {
     @Test
     void theFilters() {
         Map<String, String> vars = Map.of("model", "hosted_vllm/org/Model \"q\"");
-        assertThat(step("{{model | last}}", null, null).with(vars).url()).isEqualTo("Model \"q\"");
-        assertThat(step("{{model | strip:openai/}}", null, null).with(vars).url()).isEqualTo("hosted_vllm/org/Model \"q\"");
-        assertThat(step("{{model | last | json}}", null, null).with(vars).url()).isEqualTo("Model \\\"q\\\"");
-        assertThat(step("{{model | nosuch}}", null, null).with(vars).url()).as("an unknown filter is ignored").isEqualTo("hosted_vllm/org/Model \"q\"");
+        assertThat(named("{{model | last}}").with(vars).name()).isEqualTo("Model \"q\"");
+        assertThat(named("{{model | strip:openai/}}").with(vars).name()).isEqualTo("hosted_vllm/org/Model \"q\"");
+        assertThat(named("{{model | last | json}}").with(vars).name()).isEqualTo("Model \\\"q\\\"");
+        assertThat(named("{{model | nosuch}}").with(vars).name()).as("an unknown filter is ignored").isEqualTo("hosted_vllm/org/Model \"q\"");
+    }
+
+    private static Step named(String name) {
+        return new Step(name, "http://box/x", "POST", null, null, 10, 0);
+    }
+
+    @Test
+    void aValueCannotChangeTheRequestAroundIt() {
+        Map<String, String> vars = Map.of("model", "m\r\nX-Injected: 1&a=\"b\"");
+        Step filled = step("http://box/{{model}}/unload", "X-Model: {{model}}", "{\"model\": \"{{model}}\"}").with(vars);
+        assertThat(filled.name()).isEqualTo("unload mX-Injected: 1&a=\"b\"");
+        assertThat(filled.headers()).as("no line break: one header").isEqualTo("X-Model: mX-Injected: 1&a=\"b\"");
+        assertThat(filled.url()).isEqualTo("http://box/mX-Injected:%201%26a%3D%22b%22/unload");
+        assertThat(filled.body()).isEqualTo("{\"model\": \"m\\r\\nX-Injected: 1&a=\\\"b\\\"\"}");
+        assertThat(step("http://box/{{model | json}}", null, "{\"m\": \"{{model | json}}\"}").with(Map.of("model", "a\"b")).body())
+                .as("the json filter is not escaped twice").isEqualTo("{\"m\": \"a\\\"b\"}");
+        assertThat(step("http://box/x", "Content-Type: text/plain", "{{model}}").with(vars).body())
+                .as("another body gets the value as it is").isEqualTo("m\r\nX-Injected: 1&a=\"b\"");
     }
 
     @Test

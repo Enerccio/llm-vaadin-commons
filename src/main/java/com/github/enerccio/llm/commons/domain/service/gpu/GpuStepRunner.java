@@ -47,17 +47,45 @@ public final class GpuStepRunner {
 
         /**
          * The step with the variables of a job filled in ({@code {{model}}}, {@code {{lock}}}, see {@code GpuService}) in its name, address,
-         * headers and body; a variable the job does not have becomes empty. The values are put in as they are, unless a filter changes them:
-         * {@code strip:prefix} (removes the prefix when the value starts with it, {@code {{model | strip:openai/}}}), {@code last} (what follows
-         * the last {@code /}), {@code json} (escaped for a JSON string) and {@code url} (encoded for an address); an unknown filter is ignored (with a warning in the log).
+         * headers and body; a variable the job does not have becomes empty. The filters change a value: {@code strip:prefix} (removes the
+         * prefix when the value starts with it, {@code {{model | strip:openai/}}}), {@code last} (what follows the last {@code /}),
+         * {@code json} (escaped for a JSON string) and {@code url} (encoded for an address); an unknown filter is ignored (with a warning in
+         * the log).
+         * <p>
+         * A value can't change the request around it: control characters (a line break) are removed in the name, the address and the
+         * headers; in the address every character but letters, digits, {@code -._~/:@} is percent-encoded unless the {@code url} filter
+         * did it; in a JSON body (the {@code Content-Type} says JSON, or there is none: the step then sends {@code application/json}) the
+         * value is escaped for a JSON string unless the {@code json} filter did it. Another body gets the value as it is.
          */
         public Step with(Map<String, String> variables) {
-            return new Step(fill(name, variables), fill(url, variables), method, fill(headers, variables), fill(body, variables), timeoutSeconds,
-                    waitSeconds);
+            Place bodyPlace = jsonBody(headers) ? Place.JSON_BODY : Place.BODY;
+            return new Step(fill(name, variables, Place.TEXT), fill(url, variables, Place.URL), method, fill(headers, variables, Place.TEXT),
+                    fill(body, variables, bodyPlace), timeoutSeconds, waitSeconds);
         }
     }
 
-    static String fill(String text, Map<String, String> variables) {
+    /** Where a value goes, which decides how it is made safe there. */
+    enum Place {
+        /** The name and the headers: control characters removed. */
+        TEXT,
+        /** The address: control characters removed, percent-encoded. */
+        URL,
+        /** A JSON body: escaped for a JSON string. */
+        JSON_BODY,
+        /** Another body: as it is. */
+        BODY
+    }
+
+    private static boolean jsonBody(String headers) {
+        for (String[] header : headers(headers)) {
+            if (header[0].equalsIgnoreCase("Content-Type")) {
+                return header[1].toLowerCase(Locale.ROOT).contains("json");
+            }
+        }
+        return true;
+    }
+
+    static String fill(String text, Map<String, String> variables, Place place) {
         if (text == null || !text.contains("{{")) {
             return text;
         }
@@ -66,12 +94,47 @@ public final class GpuStepRunner {
         while (matcher.find()) {
             String value = variables == null ? null : variables.get(matcher.group(1));
             value = value == null ? "" : value;
+            boolean json = false;
+            boolean url = false;
             for (String filter : matcher.group(2).split("\\|")) {
+                String name = filterName(filter.strip());
+                json |= name.equals("json");
+                url |= name.equals("url");
                 value = filter(value, filter.strip());
             }
+            value = switch (place) {
+                case TEXT -> withoutControls(value);
+                case URL -> url ? withoutControls(value) : urlEncode(withoutControls(value));
+                case JSON_BODY -> json ? value : jsonEscape(value);
+                case BODY -> value;
+            };
             matcher.appendReplacement(out, Matcher.quoteReplacement(value));
         }
         matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String filterName(String filter) {
+        int colon = filter.indexOf(':');
+        return (colon < 0 ? filter : filter.substring(0, colon)).strip().toLowerCase(Locale.ROOT);
+    }
+
+    private static String withoutControls(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        value.codePoints().filter(c -> !Character.isISOControl(c)).forEach(out::appendCodePoint);
+        return out.toString();
+    }
+
+    private static String urlEncode(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        for (byte b : value.getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
+            int c = b & 0xFF;
+            if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || "-._~/:@".indexOf(c) >= 0) {
+                out.append((char) c);
+            } else {
+                out.append('%').append(String.format("%02X", c));
+            }
+        }
         return out.toString();
     }
 

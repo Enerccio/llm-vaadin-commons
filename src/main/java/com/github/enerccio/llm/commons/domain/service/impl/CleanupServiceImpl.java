@@ -1025,7 +1025,8 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
                 for (Object[] row : rows) {
                     Long ownerId = row[1] != null ? ((Number) row[1]).longValue() : null;
                     if (scope != null && !scope.equals(ownerId)) {
-                        throw new SecurityException("The object belongs to another user");
+                        // skipped like a key that does not exist: the answer must not tell that it does
+                        continue;
                     }
                     if (Boolean.TRUE.equals(row[2])) {
                         deleted.add(new EntityKey(group.getKey(), ((Number) row[0]).longValue()));

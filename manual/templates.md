@@ -40,6 +40,11 @@ public class ExampleData extends TemplateData {
 }
 ```
 
+A property's own properties are read too ({%{`{{item.name}}`}%}: the getters of beans, maps, methods without arguments of the
+JDK's types such as {%{`{{tags.size}}`}%}), never a method of an object of the application, a user, an AI, the configuration or
+reflection (`GuardedValueResolver`, see [Security](security.md#what-else-is-guarded)): a template may come from somewhere else, and
+what it renders goes to a model.
+
 `TemplateData` itself implements the macros on top of a **`TemplateContext`**: the environment the macros are evaluated
 against (the model and its limits, the messages so far, the instructions of the turn, variables, the clock). Templates that
 share a context share their variables, so the templates of one request (a system prompt and the pieces it includes) are

@@ -83,11 +83,13 @@ class OutboundAddressGuardTest {
     void localMeansEverythingThatIsNotTheInternet() {
         for (String local : new String[]{"127.0.0.1", "127.1.2.3", "10.0.0.5", "172.16.4.1", "192.168.1.20", "169.254.169.254",
                 "100.64.0.1", "100.127.255.254", "0.0.0.0", "0.1.2.3", "224.0.0.1", "::1", "fe80::1", "fd12:3456::1", "fc00::1",
-                "::", "::ffff:127.0.0.1", "::ffff:10.1.1.1", "::10.0.0.1", "64:ff9b::a00:1"}) {
+                "::", "::ffff:127.0.0.1", "::ffff:10.1.1.1", "::10.0.0.1", "64:ff9b::a00:1",
+                "198.18.0.1", "198.19.255.254", "240.0.0.1", "255.255.255.255", "2002:7f00:1::", "2002:c0a8:101::1"}) {
             assertThat(OutboundAddressGuard.isPrivate(address(local))).as(local).isTrue();
         }
         for (String internet : new String[]{"8.8.8.8", "1.1.1.1", "93.184.216.34", "172.32.0.1", "100.128.0.1",
-                "2606:4700:4700::1111", "64:ff9b::808:808"}) {
+                "2606:4700:4700::1111", "64:ff9b::808:808",
+                "198.17.0.1", "198.20.0.1", "223.255.255.1", "2002:808:808::1"}) {
             assertThat(OutboundAddressGuard.isPrivate(address(internet))).as(internet).isFalse();
         }
     }

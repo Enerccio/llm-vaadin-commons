@@ -249,6 +249,12 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService, Applica
     @Override
     @NoTx
     public DatabaseBackup createScheduledBackup() throws Exception {
+        adminGuard.requireAdmin();
+        return scheduledBackup();
+    }
+
+    /** The backup of the scheduled job, which runs without a user. */
+    private DatabaseBackup scheduledBackup() throws Exception {
         DatabaseBackup backup;
         synchronized (this) {
             backup = backup(SCHEDULED_PREFIX);
@@ -346,7 +352,7 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService, Applica
 
     private void runScheduledBackup() {
         try {
-            createScheduledBackup();
+            scheduledBackup();
         } catch (Throwable e) {
             log.error("Scheduled database backup failed", e);
         }

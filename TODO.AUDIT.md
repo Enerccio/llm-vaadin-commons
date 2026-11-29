@@ -61,23 +61,26 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
 
 ## 3. Security, low
 
-- [ ] **GPU step variables are inserted raw.** A model id comes from any user with `CREATE_AI`; a line break in it
+- [x] **GPU step variables are inserted raw.** A model id comes from any user with `CREATE_AI`; a line break in it
       adds a header to the step's HTTP request. Refuse control characters, encode by place (URL, header, body).
-- [ ] **`CREATE_AI` reaches the server's network.** A user who may create an AI can point it at an internal address.
-      `OutboundAddressGuard.isPrivate` also misses 198.18.0.0/15, 240.0.0.0/4 and 6to4 addresses.
-- [ ] **Failed logins log the typed user name** (`UserServiceImpl.authenticate`); a password typed into the name field
+- [x] **`CREATE_AI` reaches the server's network.** A user who may create an AI can point it at an internal address.
+      `OutboundAddressGuard.isPrivate` also misses 198.18.0.0/15, 240.0.0.0/4 and 6to4 addresses. The ranges are
+      added; the address of an AI stays unchecked on purpose (local model servers), documented in `manual/security.md`.
+- [x] **Failed logins log the typed user name** (`UserServiceImpl.authenticate`); a password typed into the name field
       lands in the log.
-- [ ] **A cleared password leaves the account open**: anyone logs in with the user name alone until the user sets a
-      password (`UserService.clearPassword`). A one-time token, or a time limit.
-- [ ] **`Configuration.encrypt` passes through a value that starts with `enc:`**, so a stored text of that form is
+- [-] **A cleared password leaves the account open**: anyone logs in with the user name alone until the user sets a
+      password (`UserService.clearPassword`). A one-time token, or a time limit. Kept on purpose: the way out will be a
+      password reset by mail, once there is a mail server and users have an e-mail address.
+- [x] **`Configuration.encrypt` passes through a value that starts with `enc:`**, so a stored text of that form is
       taken as already encrypted.
-- [ ] **The secret key comes from a UUID** (122 random bits, not 256). Use `SecureRandom` for new keys.
-- [ ] **Handlebars default resolvers** apply to nested template values (properties and methods of the objects a
+- [x] **The secret key comes from a UUID** (122 random bits, not 256). Use `SecureRandom` for new keys.
+- [x] **Handlebars default resolvers** apply to nested template values (properties and methods of the objects a
       template is given).
-- [ ] **`DatabaseBackupService.createScheduledBackup` is not admin-only.**
-- [ ] **Running work survives a logout or a password change** (generations, agents keep going on the ended session).
-- [ ] **`JobService.persist` and `log` are unguarded**: any code can write job history.
-- [ ] **The trash tells that an id exists**: a key of another user's object throws `SecurityException`, a key that
+- [x] **`DatabaseBackupService.createScheduledBackup` is not admin-only.**
+- [x] **Running work survives a logout or a password change** (generations, agents keep going on the ended session).
+      The generations of the ended session stop; agents keep going on purpose.
+- [x] **`JobService.persist` and `log` are unguarded**: any code can write job history.
+- [x] **The trash tells that an id exists**: a key of another user's object throws `SecurityException`, a key that
       does not exist is skipped (`CleanupServiceImpl.deletedAccessible`).
 
 ## 4. Concurrency and behaviour, low

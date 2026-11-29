@@ -119,8 +119,9 @@ public final class OutboundAddressGuard {
     /**
      * Whether the address is the machine itself or a network that is not the internet: the loopback, the any address, the
      * private, link-local (the metadata service of a cloud host is one), shared (100.64.0.0/10), "this network" (0.0.0.0/8),
-     * unique-local (fc00::/7) and multicast ranges, and the IPv4 addresses that an IPv6 address carries (IPv4-mapped,
-     * IPv4-compatible, NAT64 64:ff9b::/96).
+     * benchmarking (198.18.0.0/15), reserved (240.0.0.0/4, the broadcast address with it), unique-local (fc00::/7) and multicast
+     * ranges, and the IPv4 addresses that an IPv6 address carries (IPv4-mapped, IPv4-compatible, 6to4 2002::/16, NAT64
+     * 64:ff9b::/96).
      */
     public static boolean isPrivate(InetAddress address) {
         if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isSiteLocalAddress()
@@ -131,25 +132,31 @@ public final class OutboundAddressGuard {
         if (b.length == 4) {
             int first = b[0] & 0xFF;
             int second = b[1] & 0xFF;
-            return first == 0 || (first == 100 && (second & 0xC0) == 0x40);
+            // 0/8, 100.64/10 (carrier NAT), 198.18/15 (benchmarking, often used inside networks), 240/4 (reserved, broadcast)
+            return first == 0 || (first == 100 && (second & 0xC0) == 0x40) || (first == 198 && (second & 0xFE) == 18)
+                    || first >= 240;
         }
         if ((b[0] & 0xFE) == 0xFC) {
             return true;
         }
         if (address instanceof Inet6Address v6 && v6.isIPv4CompatibleAddress()) {
-            return embedded(b);
+            return embedded(b, 12);
+        }
+        // 2002::/16, 6to4: bytes 2 to 5 are an IPv4 address the relay forwards to
+        if (b[0] == 0x20 && b[1] == 0x02) {
+            return embedded(b, 2);
         }
         // 64:ff9b::/96, the NAT64 prefix: the last four bytes are an IPv4 address
         boolean nat64 = b[0] == 0 && b[1] == 0x64 && (b[2] & 0xFF) == 0xFF && (b[3] & 0xFF) == 0x9B;
         for (int i = 4; nat64 && i < 12; i++) {
             nat64 = b[i] == 0;
         }
-        return nat64 && embedded(b);
+        return nat64 && embedded(b, 12);
     }
 
-    private static boolean embedded(byte[] v6) {
+    private static boolean embedded(byte[] v6, int from) {
         try {
-            return isPrivate(InetAddress.getByAddress(new byte[]{v6[12], v6[13], v6[14], v6[15]}));
+            return isPrivate(InetAddress.getByAddress(new byte[]{v6[from], v6[from + 1], v6[from + 2], v6[from + 3]}));
         } catch (UnknownHostException e) {
             return true;
         }

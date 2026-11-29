@@ -193,6 +193,7 @@ class DatabaseBackupScheduleTest extends PlatformTestBase {
         assertThatThrownBy(() -> backupService.isRestorePending()).isInstanceOf(SecurityException.class);
         assertThatThrownBy(() -> backupService.getDatabaseSize()).isInstanceOf(SecurityException.class);
         assertThatThrownBy(() -> backupService.getSchedule()).isInstanceOf(SecurityException.class);
+        assertThatThrownBy(() -> backupService.createScheduledBackup()).isInstanceOf(SecurityException.class);
 
         loginAdmin();
         assertThat(backupService.getBackups()).extracting(DatabaseBackup::getName).contains(existing.getName());

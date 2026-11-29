@@ -219,6 +219,8 @@ public final class Runs {
         private final Long ownerId;
         private final String ownerLogin;
         private final WeakReference<Object> page;
+        // the Vaadin session of the page: when it ends (a logout), its generations are stopped
+        private final WeakReference<Object> session;
         private final boolean marksParts;
         private volatile Runnable stop;
         private final Notice notice;
@@ -254,6 +256,8 @@ public final class Runs {
             this.ownerId = builder.ownerId != null ? builder.ownerId : user == null ? null : user.userId();
             this.ownerLogin = user != null && Objects.equals(user.userId(), ownerId) ? user.login() : null;
             this.page = builder.page == null ? null : new WeakReference<>(builder.page);
+            Object pageSession = sessionOf(builder.page);
+            this.session = pageSession == null ? null : new WeakReference<>(pageSession);
             this.marksParts = builder.marksParts;
             this.stop = builder.stop;
             this.notice = builder.notice;
@@ -905,6 +909,37 @@ public final class Runs {
     public static Run current() {
         Run run = CURRENT.get();
         return run == null || run.isEnded() ? null : run;
+    }
+
+    /**
+     * Stops the generations ({@link #GENERATION}, {@link #GENERATION_COMMAND}, with the runs that are a part of them) that a page of the
+     * session started: the session ended (a logout, a password change, it timed out), so no one is there to see them. The other runs of
+     * the user (an agent, a job) keep going.
+     *
+     * @param session the {@code VaadinSession} that ends
+     * @return the runs that were stopped
+     */
+    public static List<Run> stopGenerationsOf(Object session) {
+        if (session == null) {
+            return List.of();
+        }
+        List<Run> stopped = new ArrayList<>();
+        for (Run run : RUNS) {
+            boolean generation = GENERATION.equals(run.source) || GENERATION_COMMAND.equals(run.source);
+            if (generation && !run.isEnded() && run.session != null && run.session.get() == session) {
+                run.stop();
+                stopped.add(run);
+            }
+        }
+        return stopped;
+    }
+
+    private static Object sessionOf(Object page) {
+        try {
+            return page instanceof UI ui ? ui.getSession() : null;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     /** The runs of a user (the owner of their containers, or the user the run said), oldest first. */

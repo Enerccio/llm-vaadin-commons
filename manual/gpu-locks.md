@@ -58,7 +58,10 @@ resolver over an in-memory snapshot of the entities (read in a read-only transac
 
 A step names variables of the job as `{{name}}` (filters `strip:prefix`, `last`, `json`, `url`, chained with `|`; an unknown filter is
 ignored with a warning, a missing variable is empty) in its name, address, headers and body: `GpuStepRunner.Step.with(variables)` fills
-them. The caller passes them with `acquire(lock, variables, cancelled)` / `acquireAsync(lock, variables, position)` (the old signatures pass
+them. A value can't change the request around it (a model id comes from any user who may create an AI): control characters are removed
+in the name, the address and the headers (a line break would add a header); in the address everything but letters, digits and
+`-._~/:@` is percent-encoded unless `url` did it; in a JSON body (its `Content-Type` says JSON, or there is none) the value is escaped
+for a JSON string unless `json` did it; another body gets it as it is. The caller passes them with `acquire(lock, variables, cancelled)` / `acquireAsync(lock, variables, position)` (the old signatures pass
 none); the arbiter adds `lock` (the lock's name). `GpuService.model(id)` makes the map of `{{model}}` (`GpuService.VAR_MODEL`): an
 `OpenAICompatible` AI passes its model id (`GatedInferenceService`), a plugin the model of its backend. `GpuService.textModel(id)` adds `{{text_model}}` (`VAR_TEXT_MODEL`) next to it: only the text job
 (`GatedInferenceService`) passes it. The arbiter keeps `State.lastTextModel` per lock uuid, in memory: when a job is *taken* (`take`, under the

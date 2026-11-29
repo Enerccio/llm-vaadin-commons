@@ -66,7 +66,7 @@ public interface DatabaseBackupService {
 
     /**
      * Creates a scheduled backup and deletes scheduled backups over the configured count. Called by the scheduled
-     * job, never deletes manual backups.
+     * job (which goes around this method: it runs without a user), never deletes manual backups. Administrators only.
      */
     DatabaseBackup createScheduledBackup() throws Exception;
 
