@@ -238,6 +238,11 @@ public class UserDialog extends Dialog implements LLMInteract {
 
             Runnable continueWithSave = () -> {
                 try {
+                    if (user.getId() != null) {
+                        // the row as it is now: a login (the current password above, or the user's own somewhere else)
+                        // writes it, and a copy from the opening of the dialog would be a stale save
+                        user = userService.find(user.getId());
+                    }
                     user.setLogin(login.trim());
                     user.setFullName(fullName != null ? fullName.trim() : null);
                     user.setAdmin(isAdminCheckbox.getValue());

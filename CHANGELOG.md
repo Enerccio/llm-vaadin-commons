@@ -27,6 +27,10 @@ All notable changes to this library are documented in this file. The format is b
   good of the trash.
 - `NotificationServiceImpl.registerBuiltIn()` (overridable) and `registerBuiltIn(Source)`: an application's subclass
   adds its own built-in sources.
+- Test-jar: `PlatformUITestBase` (Karibu-Testing, `karibu-testing-v24`: pages and dialogs tested on the server, with
+  `notifications()`, `button(text)` and `routes()`), the test entities `TestShelf`, `TestCard`, `TestNote` (tables
+  `test_*` of the test schema, which an application's schema check leaves out), `TestTrashPolicy`, `TestCommandScopeSource`,
+  `TestPermissionUIFactory` and the commands `TestCommands`.
 
 ### Changed
 
@@ -122,6 +126,12 @@ All notable changes to this library are documented in this file. The format is b
 - Reloading the page could log the user out: the session watcher ended a session at the moment it had no live page,
   which is the case between the old page of a reload and the new one. It now waits 30 seconds
   (`SessionManager.setPageGrace`) for a new page.
+- The log of an extension lost the stack trace of a call without arguments (`log.warn("text", e)`): only the message was
+  written. The throwable is written to the extension's log and handed to the application log.
+- `UserDialog` failed to save (an internal error, a stale save) when the user's row was written while the dialog was open:
+  a wrong current password in the user's own dialog, or a login of the user while an administrator edits them. The
+  dialog now writes the form onto the user as stored.
+- The hint of the macro `join` showed `{{join::, ::a::b}}`, whose separator is trimmed to `,`; it shows `{{join::,::a::b::c}}`.
 
 ## [1.0.0] - 2026-11-29
 

@@ -91,20 +91,22 @@ public final class ExtensionLogger extends LegacyAbstractLogger {
             return;
         }
         FormattingTuple tuple = MessageFormatter.arrayFormat(messagePattern, arguments, throwable);
+        // without arguments the tuple does not carry the throwable (log.warn("text", e)): the one handed over is the error
+        Throwable error = throwable != null ? throwable : tuple.getThrowable();
         StringBuilder line = new StringBuilder()
                 .append(TIME.format(LocalDateTime.now())).append(' ')
                 .append(String.format("%-5s", level)).append(" [")
                 .append(Thread.currentThread().getName()).append("] ")
                 .append(name).append(" - ")
                 .append(tuple.getMessage()).append(System.lineSeparator());
-        if (tuple.getThrowable() != null) {
+        if (error != null) {
             StringWriter trace = new StringWriter();
-            tuple.getThrowable().printStackTrace(new PrintWriter(trace));
+            error.printStackTrace(new PrintWriter(trace));
             line.append(trace);
         }
         write(line.toString());
         if (main.isEnabledForLevel(level)) {
-            main.atLevel(level).setCause(tuple.getThrowable()).log(tuple.getMessage());
+            main.atLevel(level).setCause(error).log(tuple.getMessage());
         }
     }
 

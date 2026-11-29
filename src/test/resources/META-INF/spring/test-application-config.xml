@@ -268,7 +268,30 @@
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.UpdateServiceImpl" />
 
+    <bean class="com.github.enerccio.llm.commons.test.commands.TestCommandScopeSource" />
+    <bean class="com.github.enerccio.llm.commons.test.permissions.TestPermissionUIFactory" />
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl" />
+
+    <!-- the entities of the platform's own tests (test.entities), for the cleanup and the trash -->
+    <bean id="testShelfRepository" class="com.github.enerccio.llm.commons.test.entities.TestShelfRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="testCardRepository" class="com.github.enerccio.llm.commons.test.entities.TestCardRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="testNoteRepository" class="com.github.enerccio.llm.commons.test.entities.TestNoteRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.test.entities.TestShelfService">
+        <property name="repository" ref="testShelfRepository" />
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.test.entities.TestCardService">
+        <property name="repository" ref="testCardRepository" />
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.test.entities.TestTrashPolicy" />
+    <bean class="com.github.enerccio.llm.commons.test.entities.TestNoteService">
+        <property name="repository" ref="testNoteRepository" />
+    </bean>
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.CleanupServiceImpl">
         <property name="entityManager" ref="em" />

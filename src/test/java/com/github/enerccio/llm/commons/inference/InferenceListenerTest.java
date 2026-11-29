@@ -1,6 +1,7 @@
 package com.github.enerccio.llm.commons.inference;
 
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.Outcome;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.Request;
@@ -28,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * {@link InferenceSession#addListener}: a listener sees what is sent and what comes back (the reasoning too), with the kind
- * of work, whichever call started the request.
+ * of work, whichever call started the request, and how it ended (completed, failed, stopped).
  */
 class InferenceListenerTest extends PlatformTestBase {
 
@@ -163,6 +164,25 @@ class InferenceListenerTest extends PlatformTestBase {
         Response response = seen.response(0);
         assertThat(response.outcome()).isEqualTo(Outcome.FAILED);
         assertThat(response.error()).isNotBlank();
+    }
+
+    @Test
+    void stoppedRequestIsReportedAsCancelledWithWhatCame() throws Exception {
+        login();
+        Recorder seen = install();
+        llm.enqueue(MockLLMResponse.split("a slow answer that streams word by word", 3).chunkDelay(Duration.ofMillis(100)));
+
+        InferenceCollector collector = new InferenceCollector();
+        CancellationToken token = inferenceServices.forAI(createAI()).stream(PAYLOAD, null, collector);
+        for (int i = 0; i < 200 && seen.chunks.isEmpty(); i++) {
+            Thread.sleep(25);
+        }
+        token.cancel();
+
+        Response response = seen.response(0);
+        assertThat(response.outcome()).isEqualTo(Outcome.CANCELLED);
+        assertThat(response.text()).startsWith("a s");
+        assertThat(response.error()).isNull();
     }
 
     @Test

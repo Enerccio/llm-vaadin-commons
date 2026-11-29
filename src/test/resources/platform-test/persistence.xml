@@ -30,6 +30,9 @@
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings</class>
         <!-- the user settings of the tests (an application has its own BaseUserSetting) -->
         <class>com.github.enerccio.llm.commons.test.TestUserSetting</class>
+        <class>com.github.enerccio.llm.commons.test.entities.TestShelf</class>
+        <class>com.github.enerccio.llm.commons.test.entities.TestCard</class>
+        <class>com.github.enerccio.llm.commons.test.entities.TestNote</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

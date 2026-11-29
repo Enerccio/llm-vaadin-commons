@@ -1164,9 +1164,8 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
 
     /**
      * Requested objects that are still deleted. Objects that do not exist or were restored in the meantime are left
-     * out.
-     *
-     * @throws SecurityException when the object belongs to someone else, whatever its state
+     * out, and so are the objects of someone else (for a user who is not an administrator): the answer must not tell that they
+     * exist.
      */
     private Set<EntityKey> deletedAccessible(Model m, Collection<EntityKey> keys) throws Exception {
         Long scope = trashScope();

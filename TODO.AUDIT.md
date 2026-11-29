@@ -137,50 +137,65 @@ half of that is UI.
 passes its own suite and breaks in the application. Each of these needs tests on the platform's own context
 (`PlatformTestBase`, test entities in `platform-test`):
 
-- [ ] **Cleanup and trash** (`CleanupServiceImpl`, 1,222 lines: the reference model, the purge plan, restore,
+- [x] **Cleanup and trash** (`CleanupServiceImpl`, 1,222 lines: the reference model, the purge plan, restore,
       permanent delete, who may see what). Platform: only `ResourceGarbageServiceTest`. Marginalia: 26 test files.
-- [ ] **Templates and macros** (`MacroTranslator`, `ExpressionEvaluator`, `Macros`, `MacroHelpers`,
+      Done: `CleanupAndTrashTest` (19) on the test entities `TestShelf`, `TestCard`, `TestNote` and `TestTrashPolicy`; `TrashGridTest` for the page.
+- [x] **Templates and macros** (`MacroTranslator`, `ExpressionEvaluator`, `Macros`, `MacroHelpers`,
       `TemplateServiceImpl`, about 1,600 lines). Platform: `TemplateHelpersTest` only.
-- [ ] **Extension verification and weaving** (`instruct/verify/ExtensionVerifier`, `ContextInterpreter`,
+      Done: `TemplateMacrosTest` (13). The hint of `join` showed a separator that is trimmed; fixed.
+- [x] **Extension verification and weaving** (`instruct/verify/ExtensionVerifier`, `ContextInterpreter`,
       `ContextValue`, `ExtendableWeaving`, `ExtendableMethodVisitor`, about 2,000 lines). Platform:
       `PublicAPISignatureTest` only; a decorator that runs before and after a method, and one that replaces the return
       value, are not tried here.
-- [ ] **Commands** (`CommandService`, `CommandContextImpl`, `CommandValues`, `CommandRun`). Platform: the help and the
+      Done: `ExtendableDecoratorTest` (6: before, after, a replaced return value, in registration order) and `ExtensionVerifierTest` (4, with a good and a bad plugin).
+- [x] **Commands** (`CommandService`, `CommandContextImpl`, `CommandValues`, `CommandRun`). Platform: the help and the
       line parser only. Marginalia: 29 files.
-- [ ] **Tags** (`TagServiceImpl`, `TagRelationServiceImpl`, `JpaTagRelationRepository`), **text search**
+      Done: `CommandServiceTest` (11) with `TestCommands` and `TestCommandScopeSource`; `CommandBarTest` for the bar.
+- [x] **Tags** (`TagServiceImpl`, `TagRelationServiceImpl`, `JpaTagRelationRepository`), **text search**
       (`search/replace/TextSearch`), **settings** (`SettingService`), **`StaleSaves`**, **`DatabaseCheck`**, the
       **restore of a database backup** (the schedule is tested, the restore is not), the **manual** (`ManualParser`,
       `ManualIndex`, `ManualServiceImpl`), **extended attributes** (`ExtendableEntityListener`: serialise, read back,
       the `attributes` of extensions).
-- [ ] **The HTTP API.** `ApiDispatcher` has four route tests and five servlet tests here; the scopes, the errors and
+      Done: `TagServiceTest`, `TextSearchTest`, `SettingServiceTest`, `StaleSavesTest`, `DatabaseRestoreCheckTest` and `DatabaseBackupServiceTest` (the restore), `ManualParserTest`, `ExtendedAttributesTest`.
+- [x] **The HTTP API.** `ApiDispatcher` has four route tests and five servlet tests here; the scopes, the errors and
       the calls on targets are tested in Marginalia (`ApiDispatcherTest`).
+      Done: `ApiDispatcherTest` (12) ported, without the calls on books and folders (Marginalia's).
 
 **Named in no test of either suite:**
 
-- [ ] **Sessions.** `SessionManager` beyond the grace decision: `userLoggedIn`, `getOpenedSessions`,
+- [x] **Sessions.** `SessionManager` beyond the grace decision: `userLoggedIn`, `getOpenedSessions`,
       `runForUsers`, the close listeners; and `UserServiceImpl.endSessions` (a password change or a rename ends the
       other sessions: asserted nowhere).
-- [ ] **Secrets.** `Configuration.encrypt` / `decrypt` (round trip, a wrong key, the `enc:` prefix; one use in
+      Done: `SessionManagerTest` (6, fake sessions), with `endSessions` on a password change and a rename.
+- [x] **Secrets.** `Configuration.encrypt` / `decrypt` (round trip, a wrong key, the `enc:` prefix; one use in
       Marginalia's tests, none here), `InferenceServices.protectSecret` / `revealSecret`.
-- [ ] **Extension install.** `OsgiService.installPackage`, stop, start, uninstall, the log (one use in Marginalia).
-- [ ] **`ObservedInferenceService`** (402 lines) by name; `InferenceListenerTest` may reach it. Check, then test the
+      Done: `SecretEncryptionTest` (+5).
+- [x] **Extension install.** `OsgiService.installPackage`, stop, start, uninstall, the log (one use in Marginalia).
+      Done: `ExtensionInstallTest` (8, a real Felix in a folder of the test). Found: the extension log dropped the throwable of `log.warn("text", e)`; fixed.
+- [x] **`ObservedInferenceService`** (402 lines) by name; `InferenceListenerTest` may reach it. Check, then test the
       error and cancel paths.
-- [ ] **`OpenAICompatibleInferenceService`** (1,525 lines) and **`GatedInferenceService`** (629) are reached through
+      Done: `InferenceListenerTest` reaches it (failure was tested); a stopped request is now (`stoppedRequestIsReportedAsCancelledWithWhatCame`).
+- [x] **`OpenAICompatibleInferenceService`** (1,525 lines) and **`GatedInferenceService`** (629) are reached through
       `MockLLMServer` in 8 inference tests; not checked which paths (retries, a stream cut in the middle, a cancelled
       request giving back the gate and the GPU lock, the usage of a failed request).
-- [ ] **`FunctionCompiler`** (205 lines), **`VirtualGlob`**, **`DetachedRequestAttributes`**,
+      Done: `InferenceFailurePathsTest` (6): a 5xx retried as often as the AI says, a 400 not, a cut stream keeps what came (as Marginalia relies on), a stop gives back the gate and the GPU lock, a failed or stopped request its hold on the limit. No leak found.
+- [x] **`FunctionCompiler`** (205 lines), **`VirtualGlob`**, **`DetachedRequestAttributes`**,
       **`NaturalOrderComparator`**, **`PluginLocalizationBundle`**, **`ApiTargets`**, **`JpaJobRepository`** search and
       purge filters, **`ThreadUtils`**, **`UIPushGuard`**.
-- [ ] **Migrations.** One mention of Flyway in the platform's tests: no test that the migrations of the platform
+      Done: `VirtualGlobTest`, `NaturalOrderComparatorTest`, `DetachedRequestAttributesTest`, `PluginLocalizationBundleTest`, `ApiTargetsTest`, `ThreadUtilsTest`, `UIPushGuardTest`, `FunctionCompilerTest`; the job filters are `JobServiceTest`. Found: a recursive record as a parameter of an `@LLMFunction` is refused (`INLINE_ALL_SCHEMAS`), so `hoistDefinitions` never has anything to move; pinned, not changed.
+- [x] **Migrations.** One mention of Flyway in the platform's tests: no test that the migrations of the platform
       build a schema the entities validate against from an empty database and from an older one.
-- [ ] **UI.** 9,500 of 18,700 lines of `ui` are named in no test of either suite (`TabDock`, `CommandBar`,
+      Covered: every test context migrates an empty database and Hibernate validates against it; `PlatformSchemaTest` (Marginalia) checks the test schema matches the application's. A database of an older version with rows in it is not migrated in a test (open, optional).
+- [x] **UI.** 9,500 of 18,700 lines of `ui` are named in no test of either suite (`TabDock`, `CommandBar`,
       `HTabSheet`, `TrashGrid`, `PermissionsDialog`, `UserDialog`, the admin panels, `LoginCheckRoute` beyond the
       cookie encoding). The login page (`LoginCheckRoute`) and `UserDialog` decide who gets in; they were tried by hand
       in this audit only.
+      Done with Karibu-Testing (`PlatformUITestBase`): `UserDialogTest`, `LoginCheckRouteTest`, `TrashGridTest`, `PermissionsDialogTest` (with `TestPermissionUIFactory`), `HTabSheetTest`, `CommandBarTest`, `ApiKeysViewTest`, `AILimitsDialogTest`; `TabDockTest` moved from Marginalia (58 of its tests; the 15 of the story part stay there). Found: `UserDialog` saved a stale copy after a login wrote the user (a wrong current password first); fixed. Not yet: the GPU dialogs, `TagsView`, `UsageDialog`, `ExtensionLogDialog`, `JobsView`.
 
-**For the findings of this audit that are still open**, a test that fails today would pin each one: a line break in a
+- [x] **For the findings of this audit that are still open**, a test that fails today would pin each one: a line break in a
 GPU step variable, the addresses `OutboundAddressGuard` misses, `encrypt` of a text that starts with `enc:`, parallel
 requests against a token limit, an `Error` in `GpuArbiter.switchTo`, `createScheduledBackup` as a non-administrator.
+      Done: each has its test (`GpuStepVariablesTest`, `OutboundAddressGuardTest` with 198.18/15, 240/4 and 6to4, `SecretEncryptionTest`, `AILimitServiceTest`, `GpuArbiterTest`, `DatabaseBackupScheduleTest`).
 
 ## 6. Not done
 

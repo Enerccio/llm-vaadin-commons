@@ -349,6 +349,15 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- UI tests without a browser: Vaadin components on a mocked session (MockVaadin); the v24 artifact is the one for
+         Vaadin 24 and 25. Brings the Kotlin standard library, for the tests only -->
+    <dependency>
+      <groupId>com.github.mvysny.kaributesting</groupId>
+      <artifactId>karibu-testing-v24</artifactId>
+      <version>2.7.3</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- EL for hibernate-validator, provided by the servlet container at runtime -->
     <dependency>
       <groupId>org.glassfish.expressly</groupId>
