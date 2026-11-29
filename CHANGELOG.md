@@ -27,6 +27,9 @@ All notable changes to this library are documented in this file. The format is b
 ### Changed
 
 - **Breaking:** `JobService.log(FinishedJob)` is gone from the interface: the service is the sink of `Jobs` itself.
+- **Breaking:** `BaseServiceImpl.getRepository()` is protected (only the service itself uses its repository); the fields
+  of `SessionInformation` are package-private, read with `getMainUi()`, `getHttpSession()`, `getVaadinSession()` and
+  `getUser()`.
 - **Breaking:** `MenuKind` and `StoryMenuKeys` are gone: the kinds of menus are the application's enum (`MenuGroup<K>` is
   generic), the keys of its items the application's constants.
 - **Breaking:** the runs speak of containers, not books: `Runs.Builder.container(entity)`, `Run.getContainerId()`,

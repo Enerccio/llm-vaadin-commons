@@ -47,13 +47,18 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       one application per JVM, or move the state into beans. Documented (`manual/architecture.md`, Runs and jobs): the
       state is per webapp classloader (Jetty and Tomcat give each WAR its own, the desktop app is one WAR in an
       embedded Jetty), only the tests share it.
-- [ ] **Service interfaces leak the repository type.** `BaseService<T, R extends BaseRepository<T>>` and its
+- [x] **Service interfaces leak the repository type.** `BaseService<T, R extends BaseRepository<T>>` and its
       subinterfaces, with a public `getRepository()` on `BaseServiceImpl`. A plugin that names a service names its
-      repository too.
+      repository too. Kept: `R` is bound to the repository *interface*, no method of the service interfaces uses it
+      (it is erased, so a changed repository does not break a compiled plugin), and plugins get the services by
+      their interface, which has no `getRepository()`. `BaseServiceImpl.getRepository()` is protected now (nothing
+      outside the service called it), so nothing can go around a service's checks.
 - [ ] **`throws Exception`** on about 209 methods of the service interfaces in `domain.service`. Hard to narrow after
       the freeze.
-- [ ] **`bound.SessionInformation` is public mutable fields** (`mainUi`, `boundSession`, `boundVaadinSession`,
+- [x] **`bound.SessionInformation` is public mutable fields** (`mainUi`, `boundSession`, `boundVaadinSession`,
       `boundUser`, `accessAttributes`, `initialized`, `withoutPageSince`). Getters, and the watcher's field not public.
+      Done: the fields are package-private (only `SessionManager` writes them; no application or plugin used them),
+      `getMainUi`, `getHttpSession`, `getVaadinSession`, `getUser` read them.
 - [ ] **Misplaced classes.** `ui.dialogs.UIPushGuard` is not a dialog; `domain.service.ExtensionService` is apart
       from the rest of the extension API in `extensions`.
 - [ ] **`OwnedServiceImpl.save` has no `@CommonTx`**, unlike `saveWithoutEvent` and `saveWithoutModification` next to

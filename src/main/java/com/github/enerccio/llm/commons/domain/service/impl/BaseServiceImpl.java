@@ -78,8 +78,8 @@ public class BaseServiceImpl<T extends BaseEntity, R extends BaseRepository<T>> 
         getRepository().evict(entity);
     }
 
-    /** The repository of the service. */
-    public R getRepository() {
+    /** The repository of the service; only for the service itself (outside it would go around its checks). */
+    protected R getRepository() {
         return repository;
     }
 

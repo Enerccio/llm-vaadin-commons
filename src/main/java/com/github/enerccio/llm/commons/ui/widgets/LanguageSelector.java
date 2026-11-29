@@ -97,7 +97,7 @@ public class LanguageSelector extends ComboBox<Language> {
         Long userId = currentUser.getId();
         // bound to the UI: the callback runs with the session of the other sessions locked, which getUIs() needs
         sessionManager.runForUsers(user -> userId.equals(user.getId()), sinfo -> {
-            for (UI ui : new ArrayList<>(sinfo.boundVaadinSession.getUIs())) {
+            for (UI ui : new ArrayList<>(sinfo.getVaadinSession().getUIs())) {
                 if (!ui.isClosing()) {
                     ui.getPage().reload();
                 }

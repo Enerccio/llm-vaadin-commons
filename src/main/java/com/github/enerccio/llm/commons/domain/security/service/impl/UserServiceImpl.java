@@ -576,7 +576,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     /** Ends every session of the user that is open now, except the one of the caller. */
     private void endSessions(User user) {
         sessionManager.runForUsers(u -> user.getId().equals(u.getId()), (sessionInformation) -> {
-            sessionInformation.boundVaadinSession.getSession().invalidate();
+            sessionInformation.getVaadinSession().getSession().invalidate();
         }, true, true);
     }
 

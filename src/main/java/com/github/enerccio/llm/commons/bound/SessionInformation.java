@@ -15,16 +15,36 @@ import java.util.concurrent.ConcurrentHashMap;
  * its listeners.
  */
 public class SessionInformation {
-	// written on login (request thread), read by the session watcher and runForUsers threads
-	public volatile UI mainUi;
-	public volatile HttpSession boundSession;
-	public volatile VaadinSession boundVaadinSession;
-	public volatile User boundUser;
-	public volatile RequestAttributes accessAttributes;
-	public volatile boolean initialized = false;
+	// written by SessionManager (same package) on login, on the request thread; read by the session watcher and runForUsers threads
+	volatile UI mainUi;
+	volatile HttpSession boundSession;
+	volatile VaadinSession boundVaadinSession;
+	volatile User boundUser;
+	volatile RequestAttributes accessAttributes;
+	volatile boolean initialized = false;
 	/** When the session watcher first saw the session without a live page (milliseconds), 0 while it has one. */
-	public volatile long withoutPageSince;
-	public final Set<SessionCloseListener> sessionCloseListeners = ConcurrentHashMap.newKeySet();
+	volatile long withoutPageSince;
+	final Set<SessionCloseListener> sessionCloseListeners = ConcurrentHashMap.newKeySet();
+
+	/** The main page of the session, {@code null} before the login. */
+	public UI getMainUi() {
+		return mainUi;
+	}
+
+	/** The HTTP session. */
+	public HttpSession getHttpSession() {
+		return boundSession;
+	}
+
+	/** The Vaadin session, {@code null} before the login. */
+	public VaadinSession getVaadinSession() {
+		return boundVaadinSession;
+	}
+
+	/** The user who logged in on the session, {@code null} before the login. */
+	public User getUser() {
+		return boundUser;
+	}
 
 	/** The page of the session whose workspace is of the class (or a subclass), {@code null} when it has none. */
 	public UI getUI(Class<?> workspaceClazz, ApplicationPoint applicationPoint) {
