@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.github.enerccio.llm.commons.domain.service.ApplicationWork;
 
 /**
  * Runs the application's {@link Migration}s of the data (not of the schema, which is Flyway's) when it starts: the ones of the database
@@ -24,7 +25,11 @@ public class ApplicationInitializer implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        initializeAndMigrateAppDB();
+        // the migrations rewrite the rows of every user: the application's own work
+        ApplicationWork.call(() -> {
+            initializeAndMigrateAppDB();
+            return null;
+        });
     }
 
     private void initializeAndMigrateAppDB() throws Exception {

@@ -1,4 +1,4 @@
-package com.github.enerccio.llm.commons.domain.service;
+package com.github.enerccio.llm.commons.extensions;
 
 import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerification;
 import org.osgi.framework.Bundle;

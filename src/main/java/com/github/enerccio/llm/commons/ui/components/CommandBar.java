@@ -12,7 +12,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.CommandProgressDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;

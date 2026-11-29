@@ -1,6 +1,6 @@
 package com.github.enerccio.llm.commons.extensions;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import org.osgi.framework.Bundle;
 

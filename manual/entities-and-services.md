@@ -125,6 +125,14 @@ column on every save, for searches.
 Repositories have the same three levels (`JpaBaseRepository` → `JpaOwnedRepository` → `JpaExtendableRepository`); a
 repository names its entity class and gets the generic queries.
 
+- **Writes check the owner.** `save`, `saveWithoutEvent`, `saveWithoutModification` and `delete` of an `OwnedService`
+  look up the owner the row has in the database (not the one the object says): a user writes only their own rows and
+  rows without an owner (installation-wide), and can't give a row, or a new entity, to another user; an administrator
+  writes any. Work without a session (a scheduled job, the start of the application) is not checked, nor work the
+  application does for every user inside `ApplicationWork.call(...)` (the data migrations run in it; never wrap
+  something a user asked for). A refusal is a `SecurityException`. A service may be stricter (an AI is written only by
+  its owner, administrators too); a service's own bookkeeping on a row of whoever it belongs to uses
+  `saveWithoutModificationOrOwnerCheck` (the last use of an API key).
 - **`find(id)` checks neither the owner nor `deleted`.** Use it only for ids taken from the user's own data. Anything
   from outside (a URL, an upload, a backup) goes through `findForUser(uuid)`, which returns `null` for other users' and
   deleted rows.

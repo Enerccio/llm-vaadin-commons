@@ -9,7 +9,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/NoTx.java
   - src/main/java/com/github/enerccio/llm/commons/bound
   - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
-  - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/UIPushGuard.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
 verified: 8e4b4ba
 ---

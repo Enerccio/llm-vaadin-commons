@@ -170,7 +170,8 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         }
         if (key.getLastUsed() == null || now - key.getLastUsed().getTime() >= LAST_USED_RESOLUTION_MS) {
             key.setLastUsed(new Date(now));
-            key = saveWithoutModification(key);
+            // bookkeeping of the application: the thread's user (if any) need not be the key's owner
+            key = saveWithoutModificationOrOwnerCheck(key);
         }
         return new Principal(key, owner, Set.copyOf(scopes));
     }

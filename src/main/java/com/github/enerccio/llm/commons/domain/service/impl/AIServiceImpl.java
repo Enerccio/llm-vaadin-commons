@@ -59,7 +59,7 @@ public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> imple
     @Override
     @CommonTx
     public AI delete(AI ai, boolean hard) throws Exception {
-        checkOwner(ai);
+        checkAIOwner(ai);
         if (!hard && ai.getId() != null) {
             for (Usage usage : usageService.findAllForAI(ai)) {
                 usageService.delete(usage, false);
@@ -76,7 +76,7 @@ public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> imple
             throw new IllegalArgumentException("The AI does not exist");
         }
         // the API key is copied, so a shared AI of somebody else is not for cloning
-        checkOwner(original);
+        checkAIOwner(original);
 
         AI copy;
         if (original instanceof OpenAICompatible openAI) {
@@ -136,7 +136,7 @@ public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> imple
                 throw new SecurityException("Creating AIs is disabled, use the shared ones");
             }
         } else {
-            checkOwner(ai);
+            checkAIOwner(ai);
         }
     }
 
@@ -155,7 +155,7 @@ public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> imple
         return ai.getOwner() == null || Objects.equals(ai.getOwner().getId(), currentUser.getId());
     }
 
-    private void checkOwner(AI ai) {
+    private void checkAIOwner(AI ai) {
         if (!isOwnedByCurrentUser(ai)) {
             throw new SecurityException("Only the owner can change an AI");
         }

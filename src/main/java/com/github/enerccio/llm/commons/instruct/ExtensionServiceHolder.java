@@ -1,6 +1,6 @@
 package com.github.enerccio.llm.commons.instruct;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Where the hooks woven into {@code @Extendable} classes find the {@link ExtensionService}: the service of the

@@ -64,12 +64,14 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       `boundUser`, `accessAttributes`, `initialized`, `withoutPageSince`). Getters, and the watcher's field not public.
       Done: the fields are package-private (only `SessionManager` writes them; no application or plugin used them),
       `getMainUi`, `getHttpSession`, `getVaadinSession`, `getUser` read them.
-- [ ] **Misplaced classes.** `ui.dialogs.UIPushGuard` is not a dialog; `domain.service.ExtensionService` is apart
-      from the rest of the extension API in `extensions`.
-- [ ] **`OwnedServiceImpl.save` has no `@CommonTx`**, unlike `saveWithoutEvent` and `saveWithoutModification` next to
+- [x] **Misplaced classes.** `ui.dialogs.UIPushGuard` is not a dialog; `domain.service.ExtensionService` is apart
+      from the rest of the extension API in `extensions`. Moved: `ui.UIPushGuard`, `extensions.ExtensionService`.
+- [x] **`OwnedServiceImpl.save` has no `@CommonTx`**, unlike `saveWithoutEvent` and `saveWithoutModification` next to
       it. It is taken to inherit the annotation of `BaseServiceImpl.save`; not tested on its own. Add the annotation.
-- [ ] **Owned services scope reads only.** `save` and `delete` of `OwnedService` do not check the owner; the callers
+- [x] **Owned services scope reads only.** `save` and `delete` of `OwnedService` do not check the owner; the callers
       do (`findForUser`). Write it into `manual/entities-and-services.md`, or add the check as `UserService` now has.
+      Done: `OwnedServiceImpl` checks the stored owner on every write (administrators and work without a session
+      pass), `OwnedCrudContract` tests it for every owned entity; documented.
 
 ## 3. Security, low
 

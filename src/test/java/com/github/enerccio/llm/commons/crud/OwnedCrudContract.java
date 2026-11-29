@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * CRUD behaviour shared by every owned entity: identity on create, update, soft and hard delete, and owner isolation.
@@ -142,9 +143,39 @@ public abstract class OwnedCrudContract<T extends OwnedEntity> extends PlatformT
     }
 
     @Test
-    void savingKeepsExistingOwner() throws Exception {
+    void anotherUserCannotWriteOrDeleteTheEntity() throws Exception {
         T saved = create();
+        User other = login();
+
+        T loaded = reload(saved);
+        modify(loaded);
+        assertThatThrownBy(() -> service().save(loaded)).isInstanceOf(SecurityException.class);
+        assertThatThrownBy(() -> service().saveWithoutModification(reload(saved))).isInstanceOf(SecurityException.class);
+        assertThatThrownBy(() -> service().delete(reload(saved), false)).isInstanceOf(SecurityException.class);
+        assertThatThrownBy(() -> service().delete(reload(saved), true)).isInstanceOf(SecurityException.class);
+
+        // the owner the object says does not count, the one in the database does
+        T claimed = reload(saved);
+        claimed.setOwner(userService.find(other.getId()));
+        assertThatThrownBy(() -> service().save(claimed)).isInstanceOf(SecurityException.class);
+
+        T stored = reload(saved);
+        assertThat(stored.isDeleted()).isFalse();
+        assertThat(stored.getOwner().getId()).isEqualTo(owner.getId());
+    }
+
+    @Test
+    void aNewEntityCannotBeGivenToAnotherUser() throws Exception {
         login();
+        T entity = newEntity();
+        entity.setOwner(userService.find(owner.getId()));
+        assertThatThrownBy(() -> service().save(entity)).isInstanceOf(SecurityException.class);
+    }
+
+    @Test
+    void anAdministratorWritesTheEntityAndKeepsItsOwner() throws Exception {
+        T saved = create();
+        loginAdmin();
 
         T loaded = reload(saved);
         modify(loaded);

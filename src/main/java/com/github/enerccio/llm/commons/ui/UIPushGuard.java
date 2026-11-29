@@ -1,4 +1,4 @@
-package com.github.enerccio.llm.commons.ui.dialogs;
+package com.github.enerccio.llm.commons.ui;
 
 import com.vaadin.flow.component.UI;
 

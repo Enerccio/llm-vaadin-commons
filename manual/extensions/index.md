@@ -7,7 +7,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/extensions
   - src/main/java/com/github/enerccio/llm/commons/domain/service/OsgiService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
-  - src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
+  - src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
   - src/main/java/com/github/enerccio/llm/commons/ui/main/CssRegistry.java
   - src/main/java/com/github/enerccio/llm/commons/ui/components/InvalidExtensionsWarning.java
 verified: 8e4b4ba

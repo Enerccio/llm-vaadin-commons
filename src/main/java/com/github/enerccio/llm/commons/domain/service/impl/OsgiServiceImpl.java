@@ -52,6 +52,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /** The implementation of {@link com.github.enerccio.llm.commons.domain.service.OsgiService} on Apache Felix. */
 public class OsgiServiceImpl implements OsgiService, ApplicationListener<ContextRefreshedEvent>, InitializingBean, DisposableBean {

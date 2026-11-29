@@ -16,7 +16,7 @@ import java.util.Map;
  */
 final class ContextInterpreter extends Interpreter<ContextValue> implements Opcodes {
 
-    static final String CONTEXT_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService$ExtendableMethodContext";
+    static final String CONTEXT_TYPE = "com/github/enerccio/llm/commons/extensions/ExtensionService$ExtendableMethodContext";
 
     private static final Map<String, Type> PRIMITIVE_WRAPPERS = Map.of(
             "java/lang/Boolean", Type.BOOLEAN_TYPE,

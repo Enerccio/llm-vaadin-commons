@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 
 /**
  * The GPUs of the installation on the Admin page (see {@link GpuService}): the GPUs with what they are loaded with and an Unload button,

@@ -37,4 +37,11 @@ public abstract class JpaOwnedRepository<T extends OwnedEntity> extends JpaBaseR
         return query.getResultList();
     }
 
+    @Override
+    public List<Long> findStoredOwnerId(Long id) throws Exception {
+        return entityManager.createQuery("SELECT o.id FROM " + getEntityType() + " e LEFT JOIN e.owner o WHERE e.id = :id", Long.class)
+                .setParameter("id", id)
+                .getResultList();
+    }
+
 }

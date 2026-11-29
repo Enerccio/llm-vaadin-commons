@@ -50,7 +50,7 @@ import static com.github.enerccio.llm.commons.instruct.verify.ContextInterpreter
  */
 public final class ExtensionVerifier {
 
-    private static final String SERVICE_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService";
+    private static final String SERVICE_TYPE = "com/github/enerccio/llm/commons/extensions/ExtensionService";
     private static final String REGISTER_DESC = "(L" + SERVICE_TYPE + "$ExtensionDecorator;Ljava/lang/String;Ljava/lang/String;)V";
     private static final String ENTER_DESC = "(Ljava/lang/Object;L" + CONTEXT_TYPE + ";)V";
     private static final String LEAVE_DESC = "(Ljava/lang/Object;L" + CONTEXT_TYPE + ";Ljava/lang/Throwable;)V";

@@ -3,7 +3,7 @@ label: "@Extendable hooks"
 order: 800
 covers:
   - src/main/java/com/github/enerccio/llm/commons/instruct
-  - src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
+  - src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/ExtensionServiceImpl.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/Extendable.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/PublicAPI.java

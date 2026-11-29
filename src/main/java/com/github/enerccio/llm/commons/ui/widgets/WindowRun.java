@@ -2,7 +2,7 @@ package com.github.enerccio.llm.commons.ui.widgets;
 
 import com.github.enerccio.llm.commons.domain.model.OwnedEntity;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;

@@ -3,7 +3,7 @@ package com.github.enerccio.llm.commons.instruct.verify;
 import java.util.List;
 
 /**
- * Outcome of {@link com.github.enerccio.llm.commons.domain.service.ExtensionService#verifyExtension}.
+ * Outcome of {@link com.github.enerccio.llm.commons.extensions.ExtensionService#verifyExtension}.
  *
  * @param extension name of the extension JAR
  * @param errors    the extension asks for something this version of the application doesn't have; it must not be loaded

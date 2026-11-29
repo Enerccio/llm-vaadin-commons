@@ -27,6 +27,14 @@ All notable changes to this library are documented in this file. The format is b
 ### Changed
 
 - **Breaking:** `JobService.log(FinishedJob)` is gone from the interface: the service is the sink of `Jobs` itself.
+- **Breaking:** `UIPushGuard` moved from `ui.dialogs` to `ui`, `ExtensionService` from `domain.service` to
+  `extensions` (next to the rest of the extension API): extensions are rebuilt with the new imports.
+- `OwnedService` writes check the owner of the row in the database: `save`, `saveWithoutEvent`,
+  `saveWithoutModification` and `delete` refuse (`SecurityException`) a row of another user, or giving a row or a new
+  entity to another user, unless the current user is an administrator; without a session nothing is checked.
+  `OwnedRepository.findStoredOwnerId(id)`. `OwnedServiceImpl.save` carries `@CommonTx` itself. Work of the
+  application for every user runs inside `ApplicationWork.call(...)` (the migrations of `ApplicationInitializer` do),
+  bookkeeping of a service in `saveWithoutModificationOrOwnerCheck`.
 - **Breaking:** `BaseServiceImpl.getRepository()` is protected (only the service itself uses its repository); the fields
   of `SessionInformation` are package-private, read with `getMainUi()`, `getHttpSession()`, `getVaadinSession()` and
   `getUser()`.

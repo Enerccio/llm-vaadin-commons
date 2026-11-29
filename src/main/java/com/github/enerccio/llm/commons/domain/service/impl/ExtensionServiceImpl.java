@@ -1,6 +1,6 @@
 package com.github.enerccio.llm.commons.domain.service.impl;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.instruct.ExtensionServiceHolder;
 import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerification;
 import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerifier;
@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The implementation of {@link com.github.enerccio.llm.commons.domain.service.ExtensionService}: the decorators by class and method, the
+ * The implementation of {@link com.github.enerccio.llm.commons.extensions.ExtensionService}: the decorators by class and method, the
  * contexts of the calls and the verification of extensions.
  */
 public class ExtensionServiceImpl implements ExtensionService, InitializingBean, DisposableBean {

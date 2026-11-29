@@ -115,12 +115,15 @@ class ExtensionAICrudTest extends ExtendableCrudContract<AI> {
         assertThat(reloaded.getSettings().get("model").getAsString()).isEqualTo("model-c");
     }
 
-    /** Like {@link AICrudTest}: only the owner saves an AI. */
+    /**
+     * Stricter than the other entities: an AI can't be saved by anybody but its owner, not even by an administrator (an AI
+     * shared by an administrator is readable by everybody).
+     */
     @Override
     @Test
-    void savingKeepsExistingOwner() throws Exception {
+    void anAdministratorWritesTheEntityAndKeepsItsOwner() throws Exception {
         AI saved = create();
-        login();
+        loginAdmin();
 
         AI loaded = reload(saved);
         modify(loaded);

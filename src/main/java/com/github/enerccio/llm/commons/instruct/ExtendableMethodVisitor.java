@@ -14,11 +14,11 @@ import java.util.function.Consumer;
  */
 public class ExtendableMethodVisitor extends MethodVisitor {
 
-    private static final String SERVICE_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService";
+    private static final String SERVICE_TYPE = "com/github/enerccio/llm/commons/extensions/ExtensionService";
     private static final String SERVICE_DESC = "L" + SERVICE_TYPE + ";";
-    private static final String CONTEXT_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService$ExtendableMethodContext";
+    private static final String CONTEXT_TYPE = "com/github/enerccio/llm/commons/extensions/ExtensionService$ExtendableMethodContext";
     private static final String CONTEXT_DESC = "L" + CONTEXT_TYPE + ";";
-    private static final String REFRESHER_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService$MethodArgumentRefresher";
+    private static final String REFRESHER_TYPE = "com/github/enerccio/llm/commons/extensions/ExtensionService$MethodArgumentRefresher";
     private static final String REFRESHER_DESC = "L" + REFRESHER_TYPE + ";";
 
     private final MethodVisitor targetVisitor;
@@ -292,7 +292,7 @@ public class ExtendableMethodVisitor extends MethodVisitor {
                 Opcodes.INVOKESTATIC,
                 "com/github/enerccio/llm/commons/instruct/ExtensionServiceHolder",
                 "getInstance",
-                "()Lcom/github/enerccio/llm/commons/domain/service/ExtensionService;",
+                "()Lcom/github/enerccio/llm/commons/extensions/ExtensionService;",
                 false
         );
         targetVisitor.visitVarInsn(Opcodes.ASTORE, serviceSlot);

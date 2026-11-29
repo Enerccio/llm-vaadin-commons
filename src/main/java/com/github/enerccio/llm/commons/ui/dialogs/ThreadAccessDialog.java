@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 
 /**
  * A dialog whose work runs on a worker thread with the request attributes of the session; the thread changes the UI through {@link
