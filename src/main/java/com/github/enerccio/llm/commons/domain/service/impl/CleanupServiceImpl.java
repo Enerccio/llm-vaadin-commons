@@ -772,8 +772,14 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
     // trash (list and restore soft deleted entities)
     // ---------------------------------------------------------------------------------------------------------------
 
-    private record TrashRow(EntityKey key, String uuid, Date modification, Long ownerId, String ownerLogin) {
+    private record TrashRow(EntityKey key, Date modification) {
     }
+
+    /** Newest first (as the database sorts each type: no time last), then by id, then by type, so a page is the same every time. */
+    private static final Comparator<TrashRow> TRASH_ORDER = Comparator
+            .comparingLong((TrashRow row) -> row.modification() != null ? row.modification().getTime() : Long.MIN_VALUE).reversed()
+            .thenComparing(row -> row.key().id())
+            .thenComparing(row -> row.key().type().getName());
 
     @Override
     @CommonTxReadOnly
@@ -804,29 +810,55 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
     public List<TrashItem> find(TrashFilter filter, int offset, int limit) throws Exception {
         Model m = getModel();
         Long owner = trashOwner(filter);
-        // narrow rows only (no extended content), the entities are loaded for the requested page
+        int from = Math.max(offset, 0);
+        if (limit <= 0) {
+            return List.of();
+        }
+        // a row is on the page only if it is among the first offset + limit of its own type: each type reads at most that many
+        // (id and the time only, sorted by the database), the merge of those short lists gives the page
+        int perType = (int) Math.min(Integer.MAX_VALUE, (long) from + limit);
         List<TrashRow> rows = new ArrayList<>();
         for (Class<?> type : trashTypes(m, filter)) {
-            TypedQuery<Object[]> query = entityManager.createQuery("SELECT e.id, e.uuid, e.modification, o.id, o.login FROM "
-                    + m.rootEntities.get(type) + " e LEFT JOIN e.owner o WHERE e.deleted = true"
-                    + (owner != null ? " AND o.id = :owner" : ""), Object[].class);
+            TypedQuery<Object[]> query = entityManager.createQuery("SELECT e.id, e.modification FROM " + m.rootEntities.get(type)
+                    + " e WHERE e.deleted = true" + (owner != null ? " AND e.owner.id = :owner" : "")
+                    + " ORDER BY e.modification DESC, e.id", Object[].class);
             if (owner != null) {
                 query.setParameter("owner", owner);
             }
+            query.setMaxResults(perType);
             for (Object[] row : query.getResultList()) {
-                rows.add(new TrashRow(new EntityKey(type, ((Number) row[0]).longValue()), (String) row[1],
-                        row[2] != null ? new Date(((Date) row[2]).getTime()) : null,
-                        row[3] != null ? ((Number) row[3]).longValue() : null, (String) row[4]));
+                rows.add(new TrashRow(new EntityKey(type, ((Number) row[0]).longValue()),
+                        row[1] != null ? new Date(((Date) row[1]).getTime()) : null));
             }
         }
-        rows.sort(Comparator.comparingLong((TrashRow row) -> row.modification() != null ? row.modification().getTime() : Long.MIN_VALUE)
-                .reversed().thenComparing(row -> row.key().id()));
+        rows.sort(TRASH_ORDER);
+        if (from >= rows.size()) {
+            return List.of();
+        }
+        List<TrashRow> page = rows.subList(from, Math.min(rows.size(), from + limit));
 
-        int from = Math.min(Math.max(offset, 0), rows.size());
-        int to = (int) Math.min(rows.size(), (long) from + Math.max(limit, 0));
+        // the rest of an entry for the rows of the page only
+        Map<EntityKey, Object[]> details = new HashMap<>();
+        for (Map.Entry<Class<?>, List<Long>> group : group(page.stream().map(TrashRow::key).toList()).entrySet()) {
+            for (List<Long> chunk : chunks(group.getValue())) {
+                List<Object[]> found = entityManager.createQuery("SELECT e.id, e.uuid, o.id, o.login FROM "
+                                + m.rootEntities.get(group.getKey()) + " e LEFT JOIN e.owner o WHERE e.id IN :ids", Object[].class)
+                        .setParameter("ids", chunk)
+                        .getResultList();
+                for (Object[] row : found) {
+                    details.put(new EntityKey(group.getKey(), ((Number) row[0]).longValue()), row);
+                }
+            }
+        }
         List<TrashItem> items = new ArrayList<>();
-        for (TrashRow row : rows.subList(from, to)) {
-            items.add(new TrashItem(row.key(), row.uuid(), label(row.key()), row.ownerId(), row.ownerLogin(),
+        for (TrashRow row : page) {
+            Object[] detail = details.get(row.key());
+            if (detail == null) {
+                // purged between the two reads
+                continue;
+            }
+            items.add(new TrashItem(row.key(), (String) detail[1], label(row.key()),
+                    detail[2] != null ? ((Number) detail[2]).longValue() : null, (String) detail[3],
                     row.modification(), ExtendableEntity.class.isAssignableFrom(row.key().type())));
         }
         return items;

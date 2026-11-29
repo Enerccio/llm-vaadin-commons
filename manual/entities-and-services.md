@@ -65,7 +65,8 @@ classDiagram
 ### Soft delete
 
 `delete(entity, false)` only sets `deleted = true`: every finder skips the row, but it stays, other rows may still
-point at it, and the user can restore it from the trash (`TrashService`). The administrators' cleanup
+point at it, and the user can restore it from the trash (`TrashService`; its `find` pages across all the types, newest
+first, reading at most `offset + limit` rows of each). The administrators' cleanup
 (`CleanupService`) purges deleted rows nothing needs any more. `delete(entity, true)` removes the row at once.
 
 What only the application knows of the trash is its `TrashPolicy` bean: the kinds that can be deleted for good, what

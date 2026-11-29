@@ -67,6 +67,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- `TrashService.find` no longer reads every deleted row for each page: each type reads at most `offset + limit` rows
+  (the id and the time, sorted and limited by the database), the uuid, owner and label are read for the rows of the
+  page only. The order and the pages are the same.
 - Security (the low findings of the audit): the variables of a GPU step are made safe for where they go (control
   characters removed in the name, address and headers, the address percent-encoded, a JSON body escaped), so a model id
   can't add a header; `OutboundAddressGuard.isPrivate` also refuses 198.18.0.0/15, 240.0.0.0/4 and 6to4 addresses;

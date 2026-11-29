@@ -109,7 +109,9 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       what the hook does outside the database is not undone.
 - [ ] **Restore brings back too much**: everything deleted that the restored object owns, also what the user had
       deleted on its own before (`CleanupServiceImpl.deletedOwned`).
-- [ ] **`TrashService.find` loads every deleted row** of every type and pages in memory.
+- [x] **`TrashService.find` loads every deleted row** of every type and pages in memory. Now each type reads at most
+      `offset + limit` rows (id and time, sorted by the database), the page is cut from their merge and only its rows are
+      read in full.
 - [ ] **Session grace**: in the app only reloads were tried; that a session with its tab closed still ends after the
       30 seconds is covered by the unit test of the decision only.
 
