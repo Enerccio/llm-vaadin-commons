@@ -13,7 +13,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/InferenceServicesImpl.java
   - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/AIDialog.java
   - src/main/java/com/github/enerccio/llm/commons/utils/AITypes.java
-verified: acc3c40
+verified: 8e4b4ba
 ---
 
 # AI providers

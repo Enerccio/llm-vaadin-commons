@@ -9,7 +9,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/widgets/MarkdownEditor.java
   - src/main/java/com/github/enerccio/llm/commons/ui/JavascriptLibrary.java
   - src/main/resources/META-INF/frontend
-verified: acc3c40
+verified: 8e4b4ba
 ---
 
 # Custom components

@@ -6,7 +6,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/Configuration.java
   - src/main/java/com/github/enerccio/llm/commons/DatabaseCheck.java
   - src/main/java/com/github/enerccio/llm/commons/utils/BuildInfo.java
-verified: e292d81
+verified: 8e4b4ba
 ---
 
 # Configuration

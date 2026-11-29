@@ -17,7 +17,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CleanupReference.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/Fulltextable.java
   - src/main/java/com/github/enerccio/llm/commons/domain/listener
-verified: acc3c40
+verified: 8e4b4ba
 ---
 
 # Entities and services

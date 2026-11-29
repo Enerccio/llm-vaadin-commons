@@ -12,7 +12,7 @@ covers:
   - src/test/resources/META-INF/spring/test-application-config.xml
   - src/test/resources/platform-test
   - src/test/resources/platform-test-migration
-verified: acc3c40
+verified: 8e4b4ba
 ---
 
 # Getting started

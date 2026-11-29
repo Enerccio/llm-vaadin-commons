@@ -10,7 +10,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
   - src/main/java/com/github/enerccio/llm/commons/ui/main/CssRegistry.java
   - src/main/java/com/github/enerccio/llm/commons/ui/components/InvalidExtensionsWarning.java
-verified: db8922b
+verified: 8e4b4ba
 ---
 
 # Extensions
