@@ -10,7 +10,7 @@ covers:
   - src/test/java/com/github/enerccio/llm/commons/instruct/PublicAPISignatures.java
   - src/test/resources/META-INF/spring/test-application-config.xml
   - src/test/resources/platform-test-migration
-verified: cb95c4d
+verified: db8922b
 ---
 
 # Testing
