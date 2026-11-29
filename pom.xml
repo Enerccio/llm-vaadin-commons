@@ -140,7 +140,7 @@
     <dependency>
       <groupId>com.openai</groupId>
       <artifactId>openai-java</artifactId>
-      <version>4.35.0</version>
+      <version>4.114.0</version>
     </dependency>
 
     <!-- JSON schemas of the functions the LLM can call, generated from the Java interfaces (FunctionRegistry); the
