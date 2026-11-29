@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.ui.jobs;
 
 import com.github.enerccio.llm.commons.domain.service.job.JobCallType;
 import com.github.enerccio.llm.commons.domain.service.job.JobStatus;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.html.Span;
@@ -20,6 +21,12 @@ public final class JobFormat {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
     private JobFormat() {
+    }
+
+    /** The header of the column of the containers of the runs: the kind of the application's containers, else "Target". */
+    public static String containerHeader(Localization loc) {
+        Class<?> type = Runs.getScope().containerType();
+        return type == null ? loc.getValue(L.LABEL_TARGET) : loc.localizeDomainObject(type);
     }
 
     /** The time of the instant, empty for {@code null}. */

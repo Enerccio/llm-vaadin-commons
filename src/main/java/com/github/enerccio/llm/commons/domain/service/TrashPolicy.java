@@ -1,6 +1,8 @@
 package com.github.enerccio.llm.commons.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 
 import java.util.List;
 import java.util.Set;
@@ -42,5 +44,21 @@ public interface TrashPolicy {
      * must not point at them any more is moved.
      */
     default void beforePermanentDelete(Set<EntityKey> selection) {
+    }
+
+    /**
+     * The tooltip of the trash's button that deletes for good: which kinds it removes. The default speaks of the selected
+     * objects; an application names its kinds.
+     */
+    default LocalizationKey permanentDeleteHint() {
+        return L.MSG_DELETE_PERMANENTLY_HINT;
+    }
+
+    /**
+     * The question before a delete for good, with {@code %s} for the number of objects. The default says only that it cannot
+     * be undone; an application adds what {@link #beforePermanentDelete} moves.
+     */
+    default LocalizationKey permanentDeleteConfirmation() {
+        return L.MSG_CONFIRM_DELETE_PERMANENTLY;
     }
 }

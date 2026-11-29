@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  * model, what the model writes, a Stop), and in {@code /jobs}. It holds nothing: the window only reads, and its answer stays in the
  * window as before. Closing the window, or the page, ends the run.
  * <pre>{@code
- * private final WindowRun request = WindowRun.of(this, "my-plugin", () -> T.localized(ASKING)).book(item);
+ * private final WindowRun request = WindowRun.of(this, "my-plugin", () -> T.localized(ASKING)).container(item);
  *
  * try (Runs.Binding _ = request.start(token::cancel)) {    // what the window's Stop does, run in the window's page
  *     service.ask(item, question, callbacks);              // the requests made here, and from their callbacks, report to the run
@@ -28,7 +28,7 @@ public final class WindowRun {
 
     private final String source;
     private final Supplier<String> label;
-    private OwnedEntity book;
+    private OwnedEntity container;
     private volatile Runs.Run run;
 
     private WindowRun(Component window, String source, Supplier<String> label) {
@@ -56,8 +56,8 @@ public final class WindowRun {
     /**
      * The object the window works on, shown in the panel; none for a run that is about none (the help assistant).
      */
-    public WindowRun book(OwnedEntity book) {
-        this.book = book;
+    public WindowRun container(OwnedEntity container) {
+        this.container = container;
         return this;
     }
 
@@ -72,7 +72,7 @@ public final class WindowRun {
     public Runs.Binding start(Runnable stop) {
         finished();
         UI ui = UI.getCurrent();
-        Runs.Builder builder = Runs.run(source, label).book(book).page(ui).window().quiet();
+        Runs.Builder builder = Runs.run(source, label).container(container).page(ui).window().quiet();
         if (stop != null) {
             builder.onStop(() -> inPage(ui, stop));
         }

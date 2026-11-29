@@ -97,7 +97,7 @@ public final class Runs {
     /** The source of a generation of the editor. */
     public static final String GENERATION = "generation";
     /** The source of the window of a container. */
-    public static final String BOOK_WINDOW = "book-window";
+    public static final String CONTAINER_WINDOW = "container-window";
     /**
      * The source of the hold of a command of the editor's command bar that will generate ({@code /next}, {@code /regenerate}), from
      * its start to the start of its generation: no other generation of the container starts in between (the command's own does, from the
@@ -112,7 +112,7 @@ public final class Runs {
     /**
      * What a run holds: the object (its class and id) and the container it is in.
      */
-    public record Hold(Class<?> type, Long id, Long bookId, Mode mode) {
+    public record Hold(Class<?> type, Long id, Long containerId, Mode mode) {
     }
 
     /**
@@ -214,8 +214,8 @@ public final class Runs {
         // dropped at the end: a finished run is kept for the panel and must not keep the classes of an unloaded plugin
         private volatile Supplier<String> label;
         private volatile String endedLabel;
-        private final Long bookId;
-        private final String bookName;
+        private final Long containerId;
+        private final String containerName;
         private final Long ownerId;
         private final String ownerLogin;
         private final WeakReference<Object> page;
@@ -248,8 +248,8 @@ public final class Runs {
             this.id = SEQUENCE.incrementAndGet();
             this.source = builder.source;
             this.label = builder.label;
-            this.bookId = builder.bookId;
-            this.bookName = builder.bookName;
+            this.containerId = builder.containerId;
+            this.containerName = builder.containerName;
             Jobs.Owner user = Jobs.currentOwner();
             this.ownerId = builder.ownerId != null ? builder.ownerId : user == null ? null : user.userId();
             this.ownerLogin = user != null && Objects.equals(user.userId(), ownerId) ? user.login() : null;
@@ -323,8 +323,8 @@ public final class Runs {
         }
 
         /** The title of the container when the run started, null when it is not known. */
-        public String getBookName() {
-            return bookName;
+        public String getContainerName() {
+            return containerName;
         }
 
         /** What the model writes for it now. */
@@ -459,8 +459,8 @@ public final class Runs {
         }
 
         /** The container it works on, null when none. */
-        public Long getBookId() {
-            return bookId;
+        public Long getContainerId() {
+            return containerId;
         }
 
         /** The user the container belongs to, null when it is not known. */
@@ -686,7 +686,7 @@ public final class Runs {
 
         @Override
         public String toString() {
-            return "Run " + id + " " + source + " book " + bookId;
+            return "Run " + id + " " + source + " container " + containerId;
         }
     }
 
@@ -696,8 +696,8 @@ public final class Runs {
     public static final class Builder {
         private final String source;
         private final Supplier<String> label;
-        private Long bookId;
-        private String bookName;
+        private Long containerId;
+        private String containerName;
         private Long ownerId;
         private Object page;
         private boolean marksParts = true;
@@ -714,13 +714,13 @@ public final class Runs {
         }
 
         /** The container (the container of the {@link RunScope}) it works on (needed: the holds of its items are by container). */
-        public Builder book(OwnedEntity book) {
-            if (book != null) {
-                this.bookId = idOf(book);
+        public Builder container(OwnedEntity container) {
+            if (container != null) {
+                this.containerId = idOf(container);
                 // a proxy of a container read in another session is not touched
-                boolean plain = !(book instanceof HibernateProxy);
-                this.ownerId = !plain || book.getOwner() == null ? null : idOf(book.getOwner());
-                this.bookName = plain ? SCOPE.nameOf(book) : null;
+                boolean plain = !(container instanceof HibernateProxy);
+                this.ownerId = !plain || container.getOwner() == null ? null : idOf(container.getOwner());
+                this.containerName = plain ? SCOPE.nameOf(container) : null;
             }
             return this;
         }
@@ -746,7 +746,7 @@ public final class Runs {
 
         /** Makes the run hold the entity in the mode (what others may not do with it while the run works on it). */
         public Builder hold(BaseEntity entity, Mode mode) {
-            Hold hold = holdOf(entity, mode, bookId);
+            Hold hold = holdOf(entity, mode, containerId);
             if (hold != null) {
                 holds.add(hold);
             }
@@ -968,7 +968,7 @@ public final class Runs {
 
     private static void keepFinished(Run run) {
         // a run the user stopped is not news to them
-        if (run.window || run.parent != null || run.outcome == Outcome.STOPPED || BOOK_WINDOW.equals(run.source)
+        if (run.window || run.parent != null || run.outcome == Outcome.STOPPED || CONTAINER_WINDOW.equals(run.source)
                 || GENERATION.equals(run.source) || GENERATION_COMMAND.equals(run.source)) {
             return;
         }
@@ -984,16 +984,16 @@ public final class Runs {
     }
 
     /** The runs of a container. */
-    public static List<Run> ofBook(Long bookId) {
-        if (bookId == null) {
+    public static List<Run> ofContainer(Long containerId) {
+        if (containerId == null) {
             return List.of();
         }
-        return RUNS.stream().filter(run -> bookId.equals(run.getBookId())).toList();
+        return RUNS.stream().filter(run -> containerId.equals(run.getContainerId())).toList();
     }
 
     /** The generation of a container that runs now, null when none. */
-    public static Run generationOf(Long bookId) {
-        for (Run run : ofBook(bookId)) {
+    public static Run generationOf(Long containerId) {
+        for (Run run : ofContainer(containerId)) {
             if (GENERATION.equals(run.getSource()) && !run.isEnded()) {
                 return run;
             }
@@ -1006,6 +1006,11 @@ public final class Runs {
      */
     public static void setScope(RunScope scope) {
         SCOPE = scope == null ? RunScope.NONE : scope;
+    }
+
+    /** The scope the application set, {@link RunScope#NONE} until then. */
+    public static RunScope getScope() {
+        return SCOPE;
     }
 
     /**
@@ -1056,7 +1061,7 @@ public final class Runs {
                 continue;
             }
             if (SCOPE.isContainer(type)) {
-                if (refusesBook(run, entity.getId(), operation, current)) {
+                if (refusesContainer(run, entity.getId(), operation, current)) {
                     return run;
                 }
             } else {
@@ -1083,11 +1088,11 @@ public final class Runs {
         };
     }
 
-    private static boolean refusesBook(Run run, Long bookId, Operation operation, Object current) {
-        if (!bookId.equals(run.getBookId())) {
+    private static boolean refusesContainer(Run run, Long containerId, Operation operation, Object current) {
+        if (!containerId.equals(run.getContainerId())) {
             return false;
         }
-        boolean window = BOOK_WINDOW.equals(run.getSource());
+        boolean window = CONTAINER_WINDOW.equals(run.getSource());
         boolean ownWindow = window && current != null && current == run.getPage();
         return switch (operation) {
             // an item is being written again after it was generated: the next item would be written after the old text
@@ -1275,13 +1280,13 @@ public final class Runs {
         return holdOf(entity, mode, null);
     }
 
-    private static Hold holdOf(BaseEntity entity, Mode mode, Long fallbackBook) {
+    private static Hold holdOf(BaseEntity entity, Mode mode, Long fallbackContainer) {
         if (entity == null || entity.getId() == null) {
             return null;
         }
         Class<?> type = type(entity);
-        Long book = SCOPE.containerOf(entity);
-        return new Hold(type, entity.getId(), book == null ? fallbackBook : book, mode);
+        Long container = SCOPE.containerOf(entity);
+        return new Hold(type, entity.getId(), container == null ? fallbackContainer : container, mode);
     }
 
     /** The id of an entity without initializing a proxy (it may be detached). */

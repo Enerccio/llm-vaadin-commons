@@ -17,11 +17,29 @@ All notable changes to this library are documented in this file. The format is b
 - `UserService.create(user, password)` (a new user and its password in one step) and `rememberLogin(user, info)` (keeps
   a saved login of a user who has just logged in); `ApiDispatcher.authenticate(authorization)`,
   `handle(request, principal)` and `isExtensionUpload`.
+- `RunScope.containerType()` (the entity class that names the container column of the jobs page, via
+  `localizeDomainObject`; without one the column is *Target*), `Runs.getScope()`, `JobFormat.containerHeader(loc)`.
+- `TrashPolicy.permanentDeleteHint()` and `permanentDeleteConfirmation()`: the application's texts for the delete for
+  good of the trash.
+- `NotificationServiceImpl.registerBuiltIn()` (overridable) and `registerBuiltIn(Source)`: an application's subclass
+  adds its own built-in sources.
 
 ### Changed
 
 - **Breaking:** `MenuKind` and `StoryMenuKeys` are gone: the kinds of menus are the application's enum (`MenuGroup<K>` is
   generic), the keys of its items the application's constants.
+- **Breaking:** the runs speak of containers, not books: `Runs.Builder.container(entity)`, `Run.getContainerId()`,
+  `getContainerName()`, `Runs.ofContainer(id)`, `Hold.containerId()`, `Runs.CONTAINER_WINDOW` (`"container-window"`);
+  `FloatingWindow.container(entity)` and `WindowRun.container(entity)` (were `book`), the parameter of `setParts` /
+  `holdParts`; `ActiveJob.containerName()`; the source of `FloatingWindow` is `"floating-window"`. The parameter of
+  `UsageContext.open` and of the inference services is a context id.
+- **Breaking:** what belonged to one application left the library: `BookHelpTools`, `BookHelpToolsImpl` and
+  `BookDataSource`; the shortcuts `ShortcutActions.STORY_*` and `ORGANISE_*` (only the dock's `DOCK_*` stay and are
+  registered by default); the notification sources and constants `GENERATION`, `ANNOTATE`, `REDRAFT`, `IMPERSONATE`;
+  the texts `LABEL_BOOK`, `LABEL_TAG_BOOKS`, `LABEL_SEARCH_THIS_BRANCH`, `LABEL_STORY_GENERATION`,
+  `LABEL_OPEN_NEW_TURN_FORM`, `LABEL_GENERATE_FROM_NEW_TURN_FORM`, `LABEL_SAVE_EDITED_PART`.
+- `LABEL_RUNS_ON_BOOKS` is `LABEL_RUNS` (*Runs*); `MSG_RUNS_NONE`, `ENUM_API_SCOPE_READ`, `MSG_DELETE_PERMANENTLY_HINT`
+  and `MSG_CONFIRM_DELETE_PERMANENTLY` speak of objects and data, in every language.
 - The Javadoc, the comments and the developer manual name no application: the examples use neutral names (an item,
   a document) and the links to an application's classes are gone. No code, text or stored name changed.
 

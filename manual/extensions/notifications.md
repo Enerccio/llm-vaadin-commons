@@ -37,6 +37,11 @@ notificationService.register(bundle.getSymbolicName(),
 | `name` | A `Supplier` asked every time the list is shown, so it follows the language of the session: `() -> T.localized(NAME)` (see [Localization](../localization.md)), never a text looked up once. A supplier that throws is replaced by the id. |
 | `hasAutomatic` | `true` when the run also starts by itself, without the user opening a dialog. The list then has two entries, *Name* and *Name (automatic)*, that the user chooses apart. |
 
+The platform's own sources are the summaries (`SUMMARY`, `RESUMMARIZE`) and the help assistant (`HELP_ASSISTANT`). An
+application adds its own as built in by subclassing `NotificationServiceImpl` (its bean in the Spring XML) and overriding
+`registerBuiltIn()`: it calls `registerBuiltIn(Source)` for each (owner: the application id) and `super.registerBuiltIn()`
+before or after them, as it wants them listed.
+
 What a user chose stays in their settings when the plugin is not loaded and applies again when it is back; saving the tab does not drop it.
 
 ## Reporting the end of a run

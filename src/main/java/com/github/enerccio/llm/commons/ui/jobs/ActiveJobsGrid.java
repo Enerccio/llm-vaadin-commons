@@ -60,7 +60,7 @@ public class ActiveJobsGrid extends VerticalLayout {
         grid.setSizeFull();
         grid.addColumn(job -> job.login() == null ? "" : job.login()).setHeader(loc.getValue(L.LABEL_USER)).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(ActiveJob::kind).setHeader(loc.getValue(L.LABEL_JOB_KIND)).setAutoWidth(true).setFlexGrow(0);
-        grid.addColumn(job -> job.book() == null ? "" : job.book()).setHeader(loc.getValue(L.LABEL_BOOK)).setFlexGrow(1);
+        grid.addColumn(job -> job.containerName() == null ? "" : job.containerName()).setHeader(JobFormat.containerHeader(loc)).setFlexGrow(1);
         grid.addColumn(job -> job.label() == null ? "" : job.label()).setHeader(loc.getValue(L.LABEL_VERSION_LABEL)).setFlexGrow(1);
         grid.addColumn(job -> JobFormat.time(job.startedAt())).setHeader(loc.getValue(L.LABEL_JOB_STARTED)).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(job -> JobFormat.duration(job.startedAt(), null)).setHeader(loc.getValue(L.LABEL_JOB_DURATION)).setAutoWidth(true).setFlexGrow(0);
@@ -97,7 +97,7 @@ public class ActiveJobsGrid extends VerticalLayout {
     /** Everything the row shows: the grid is sent a new row only when this changes. */
     private String shownAs(ActiveJob job) {
         return String.join("\u0001", job.login() == null ? "" : job.login(), job.kind(), job.label() == null ? "" : job.label(),
-                job.book() == null ? "" : job.book(), String.valueOf(job.stoppable()),
+                job.containerName() == null ? "" : job.containerName(), String.valueOf(job.stoppable()),
                 JobFormat.time(job.startedAt()), JobFormat.duration(job.startedAt(), null),
                 (job.callCount() - job.runningCalls()) + " / " + job.callCount(), inFlight(job));
     }

@@ -14,24 +14,24 @@ The public API (pass 3) was a survey of the extension-facing surface, not a read
 The platform never names Marginalia, but it has story concepts in its API. Each rename needs the plugins, Marginalia's
 own code, the `@PublicAPI` annotations and the developer docs changed with it.
 
-- [ ] **Runs speak of books.** `domain.service.run.Runs`: `Builder.book`, `Run.getBookId`, `Run.getBookName`,
+- [x] **Runs speak of books.** `domain.service.run.Runs`: `Builder.book`, `Run.getBookId`, `Run.getBookName`,
       `ofBook`, `generationOf(bookId)`, `Hold.bookId`, the constant `BOOK_WINDOW` (`"book-window"`). The runs already
       have a neutral model (`RunScope`: containers and items), the names should follow it (`container`).
-- [ ] **Widgets on the runs.** `ui.widgets.FloatingWindow`: `book(...)`, `setParts`, `holdParts`, `SOURCE`
+- [x] **Widgets on the runs.** `ui.widgets.FloatingWindow`: `book(...)`, `setParts`, `holdParts`, `SOURCE`
       (`"story-window"`). `ui.widgets.WindowRun.book(...)`. `ui.components.RunCorner` shows `getBookName`.
-- [ ] **Usage.** `domain.service.UsageContext.open(BaseEntity book)`; the parameter `book` through
+- [x] **Usage.** `domain.service.UsageContext.open(BaseEntity book)`; the parameter `book` through
       `OpenAICompatibleInferenceService` and `GatedInferenceService`; `RequestActivity.generate(book)`.
-- [ ] **Jobs page.** `ui.main.JobsView` ("Runs on the books"), `ui.jobs.RunsGrid` and `ActiveJobsGrid` (column
+- [x] **Jobs page.** `ui.main.JobsView` ("Runs on the books"), `ui.jobs.RunsGrid` and `ActiveJobsGrid` (column
       `LABEL_BOOK`), `domain.service.job.ActiveJob` and `Jobs` (the field `book`).
-- [ ] **Help tools about books.** `domain.service.manual.BookHelpTools`, `BookDataSource`, `BookHelpToolsImpl`, with
+- [x] **Help tools about books.** `domain.service.manual.BookHelpTools`, `BookDataSource`, `BookHelpToolsImpl`, with
       the model-facing tools `list_folder`, `search_books`, `get_book_settings` and their descriptions. They belong to
       Marginalia (the platform keeps `ManualTools`, `HelpTools`, `AdminHelpTools`).
-- [ ] **Shortcuts.** `ui.shortcuts.ShortcutActions.STORY_*` and `ORGANISE_TAG_BOOKS`, registered by default in
+- [x] **Shortcuts.** `ui.shortcuts.ShortcutActions.STORY_*` and `ORGANISE_TAG_BOOKS`, registered by default in
       `ShortcutRegistry` (new turn, generate, stop, swipe, regenerate, edit, save edited part, command bar, search this
       branch, annotate, search and replace). The application should register its own actions.
-- [ ] **Notification sources.** `domain.service.impl.NotificationServiceImpl` registers "Story generation", annotate,
+- [x] **Notification sources.** `domain.service.impl.NotificationServiceImpl` registers "Story generation", annotate,
       redraft and impersonate as built in. The application should register them.
-- [ ] **Texts in `L`.** `LABEL_BOOK`, `LABEL_TAG_BOOKS`, `LABEL_SEARCH_THIS_BRANCH`, `LABEL_STORY_GENERATION`,
+- [x] **Texts in `L`.** `LABEL_BOOK`, `LABEL_TAG_BOOKS`, `LABEL_SEARCH_THIS_BRANCH`, `LABEL_STORY_GENERATION`,
       `LABEL_RUNS_ON_BOOKS`, `MSG_RUNS_NONE`, `ENUM_API_SCOPE_READ` ("Read: books ..."),
       `MSG_DELETE_PERMANENTLY_HINT` and `MSG_CONFIRM_DELETE_PERMANENTLY` (story parts, lorebook entries),
       `LABEL_OPEN_NEW_TURN_FORM`, `LABEL_GENERATE_FROM_NEW_TURN_FORM`, `LABEL_SAVE_EDITED_PART`. Move to `M_L` or
@@ -154,4 +154,4 @@ requests against a token limit, an `Error` in `GpuArbiter.switchTo`, `createSche
 
 ## 6. Not done
 
-- [ ] Marginalia: the platform pointer and `CHANGELOG.MD` for the commits `f967f49` and `2d1e0bf` (not pushed).
+- [x] Marginalia: the platform pointer and `CHANGELOG.MD` for the commits `f967f49` and `2d1e0bf`.

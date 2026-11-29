@@ -435,8 +435,8 @@ public final class Jobs {
                         entry.endedAt));
             }
             Runs.Run of = run == null ? null : run.getParent() != null ? run.getParent() : run;
-            String book = of == null ? null : of.getBookName() != null ? of.getBookName() : of.getBookId() == null ? null : "#" + of.getBookId();
-            return new ActiveJob(uuid, userId, login, kind, label, startedAt, view, Math.max(0, inFlight.get()), callCount.get(), book,
+            String container = of == null ? null : of.getContainerName() != null ? of.getContainerName() : of.getContainerId() == null ? null : "#" + of.getContainerId();
+            return new ActiveJob(uuid, userId, login, kind, label, startedAt, view, Math.max(0, inFlight.get()), callCount.get(), container,
                     of != null && of.canStop());
         }
     }

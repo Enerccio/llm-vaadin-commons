@@ -52,7 +52,7 @@ public class RunsGrid extends VerticalLayout {
         grid.setSizeFull();
         grid.addColumn(run -> run.getOwnerLogin() == null ? "" : run.getOwnerLogin()).setHeader(loc.getValue(L.LABEL_USER))
                 .setAutoWidth(true).setFlexGrow(0);
-        grid.addColumn(run -> run.getBookName() == null ? bookId(run) : run.getBookName()).setHeader(loc.getValue(L.LABEL_BOOK))
+        grid.addColumn(run -> run.getContainerName() == null ? containerId(run) : run.getContainerName()).setHeader(JobFormat.containerHeader(loc))
                 .setFlexGrow(1);
         grid.addColumn(Runs.Run::getLabel).setHeader(loc.getValue(L.LABEL_VERSION_LABEL)).setFlexGrow(1);
         grid.addColumn(Runs.Run::getSource).setHeader(loc.getValue(L.LABEL_SOURCE)).setAutoWidth(true).setFlexGrow(0);
@@ -68,8 +68,8 @@ public class RunsGrid extends VerticalLayout {
         return this;
     }
 
-    private static String bookId(Runs.Run run) {
-        return run.getBookId() == null ? "" : "#" + run.getBookId();
+    private static String containerId(Runs.Run run) {
+        return run.getContainerId() == null ? "" : "#" + run.getContainerId();
     }
 
     private String state(Runs.Run run) {
@@ -79,7 +79,7 @@ public class RunsGrid extends VerticalLayout {
         if (run.isWaitingForUser()) {
             return loc.getValue(L.MSG_RUN_WAITS_FOR_YOU);
         }
-        if (Runs.BOOK_WINDOW.equals(run.getSource())) {
+        if (Runs.CONTAINER_WINDOW.equals(run.getSource())) {
             // it holds its object, it does no work
             return "";
         }
@@ -123,7 +123,7 @@ public class RunsGrid extends VerticalLayout {
     /** Everything the row shows, buttons included: the grid is sent a new row only when this changes. */
     private String shownAs(Runs.Run run) {
         return String.join("\u0001", run.getOwnerLogin() == null ? "" : run.getOwnerLogin(),
-                run.getBookName() == null ? bookId(run) : run.getBookName(), String.valueOf(run.getLabel()),
+                run.getContainerName() == null ? containerId(run) : run.getContainerName(), String.valueOf(run.getLabel()),
                 String.valueOf(run.getSource()), state(run), JobFormat.time(run.getStarted()),
                 JobFormat.duration(run.getStarted(), null), String.valueOf(run.getHolds().size()),
                 run.canStop() + "/" + run.isStopping());

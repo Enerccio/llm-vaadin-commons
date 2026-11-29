@@ -64,7 +64,7 @@ public abstract class JobsView extends LoginCheckRoute {
             page.setSizeFull();
             if (adminGuard.isAdmin()) {
                 page.add(new H3(loc.getValue(L.LABEL_ACTIVE_JOBS)), new ActiveJobsGrid().create(),
-                        new H3(loc.getValue(L.LABEL_RUNS_ON_BOOKS)), new RunsGrid().create());
+                        new H3(loc.getValue(L.LABEL_RUNS)), new RunsGrid().create());
             } else {
                 Span denied = new Span(loc.getValue(L.MSG_ADMIN_ONLY));
                 denied.addClassName(CssStyles.TEXT_SECONDARY);

@@ -222,7 +222,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         OpenAIClient client = openClient();
         CancellationToken token = new CancellationToken();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
-        Long book = UsageContext.current();
+        Long contextId = UsageContext.current();
         List<LLMChatMessage> conversation = new ArrayList<>(payload);
         // streamed and put together here: the read timeout is the wait for the next chunk, so a model that thinks for
         // long (its reasoning arrives chunk by chunk) is not cut as one that waits for the whole answer would be
@@ -248,7 +248,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                     boolean stopped = false;
                     RoundStatsCollector stats = new RoundStatsCollector();
                     // only the time of the request counts, not what the caller does with the answer
-                    RequestActivity.Registration generating = metered ? activity(book) : RequestActivity.NONE;
+                    RequestActivity.Registration generating = metered ? activity(contextId) : RequestActivity.NONE;
                     Runnable endWait = interruptOnCancel(token);
                     try (StreamResponse<ChatCompletionChunk> stream = client.chat().completions().createStreaming(params)) {
                         Iterator<ChatCompletionChunk> chunks = stream.stream().iterator();
@@ -289,7 +289,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                         }
                         if (!received.isEmpty()) {
                             // it answered before it failed, so that was billed; a failure before any text is not counted
-                            recordUsage(attributes, conversation, null, received.toString(), metered, book);
+                            recordUsage(attributes, conversation, null, received.toString(), metered, contextId);
                         }
                         throw e;
                     } finally {
@@ -297,7 +297,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                         generating.close();
                     }
                     TokenUsage counted = recordUsage(attributes, conversation, stopped ? null : reported,
-                            received.toString(), metered, book);
+                            received.toString(), metered, contextId);
                     List<LLMToolCall> calls = functionsOffered ? toToolCalls(pending) : List.of();
                     if (stopped || callback.isDead() || token.isCancelled()) {
                         callback.onCancel();
@@ -361,7 +361,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                     TokenUsage reported = completion.usage()
                             .map(usage -> new TokenUsage(usage.promptTokens(), usage.completionTokens())).orElse(null);
                     if (request.metered()) {
-                        recordUsage(request.attributes(), conversation, reported, text, request.book());
+                        recordUsage(request.attributes(), conversation, reported, text, request.contextId());
                     }
 
                     List<LLMToolCall> calls = new ArrayList<>();
@@ -405,23 +405,23 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
 
     /**
      * What stays the same through the rounds of a request: with functions the model is asked again after each call.
-     * {@code metered}: whether the limits apply and the usage is counted, see {@link UnmeteredScope}. {@code book}: the id of the
+     * {@code metered}: whether the limits apply and the usage is counted, see {@link UnmeteredScope}. {@code contextId}: the id of the
      * object the request is made for, null for none, see {@link UsageContext}.
      */
     /**
      * The registration of the time the request of the object is on the wire; nothing for a request that is not metered or has none.
      */
     private RequestActivity.Registration generating(Request request) {
-        return request.metered() ? activity(request.book()) : RequestActivity.NONE;
+        return request.metered() ? activity(request.contextId()) : RequestActivity.NONE;
     }
 
-    private RequestActivity.Registration activity(Long book) {
-        return activityTracker == null ? RequestActivity.NONE : activityTracker.generate(book);
+    private RequestActivity.Registration activity(Long contextId) {
+        return activityTracker == null ? RequestActivity.NONE : activityTracker.generate(contextId);
     }
 
     private record Request(OpenAIClient client, Protocol protocol, FunctionSet functions, InferenceAsyncCallback callback,
                            CancellationToken cancellationToken, RequestAttributes attributes, JsonNode schema,
-                           boolean metered, Long book) {
+                           boolean metered, Long contextId) {
 
         /** The part of the callback the function calls need, the same for a stream and for infer. */
         Outcome outcome() {
@@ -483,7 +483,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
                             (reported, generated) -> {
                                 generating.close();
                                 if (request.metered()) {
-                                    recordUsage(request.attributes(), conversation, reported, generated, request.book());
+                                    recordUsage(request.attributes(), conversation, reported, generated, request.contextId());
                                 }
                             },
                             functionsOffered && !finalRound
@@ -963,14 +963,14 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
      * the provider reported, otherwise our count of the payload and of the text that arrived (a stopped request has no
      * report).
      */
-    private void recordUsage(RequestAttributes attributes, List<LLMChatMessage> payload, TokenUsage reported, String generated, Long book) {
-        recordUsage(attributes, payload, reported, generated, true, book);
+    private void recordUsage(RequestAttributes attributes, List<LLMChatMessage> payload, TokenUsage reported, String generated, Long contextId) {
+        recordUsage(attributes, payload, reported, generated, true, contextId);
     }
 
     /**
      * @param metered whether the usage is recorded for the user, the counts are returned either way (zeros when they
      *                could not be made)
-     * @param book    the id of the object the request is made for, see {@link UsageContext}
+     * @param contextId    the id of the object the request is made for, see {@link UsageContext}
      */
     /** The calls arrive in pieces: the first has the id and the name, then the JSON arguments follow. */
     private static void collectToolCalls(SortedMap<Long, PendingToolCall> calls,
@@ -1026,9 +1026,9 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     }
 
     private TokenUsage recordUsage(RequestAttributes attributes, List<LLMChatMessage> payload, TokenUsage reported,
-                                   String generated, boolean metered, Long book) {
+                                   String generated, boolean metered, Long contextId) {
         // the object of the request, not of the thread that runs it now
-        try (InRequestScope _ = new InRequestScope(attributes); UsageContext _ = UsageContext.open(book)) {
+        try (InRequestScope _ = new InRequestScope(attributes); UsageContext _ = UsageContext.open(contextId)) {
             long prefill;
             long generatedTokens;
             if (reported != null) {

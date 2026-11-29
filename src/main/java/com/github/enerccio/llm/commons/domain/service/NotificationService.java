@@ -22,15 +22,11 @@ import java.util.function.Supplier;
  */
 public interface NotificationService extends ExtensionRegistrations {
 
-    /**
-     * The id of the source of the application's main generation.
-     */
-    String GENERATION = "generation";
-    String ANNOTATE = "annotate";
-    String REDRAFT = "redraft";
-    String IMPERSONATE = "impersonate";
+    /** The id of the source of a summary. */
     String SUMMARY = "summary";
+    /** The id of the source of the rewrite of all summaries. */
     String RESUMMARIZE = "resummarize";
+    /** The id of the source of the help assistant. */
     String HELP_ASSISTANT = "help-assistant";
 
     /**

@@ -256,7 +256,7 @@
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.ToolServiceImpl" />
 
     <!-- the desktop notifications of the browser: what can notify (the sources, extensions add theirs) and what the user chose -->
-    <bean class="com.github.enerccio.llm.commons.domain.service.impl.NotificationServiceImpl" />
+    <bean class="com.github.enerccio.llm.commons.notifications.TestNotificationService" />
 
     <!-- where extensions put their user settings panels and the actions of an inference scope -->
     <bean class="com.github.enerccio.llm.commons.extensions.UserExtensionContainer" />

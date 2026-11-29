@@ -13,7 +13,7 @@ import java.util.Map;
  * given for every language ({@value #ALL_LANGUAGES}).
  * <ul>
  *     <li>{@link #setTexts texts}: per language code (or {@value #ALL_LANGUAGES}) a map of key to text. A key is
- *     {@code <enum>.<constant>} ({@code L.LABEL_CLOSE}, {@code M_L.LABEL_BOOK}) or the constant alone for {@link L}.
+ *     {@code <enum>.<constant>} ({@code L.LABEL_CLOSE}, {@code App_L.LABEL_X}) or the constant alone for {@link L}.
  *     For a language the text of the language wins, then the one for every language, then the language's bundle, then
  *     the override of the default language and last the default language's bundle.</li>
  *     <li>{@link #setReplacements replacements}: per language code (or {@value #ALL_LANGUAGES}) a map of text to

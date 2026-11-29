@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.TrashPolicy;
 import com.github.enerccio.llm.commons.domain.service.TrashService;
 import com.github.enerccio.llm.commons.domain.service.TrashService.*;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -50,6 +51,9 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
 
     @Autowired
     private TrashService trashService;
+
+    @Autowired(required = false)
+    private TrashPolicy trashPolicy;
 
     @Autowired
     private UserService userService;
@@ -183,7 +187,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
     protected Button createDeleteButton() {
         Button button = new Button(loc.getValue(L.LABEL_DELETE_PERMANENTLY), Solid.TRASH.create(), e -> deleteSelected());
         button.addThemeVariants(ButtonVariant.LUMO_ERROR);
-        button.setTooltipText(loc.getValue(L.MSG_DELETE_PERMANENTLY_HINT));
+        button.setTooltipText(loc.getValue(orNone(trashPolicy).permanentDeleteHint()));
         button.setEnabled(false);
         return button;
     }
@@ -356,7 +360,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         if (keys.isEmpty()) {
             return;
         }
-        ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_DELETE_PERMANENTLY), keys.size()), () -> deletePermanently(keys));
+        ConfirmDialog.show(String.format(loc.getValue(orNone(trashPolicy).permanentDeleteConfirmation()), keys.size()), () -> deletePermanently(keys));
     }
 
     @PublicAPI(from = "1.0.0",
@@ -433,5 +437,9 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         dialog.add(content);
         dialog.getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> dialog.close()));
         dialog.open();
+    }
+
+    private static TrashPolicy orNone(TrashPolicy policy) {
+        return policy == null ? TrashPolicy.NONE : policy;
     }
 }

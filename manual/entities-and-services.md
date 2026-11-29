@@ -68,6 +68,10 @@ classDiagram
 point at it, and the user can restore it from the trash (`TrashService`). The administrators' cleanup
 (`CleanupService`) purges deleted rows nothing needs any more. `delete(entity, true)` removes the row at once.
 
+What only the application knows of the trash is its `TrashPolicy` bean: the kinds that can be deleted for good, what
+goes with them, the work around a restore or a delete for good, and the texts of the button and the question of that
+delete (`permanentDeleteHint()`, `permanentDeleteConfirmation()`; the defaults speak of objects only).
+
 A service whose entity owns other rows overrides `delete` and soft deletes the owned rows first, so the trash and the
 cleanup see the group as one.
 

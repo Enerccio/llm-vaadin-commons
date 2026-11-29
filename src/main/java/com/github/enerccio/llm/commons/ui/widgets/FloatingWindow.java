@@ -39,7 +39,7 @@ import java.util.function.Supplier;
  * {@link #holdParts}) has that run from its opening until it is closed for good, so the parts are held all the time it is there.
  * <pre>{@code
  * private final FloatingWindow floating = new FloatingWindow(this, "my-plugin", () -> T.localized(GENERATING), this::stop)
- *         .book(item);
+ *         .container(item);
  *
  * // when the request starts, on the thread of the page:
  * floating.setRunning(true);
@@ -55,7 +55,7 @@ import java.util.function.Supplier;
 public final class FloatingWindow {
 
     /** The source of the runs of these windows. */
-    public static final String SOURCE = "story-window";
+    public static final String SOURCE = "floating-window";
 
     @Autowired
     private Localization loc;
@@ -76,7 +76,7 @@ public final class FloatingWindow {
     private Runs.Run hold;
     // the run of the registry the window is a part of (the work that follows a generation), instead of one of its own
     private Runs.Run phase;
-    private OwnedEntity book;
+    private OwnedEntity container;
     private List<BaseEntity> parts = List.of();
     private Runs.Mode mode = Runs.Mode.STRUCTURE;
     private boolean holdsParts;
@@ -114,7 +114,7 @@ public final class FloatingWindow {
         this.label = label;
         this.stop = stop == null ? () -> { } : stop;
         this.stoppable = stop != null;
-        this.owner = bookWindow(UI.getCurrent());
+        this.owner = hostWindow(UI.getCurrent());
 
         if (UIUtils.isPhone()) {
             dialog.setModality(ModalityMode.STRICT);
@@ -191,8 +191,8 @@ public final class FloatingWindow {
     /**
      * The object the window works on, shown in the panel of the runs.
      */
-    public FloatingWindow book(OwnedEntity book) {
-        this.book = book;
+    public FloatingWindow container(OwnedEntity container) {
+        this.container = container;
         return this;
     }
 
@@ -213,7 +213,7 @@ public final class FloatingWindow {
      * The modal window the run is opened from (the object's window), whose closing ends the run: the one Vaadin holds as modal, else the last
      * modal dialog of the page that is open.
      */
-    private static Component bookWindow(UI ui) {
+    private static Component hostWindow(UI ui) {
         if (ui == null) {
             return null;
         }
@@ -269,7 +269,7 @@ public final class FloatingWindow {
             return;
         }
         UI ui = page;
-        Runs.Builder builder = Runs.run(source, label).book(book).page(ui).window();
+        Runs.Builder builder = Runs.run(source, label).container(container).page(ui).window();
         if (stoppable) {
             builder.onStop(() -> inPage(ui, stop));
         }
@@ -452,10 +452,10 @@ public final class FloatingWindow {
      */
     public void follow(String serviceSource) {
         UI ui = page != null ? page : UI.getCurrent();
-        if (book == null || ui == null) {
+        if (container == null || ui == null) {
             return;
         }
-        Runs.ofBook(book.getId()).stream()
+        Runs.ofContainer(container.getId()).stream()
                 .filter(started -> serviceSource.equals(started.getSource()) && started.getPage() == ui && !started.isEnded())
                 .max(Comparator.comparingLong(Runs.Run::getId))
                 .ifPresent(this::follow);
@@ -485,16 +485,16 @@ public final class FloatingWindow {
      * The parts the window works on, marked busy on their cards and held {@link Runs.Mode#STRUCTURE} (a delete or a merge of them is
      * refused) while the window is there.
      */
-    public void setParts(OwnedEntity book, Collection<? extends BaseEntity> parts) {
-        holdParts(book, parts, Runs.Mode.STRUCTURE);
+    public void setParts(OwnedEntity container, Collection<? extends BaseEntity> parts) {
+        holdParts(container, parts, Runs.Mode.STRUCTURE);
     }
 
     /**
      * The parts the window works on, held in the given mode while the window is there (for a window that only reads them:
      * {@link Runs.Mode#READ}).
      */
-    public void holdParts(OwnedEntity book, Collection<? extends BaseEntity> parts, Runs.Mode mode) {
-        this.book = book;
+    public void holdParts(OwnedEntity container, Collection<? extends BaseEntity> parts, Runs.Mode mode) {
+        this.container = container;
         this.parts = parts.stream().filter(Objects::nonNull).map(BaseEntity.class::cast).toList();
         this.mode = mode;
         this.holdsParts = true;

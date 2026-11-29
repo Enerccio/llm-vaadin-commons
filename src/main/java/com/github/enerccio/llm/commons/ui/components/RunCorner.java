@@ -135,7 +135,7 @@ public class RunCorner extends Div {
         List<PageRuns.Run> windows = runs == null ? List.of() : runs.getRuns();
         for (Runs.Run run : Runs.all()) {
             // a run started by a step of another (a translation after a generated part) is in that one's entry
-            if (Runs.BOOK_WINDOW.equals(run.getSource()) || run.isEnded() || run.getParent() != null) {
+            if (Runs.CONTAINER_WINDOW.equals(run.getSource()) || run.isEnded() || run.getParent() != null) {
                 continue;
             }
             boolean mine = userId != null && userId.equals(run.getOwnerId()) || ui != null && run.getPage() == ui;
@@ -276,10 +276,10 @@ public class RunCorner extends Div {
             label.addClassName(CssStyles.RUN_CORNER_LABEL);
             body.add(label);
             Runs.Run run = item.run();
-            if (run != null && run.getBookName() != null && !item.label().contains(run.getBookName())) {
-                Span book = new Span(run.getBookName());
-                book.addClassName(CssStyles.RUN_CORNER_STATUS);
-                body.add(book);
+            if (run != null && run.getContainerName() != null && !item.label().contains(run.getContainerName())) {
+                Span container = new Span(run.getContainerName());
+                container.addClassName(CssStyles.RUN_CORNER_STATUS);
+                body.add(container);
             }
             status.addClassName(CssStyles.RUN_CORNER_STATUS);
             text.addClassName(CssStyles.RUN_CORNER_TEXT);

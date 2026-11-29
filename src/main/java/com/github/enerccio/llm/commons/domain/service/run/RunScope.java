@@ -50,6 +50,14 @@ public interface RunScope {
     /** The title of a container for the panel of the runs, null when it has none. Never called with a proxy. */
     String nameOf(OwnedEntity container);
 
+    /**
+     * The entity class of the containers, which names their column on the jobs page (the name of the kind of object,
+     * {@code Localization.localizeDomainObject}); null names it as a target.
+     */
+    default Class<?> containerType() {
+        return null;
+    }
+
     /** The id of an entity without initializing a proxy (it may be detached). */
     static Long idOf(Object entity) {
         if (entity instanceof HibernateProxy proxy) {

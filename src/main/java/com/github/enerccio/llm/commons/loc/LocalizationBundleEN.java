@@ -74,7 +74,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_AVAILABLE_VARIABLES, "Available Template Variables");
         setValue(L.LABEL_FILL_DEFAULT, "Insert Default Template");
         setValue(L.LABEL_DELETE, "Delete");
-        setValue(L.LABEL_BOOK, "Book");
         setValue(L.LABEL_DESCRIPTION, "Description");
         setValue(L.LABEL_SUMMARY, "Summary");
         setValue(L.LABEL_STOP, "Stop");
@@ -188,7 +187,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_SELECT_NONE, "Select none");
         setValue(L.LABEL_STATE, "State");
         setValue(L.LABEL_COPY, "Copy");
-        setValue(L.LABEL_TAG_BOOKS, "Tag books");
         setValue(L.LABEL_NOTIFICATIONS_ALLOW_LOCAL, "Allow addresses on this machine and in private networks");
         setValue(L.LABEL_TOOLS, "Tools");
         setValue(L.LABEL_TOOLS_COUNT, "Tools (%s)");
@@ -198,7 +196,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_TOOLS_SELECT_SHOWN, "Check shown");
         setValue(L.LABEL_TOOLS_CLEAR_SHOWN, "Uncheck shown");
         setValue(L.LABEL_TOOLS_HINT, "Hint for the model");
-        setValue(L.LABEL_SEARCH_THIS_BRANCH, "Search the text of this branch");
         setValue(L.LABEL_ADVANCED_SEARCH, "Advanced search");
         setValue(L.LABEL_LIGHT_THEME, "Switch to the light theme");
         setValue(L.LABEL_DARK_THEME, "Switch to the dark theme");
@@ -207,9 +204,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_RECORD_KEY, "Record");
         setValue(L.LABEL_PRESS_KEY, "Press the keys…");
         setValue(L.LABEL_NO_KEY, "No key");
-        setValue(L.LABEL_OPEN_NEW_TURN_FORM, "Open the new turn form");
-        setValue(L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Generate from the new turn form");
-        setValue(L.LABEL_SAVE_EDITED_PART, "Save the part being edited");
         setValue(L.LABEL_ANNOTATE_WITH_AI, "Annotate with AI");
         setValue(L.LABEL_TOKENIZER, "Tokenizer");
         setValue(L.LABEL_AUTOMATIC, "Automatic");
@@ -242,7 +236,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_NOTIFICATIONS_ENABLE, "Use desktop notifications");
         setValue(L.LABEL_NOTIFICATIONS_TEST, "Send a test notification");
         setValue(L.LABEL_NOTIFICATIONS_REGISTER, "Register this browser");
-        setValue(L.LABEL_STORY_GENERATION, "Story generation");
         setValue(L.LABEL_ACTIVE_JOBS, "Active jobs");
         setValue(L.LABEL_JOB_KIND, "Kind");
         setValue(L.LABEL_JOB_STARTED, "Started");
@@ -258,7 +251,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_LOG_OUT_EVERYWHERE_ELSE, "Log out everywhere else (other browsers and all saved logins)");
         setValue(L.LABEL_UPDATE_AND_RESTART, "Update and restart");
         setValue(L.LABEL_CONNECTIONS, "Connections");
-        setValue(L.LABEL_RUNS_ON_BOOKS, "Runs on the books");
+        setValue(L.LABEL_RUNS, "Runs");
         setValue(L.LABEL_RUN_HOLDS, "Holds");
         setValue(L.LABEL_END_RUN, "End");
         setValue(L.LABEL_REVIEW, "Review");
@@ -361,7 +354,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "Image");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "Other");
         setValue(L.ENUM_PERMISSION_API, "API access");
-        setValue(L.ENUM_API_SCOPE_READ, "Read: books and the commands that only read");
+        setValue(L.ENUM_API_SCOPE_READ, "Read: the data and the commands that only read");
         setValue(L.ENUM_API_SCOPE_WRITE, "Write: every command");
         setValue(L.ENUM_API_SCOPE_UPDATE, "Update the installation");
         setValue(L.ENUM_API_SCOPE_EXTENSIONS, "Manage the extensions");
@@ -440,8 +433,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_RESTORE_BLOCKED_ITEM, "%s \"%s\" needs the deleted %s \"%s\" (%s)");
         setValue(L.MSG_NO_EXTENDED_CONTENT, "This object has no extended content.");
         setValue(L.MSG_EXTENSION_LOG_EMPTY, "The extension has not written anything to its log.");
-        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "Removes the selected story parts and lorebook entries from the database for good. Other objects can only be restored; the cleanup removes them.");
-        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "Permanently delete %s selected objects? This cannot be undone. Story parts below a deleted part move to its parent.");
+        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "Removes the selected objects from the database for good. Objects of the other kinds can only be restored; the cleanup removes them.");
+        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "Permanently delete %s selected objects? This cannot be undone.");
         setValue(L.MSG_DELETED_PERMANENTLY, "%s objects were deleted permanently.");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED, "Nothing was deleted. These objects can't be removed:");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED_ITEM, "%s \"%s\": %s");
@@ -507,7 +500,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_RUN_WRITING, "The model is writing...");
         setValue(L.MSG_RUN_WAITS_FOR_YOU, "Waits for you");
         setValue(L.MSG_RUN_STOPPING, "Stopping...");
-        setValue(L.MSG_RUNS_NONE, "No run works on a book.");
+        setValue(L.MSG_RUNS_NONE, "No run is working.");
         setValue(L.MSG_RUN_END_CONFIRM, "End \"%s\" without stopping its work? What it holds is given back at once. Only for a run that never ends: its work may still write.");
         setValue(L.MSG_GPU_STEP_OK, "The step went well.");
         setValue(L.MSG_GPU_UNLOADED, "The GPU was unloaded.");

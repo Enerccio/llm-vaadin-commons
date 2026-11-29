@@ -74,7 +74,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_AVAILABLE_VARIABLES, "Verfügbare Vorlagenvariablen");
         setValue(L.LABEL_FILL_DEFAULT, "Standardvorlage einfügen");
         setValue(L.LABEL_DELETE, "Löschen");
-        setValue(L.LABEL_BOOK, "Buch");
         setValue(L.LABEL_DESCRIPTION, "Beschreibung");
         setValue(L.LABEL_SUMMARY, "Zusammenfassung");
         setValue(L.LABEL_STOP, "Stopp");
@@ -188,7 +187,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_SELECT_NONE, "Keine auswählen");
         setValue(L.LABEL_STATE, "Zustand");
         setValue(L.LABEL_COPY, "Kopieren");
-        setValue(L.LABEL_TAG_BOOKS, "Bücher taggen");
         setValue(L.LABEL_NOTIFICATIONS_ALLOW_LOCAL, "Adressen auf diesem Rechner und in privaten Netzwerken erlauben");
         setValue(L.LABEL_TOOLS, "Tools");
         setValue(L.LABEL_TOOLS_COUNT, "Tools (%s)");
@@ -198,7 +196,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_TOOLS_SELECT_SHOWN, "Angezeigte markieren");
         setValue(L.LABEL_TOOLS_CLEAR_SHOWN, "Markierung der angezeigten aufheben");
         setValue(L.LABEL_TOOLS_HINT, "Hinweis für das Modell");
-        setValue(L.LABEL_SEARCH_THIS_BRANCH, "Den Text dieses Zweigs durchsuchen");
         setValue(L.LABEL_ADVANCED_SEARCH, "Erweiterte Suche");
         setValue(L.LABEL_LIGHT_THEME, "Zum hellen Design wechseln");
         setValue(L.LABEL_DARK_THEME, "Zum dunklen Design wechseln");
@@ -207,9 +204,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_RECORD_KEY, "Aufnehmen");
         setValue(L.LABEL_PRESS_KEY, "Tasten drücken …");
         setValue(L.LABEL_NO_KEY, "Keine Taste");
-        setValue(L.LABEL_OPEN_NEW_TURN_FORM, "Das Formular für den neuen Zug öffnen");
-        setValue(L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Aus dem Formular für den neuen Zug generieren");
-        setValue(L.LABEL_SAVE_EDITED_PART, "Den bearbeiteten Abschnitt speichern");
         setValue(L.LABEL_ANNOTATE_WITH_AI, "Mit KI kommentieren");
         setValue(L.LABEL_TOKENIZER, "Tokenizer");
         setValue(L.LABEL_AUTOMATIC, "Automatisch");
@@ -242,7 +236,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_NOTIFICATIONS_ENABLE, "Desktop-Benachrichtigungen verwenden");
         setValue(L.LABEL_NOTIFICATIONS_TEST, "Testbenachrichtigung senden");
         setValue(L.LABEL_NOTIFICATIONS_REGISTER, "Diesen Browser registrieren");
-        setValue(L.LABEL_STORY_GENERATION, "Generierung der Geschichte");
         setValue(L.LABEL_ACTIVE_JOBS, "Aktive Jobs");
         setValue(L.LABEL_JOB_KIND, "Art");
         setValue(L.LABEL_JOB_STARTED, "Gestartet");
@@ -258,7 +251,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_LOG_OUT_EVERYWHERE_ELSE, "Überall sonst abmelden (andere Browser und alle gespeicherten Anmeldungen)");
         setValue(L.LABEL_UPDATE_AND_RESTART, "Aktualisieren und neu starten");
         setValue(L.LABEL_CONNECTIONS, "Verbindungen");
-        setValue(L.LABEL_RUNS_ON_BOOKS, "Läufe auf den Büchern");
+        setValue(L.LABEL_RUNS, "Läufe");
         setValue(L.LABEL_RUN_HOLDS, "Belegt");
         setValue(L.LABEL_END_RUN, "Beenden");
         setValue(L.LABEL_REVIEW, "Prüfen");
@@ -360,7 +353,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "Bild");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "Sonstiges");
         setValue(L.ENUM_PERMISSION_API, "API-Zugriff");
-        setValue(L.ENUM_API_SCOPE_READ, "Lesen: Bücher und Befehle, die nur lesen");
+        setValue(L.ENUM_API_SCOPE_READ, "Lesen: Daten und Befehle, die nur lesen");
         setValue(L.ENUM_API_SCOPE_WRITE, "Schreiben: alle Befehle");
         setValue(L.ENUM_API_SCOPE_UPDATE, "Die Installation aktualisieren");
         setValue(L.ENUM_API_SCOPE_EXTENSIONS, "Die Erweiterungen verwalten");
@@ -437,8 +430,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_RESTORE_BLOCKED_ITEM, "%s „%s“ braucht das gelöschte %s „%s“ (%s)");
         setValue(L.MSG_NO_EXTENDED_CONTENT, "Dieses Objekt hat keinen erweiterten Inhalt.");
         setValue(L.MSG_EXTENSION_LOG_EMPTY, "Die Erweiterung hat nichts in ihr Protokoll geschrieben.");
-        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "Entfernt die ausgewählten Abschnitte der Geschichte und Lorebook-Einträge endgültig aus der Datenbank. Andere Objekte können nur wiederhergestellt werden; die Bereinigung entfernt sie.");
-        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "%s ausgewählte Objekte endgültig löschen? Das kann nicht rückgängig gemacht werden. Abschnitte der Geschichte unterhalb eines gelöschten Abschnitts rücken zu dessen übergeordnetem Abschnitt auf.");
+        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "Entfernt die ausgewählten Objekte endgültig aus der Datenbank. Objekte der anderen Arten können nur wiederhergestellt werden; die Bereinigung entfernt sie.");
+        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "%s ausgewählte Objekte endgültig löschen? Das kann nicht rückgängig gemacht werden.");
         setValue(L.MSG_DELETED_PERMANENTLY, "%s Objekte wurden endgültig gelöscht.");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED, "Nichts wurde gelöscht. Diese Objekte können nicht entfernt werden:");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED_ITEM, "%s „%s“: %s");
@@ -504,7 +497,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_RUN_WRITING, "Das Modell schreibt ...");
         setValue(L.MSG_RUN_WAITS_FOR_YOU, "Wartet auf dich");
         setValue(L.MSG_RUN_STOPPING, "Wird gestoppt ...");
-        setValue(L.MSG_RUNS_NONE, "Kein Lauf arbeitet an einem Buch.");
+        setValue(L.MSG_RUNS_NONE, "Kein Lauf arbeitet.");
         setValue(L.MSG_RUN_END_CONFIRM, "„%s“ beenden, ohne seine Arbeit zu stoppen? Was es belegt, wird sofort freigegeben. Nur für einen Lauf, der nie endet: Seine Arbeit könnte noch schreiben.");
         setValue(L.MSG_GPU_STEP_OK, "Der Schritt war erfolgreich.");
         setValue(L.MSG_GPU_UNLOADED, "Die GPU wurde entladen.");

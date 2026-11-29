@@ -36,14 +36,24 @@ public class NotificationServiceImpl implements NotificationService, Initializin
 
     @Override
     public void afterPropertiesSet() {
+        registerBuiltIn();
+    }
+
+    /**
+     * Registers the sources that are built in (owned by the application, never unregistered with an extension): the
+     * platform's summaries and help assistant. An application's subclass adds its own sources with {@link #registerBuiltIn(Source)},
+     * before or after these (the settings list them in the order of registration).
+     */
+    protected void registerBuiltIn() {
         // the names are asked when the list is shown, in the language of the session that shows it
-        register(BUILT_IN, new Source(GENERATION, () -> loc.getValue(L.LABEL_STORY_GENERATION)));
-        register(BUILT_IN, new Source(ANNOTATE, () -> loc.getValue(L.LABEL_ANNOTATE_WITH_AI), true));
-        register(BUILT_IN, new Source(REDRAFT, () -> loc.getValue(L.LABEL_REDRAFT), true));
-        register(BUILT_IN, new Source(IMPERSONATE, () -> loc.getValue(L.LABEL_IMPERSONATE)));
-        register(BUILT_IN, new Source(SUMMARY, () -> loc.getValue(L.LABEL_SUMMARY)));
-        register(BUILT_IN, new Source(RESUMMARIZE, () -> loc.getValue(L.LABEL_RESUMMARIZE_ALL_SUMMARIES)));
-        register(BUILT_IN, new Source(HELP_ASSISTANT, () -> loc.getValue(L.LABEL_HELP_ASSISTANT)));
+        registerBuiltIn(new Source(SUMMARY, () -> loc.getValue(L.LABEL_SUMMARY)));
+        registerBuiltIn(new Source(RESUMMARIZE, () -> loc.getValue(L.LABEL_RESUMMARIZE_ALL_SUMMARIES)));
+        registerBuiltIn(new Source(HELP_ASSISTANT, () -> loc.getValue(L.LABEL_HELP_ASSISTANT)));
+    }
+
+    /** Registers a source that is built in (its owner is the application's id). */
+    protected final void registerBuiltIn(Source source) {
+        register(BUILT_IN, source);
     }
 
     @Override

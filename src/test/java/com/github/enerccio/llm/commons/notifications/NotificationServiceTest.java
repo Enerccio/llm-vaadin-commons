@@ -11,6 +11,10 @@ import java.util.List;
 import java.util.Set;
 
 import static com.github.enerccio.llm.commons.domain.service.NotificationService.*;
+import static com.github.enerccio.llm.commons.notifications.TestNotificationService.ANNOTATE;
+import static com.github.enerccio.llm.commons.notifications.TestNotificationService.GENERATION;
+import static com.github.enerccio.llm.commons.notifications.TestNotificationService.IMPERSONATE;
+import static com.github.enerccio.llm.commons.notifications.TestNotificationService.REDRAFT;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

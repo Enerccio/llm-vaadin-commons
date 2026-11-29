@@ -160,5 +160,6 @@ are now.
 ## Keyboard shortcuts
 
 `ShortcutRegistry` holds the actions that can be bound to a key (`ShortcutAction`: id, name, default `KeyCombo`); the
-application registers its own and plugins theirs (unregistered in `onExtensionUnload`). The user rebinds them in
+platform's own are the tabs of the dock (`ShortcutActions.DOCK_NEXT_TAB`, `DOCK_PREVIOUS_TAB`), the application registers
+its own when it starts (a bean's init method) and plugins theirs (unregistered in `onExtensionUnload`). The user rebinds them in
 `KeyBindingsEditor`; the bindings are stored per user (`KeyBindings`).

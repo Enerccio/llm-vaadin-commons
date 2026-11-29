@@ -31,8 +31,8 @@ public final class UsageContext implements AutoCloseable {
      * Starts the scope on this thread for the object (any entity the {@link UsageListener}s count for); close it
      * (try-with-resources) in the same thread. An object that is not saved counts for nothing.
      */
-    public static UsageContext open(BaseEntity book) {
-        return open(book == null ? null : book.getId());
+    public static UsageContext open(BaseEntity container) {
+        return open(container == null ? null : container.getId());
     }
 
     /**

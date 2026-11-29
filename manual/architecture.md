@@ -130,7 +130,11 @@ Long work is tracked twice, in memory:
 
 - **`Runs`** (`domain.service.run`): what runs now and what it **holds**. A run holds objects in a mode, and the
   repositories' base `delete` asks `Runs.check`, so an object can't be pulled from under the work that uses it. A
-  hold ends with its run (`Run.end()` in a `finally`).
+  hold ends with its run (`Run.end()` in a `finally`). The application tells it its objects with a `RunScope`
+  (`Runs.setScope`): which objects are containers (a document) and parts, the container of an object, its title and
+  `containerType()`, the entity class that names the container column of the jobs page. A run works on a container
+  (`Builder.container(entity)`, `Run.getContainerId()` / `getContainerName()`, `Runs.ofContainer(id)`), the window of
+  a container is `Runs.CONTAINER_WINDOW`.
 - **`Jobs`** (`domain.service.job`): every request to a model is a call of the job of its thread; ended jobs are
   written with their calls (`JobService`) for the administrators' job log, and `JobsView` shows the running ones.
 

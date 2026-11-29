@@ -74,7 +74,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_AVAILABLE_VARIABLES, "利用可能なテンプレート変数");
         setValue(L.LABEL_FILL_DEFAULT, "既定のテンプレートを挿入");
         setValue(L.LABEL_DELETE, "削除");
-        setValue(L.LABEL_BOOK, "本");
         setValue(L.LABEL_DESCRIPTION, "説明");
         setValue(L.LABEL_SUMMARY, "要約");
         setValue(L.LABEL_STOP, "停止");
@@ -188,7 +187,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_SELECT_NONE, "選択を解除");
         setValue(L.LABEL_STATE, "状態");
         setValue(L.LABEL_COPY, "コピー");
-        setValue(L.LABEL_TAG_BOOKS, "本にタグを付ける");
         setValue(L.LABEL_NOTIFICATIONS_ALLOW_LOCAL, "このマシンとプライベートネットワークのアドレスを許可");
         setValue(L.LABEL_TOOLS, "ツール");
         setValue(L.LABEL_TOOLS_COUNT, "ツール (%s)");
@@ -198,7 +196,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_TOOLS_SELECT_SHOWN, "表示中を選択");
         setValue(L.LABEL_TOOLS_CLEAR_SHOWN, "表示中の選択を解除");
         setValue(L.LABEL_TOOLS_HINT, "モデル向けヒント");
-        setValue(L.LABEL_SEARCH_THIS_BRANCH, "このブランチのテキストを検索");
         setValue(L.LABEL_ADVANCED_SEARCH, "詳細検索");
         setValue(L.LABEL_LIGHT_THEME, "ライトテーマに切り替え");
         setValue(L.LABEL_DARK_THEME, "ダークテーマに切り替え");
@@ -207,9 +204,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_RECORD_KEY, "記録");
         setValue(L.LABEL_PRESS_KEY, "キーを押してください…");
         setValue(L.LABEL_NO_KEY, "キーなし");
-        setValue(L.LABEL_OPEN_NEW_TURN_FORM, "新しいターンのフォームを開く");
-        setValue(L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "新しいターンのフォームから生成");
-        setValue(L.LABEL_SAVE_EDITED_PART, "編集中のパートを保存");
         setValue(L.LABEL_ANNOTATE_WITH_AI, "AI で注釈を付ける");
         setValue(L.LABEL_TOKENIZER, "トークナイザー");
         setValue(L.LABEL_AUTOMATIC, "自動");
@@ -242,7 +236,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_NOTIFICATIONS_ENABLE, "デスクトップ通知を使用する");
         setValue(L.LABEL_NOTIFICATIONS_TEST, "テスト通知を送信");
         setValue(L.LABEL_NOTIFICATIONS_REGISTER, "このブラウザを登録");
-        setValue(L.LABEL_STORY_GENERATION, "ストーリー生成");
         setValue(L.LABEL_ACTIVE_JOBS, "実行中のジョブ");
         setValue(L.LABEL_JOB_KIND, "種類");
         setValue(L.LABEL_JOB_STARTED, "開始");
@@ -258,7 +251,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_LOG_OUT_EVERYWHERE_ELSE, "他のすべての場所でログアウト（他のブラウザーとすべての保存されたログイン）");
         setValue(L.LABEL_UPDATE_AND_RESTART, "アップデートして再起動");
         setValue(L.LABEL_CONNECTIONS, "接続数");
-        setValue(L.LABEL_RUNS_ON_BOOKS, "書籍の実行");
+        setValue(L.LABEL_RUNS, "実行");
         setValue(L.LABEL_RUN_HOLDS, "保持");
         setValue(L.LABEL_END_RUN, "終了");
         setValue(L.LABEL_REVIEW, "確認");
@@ -361,7 +354,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "画像");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "その他");
         setValue(L.ENUM_PERMISSION_API, "API アクセス");
-        setValue(L.ENUM_API_SCOPE_READ, "読み取り：本と読み取りだけのコマンド");
+        setValue(L.ENUM_API_SCOPE_READ, "読み取り：データと読み取りだけのコマンド");
         setValue(L.ENUM_API_SCOPE_WRITE, "書き込み：すべてのコマンド");
         setValue(L.ENUM_API_SCOPE_UPDATE, "インストールの更新");
         setValue(L.ENUM_API_SCOPE_EXTENSIONS, "拡張機能の管理");
@@ -440,8 +433,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_RESTORE_BLOCKED_ITEM, "%s「%s」には、削除された %s「%s」（%s）が必要です");
         setValue(L.MSG_NO_EXTENDED_CONTENT, "このオブジェクトには拡張コンテンツがありません。");
         setValue(L.MSG_EXTENSION_LOG_EMPTY, "この拡張機能はまだログに何も書き込んでいません。");
-        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "選択したストーリーパートとロアブックのエントリをデータベースから完全に削除します。他のオブジェクトは復元のみ可能で、クリーンアップで削除されます。");
-        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "選択した %s 個のオブジェクトを完全に削除しますか？この操作は元に戻せません。削除したパートの下にあるパートは、その親に移動します。");
+        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "選択したオブジェクトをデータベースから完全に削除します。他の種類のオブジェクトは復元のみ可能で、クリーンアップが削除します。");
+        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "選択した %s 個のオブジェクトを完全に削除しますか？この操作は元に戻せません。");
         setValue(L.MSG_DELETED_PERMANENTLY, "%s 個のオブジェクトを完全に削除しました。");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED, "何も削除されませんでした。これらのオブジェクトは削除できません：");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED_ITEM, "%s「%s」：%s");
@@ -507,7 +500,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_RUN_WRITING, "モデルが書いています...");
         setValue(L.MSG_RUN_WAITS_FOR_YOU, "あなたを待っています");
         setValue(L.MSG_RUN_STOPPING, "停止しています...");
-        setValue(L.MSG_RUNS_NONE, "書籍で動いている実行はありません。");
+        setValue(L.MSG_RUNS_NONE, "動いている実行はありません。");
         setValue(L.MSG_RUN_END_CONFIRM, "「%s」を、処理を止めずに終了しますか？保持しているものはすぐに解放されます。終わらない実行にだけ使ってください。処理はまだ書き込む可能性があります。");
         setValue(L.MSG_GPU_STEP_OK, "ステップは成功しました。");
         setValue(L.MSG_GPU_UNLOADED, "GPU を解放しました。");

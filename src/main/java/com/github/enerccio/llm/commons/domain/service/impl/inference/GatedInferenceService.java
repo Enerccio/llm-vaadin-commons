@@ -242,7 +242,7 @@ public class GatedInferenceService implements InferenceService {
     /**
      * What the caller's thread has for the request, to be put on the thread that sends it later.
      */
-    private record Context(RequestAttributes attributes, Long book, boolean unmetered, InferenceSession.Scope session, Jobs.Handle job,
+    private record Context(RequestAttributes attributes, Long contextId, boolean unmetered, InferenceSession.Scope session, Jobs.Handle job,
                            Runs.Run run) {
 
         static Context capture(Runs.Run run) {
@@ -254,7 +254,7 @@ public class GatedInferenceService implements InferenceService {
         AutoCloseable enter() {
             Deque<AutoCloseable> opened = new ArrayDeque<>();
             opened.push(new InRequestScope(attributes));
-            opened.push(UsageContext.open(book));
+            opened.push(UsageContext.open(contextId));
             if (unmetered) {
                 opened.push(UnmeteredScope.open());
             }

@@ -74,7 +74,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_AVAILABLE_VARIABLES, "사용 가능한 템플릿 변수");
         setValue(L.LABEL_FILL_DEFAULT, "기본 템플릿 삽입");
         setValue(L.LABEL_DELETE, "삭제");
-        setValue(L.LABEL_BOOK, "책");
         setValue(L.LABEL_DESCRIPTION, "설명");
         setValue(L.LABEL_SUMMARY, "요약");
         setValue(L.LABEL_STOP, "중지");
@@ -188,7 +187,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_SELECT_NONE, "선택 해제");
         setValue(L.LABEL_STATE, "상태");
         setValue(L.LABEL_COPY, "복사");
-        setValue(L.LABEL_TAG_BOOKS, "책에 태그 지정");
         setValue(L.LABEL_NOTIFICATIONS_ALLOW_LOCAL, "이 컴퓨터와 사설 네트워크의 주소 허용");
         setValue(L.LABEL_TOOLS, "도구");
         setValue(L.LABEL_TOOLS_COUNT, "도구 (%s)");
@@ -198,7 +196,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_TOOLS_SELECT_SHOWN, "표시된 항목 선택");
         setValue(L.LABEL_TOOLS_CLEAR_SHOWN, "표시된 항목 선택 해제");
         setValue(L.LABEL_TOOLS_HINT, "모델에 주는 힌트");
-        setValue(L.LABEL_SEARCH_THIS_BRANCH, "이 분기의 텍스트 검색");
         setValue(L.LABEL_ADVANCED_SEARCH, "고급 검색");
         setValue(L.LABEL_LIGHT_THEME, "라이트 테마로 전환");
         setValue(L.LABEL_DARK_THEME, "다크 테마로 전환");
@@ -207,9 +204,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_RECORD_KEY, "기록");
         setValue(L.LABEL_PRESS_KEY, "키를 누르세요…");
         setValue(L.LABEL_NO_KEY, "키 없음");
-        setValue(L.LABEL_OPEN_NEW_TURN_FORM, "새 턴 입력 창 열기");
-        setValue(L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "새 턴 입력 창에서 생성");
-        setValue(L.LABEL_SAVE_EDITED_PART, "편집 중인 파트 저장");
         setValue(L.LABEL_ANNOTATE_WITH_AI, "AI로 주석 달기");
         setValue(L.LABEL_TOKENIZER, "토크나이저");
         setValue(L.LABEL_AUTOMATIC, "자동");
@@ -242,7 +236,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_NOTIFICATIONS_ENABLE, "데스크톱 알림 사용");
         setValue(L.LABEL_NOTIFICATIONS_TEST, "테스트 알림 보내기");
         setValue(L.LABEL_NOTIFICATIONS_REGISTER, "이 브라우저 등록");
-        setValue(L.LABEL_STORY_GENERATION, "이야기 생성");
         setValue(L.LABEL_ACTIVE_JOBS, "진행 중인 작업");
         setValue(L.LABEL_JOB_KIND, "종류");
         setValue(L.LABEL_JOB_STARTED, "시작됨");
@@ -258,7 +251,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_LOG_OUT_EVERYWHERE_ELSE, "다른 모든 곳에서 로그아웃 (다른 브라우저와 저장된 모든 로그인)");
         setValue(L.LABEL_UPDATE_AND_RESTART, "업데이트 후 다시 시작");
         setValue(L.LABEL_CONNECTIONS, "연결");
-        setValue(L.LABEL_RUNS_ON_BOOKS, "책에서의 실행");
+        setValue(L.LABEL_RUNS, "실행");
         setValue(L.LABEL_RUN_HOLDS, "대기");
         setValue(L.LABEL_END_RUN, "끝");
         setValue(L.LABEL_REVIEW, "검토");
@@ -361,7 +354,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "이미지");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "기타");
         setValue(L.ENUM_PERMISSION_API, "API 접근");
-        setValue(L.ENUM_API_SCOPE_READ, "읽기: 책과 읽기만 하는 명령");
+        setValue(L.ENUM_API_SCOPE_READ, "읽기: 데이터와 읽기만 하는 명령");
         setValue(L.ENUM_API_SCOPE_WRITE, "쓰기: 모든 명령");
         setValue(L.ENUM_API_SCOPE_UPDATE, "설치 업데이트");
         setValue(L.ENUM_API_SCOPE_EXTENSIONS, "확장 기능 관리");
@@ -440,8 +433,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_RESTORE_BLOCKED_ITEM, "%s \"%s\"에 삭제된 %s \"%s\"(%s)이(가) 필요합니다");
         setValue(L.MSG_NO_EXTENDED_CONTENT, "이 객체에는 확장 콘텐츠가 없습니다.");
         setValue(L.MSG_EXTENSION_LOG_EMPTY, "확장 기능이 로그에 아무것도 쓰지 않았습니다.");
-        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "선택한 이야기 파트와 로어북 항목을 데이터베이스에서 완전히 제거합니다. 다른 객체는 복원만 할 수 있으며, 정리가 제거합니다.");
-        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "선택한 객체 %s개를 영구 삭제하시겠습니까? 되돌릴 수 없습니다. 삭제된 파트 아래의 이야기 파트는 그 부모로 이동합니다.");
+        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "선택한 객체를 데이터베이스에서 완전히 제거합니다. 다른 종류의 객체는 복원만 할 수 있으며, 정리가 제거합니다.");
+        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "선택한 객체 %s개를 영구 삭제하시겠습니까? 되돌릴 수 없습니다.");
         setValue(L.MSG_DELETED_PERMANENTLY, "객체 %s개를 영구 삭제했습니다.");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED, "삭제된 것이 없습니다. 다음 객체는 제거할 수 없습니다:");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED_ITEM, "%s \"%s\": %s");
@@ -507,7 +500,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_RUN_WRITING, "모델이 쓰는 중...");
         setValue(L.MSG_RUN_WAITS_FOR_YOU, "사용자를 기다림");
         setValue(L.MSG_RUN_STOPPING, "중지하는 중...");
-        setValue(L.MSG_RUNS_NONE, "책에서 작업하는 실행이 없습니다.");
+        setValue(L.MSG_RUNS_NONE, "작업 중인 실행이 없습니다.");
         setValue(L.MSG_RUN_END_CONFIRM, "\"%s\"의 작업을 중지하지 않고 끝내시겠습니까? 점유하고 있던 것은 즉시 반환됩니다. 끝나지 않는 실행에만 사용하세요: 그 작업이 계속 쓸 수 있습니다.");
         setValue(L.MSG_GPU_STEP_OK, "단계가 성공했습니다.");
         setValue(L.MSG_GPU_UNLOADED, "GPU를 해제했습니다.");
