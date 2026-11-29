@@ -27,9 +27,49 @@ administration calls.
 It only adapts the request to an `ApiRequest` (the body up to 16 MB, 256 MB for an extension JAR) and hands it to the
 `ApiDispatcher` bean, which returns an `ApiResponse`, so the API is tested without HTTP.
 
-What the commands work on comes from the application through an **`ApiTargets`** bean: the list of its objects, the
-scope of a command called for one of them (`POST /api/v1/books/<uuid>/commands/<name>`) or for none, and the session point of a
-call. Without one there are no targets and commands run in an empty scope.
+What the commands work on comes from the application through an **`ApiTargets`** bean: the name of its objects in the
+paths (`collection()`, for example `items`, and `item()`, `item`), their list (`GET /api/v1/items`), the scope of a
+command called for one of them (`POST /api/v1/items/<uuid>/commands/<name>`) or for none, the session point of a call
+and the texts of these calls in the description. Without one (or with `collection()` null, the default) the API has no
+target calls and commands run in an empty scope.
+
+```java
+public class ItemApiTargets implements ApiTargets {
+    @Override public String collection() { return "items"; }
+    @Override public String item() { return "item"; }
+    @Override public JsonArray list(ApiRequest request) { ... }          // request.flag("all"), request.query("x")
+    @Override public BaseCommandScope scope(String uuid, SessionPoint point, boolean confirm) { ... }
+}
+```
+
+## Calls of the application
+
+Any other call is an **`ApiRoute`**: a bean of the application, or registered by an extension with
+`ApiDispatcher.registerRoute(route)` (and `unregisterRoute` in `onExtensionUnload`). It gives its description
+(`ApiDocs.Route`: method, path with `{name}` segments, the scope, null for any key, and the texts) and answers the
+call:
+
+```java
+public class TagsApiRoute implements ApiRoute {
+    @Override
+    public ApiDocs.Route route() {
+        return new ApiDocs.Route("GET", "/tags/{tag}", ApiScope.READ, "Tags", "One tag", null, false,
+                ApiDocs.Body.NONE, ApiDocs.Answer.OBJECT);
+    }
+
+    @Override
+    public Map<String, String> pathParameters() { return Map.of("tag", "The name of a tag"); }
+
+    @Override
+    public ApiResponse handle(ApiCall call) throws Exception {
+        return ApiResponse.json(200, tagService.describe(call.parameter("tag")));
+    }
+}
+```
+
+The dispatcher authenticates the key, runs the route in the request context of its user, checks the scope and maps the
+exceptions as for its own calls; the description lists the route. A route can't take the path of another call (the
+names of the parameters don't matter) nor one under `/admin`: `registerRoute` throws.
 
 ## Keys
 
@@ -72,9 +112,9 @@ error), `429` (too many runs), `500`, `503`.
 | `GET /api/v1/openapi.json` | any | The OpenAPI 3.1 description (`ApiDocs`, which also serves a page that shows it). |
 | `GET /api/v1/commands` | READ | The commands the key may run, with their forms. |
 | `POST /api/v1/commands/<name>` | READ / WRITE | Runs a command without a target. |
-| `GET /api/v1/books` | READ | The targets of the application (`ApiTargets`; the path is named after Marginalia's, which were the first). |
-| `GET /api/v1/folders` | READ | The folders of the targets (`ApiTargets`). |
-| `POST /api/v1/books/<uuid>/commands/<name>` | READ / WRITE | Runs a command on a target (`ApiTargets.scope`). |
+| `GET /api/v1/<collection>` | READ | The targets of the application (`ApiTargets.list`), when it has some. |
+| `POST /api/v1/<collection>/<uuid>/commands/<name>` | READ / WRITE | Runs a command on a target (`ApiTargets.scope`). |
+| the application's | its own | Its `ApiRoute`s. |
 | `GET /api/v1/runs/<id>`, `DELETE ...` | READ | A command that did not end within `wait` seconds goes on as a run: its state, its result; stop it. |
 | `GET`, `POST /api/v1/admin/update`, `GET .../log` | UPDATE | The update of the installation. |
 | `GET /api/v1/admin/extensions`, `PUT`, `GET`, `DELETE .../<jar>`, `POST .../<jar>/stop`, `.../start`, `GET .../log` | EXTENSIONS | The extensions: list, install or replace, stop, start, remove, logs. |

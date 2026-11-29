@@ -27,8 +27,9 @@ import java.util.regex.Pattern;
  * no key; with a key the document also has a call for every command the key may run, with the arguments of its forms. The page keeps the
  * key in memory only and sends it with the calls it makes (<i>Try it out</i> runs them for real).
  * <p>
- * {@link #ROUTES} lists the calls of {@link ApiDispatcher}; {@code ApiDocsTest} fails when the dispatcher answers a call that is not
- * listed here or the other way round.
+ * {@link #ROUTES} lists the fixed calls of {@link ApiDispatcher} (a test fails when the dispatcher answers a call that is not listed
+ * here or the other way round); the calls of the application's {@link ApiTargets} and its {@link ApiRoute}s are added from them
+ * ({@link Description}).
  */
 public final class ApiDocs {
 
@@ -36,7 +37,7 @@ public final class ApiDocs {
     public enum Body {NONE, COMMAND, JAR}
 
     /** What a call answers with 200. */
-    enum Answer {OBJECT, ARRAY, TEXT, RUN}
+    public enum Answer {OBJECT, ARRAY, TEXT, RUN}
 
     /**
      * A call of the API.
@@ -44,23 +45,42 @@ public final class ApiDocs {
      * @param scope   the scope the key needs, null for any key
      * @param changes whether it changes something on the server (the page says so)
      * @param query   the query parameters, name to description
+     * @param flags   which of the query parameters are true or false, the others are numbers
      */
     public record Route(String method, String path, ApiScope scope, String tag, String summary, String description, boolean changes, Body body,
-                 Answer answer, Map<String, String> query) {
+                        Answer answer, Map<String, String> query, Set<String> flags) {
+
+        public Route {
+            query = query == null ? Map.of() : Map.copyOf(query);
+            flags = flags == null ? Set.of() : Set.copyOf(flags);
+        }
+
+        /** A call whose query parameters are all numbers. */
+        public Route(String method, String path, ApiScope scope, String tag, String summary, String description, boolean changes, Body body,
+                     Answer answer, Map<String, String> query) {
+            this(method, path, scope, tag, summary, description, changes, body, answer, query, Set.of());
+        }
+
+        /** A call without query parameters. */
+        public Route(String method, String path, ApiScope scope, String tag, String summary, String description, boolean changes, Body body,
+                     Answer answer) {
+            this(method, path, scope, tag, summary, description, changes, body, answer, Map.of(), Set.of());
+        }
+    }
+
+    /**
+     * Everything the description lists besides the commands: the calls (the fixed ones, those of the targets and the application's
+     * routes), the descriptions of their path parameters and the targets' collection and item (null collection: no targets).
+     */
+    record Description(List<Route> routes, Map<String, String> pathParameters, String collection, String item) {
     }
 
     static final String TAG_GENERAL = "General";
-    static final String TAG_COMMANDS = "Books and commands";
+    static final String TAG_COMMANDS = "Commands";
     static final String TAG_RUNS = "Runs";
     static final String TAG_UPDATE = "Update of the installation";
     static final String TAG_EXTENSIONS = "Extensions";
-    static final String TAG_EACH_COMMAND = "Each command on a book";
-
-    private static final Map<String, String> ALL = Map.of("all",
-            "Also the books marked *Only in the extended API* (true; without it they are left out)");
-
-    /** The query parameters that are true or false, the others are numbers. */
-    private static final Set<String> BOOLEAN_QUERY = Set.of("all");
+    static final String TAG_EACH_COMMAND = "Each command";
 
     private static final Map<String, String> BYTES = Map.of("bytes", "How many bytes of the end of the log (default 65536, at most 4 MB)");
 
@@ -71,19 +91,10 @@ public final class ApiDocs {
             new Route("GET", "/openapi.json", null, TAG_GENERAL, "This description of the API",
                     "Without a key only the fixed calls; with a key also a call for every command the key may run.", false, Body.NONE,
                     Answer.OBJECT, Map.of()),
-            new Route("GET", "/books", ApiScope.READ, TAG_COMMANDS, "The books of the user",
-                    "Each with its uuid, name, folder (uuid, name and path of the folder it is in, null at the top level) and whether"
-                            + " it is only in the extended API.", false, Body.NONE, Answer.ARRAY, ALL),
-            new Route("GET", "/folders", ApiScope.READ, TAG_COMMANDS, "The folders of the user",
-                    "Each with its uuid, name, parent (the uuid of the folder it is in, null at the top level), path and the uuids of the"
-                            + " books directly in it (those only in the extended API with all).", false, Body.NONE, Answer.ARRAY, ALL),
             new Route("GET", "/commands", ApiScope.READ, TAG_COMMANDS, "The commands the key may run",
                     "With their forms (overloads), parameters and what they return.", false, Body.NONE, Answer.ARRAY, Map.of()),
-            new Route("POST", "/commands/{command}", ApiScope.READ, TAG_COMMANDS, "Run a command that needs no book",
+            new Route("POST", "/commands/{command}", ApiScope.READ, TAG_COMMANDS, "Run a command without a target",
                     "A key with READ runs only the commands that only read, WRITE every command.", true, Body.COMMAND, Answer.RUN, Map.of()),
-            new Route("POST", "/books/{book}/commands/{command}", ApiScope.READ, TAG_COMMANDS, "Run a command on a book",
-                    "The book is the cage of the command, as for an agent. With a key, every command also has a call of its own under \""
-                            + TAG_EACH_COMMAND + "\".", true, Body.COMMAND, Answer.RUN, Map.of()),
             new Route("GET", "/runs/{run}", ApiScope.READ, TAG_RUNS, "The state of a run", null, false, Body.NONE, Answer.RUN, Map.of()),
             new Route("DELETE", "/runs/{run}", ApiScope.READ, TAG_RUNS, "Stop a run", "409 when it can't be stopped now.", true, Body.NONE,
                     Answer.RUN, Map.of()),
@@ -112,12 +123,11 @@ public final class ApiDocs {
 
     private static final Map<String, String> PATH_PARAMETERS = Map.of(
             "command", "The name of the command (GET /commands)",
-            "book", "The uuid of a book of the user (GET /books)",
             "run", "The id of the run the command call answered with",
             "jar", "The file name of the extension, ending with .jar");
 
     private static final String WARNING = "**Try it out runs the calls for real** on this server, as the user of the key: commands change "
-            + "books, and the administration calls update the installation or install extensions.";
+            + "data, and the administration calls update the installation or install extensions.";
 
     private ApiDocs() {
     }
@@ -127,11 +137,13 @@ public final class ApiDocs {
     /**
      * The OpenAPI document.
      *
-     * @param version  the version of the application
-     * @param commands the commands the key may run, the overloads of each together; null without a key
-     * @param text     a text of a command in the language of the user, null for none
+     * @param version     the version of the application
+     * @param description the calls besides the commands
+     * @param commands    the commands the key may run, the overloads of each together; null without a key
+     * @param text        a text of a command in the language of the user, null for none
      */
-    static JsonObject spec(String version, List<List<CommandDefinition>> commands, Function<CommandText, String> text) {
+    static JsonObject spec(String version, Description description, List<List<CommandDefinition>> commands,
+                           Function<CommandText, String> text) {
         JsonObject spec = new JsonObject();
         spec.addProperty("openapi", "3.1.0");
         JsonObject info = new JsonObject();
@@ -146,19 +158,23 @@ public final class ApiDocs {
         JsonObject bearer = new JsonObject();
         bearer.add("bearer", new JsonArray());
         spec.add("security", array(bearer));
-        spec.add("tags", tags(commands != null));
+        spec.add("tags", tags(description.routes(), commands != null));
 
+        Map<String, String> pathParameters = new HashMap<>(PATH_PARAMETERS);
+        pathParameters.putAll(description.pathParameters());
         JsonObject paths = new JsonObject();
-        for (Route route : ROUTES) {
+        for (Route route : description.routes()) {
             JsonObject item = paths.has(route.path()) ? paths.getAsJsonObject(route.path()) : new JsonObject();
-            item.add(route.method().toLowerCase(), operation(route));
+            item.add(route.method().toLowerCase(), operation(route, pathParameters));
             paths.add(route.path(), item);
         }
         if (commands != null) {
             for (List<CommandDefinition> overloads : commands) {
                 JsonObject item = new JsonObject();
-                item.add("post", commandOperation(overloads, text));
-                paths.add("/books/{book}/commands/" + overloads.getFirst().commandName(), item);
+                item.add("post", commandOperation(overloads, text, description, pathParameters));
+                String name = overloads.getFirst().commandName();
+                paths.add(description.collection() == null ? "/commands/" + name
+                        : "/" + description.collection() + "/{" + description.item() + "}/commands/" + name, item);
             }
         }
         spec.add("paths", paths);
@@ -166,9 +182,11 @@ public final class ApiDocs {
         return spec;
     }
 
-    private static JsonArray tags(boolean withCommands) {
+    private static JsonArray tags(List<Route> routes, boolean withCommands) {
         JsonArray tags = new JsonArray();
-        for (String name : List.of(TAG_GENERAL, TAG_COMMANDS, TAG_RUNS, TAG_UPDATE, TAG_EXTENSIONS)) {
+        Set<String> names = new LinkedHashSet<>();
+        routes.forEach(route -> names.add(route.tag()));
+        for (String name : names) {
             JsonObject tag = new JsonObject();
             tag.addProperty("name", name);
             tags.add(tag);
@@ -182,7 +200,7 @@ public final class ApiDocs {
         return tags;
     }
 
-    private static JsonObject operation(Route route) {
+    private static JsonObject operation(Route route, Map<String, String> pathParameters) {
         JsonObject op = new JsonObject();
         op.add("tags", array(new JsonPrimitive(route.tag())));
         op.addProperty("summary", route.summary());
@@ -202,11 +220,11 @@ public final class ApiDocs {
         JsonArray parameters = new JsonArray();
         Matcher m = Pattern.compile("\\{(\\w+)}").matcher(route.path());
         while (m.find()) {
-            parameters.add(parameter(m.group(1), "path", PATH_PARAMETERS.get(m.group(1)), true, stringSchema()));
+            parameters.add(parameter(m.group(1), "path", pathParameters.get(m.group(1)), true, stringSchema()));
         }
         route.query().forEach((name, description) -> {
             JsonObject schema = new JsonObject();
-            schema.addProperty("type", BOOLEAN_QUERY.contains(name) ? "boolean" : "integer");
+            schema.addProperty("type", route.flags().contains(name) ? "boolean" : "integer");
             parameters.add(parameter(name, "query", description, false, schema));
         });
         if (!parameters.isEmpty()) {
@@ -227,7 +245,8 @@ public final class ApiDocs {
         return op;
     }
 
-    private static JsonObject commandOperation(List<CommandDefinition> overloads, Function<CommandText, String> text) {
+    private static JsonObject commandOperation(List<CommandDefinition> overloads, Function<CommandText, String> text,
+                                               Description calls, Map<String, String> pathParameters) {
         CommandDefinition first = overloads.getFirst();
         boolean readOnly = overloads.stream().allMatch(CommandDefinition::readOnly);
         boolean destructive = overloads.stream().anyMatch(d -> d.dataSeverity().isDestructive());
@@ -243,9 +262,14 @@ public final class ApiDocs {
         }
         notes.add("Scope: " + (readOnly ? "READ (it only reads)." : "WRITE.") + (destructive ? " **Changes or removes data that exists.**" : "")
                 + (first.async() ? " Runs in the background: wait for it or follow its run." : ""));
-        notes.add("Run without a book: POST /commands/" + first.commandName() + " with the same body.");
+        if (calls.collection() != null) {
+            notes.add("Run without a " + calls.item() + ": POST /commands/" + first.commandName() + " with the same body.");
+        }
         op.addProperty("description", String.join("\n\n", notes));
-        op.add("parameters", array(parameter("book", "path", PATH_PARAMETERS.get("book"), true, stringSchema())));
+        if (calls.collection() != null) {
+            op.add("parameters", array(parameter(calls.item(), "path", pathParameters.get(calls.item()), true,
+                    stringSchema())));
+        }
 
         JsonArray forms = new JsonArray();
         for (CommandDefinition form : overloads) {

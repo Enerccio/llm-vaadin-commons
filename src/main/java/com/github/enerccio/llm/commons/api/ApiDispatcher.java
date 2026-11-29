@@ -34,7 +34,8 @@ import java.util.concurrent.*;
  * {@link ApiRequest}, so the API is tested without HTTP.
  * <p>
  * The commands are the ones of the command bar ({@link CommandService}, those of the extensions included) and run in the scope of the
- * target the call names (the application's books, through {@link ApiTargets}). A key with {@link ApiScope#READ} runs only the commands that only read, one with
+ * target the call names (the application's, {@link ApiTargets}: {@code GET /<collection>}, {@code POST /<collection>/<uuid>/commands/<name>});
+ * the application and its extensions add calls of their own ({@link ApiRoute}). A key with {@link ApiScope#READ} runs only the commands that only read, one with
  * {@link ApiScope#WRITE} every command. A
  * command that has not ended within {@code wait} seconds goes on as a run, asked for by {@code GET /runs/<id>}. The administration
  * needs a scope for each part ({@link ApiScope#UPDATE} the update of the installation, {@link ApiScope#EXTENSIONS} the extensions; a key
@@ -61,9 +62,16 @@ public class ApiDispatcher {
     @Lazy
     private CommandService commandService;
 
-    /** What the commands are aimed at (the application's books). */
+    /** What the commands are aimed at (the application's targets). */
     @Autowired
     private ObjectProvider<ApiTargets> targets;
+
+    /** The calls the application adds (its beans). */
+    @Autowired
+    private ObjectProvider<ApiRoute> routeBeans;
+
+    /** The calls extensions add. */
+    private final List<ApiRoute> registeredRoutes = new CopyOnWriteArrayList<>();
 
     @Autowired
     @Lazy
@@ -123,7 +131,7 @@ public class ApiDispatcher {
                 return page;
             }
             if (path.equals(List.of("openapi.json")) && request.authorization() == null) {
-                return ApiResponse.json(200, ApiDocs.spec(BuildInfo.current().getVersion(), null, this::text));
+                return ApiResponse.json(200, ApiDocs.spec(BuildInfo.current().getVersion(), description(), null, this::text));
             }
         }
         Principal principal;
@@ -176,17 +184,25 @@ public class ApiDispatcher {
             return ApiResponse.json(200, me(call.principal()));
         }
         if (call.is("GET", "openapi.json")) {
-            return ApiResponse.json(200, ApiDocs.spec(BuildInfo.current().getVersion(), runnable(call.principal()), this::text));
+            return ApiResponse.json(200, ApiDocs.spec(BuildInfo.current().getVersion(), description(), runnable(call.principal()),
+                    this::text));
         }
         if ("admin".equals(call.segment(0))) {
             return routeAdmin(call);
         }
-        require(call, ApiScope.READ);
-        if (call.is("GET", "books")) {
-            return ApiResponse.json(200, targets().list(all(call.request())));
+        for (ApiRoute extra : extraRoutes()) {
+            Map<String, String> parameters = match(extra.route(), call);
+            if (parameters != null) {
+                if (extra.route().scope() != null) {
+                    require(call, extra.route().scope());
+                }
+                return extra.handle(new ApiCall(call.request(), parameters, call.principal()));
+            }
         }
-        if (call.is("GET", "folders")) {
-            return ApiResponse.json(200, targets().folders(all(call.request())));
+        require(call, ApiScope.READ);
+        String collection = targets().collection();
+        if (collection != null && call.is("GET", collection)) {
+            return ApiResponse.json(200, targets().list(call.request()));
         }
         if (call.is("GET", "commands")) {
             return ApiResponse.json(200, commands(call.principal()));
@@ -194,7 +210,7 @@ public class ApiDispatcher {
         if (call.is("POST", "commands", "*")) {
             return runCommand(call, null, call.segment(1));
         }
-        if (call.is("POST", "books", "*", "commands", "*")) {
+        if (collection != null && call.is("POST", collection, "*", "commands", "*")) {
             return runCommand(call, call.segment(1), call.segment(3));
         }
         if (call.is("GET", "runs", "*")) {
@@ -303,6 +319,110 @@ public class ApiDispatcher {
 
     private ApiTargets targets() {
         return targets.getIfAvailable(() -> ApiTargets.NONE);
+    }
+
+    // --- the calls ---
+
+    /**
+     * Adds a call of an extension; {@link #unregisterRoute} removes it again (in {@code onExtensionUnload}).
+     *
+     * @throws IllegalArgumentException when the path is under {@code /admin} or the call is one the API already has
+     */
+    public void registerRoute(ApiRoute route) {
+        check(route, routes());
+        registeredRoutes.add(route);
+    }
+
+    public void unregisterRoute(ApiRoute route) {
+        registeredRoutes.remove(route);
+    }
+
+    /** The calls the application's beans and the extensions add. */
+    private List<ApiRoute> extraRoutes() {
+        List<ApiRoute> extra = new ArrayList<>(routeBeans.orderedStream().toList());
+        extra.addAll(registeredRoutes);
+        return extra;
+    }
+
+    /**
+     * Every call of the API but the commands: the fixed ones, those of the targets, then those of the application and the extensions.
+     */
+    public List<ApiDocs.Route> routes() {
+        List<ApiDocs.Route> routes = new ArrayList<>(ApiDocs.ROUTES);
+        ApiTargets targets = targets();
+        String collection = targets.collection();
+        if (collection != null) {
+            routes.add(new ApiDocs.Route("GET", "/" + collection, ApiScope.READ, targets.tag(), targets.listSummary(),
+                    targets.listDescription(), false, ApiDocs.Body.NONE, ApiDocs.Answer.ARRAY, targets.listQuery(), targets.listFlags()));
+            routes.add(new ApiDocs.Route("POST", "/" + collection + "/{" + targets.item() + "}/commands/{command}", ApiScope.READ,
+                    targets.tag(), "Run a command on a " + targets.item(), targets.runDescription()
+                    + " With a key, every command also has a call of its own under \"" + ApiDocs.TAG_EACH_COMMAND + "\".", true,
+                    ApiDocs.Body.COMMAND, ApiDocs.Answer.RUN));
+        }
+        for (ApiRoute extra : extraRoutes()) {
+            check(extra, routes);
+            routes.add(extra.route());
+        }
+        return routes;
+    }
+
+    private ApiDocs.Description description() {
+        Map<String, String> pathParameters = new HashMap<>();
+        ApiTargets targets = targets();
+        if (targets.collection() != null) {
+            pathParameters.put(targets.item(), targets.itemDescription());
+        }
+        for (ApiRoute extra : extraRoutes()) {
+            pathParameters.putAll(extra.pathParameters());
+        }
+        return new ApiDocs.Description(routes(), pathParameters, targets.collection(), targets.item());
+    }
+
+    /** Refuses a call under /admin or one whose method and path (any names of the parameters) another call has. */
+    private static void check(ApiRoute extra, List<ApiDocs.Route> existing) {
+        ApiDocs.Route route = extra.route();
+        List<String> segments = pattern(route.path());
+        if (!segments.isEmpty() && segments.getFirst().equals("admin")) {
+            throw new IllegalArgumentException("An API route can't be under /admin: " + route.path());
+        }
+        for (ApiDocs.Route other : existing) {
+            if (other.method().equalsIgnoreCase(route.method()) && wildcards(pattern(other.path())).equals(wildcards(segments))) {
+                throw new IllegalArgumentException("The API already has " + route.method() + " " + other.path());
+            }
+        }
+    }
+
+    private static List<String> pattern(String path) {
+        return Arrays.stream(path.split("/")).filter(segment -> !segment.isEmpty()).toList();
+    }
+
+    private static List<String> wildcards(List<String> segments) {
+        return segments.stream().map(segment -> isParameter(segment) ? "*" : segment).toList();
+    }
+
+    private static boolean isParameter(String segment) {
+        return segment.length() > 2 && segment.startsWith("{") && segment.endsWith("}");
+    }
+
+    /** The values of the {name} segments when the call is this route, null when it is not. */
+    private static Map<String, String> match(ApiDocs.Route route, Call call) {
+        if (!call.request().method().equalsIgnoreCase(route.method())) {
+            return null;
+        }
+        List<String> segments = pattern(route.path());
+        if (segments.size() != call.path().size()) {
+            return null;
+        }
+        Map<String, String> parameters = new HashMap<>();
+        for (int i = 0; i < segments.size(); i++) {
+            String segment = segments.get(i);
+            if (isParameter(segment)) {
+                parameters.put(segment.substring(1, segment.length() - 1), call.path().get(i));
+            } else if (!segment.equals(call.path().get(i))) {
+                return null;
+            }
+        }
+        return parameters;
     }
 
     // --- commands ---
@@ -645,22 +765,6 @@ public class ApiDispatcher {
         } catch (JsonParseException | IllegalStateException | NumberFormatException e) {
             throw new ApiException(400, "The body is not valid JSON");
         }
-    }
-
-    /**
-     * The {@code all} parameter of the lists: present without a value, {@code true}, {@code 1} or {@code yes} is all, absent,
-     * {@code false}, {@code 0} or {@code no} the default list.
-     */
-    static boolean all(ApiRequest request) {
-        String all = request.query("all");
-        if (all == null) {
-            return false;
-        }
-        return switch (all.trim().toLowerCase(java.util.Locale.ROOT)) {
-            case "", "true", "1", "yes" -> true;
-            case "false", "0", "no" -> false;
-            default -> throw new ApiException(400, "all is true or false");
-        };
     }
 
     private static int logBytes(ApiRequest request) {

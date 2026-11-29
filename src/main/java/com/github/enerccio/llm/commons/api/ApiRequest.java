@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.api;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -20,5 +21,23 @@ public record ApiRequest(String method, String path, Map<String, String> query, 
 
     public String query(String name) {
         return query.get(name);
+    }
+
+    /**
+     * A query parameter that is true or false: present without a value, {@code true}, {@code 1} or {@code yes} is true; absent,
+     * {@code false}, {@code 0} or {@code no} false.
+     *
+     * @throws ApiException 400 for any other value
+     */
+    public boolean flag(String name) {
+        String value = query.get(name);
+        if (value == null) {
+            return false;
+        }
+        return switch (value.trim().toLowerCase(Locale.ROOT)) {
+            case "", "true", "1", "yes" -> true;
+            case "false", "0", "no" -> false;
+            default -> throw new ApiException(400, name + " is true or false");
+        };
     }
 }

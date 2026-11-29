@@ -21,6 +21,11 @@ All notable changes to this library are documented in this file. The format is b
 - `PublicAPISignatureContract` and `PublicAPISignatures` in the test-jar: an application checks the `@PublicAPI`
   annotations of its own class roots; the library checks its own (`PublicAPISignatureTest`), and its bundles of `L`
   (`BundleCompletenessTest`).
+- The HTTP API names no application: `ApiTargets.collection()` / `item()` name the targets in the paths
+  (`GET /<collection>`, `POST /<collection>/{<item>}/commands/{name}`; none by default) with the texts of their calls,
+  `list(ApiRequest)` replaces `list(boolean all)`, and `folders` left `ApiTargets`. The application and extensions add
+  calls with `ApiRoute` (a bean, or `ApiDispatcher.registerRoute`), listed in the OpenAPI description;
+  `ApiRequest.flag(name)` reads a true/false query parameter.
 - The developer documentation: a Retype manual (`manual/`) and the Javadoc, published to GitHub Pages
   (https://enerccio.github.io/llm-vaadin-commons/) by the Docs workflow, built locally with `tools/docs_build.sh`;
   `tools/check_dev_docs.py` lists the pages whose covered code changed.
