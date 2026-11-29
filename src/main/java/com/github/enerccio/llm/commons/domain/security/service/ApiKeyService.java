@@ -13,12 +13,18 @@ import java.util.Set;
 /**
  * The bearer keys of the HTTP API ({@code /api/v1}, see {@code ApiDispatcher}). A user may have keys when they are an administrator
  * or have the permission {@code API} ({@link #mayUseApi}); a key of a user who loses the permission stops working. The key is
- * {@value #TOKEN_START}{@code <prefix>_<secret>}: it is given to the user once, by {@link #create}, and only the prefix and a SHA-256
+ * {@link #tokenStart()}{@code <prefix>_<secret>}: it is given to the user once, by {@link #create}, and only the prefix and a SHA-256
  * hash of the key are stored. {@link #findAllForUser()} lists the keys of the current user.
  */
 public interface ApiKeyService extends ExtendableService<ApiKey, ApiKeyRepository> {
 
-    String TOKEN_START = "mrg_";
+    /**
+     * What every key starts with: the application's {@link com.github.enerccio.llm.commons.utils.BuildInfo#getApiKeyPrefix()}
+     * and {@code _}.
+     */
+    static String tokenStart() {
+        return com.github.enerccio.llm.commons.utils.BuildInfo.current().getApiKeyPrefix() + "_";
+    }
 
     /**
      * How many keys a user can have at once.

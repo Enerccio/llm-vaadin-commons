@@ -1,0 +1,33 @@
+#!/bin/sh
+# Builds the developer site: the Retype manual (manual/ -> docs/, ignored by git) with the version and the commit in the
+# label and the footer, then the Javadoc (mvn javadoc:javadoc) copied to docs/api. The Docs workflow
+# (.github/workflows/docs.yml) runs this and publishes docs/ to GitHub Pages. Run from anywhere.
+#
+#   tools/docs_build.sh               manual and Javadoc
+#   tools/docs_build.sh --no-javadoc  the manual only
+#   other arguments go to `retype build` (for example --key KEY)
+set -e
+cd "$(dirname "$0")/.."
+
+javadoc=1
+if [ "$1" = "--no-javadoc" ]; then
+    javadoc=0
+    shift
+fi
+
+version=$(sed -n '/<artifactId>llm-vaadin-commons<\/artifactId>/,/<\/version>/s/.*<version>\(.*\)<\/version>.*/\1/p' pom.xml | head -1)
+[ -n "$version" ] || version=$(mvn -q -N help:evaluate -Dexpression=project.version -DforceStdout)
+commit=$(git rev-parse --short HEAD)
+override="{\"branding\":{\"label\":\"Docs $version\"},\"footer\":{\"copyright\":\"&copy; Copyright 2026. MIT License. Version $version ($commit).\"}}"
+
+# empties docs/ first
+retype build --override "$override" "$@"
+
+if [ "$javadoc" = 1 ]; then
+    # compiles nothing (only the sources are read), so target/classes of an IDE is left alone
+    mvn -B -q -ntp javadoc:javadoc
+    apidocs=target/reports/apidocs
+    rm -rf docs/api
+    cp -R "$apidocs" docs/api
+fi
+echo "Site in docs/ (Javadoc in docs/api)"

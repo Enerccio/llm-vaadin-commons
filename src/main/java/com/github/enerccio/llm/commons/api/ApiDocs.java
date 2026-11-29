@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.api;
 
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
 
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
@@ -403,7 +404,7 @@ public final class ApiDocs {
         JsonObject bearer = new JsonObject();
         bearer.addProperty("type", "http");
         bearer.addProperty("scheme", "bearer");
-        bearer.addProperty("description", "A key made in Settings → API keys (mrg_...).");
+        bearer.addProperty("description", "A key made in Settings → API keys (" + ApiKeyService.tokenStart() + "...).");
         schemes.add("bearer", bearer);
         components.add("securitySchemes", schemes);
 

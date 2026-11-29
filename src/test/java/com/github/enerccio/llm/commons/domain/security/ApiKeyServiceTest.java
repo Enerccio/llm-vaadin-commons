@@ -43,7 +43,7 @@ class ApiKeyServiceTest extends PlatformTestBase {
         User user = apiUser();
         CreatedKey created = apiKeyService.create("  script  ", Set.of(ApiScope.WRITE), null);
 
-        assertThat(created.token()).startsWith(ApiKeyService.TOKEN_START + created.key().getKeyPrefix() + "_");
+        assertThat(created.token()).startsWith(ApiKeyService.tokenStart() + created.key().getKeyPrefix() + "_");
         ApiKey stored = apiKeyService.findForUser(created.key().getUuid());
         assertThat(stored.getName()).isEqualTo("script");
         assertThat(stored.getScopes()).as("write brings read").containsExactlyInAnyOrder(ApiScope.READ, ApiScope.WRITE);
@@ -66,8 +66,8 @@ class ApiKeyServiceTest extends PlatformTestBase {
         assertThat(apiKeyService.authenticate(created.token().substring(0, created.token().length() - 1))).isNull();
         assertThat(apiKeyService.authenticate(null)).isNull();
         assertThat(apiKeyService.authenticate("")).isNull();
-        assertThat(apiKeyService.authenticate("mrg_")).isNull();
-        assertThat(apiKeyService.authenticate("mrg_short_secret")).isNull();
+        assertThat(apiKeyService.authenticate(ApiKeyService.tokenStart())).isNull();
+        assertThat(apiKeyService.authenticate(ApiKeyService.tokenStart() + "short_secret")).isNull();
         assertThat(apiKeyService.authenticate("Bearer " + created.token())).isNull();
     }
 

@@ -1,0 +1,78 @@
+---
+label: Security
+icon: shield-lock
+order: 800
+covers:
+  - src/main/java/com/github/enerccio/llm/commons/domain/security
+  - src/main/java/com/github/enerccio/llm/commons/ui/main/LoginCheckRoute.java
+  - src/main/java/com/github/enerccio/llm/commons/bound/SessionCookie.java
+  - src/main/java/com/github/enerccio/llm/commons/Configuration.java
+---
+
+# Security
+
+## Users and login
+
+`User` (`domain.security.model`) is a `BaseEntity`: a login, a full name, a password hash, the administrator flag.
+`UserService` creates, changes, unlocks and deletes users; deleting a user and the purge of their data are
+administrator operations.
+
+Pages log in through `LoginCheckRoute` ([Getting started](getting-started.md#6-pages-that-log-in)):
+
+- The password is checked by the application's `authenticate`, through `UserService`; repeated failures lock the
+  user for a growing time (`failedLogins`, `lockedUntil` of the user), which an administrator can unlock.
+- **Saved logins** ("keep me logged in") are cookies `_<id>_rememberMe_*` holding a login, an identifier and a secret
+  (`PersistedLoginInfo`, stored hashed). `Configuration.allowPersistentLogin` turns them off,
+  `persistentLoginInfoTTL` (seconds, 30 days by default) limits them; `cookieNamespace` separates two installations on
+  one host.
+- The **session cookie** is `JSESSIONID` unless the setting `<id>.session-cookie` names another
+  (`SessionCookie.configure`), for two applications behind one host name.
+- Behind a reverse proxy, `Configuration.trustedProxies` names the proxies whose `X-Forwarded-For` is believed
+  (`ClientAddressResolver`).
+
+## Administrators
+
+`AdminGuard.requireAdmin()` is the server-side check of services that only administration screens use. It **loads the
+user from the database** instead of trusting the session's copy, so a user demoted during a session loses the access at
+once. It needs a request: code that runs without one (the backup schedule, extension loading at start) is not guarded.
+
+## Permissions
+
+What an administrator allowed a user is a `Permission` row of a `PermissionType` (stored by name: never rename a
+constant), with optional settings of its own (limits). `PermissionService` is read by anyone and changed only by
+administrators; administrators need no permissions, callers check `AdminGuard.isAdmin()` first.
+
+| Type | Allows |
+|---|---|
+| `CREATE_AI` | Own AIs; without it the user uses the AIs administrators share. |
+| `HELPER` | The help assistant. |
+| `API` | Keys of the HTTP API. |
+| `NOTIFICATIONS` | Messages from the server to an address the user typed (a webhook). |
+| `AGENTS`, `VERSION_HISTORY` | Used by the application that defines the features. |
+
+The administrators' *Permissions* dialog (`ui.dialogs.permissions`) edits them.
+
+## API keys
+
+`ApiKeyService` manages the bearer keys of the [HTTP API](api.md). A key is shown to the user once, when it is
+created; only its prefix and a SHA-256 hash are stored. Each key has a set of `ApiScope`s (`READ`, `WRITE`, and the
+administration scopes `UPDATE`, `EXTENSIONS`, ..., which only an administrator can give and which work only while the
+owner is one). A key of a user who loses the `API` permission stops working.
+
+## Secrets
+
+- **Encrypted columns.** Secrets stored in the database (the API keys of model servers, the headers of GPU steps) are
+  encrypted with `Configuration.encrypt` / `decrypt` (AES-GCM, prefix `enc:`). The key is `secret.key` in the data
+  folder, created on the first start with mode 600 and **never in the database**, so a database backup alone reveals
+  no secret. Keep the file with the backups.
+- **Derived identifiers.** `Configuration.hmac(purpose, data)` derives identifiers that leave the application (for
+  example the session ids sent to model servers) under the label `<secretLabel>:<purpose>`. The label is the
+  application id unless `secretLabel` is set: an application that changes its id sets the old one to keep its
+  identifiers.
+
+## Calling addresses users typed
+
+`OutboundAddressGuard` is the one place that decides whether the server may call an address someone typed (a webhook, a
+backend of a plugin). A client built with `OutboundAddressGuard.publicOnly(builder)` resolves the host once, refuses
+private and local addresses (unless the permission allows them) and connects to the address it checked, which closes
+DNS rebinding. It is plain JDK, usable by plugins.

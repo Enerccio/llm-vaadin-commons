@@ -95,7 +95,7 @@ public class ApiKeysView extends VerticalLayout {
                 .setHeader(loc.getValue(L.LABEL_NAME))
                 .setSortable(true)
                 .setFlexGrow(1);
-        grid.addColumn(key -> ApiKeyService.TOKEN_START + key.getKeyPrefix() + "_…")
+        grid.addColumn(key -> ApiKeyService.tokenStart() + key.getKeyPrefix() + "_…")
                 .setHeader(loc.getValue(L.LABEL_KEY))
                 .setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_GIANT);
         grid.addColumn(key -> scopesText(key.getScopes()))

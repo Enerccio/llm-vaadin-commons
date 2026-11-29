@@ -82,7 +82,7 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         }
         byte[] secret = new byte[SECRET_BYTES];
         RANDOM.nextBytes(secret);
-        String token = TOKEN_START + prefix + "_" + Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+        String token = ApiKeyService.tokenStart() + prefix + "_" + Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
 
         ApiKey key = new ApiKey();
         key.setName(trimmed);
@@ -172,13 +172,13 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
     }
 
     /**
-     * The prefix of a key of the form {@code mrg_<prefix>_<secret>}, null when the text does not have that form.
+     * The prefix of a key of the form {@code <start>_<prefix>_<secret>}, null when the text does not have that form.
      */
     static String prefixOf(String token) {
-        if (token == null || !token.startsWith(TOKEN_START) || token.length() > 200) {
+        if (token == null || !token.startsWith(ApiKeyService.tokenStart()) || token.length() > 200) {
             return null;
         }
-        String rest = token.substring(TOKEN_START.length());
+        String rest = token.substring(ApiKeyService.tokenStart().length());
         int separator = rest.indexOf('_');
         if (separator != PREFIX_LENGTH || rest.length() == separator + 1) {
             return null;

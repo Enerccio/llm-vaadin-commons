@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * A bearer key of the HTTP API ({@code Authorization: Bearer mrg_<prefix>_<secret>}). The {@link #getOwner() owner} is the user the
+ * A bearer key of the HTTP API ({@code Authorization: Bearer <start>_<prefix>_<secret>}, see {@code ApiKeyService.tokenStart()}). The {@link #getOwner() owner} is the user the
  * key acts as. The key itself is shown once when it is created; only the {@link #getKeyPrefix() prefix} (to find it) and a SHA-256
  * hash of the whole key are stored. A revoked key is deleted.
  */

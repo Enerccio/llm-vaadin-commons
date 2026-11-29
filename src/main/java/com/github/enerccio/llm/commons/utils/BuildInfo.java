@@ -14,7 +14,8 @@ import java.util.Properties;
  * {@code ${...}} placeholder and is reported as {@value #UNKNOWN_VERSION}.
  * <p>
  * The application names itself in the same file: {@value #NAME_KEY} (shown by the version footer, the login page and
- * the API), {@value #MANUAL_KEY} (the published manual, {@link #getManualSite()}) and {@value #ID_KEY} ({@link #getId()}, the prefix of the names the platform stores or reads: settings,
+ * the API), {@value #API_KEY_PREFIX_KEY} (what the keys of the HTTP API start with, {@link #getApiKeyPrefix()}),
+ * {@value #MANUAL_KEY} (the published manual, {@link #getManualSite()}) and {@value #ID_KEY} ({@link #getId()}, the prefix of the names the platform stores or reads: settings,
  * cookies, browser storage, backup files). Without them the build is {@value #DEFAULT_NAME} / {@value #DEFAULT_ID}. An
  * application can also install its own at its start ({@link #install}, built by
  * {@link #load(String, String, String, String, ClassLoader)}).
@@ -28,6 +29,7 @@ public final class BuildInfo {
     public static final String NAME_KEY = "application-name";
     public static final String ID_KEY = "application-id";
     public static final String MANUAL_KEY = "application-manual";
+    public static final String API_KEY_PREFIX_KEY = "application-api-key-prefix";
 
     public static final String BUILD_INFO = "META-INF/build-info/build-info.properties";
     public static final String GIT_INFO = "git.properties";
@@ -37,6 +39,7 @@ public final class BuildInfo {
     private final String name;
     private final String id;
     private final String manualSite;
+    private final String apiKeyPrefix;
     private final String version;
     private final String commit;
     private final String commitFull;
@@ -67,6 +70,7 @@ public final class BuildInfo {
         this.id = id == null || id.isBlank() ? DEFAULT_ID : id;
         String site = value(build, MANUAL_KEY, "");
         manualSite = site.isEmpty() || site.endsWith("/") ? site : site + "/";
+        apiKeyPrefix = value(build, API_KEY_PREFIX_KEY, this.id);
         version = value(build, keyPrefix + "-version", UNKNOWN_VERSION);
         buildTime = value(build, keyPrefix + "-build-timestamp", null);
         commit = value(git, "git.commit.id.abbrev", null);
@@ -123,6 +127,14 @@ public final class BuildInfo {
      */
     public String getManualSite() {
         return manualSite;
+    }
+
+    /**
+     * What the keys of the HTTP API start with, before the {@code _} ({@value #API_KEY_PREFIX_KEY}; the id when it is not
+     * set). Keys that were given out keep working only while it stays the same.
+     */
+    public String getApiKeyPrefix() {
+        return apiKeyPrefix;
     }
 
     /** The name of the setting {@code name} of this application: {@code <id>.<name>}. */

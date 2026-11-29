@@ -16,6 +16,9 @@ with its own subject.
 - **UI:** shared widgets, dialogs, menus, keyboard shortcuts, localization (`L`, eight languages), CSS utilities.
 - **Tests:** a test-jar with `PlatformTestBase`, a mock OpenAI-compatible server and CRUD contracts.
 
+Documentation for developers: **https://enerccio.github.io/llm-vaadin-commons/** (the manual and the
+[Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/)).
+
 ## Using it
 
 ```xml
@@ -53,6 +56,7 @@ JDK 25 and Maven 3.9:
 ```sh
 mvn install -DskipTests   # the JAR and the test-jar into ~/.m2
 mvn clean test            # the tests (always with clean: AspectJ weaving)
+tools/docs_build.sh       # the documentation into docs/ (Retype and the Javadoc)
 ```
 
 ## License

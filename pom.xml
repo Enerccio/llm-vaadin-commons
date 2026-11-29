@@ -400,6 +400,8 @@
           <systemPropertyVariables>
             <llmc.test.home>${project.build.directory}/test-home</llmc.test.home>
             <llmc.staleSaves>${test.staleSaves}</llmc.staleSaves>
+            <!-- the build wove target/classes before the tests (PublicAPISignatureTest checks it) -->
+            <llmc.test.woven>true</llmc.test.woven>
             <!-- not on the class path, see the file -->
             <logback.configurationFile>${project.basedir}/src/test/logback-platform-tests.xml</logback.configurationFile>
           </systemPropertyVariables>
@@ -484,6 +486,23 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <!-- the Javadoc of the developers' site (mvn javadoc:javadoc, target/reports/apidocs; tools/docs_build.sh copies it
+           to docs/api): the public and protected API, missing comments are not errors -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.11.2</version>
+        <configuration>
+          <doclint>none</doclint>
+          <quiet>true</quiet>
+          <show>protected</show>
+          <failOnError>true</failOnError>
+          <failOnWarnings>false</failOnWarnings>
+          <doctitle>LLM Vaadin Commons ${project.version}</doctitle>
+          <windowtitle>LLM Vaadin Commons ${project.version}</windowtitle>
+          <bottom><![CDATA[<a href="https://enerccio.github.io/llm-vaadin-commons/">Developer documentation</a> &middot; MIT License]]></bottom>
+        </configuration>
       </plugin>
     </plugins>
   </build>

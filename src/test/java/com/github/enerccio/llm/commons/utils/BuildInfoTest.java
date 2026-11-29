@@ -62,16 +62,19 @@ class BuildInfoTest {
         assertThat(info.getId()).isEqualTo("llmc");
         assertThat(info.setting("staleSaves")).isEqualTo("llmc.staleSaves");
         assertThat(info.getManualSite()).isEmpty();
+        assertThat(info.getApiKeyPrefix()).isEqualTo("llmc");
     }
 
     @Test
     void theBuildNamesItsApplication() {
         BuildInfo info = new BuildInfo(props("application-name", "Example", "application-id", "example",
-                "application-manual", "https://example.org/manual", "example-version", "1.9.1"), new Properties());
+                "application-manual", "https://example.org/manual", "application-api-key-prefix", "ex",
+                "example-version", "1.9.1"), new Properties());
 
         assertThat(info.getNamedShortText()).isEqualTo("Example 1.9.1");
         assertThat(info.getId()).isEqualTo("example");
         assertThat(info.getManualSite()).isEqualTo("https://example.org/manual/");
+        assertThat(info.getApiKeyPrefix()).isEqualTo("ex");
     }
 
     @Test

@@ -1,0 +1,109 @@
+---
+label: Models and inference
+icon: cpu
+order: 750
+covers:
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/AI.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/OpenAICompatible.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/ExtensionAI.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/Protocol.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/ChatCompletionProtocol.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/Usage.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceServices.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/AIGate.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/AILimitService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/UsageService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/TokenizerService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/ToolService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/FunctionRegistry.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/inference
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/inference
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/function
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/structured
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/tool
+---
+
+# Models and inference
+
+## AIs and protocols
+
+An **`AI`** is a model server a user (or an administrator, for everyone) set up: `OpenAICompatible` (a base URI, a
+model id, an encrypted API key) or `ExtensionAI` (a provider a plugin brings, see
+[AI providers](extensions/ai-providers.md)). It also carries the number of **connections** (requests at once), an
+optional GPU lock and, when shared, the limits of its users.
+
+A **`Protocol`** (`ChatCompletionProtocol`) is how requests are made: sampling, the maximum of generated tokens,
+reasoning, structured output, merging subsequent roles. An application picks the protocol per request.
+
+`AIService` and `ProtocolService` are the services; who may create AIs is the permission `CREATE_AI`
+([Security](security.md#permissions)).
+
+## Making a request
+
+`InferenceServices.forAI(ai)` gives the `InferenceService` of an AI, wrapped so that every request goes through the
+gate, the limits, the usage count and the job log. `forAI` returns `null` for an extension AI whose plugin is not
+loaded; `forAIOrThrow` fails instead.
+
+The payload is a list of `LLMChatMessage`s (`domain.service.inference`: a role `LLMRole`, text, `LLMAttachment` images,
+`LLMToolCall`s; `LLMChatMessage.of(role, text)`, `ofToolCalls`, `ofToolResult`).
+
+```java
+InferenceService service = inferenceServices.forAIOrThrow(ai);
+
+List<LLMChatMessage> payload = List.of(
+        LLMChatMessage.of(LLMRole.SYSTEM, "You are a careful editor."),
+        LLMChatMessage.of(LLMRole.USER, text));
+
+CancellationToken token = service.stream(payload, protocol, new InferenceService.InferenceAsyncCallback() {
+    public void onChunk(InferenceAsyncController c, InferenceService.ChunkType type, String chunk) { /* append */ }
+    public void onCompletion() { /* done */ }
+    public void onCancel() { }
+    public void onError(Throwable e) { /* show */ }
+    public boolean isDead() { return ui.isClosing(); }
+});
+```
+
+| Method | |
+|---|---|
+| `stream(payload, protocol, callback)` | Streams chunks (`ChunkType.RESPONSE`, `REASONING`). `isDead()` stops the request when the page is gone. |
+| `infer(payload, protocol, callback)` | The whole answer at once (`onResult(text, schemaCheck)`). |
+| `infer(payload, Type.class, callback)` | Structured output: the answer is parsed into the type, its JSON schema is sent (`domain.service.structured`). |
+| `countTokens`, `countTokensApprox` | Token counts for budgets. |
+| `getModels`, `testConnection` | For the settings dialog. |
+
+Never call a model inside a transaction or on the UI thread: run it on a worker with the request copied
+([Architecture](architecture.md#threads-and-push)) and push the results with `ui.access`.
+
+## The gate, limits and usage
+
+- **`AIGate`**: an AI has a number of connections; every request takes a place, the requests above it wait in order
+  (one queue per AI, shared by all users). A place is one request in flight: it is given back while a function the
+  model called runs. `onWaiting(ahead)` tells the caller its position.
+- **`AILimitService`**: an administrator sets per-user limits of a shared AI (`UNLIMITED`, `TOKEN_LIMIT` with a reset
+  period, `NOT_AVAILABLE`), stored in the AI. `check` runs before each request; the reset is lazy (when the period
+  changed since the last use).
+- **`UsageService`**: one `Usage` row per AI and user counts the prefill and generated tokens, also of the current
+  period (added in SQL, so parallel requests lose nothing).
+- **Session id**: `InferenceServices.currentSessionId()` is a stable, derived id of the user and the kind of work
+  (`Configuration.hmac`), sent to the model server so that a proxy can keep a cache slot per conversation.
+
+## Tokenizers
+
+`TokenizerService` counts tokens with the tokenizer chosen for an AI (`getChoices`, `suggestChoice`, `probe` to compare
+them on a text); images are counted with `countImageTokens`. Plugins add tokenizers (`registerTokenizer`).
+
+## Functions and tools
+
+A model can call functions. They are the `@LLMFunction` methods of an interface (parameters `@LLMParam`, nested types
+`@LLMField` / `@LLMSchema`); `InferenceServices.getFunctionRegistry()` compiles an interface once and
+`bind(Type.class, implementation)` gives a `FunctionSet` to pass with the request. The calls run between rounds;
+`onFunctionCall` reports each.
+
+`ToolService` lets plugins offer **suites of tools** without knowing each other: a suite registers a `ToolProvider`
+under its bundle and a key; a caller shows them with the `ToolSelectionButton`, keeps the user's `ToolSelection` and
+turns it into functions with `resolve`. The providers of a bundle go away when it is unloaded.
+
+## GPU locks
+
+An AI and a plugin backend that share one GPU take a GPU lock per job. See [GPU locks](gpu-locks.md).

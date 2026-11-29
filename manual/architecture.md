@@ -1,0 +1,147 @@
+---
+label: Architecture
+icon: stack
+order: 900
+covers:
+  - pom.xml
+  - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommonTx.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommonTxReadOnly.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/traits/NoTx.java
+  - src/main/java/com/github/enerccio/llm/commons/bound
+  - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/UIPushGuard.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/run
+---
+
+# Architecture
+
+An application on the library is **one Java web application**: there is no REST backend and no separate frontend.
+Vaadin keeps the component tree on the server, and the components call Spring services directly. A handful of rules
+follow from that design, and the rest of the library builds on them.
+
+```mermaid
+flowchart LR
+    B[Browser] <-- HTTP + push --> V[Vaadin UI<br/>ui.*]
+    V --> S[Spring services<br/>domain.service]
+    S --> R[Repositories<br/>domain.repository]
+    R --> D[(SQLite)]
+    S --> M[Model servers<br/>OpenAI-compatible, extension AIs]
+    P[OSGi plugins] -. decorators, registrations .-> V
+    P -. services .-> S
+```
+
+## Packages
+
+| Package | Holds |
+|---|---|
+| `domain.model`, `domain.security.model` | JPA entities |
+| `domain.repository(.impl)` | Repositories (`Jpa*Repository`) |
+| `domain.service(.impl)` | Service interfaces and their implementations |
+| `domain.traits` | Annotations: transactions, extended attributes, cleanup references, commands, `@Extendable`, `@PublicAPI` |
+| `domain.templates` | Handlebars prompt templates and SillyTavern macros |
+| `bound` | Session and request scope: `SessionPoint`, `ApplicationPoint`, `SessionManager`, `ThreadCopyRequestAttributes` |
+| `ui.*` | Vaadin components, dialogs, widgets, menus, shortcuts |
+| `extensions`, `instruct` | Plugin API and the bytecode weaving of `@Extendable` classes |
+| `loc` | Localization keys (`L`) and bundles |
+| `api` | The HTTP API dispatcher |
+| `utils`, `concurrent` | Helpers |
+
+## Spring wiring is explicit
+
+The context is Spring XML written by the application (see [Getting started](getting-started.md#3-spring-xml)). Services
+and repositories are **beans declared in the XML**; a component scan is there for `@Component`s, not for service
+implementations. A service the application does not declare does not exist, which is how it leaves out what it does not
+need.
+
+## `@Configurable` and weaving
+
+UI classes are created with `new` (a dialog, a widget, a page), not by Spring. They are annotated `@Configurable` and
+get their `@Autowired` fields by **AspectJ compile-time weaving** (`aspectj-maven-plugin`, aspect library
+`spring-aspects`, and `<context:spring-configured/>` in the XML).
+
+- The library weaves its own classes; the application weaves only its own. A class compiled by plain `javac` (an IDE
+  not set to the AspectJ compiler) compiles fine, but **every injected field is `null` at run time**.
+- After an incremental build the AspectJ step may skip unchanged classes and leave them unwoven: run tests with
+  `mvn clean test`.
+- `@Configurable(preConstruction = true)` injects before the constructor runs, for classes that use services in their
+  constructor.
+
+## Transactions
+
+Transactions come from Spring's CGLIB proxies around the service beans (`proxy-target-class="true"`), declared with
+three annotations of `domain.traits`:
+
+| Annotation | Means | Use for |
+|---|---|---|
+| `@CommonTx` | `@Transactional("common")`, read-write | methods that change data |
+| `@CommonTxReadOnly` | read-only | finders, searches, reports |
+| `@NoTx` | `Propagation.NOT_SUPPORTED` | methods that start background work, call a model or do file I/O |
+
+- **A self-call is not transactional.** `this.save(...)` inside a service bypasses the proxy. A service that needs its
+  own transactional method from a callback injects itself (`@Autowired private FooService self`).
+- **Keep transactions short.** SQLite has one writer at a time: `ReadWriteRoutingDataSource` gives a read-write
+  transaction a connection that starts with the write lock (`IMMEDIATE`), so writers queue, while read-only
+  transactions never wait. Never call a model, wait for a user or sleep inside a transaction.
+- Entities returned to the UI are **detached**: lazy associations can't be navigated afterwards; reload through the
+  service.
+
+## The current user
+
+Services are singletons; the user is per session. The session-scoped bean `user` (a `User` behind a scoped proxy) is
+injected as
+
+```java
+@Autowired
+protected User currentUser;
+```
+
+and resolves against the HTTP session of the current thread. It carries the id, login and full name of the logged-in
+user: load the entity for anything else (`userService.find(currentUser.getId())`), and never trust it for
+`isAdmin()` (`AdminGuard` loads the user, see [Security](security.md)).
+
+Everything a user owns is an `OwnedEntity`: use the owner-aware finders (`findAllForUser()`, `findForUser(uuid)`) and
+never trust a raw id from outside. See [Entities and services](entities-and-services.md).
+
+## Threads and push
+
+A worker thread has no HTTP request, so `currentUser` and the other session beans can't resolve there. Copy the request
+on the UI thread and enter it on the worker:
+
+```java
+RequestAttributes attributes = ThreadCopyRequestAttributes.create();          // on the UI thread
+
+executor.submit(() -> {
+    try (var _ = new ThreadCopyRequestAttributes.InRequestScope(attributes)) {
+        settingService.getOrCreate(ExampleUserSetting.class);               // the user resolves
+    }
+});
+```
+
+The copy keeps a **copy of the session's attributes**, so the work of minutes still finds its user after the browser
+was closed.
+
+A component changed from another thread must be changed inside `ui.access(...)`, and the change sent with
+`UIPushGuard.push(ui)` (the application's shell has `@Push`).
+
+## Runs and jobs
+
+Long work is tracked twice, in memory:
+
+- **`Runs`** (`domain.service.run`): what runs now and what it **holds**. A run holds objects in a mode, and the
+  repositories' base `delete` asks `Runs.check`, so an object can't be pulled from under the work that uses it. A
+  hold ends with its run (`Run.end()` in a `finally`).
+- **`Jobs`** (`domain.service.job`): every request to a model is a call of the job of its thread; ended jobs are
+  written with their calls (`JobService`) for the administrators' job log, and `JobsView` shows the running ones.
+
+## Sessions
+
+`SessionManager` tracks every HTTP session (fed by `SessionTrackingListener`), binds the logged-in user to it and
+closes UIs that stopped sending heartbeats. `SessionPoint` (session scope, subclassed by the application) holds the
+session's state: the language, the workspace, problems, the data of extensions. `ApplicationPoint` is its
+application-wide counterpart.
+
+## Plugins
+
+Plugins are OSGi bundles in `~/.<id>/extensions`, loaded at start by `OsgiService`. They reach the application through
+registration points (`InferenceServices.registerExtensionFactory`, `CommandService`, `CssRegistry`, ...) and through
+decorators on the methods of `@Extendable` classes. See [Extensions](extensions/index.md).

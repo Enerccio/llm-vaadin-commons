@@ -1,0 +1,88 @@
+# Builds the developer site (the Retype manual in manual/ and the Javadoc, tools/docs_build.sh) and publishes it to
+# GitHub Pages (Settings → Pages → Source: GitHub Actions). The site is not in the repository: the build job uploads
+# docs/ as a Pages artifact and the deploy job publishes it. Published on master only; a pull request is built to
+# check it, not deployed. Secret RETYPE_KEY is optional (Retype Pro features).
+name: Docs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'manual/**'
+      - 'retype.yml'
+      - 'pom.xml'
+      - 'src/main/java/**'
+      - 'tools/docs_build.sh'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'manual/**'
+      - 'retype.yml'
+      - 'pom.xml'
+      - 'src/main/java/**'
+      - 'tools/docs_build.sh'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+concurrency:
+  # one deployment at a time, a running one is finished (a cancelled deployment can leave Pages half published)
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # the version the manual is written with (`retype --version` locally); raise both together
+  RETYPE_VERSION: '4.6.0'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Retype
+        run: npm install --global "retypeapp@$RETYPE_VERSION"
+
+      - name: Build the site
+        env:
+          RETYPE_KEY: ${{ secrets.RETYPE_KEY }}
+        run: |
+          if [ -n "$RETYPE_KEY" ]; then
+            tools/docs_build.sh --key "$RETYPE_KEY"
+          else
+            tools/docs_build.sh
+          fi
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

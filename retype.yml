@@ -1,0 +1,23 @@
+# LLM Vaadin Commons manual - https://retype.com
+# Sources are in manual/, the generated site is written to docs/ (ignored by git) with the Javadoc in docs/api/.
+# The Docs workflow (.github/workflows/docs.yml) builds both and publishes them to GitHub Pages
+# (Settings → Pages → Source: GitHub Actions). Build locally with tools/docs_build.sh.
+input: manual
+output: docs
+
+url: https://enerccio.github.io/llm-vaadin-commons
+
+branding:
+  title: LLM Vaadin Commons
+  label: Docs
+
+links:
+  - text: Javadoc
+    link: https://enerccio.github.io/llm-vaadin-commons/api/
+    icon: book
+  - text: GitHub
+    link: https://github.com/Enerccio/llm-vaadin-commons
+    icon: mark-github
+
+footer:
+  copyright: "&copy; Copyright 2026. MIT License."

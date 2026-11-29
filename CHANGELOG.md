@@ -16,6 +16,14 @@ All notable changes to this library are documented in this file. The format is b
 - The application names itself through `BuildInfo` (`application-name`, `application-id`, `application-manual`); the
   id prefixes the settings, cookies, browser storage, backups and the data folder (default `llmc`).
 - `Configuration.secretLabel`: the label of the derived secrets, the id by default.
+- `application-api-key-prefix` in the build info: the start of the API keys (`ApiKeyService.tokenStart()`, was the
+  constant `TOKEN_START = "mrg_"`); the id by default.
+- `PublicAPISignatureContract` and `PublicAPISignatures` in the test-jar: an application checks the `@PublicAPI`
+  annotations of its own class roots; the library checks its own (`PublicAPISignatureTest`), and its bundles of `L`
+  (`BundleCompletenessTest`).
+- The developer documentation: a Retype manual (`manual/`) and the Javadoc, published to GitHub Pages
+  (https://enerccio.github.io/llm-vaadin-commons/) by the Docs workflow, built locally with `tools/docs_build.sh`;
+  `tools/check_dev_docs.py` lists the pages whose covered code changed.
 
 ### Changed
 
