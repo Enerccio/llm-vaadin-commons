@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.service.inference;
 
+/** Who a message of a request is from. */
 public enum LLMRole {
 
     SYSTEM, ASSISTANT, USER,

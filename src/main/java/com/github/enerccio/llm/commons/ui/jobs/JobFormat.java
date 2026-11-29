@@ -22,10 +22,12 @@ public final class JobFormat {
     private JobFormat() {
     }
 
+    /** The time of the instant, empty for {@code null}. */
     public static String time(Instant instant) {
         return instant == null ? "" : TIME.format(instant);
     }
 
+    /** The time of the date, empty for {@code null}. */
     public static String time(Date date) {
         return date == null ? "" : TIME.format(date.toInstant());
     }
@@ -48,14 +50,17 @@ public final class JobFormat {
         return String.format(Locale.ROOT, "%dh %02dm", seconds / 3600, (seconds % 3600) / 60);
     }
 
+    /** The duration between the instants (until now when {@code to} is {@code null}), empty when {@code from} is {@code null}. */
     public static String duration(Instant from, Instant to) {
         return from == null ? "" : duration(((to == null ? Instant.now() : to).toEpochMilli()) - from.toEpochMilli());
     }
 
+    /** The duration between the dates (until now when {@code to} is {@code null}), empty when {@code from} is {@code null}. */
     public static String duration(Date from, Date to) {
         return from == null ? "" : duration(from.toInstant(), to == null ? null : to.toInstant());
     }
 
+    /** The localized name of the job status. */
     public static String status(Localization loc, JobStatus status) {
         return switch (status) {
             case RUNNING -> loc.getValue(L.ENUM_JOB_STATUS_RUNNING);
@@ -65,6 +70,7 @@ public final class JobFormat {
         };
     }
 
+    /** The localized name of the type of the job call. */
     public static String type(Localization loc, JobCallType type) {
         return switch (type) {
             case LLM -> loc.getValue(L.ENUM_JOB_CALL_TYPE_LLM);

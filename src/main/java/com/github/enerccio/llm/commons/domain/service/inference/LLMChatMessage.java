@@ -3,6 +3,7 @@ package com.github.enerccio.llm.commons.domain.service.inference;
 import java.util.ArrayList;
 import java.util.List;
 
+/** A message of a request to a model: its role, its text, attachments, and the function calls of the model or the result of one. */
 public class LLMChatMessage {
 
     private LLMRole role;
@@ -19,18 +20,22 @@ public class LLMChatMessage {
     // the images go before the text (the AI's image placement, set on the copy that is sent, see PromptPlacements)
     private transient boolean imagesFirst;
 
+    /** Who the message is from. */
     public LLMRole getRole() {
         return role;
     }
 
+    /** Sets who the message is from. */
     public void setRole(LLMRole role) {
         this.role = role;
     }
 
+    /** The text of the message. */
     public String getContent() {
         return content;
     }
 
+    /** Sets the text of the message. */
     public void setContent(String content) {
         this.content = content;
     }
@@ -40,15 +45,18 @@ public class LLMChatMessage {
         return attachments;
     }
 
+    /** Sets the value of {@link #getAttachments()}. */
     public void setAttachments(List<LLMAttachment> attachments) {
         this.attachments = attachments != null ? attachments : new ArrayList<>();
     }
 
+    /** Adds an attachment to the message; returns the message. */
     public LLMChatMessage addAttachment(LLMAttachment attachment) {
         attachments.add(attachment);
         return this;
     }
 
+    /** Whether the message has attachments. */
     public boolean hasAttachments() {
         return !attachments.isEmpty();
     }
@@ -58,10 +66,12 @@ public class LLMChatMessage {
         return toolCalls != null ? toolCalls : List.of();
     }
 
+    /** Sets the value of {@link #getToolCalls()}. */
     public void setToolCalls(List<LLMToolCall> toolCalls) {
         this.toolCalls = toolCalls != null && !toolCalls.isEmpty() ? new ArrayList<>(toolCalls) : null;
     }
 
+    /** Whether the message holds function calls of the model. */
     public boolean hasToolCalls() {
         return toolCalls != null && !toolCalls.isEmpty();
     }
@@ -71,6 +81,7 @@ public class LLMChatMessage {
         return toolCallId;
     }
 
+    /** Sets the value of {@link #getToolCallId()}. */
     public void setToolCallId(String toolCallId) {
         this.toolCallId = toolCallId;
     }
@@ -81,6 +92,7 @@ public class LLMChatMessage {
         return reasoning;
     }
 
+    /** Sets the value of {@link #getReasoning()}. */
     public void setReasoning(String reasoning) {
         this.reasoning = reasoning == null || reasoning.isBlank() ? null : reasoning;
     }
@@ -94,6 +106,7 @@ public class LLMChatMessage {
         return reasoningInTurn;
     }
 
+    /** Sets the value of {@link #isReasoningInTurn()}. */
     public void setReasoningInTurn(boolean reasoningInTurn) {
         this.reasoningInTurn = reasoningInTurn;
     }
@@ -111,6 +124,7 @@ public class LLMChatMessage {
         return imagesFirst;
     }
 
+    /** Sets the value of {@link #isImagesFirst()}. */
     public void setImagesFirst(boolean imagesFirst) {
         this.imagesFirst = imagesFirst;
     }
@@ -152,6 +166,7 @@ public class LLMChatMessage {
         return copy;
     }
 
+    /** A message of the role with the text. */
     public static LLMChatMessage of(LLMRole role, String content) {
         LLMChatMessage message = new LLMChatMessage();
         message.role = role;

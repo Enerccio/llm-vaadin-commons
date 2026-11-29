@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  */
 public interface ImageTools {
 
+    /** The function {@code view_image}: shows an image of the workspace to the model in the message after the result. */
     @LLMFunction(name = "view_image", description = "Looks at an image file of your workspace (PNG, JPEG, GIF or WebP): "
             + "the picture is shown to you in the message that follows this result. A large image is scaled down, a GIF "
             + "shows its first frame. Only the last few images you looked at stay in front of you, look again at one you "

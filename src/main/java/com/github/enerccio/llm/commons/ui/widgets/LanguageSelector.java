@@ -43,6 +43,7 @@ public class LanguageSelector extends ComboBox<Language> {
     @Autowired
     private User currentUser;
 
+    /** A select of the language of the session. */
     public LanguageSelector() {
         setLabel(loc.getValue(L.LABEL_LANGUAGE));
         setAllowCustomValue(false);

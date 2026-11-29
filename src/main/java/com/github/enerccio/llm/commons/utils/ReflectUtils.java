@@ -8,6 +8,7 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Reflection helpers, with the lookups cached by class; fields and methods are found in the superclasses too. */
 public class ReflectUtils {
 
     private static final Map<Class<?>, Map<Pair<String, List<Class<?>>>, Method>> methodCache = new ConcurrentHashMap<>();
@@ -16,6 +17,7 @@ public class ReflectUtils {
     private static final Map<Class<?>, Map<Class<? extends Annotation>, List<Method>>> methodAnnotCache = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Map<Class<?>, List<Field>>> fieldTypeCache = new ConcurrentHashMap<>();
 
+    /** The fields of the class and its superclasses that carry the annotation, made accessible. */
     public static List<Field> getAnnotatedFields(Class<?> clazz, Class<? extends Annotation> annotation) {
         if (clazz == null || annotation == null)
             return Collections.emptyList();
@@ -40,6 +42,7 @@ public class ReflectUtils {
         return fields;
      }
 
+    /** The methods of the class and its superclasses that carry the annotation, made accessible. */
     public static List<Method> getAnnotatedMethods(Class<?> clazz, Class<? extends Annotation> annotation) {
         if (clazz == null || annotation == null)
             return Collections.emptyList();
@@ -65,6 +68,7 @@ public class ReflectUtils {
         return methods;
     }
 
+    /** The value of the field of the object, {@code null} for a {@code null} object. */
     public static Object getFieldValue(Field f, Object object) throws IllegalAccessException {
         if (object == null)
             return null;
@@ -72,10 +76,12 @@ public class ReflectUtils {
         return f.get(object);
     }
 
+    /** The value of the named field of the object, looked up in its class and the superclasses. */
     public static Object getFieldValue(Object object, String fieldName) throws Exception {
         return getFieldValue(object, object.getClass(), fieldName);
     }
 
+    /** The value of the named field of the object, looked up in the class and its superclasses. */
     public static Object getFieldValue(Object object, Class<?> clazz, String fieldName) throws Exception {
         try {
             Field f = clazz.getDeclaredField(fieldName);
@@ -89,11 +95,13 @@ public class ReflectUtils {
         }
     }
 
+    /** The value of the static field. */
     public static Object getFieldValueStatic(Field f) throws IllegalAccessException {
         f.setAccessible(true);
         return f.get(null);
     }
 
+    /** The value of the named static field, looked up in the class and its superclasses. */
     public static Object getFieldValueStatic(Class<?> clazz, String fieldName) throws Exception {
         try {
             Field f = clazz.getDeclaredField(fieldName);
@@ -107,6 +115,7 @@ public class ReflectUtils {
         }
     }
 
+    /** The named field of the class or a superclass, made accessible; {@code null} when there is none. */
     public static Field getField(Class<?> clazz, String fieldName) throws Exception {
         if (clazz == null)
             return null;
@@ -132,6 +141,7 @@ public class ReflectUtils {
         return fieldCache.get(clazz).get(fieldName);
     }
 
+    /** Sets the named field of the object, looked up in the class and its superclasses. */
     public static void setFieldValue(Object object, Class<?> clazz, String fieldName, Object fieldValue) throws Exception {
         Field f = getField(clazz, fieldName);
 
@@ -139,10 +149,12 @@ public class ReflectUtils {
         f.set(object, fieldValue);
     }
 
+    /** Calls the method without arguments of the object's class and gives its result. */
     public static Object invokeGetter(Object object, String methodName) throws Exception {
         return invokeGetter(object, object.getClass(), methodName);
     }
 
+    /** Calls the method without arguments of the class and gives its result. */
     public static Object invokeGetter(Object object, Class<?> clazz, String methodName) throws Exception {
         try {
             Method m = clazz.getDeclaredMethod(methodName);
@@ -156,6 +168,7 @@ public class ReflectUtils {
         }
     }
 
+    /** Calls the method without arguments on the object, {@code null} for a {@code null} object. */
     public static Object invokeGetter(Method m, Object object) throws Exception {
         if (object == null)
             return null;
@@ -163,11 +176,13 @@ public class ReflectUtils {
         return m.invoke(object);
     }
 
+    /** The value of the named field of the object, cast to the type. */
     @SuppressWarnings("unchecked")
     public static <T> T getFieldValueWithType(Object object, String field, Class<? extends T> clazz) throws Exception {
         return (T) getFieldValue(object, field);
     }
 
+    /** Whether the class is the type or a subclass of it (interfaces are not checked). */
     public static boolean isTypeOf(Class<?> clazz, Class<?> type) {
         if (clazz.equals(type))
             return true;
@@ -180,6 +195,7 @@ public class ReflectUtils {
         return false;
     }
 
+    /** The fields of the class and its superclasses whose type is the type or a subclass of it, made accessible. */
     public static List<Field> getFieldsOfType(Class<?> clazz, Class<?> type) {
         if (clazz == null)
             return new ArrayList<>();
@@ -205,6 +221,7 @@ public class ReflectUtils {
         return fieldsInstanceOf;
     }
 
+    /** The method of the class or a superclass with the name and the argument types, made accessible; {@code null} when there is none. */
     public static Method getMethod(Class<?> clazz, String methodName, Class<?>[] methodArguments) throws Exception {
         if (clazz == null)
             return null;

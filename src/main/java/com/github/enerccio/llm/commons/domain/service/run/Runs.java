@@ -288,6 +288,7 @@ public final class Runs {
             return blocksGeneration && !ended;
         }
 
+        /** Sets whether a new generation of its container is refused while it runs. */
         public void setBlocksGeneration(boolean blocks) {
             if (blocksGeneration != blocks) {
                 blocksGeneration = blocks;
@@ -303,6 +304,7 @@ public final class Runs {
             return ended ? null : onOpen;
         }
 
+        /** Sets the value of {@link #getOnOpen()}. */
         public void setOnOpen(Runnable open) {
             this.onOpen = open;
             changed();
@@ -351,6 +353,7 @@ public final class Runs {
             return waitingForUser;
         }
 
+        /** Sets the value of {@link #isWaitingForUser()}. */
         public void setWaitingForUser(boolean waiting) {
             if (waitingForUser != waiting) {
                 waitingForUser = waiting;
@@ -431,6 +434,7 @@ public final class Runs {
             }
         }
 
+        /** The id of the run, unique while the application runs. */
         public long getId() {
             return id;
         }
@@ -474,14 +478,17 @@ public final class Runs {
             return marksParts;
         }
 
+        /** When the run started. */
         public Instant getStarted() {
             return started;
         }
 
+        /** What the run holds. */
         public List<Hold> getHolds() {
             return List.copyOf(holds);
         }
 
+        /** Whether the run ended. */
         public boolean isEnded() {
             return ended;
         }
@@ -737,6 +744,7 @@ public final class Runs {
             return this;
         }
 
+        /** Makes the run hold the entity in the mode (what others may not do with it while the run works on it). */
         public Builder hold(BaseEntity entity, Mode mode) {
             Hold hold = holdOf(entity, mode, bookId);
             if (hold != null) {
@@ -994,15 +1002,16 @@ public final class Runs {
     }
 
     /**
-     * Called after every change of a run (started, held more, moved on to a stage, ended), on the thread that changed it.
-     */
-    /**
      * Tells the runs which objects are containers and items ({@link RunScope}); the application calls it once at start.
      */
     public static void setScope(RunScope scope) {
         SCOPE = scope == null ? RunScope.NONE : scope;
     }
 
+    /**
+     * Adds a listener called after every change of a run (started, held more, moved on to a stage, ended), on the thread that
+     * changed it; the registration removes it.
+     */
     public static Registration addListener(Runnable listener) {
         LISTENERS.add(listener);
         return () -> LISTENERS.remove(listener);

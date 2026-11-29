@@ -11,6 +11,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
+/**
+ * A dialog whose work runs on a worker thread with the request attributes of the session; the thread changes the UI through {@link
+ * #vaadinLocked} and {@link #vaadinLockedSync}.
+ */
 @Extendable
 public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 	private static final Logger log = LoggerFactory.getLogger(ThreadAccessDialog.class);
@@ -20,11 +24,13 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 	private final String threadName;
 	protected final boolean push;
 	
+	/** A dialog whose worker thread has the name; the UI is pushed after every change when {@code push} is true. */
 	public ThreadAccessDialog(String threadName, boolean push) {
 		this.threadName = threadName;
 		this.push = push;
 	}
 	
+	/** Starts {@link #runInThread()} on the worker thread. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "t", type = Thread.class)})
@@ -42,8 +48,10 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 		t.start();
 	}
 
+	/** The work, run on the worker thread. */
 	protected abstract void runInThread() throws Exception;
 	
+	/** Runs the change of the UI with the session locked, later. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "r", type = Runnable.class)})
@@ -59,6 +67,7 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 		});
 	}
 
+	/** Runs the change of the UI with the session locked and waits for it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "r", type = Runnable.class)})

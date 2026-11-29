@@ -21,12 +21,16 @@ public interface LocalizationBundle extends TextBundle<L> {
      */
     String getDisplayName();
 
+    /** The locale of the language. */
     Locale getLocale();
 
+    /** The format of a date in the language. */
     DateFormat getDateFormat();
 
+    /** The format of a time of day in the language. */
     DateFormat getHourFormat();
 
+    /** The format of a date with the time in the language. */
     DateFormat getDateHourFormat();
 
     @Override

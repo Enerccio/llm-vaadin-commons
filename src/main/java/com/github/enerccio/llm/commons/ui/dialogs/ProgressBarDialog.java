@@ -11,6 +11,7 @@ import com.vaadin.flow.component.progressbar.ProgressBar;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+/** A dialog with a progress bar whose action runs on a worker thread; the after action runs and the dialog closes when it ends. */
 @Configurable
 @Extendable
 public class ProgressBarDialog extends ThreadAccessDialog {
@@ -32,15 +33,18 @@ public class ProgressBarDialog extends ThreadAccessDialog {
     protected VerticalLayout contentContainer;
     private long lastUpdateTime;
 
+    /** A dialog that pushes its updates when {@code enablePush} is true, with a Cancel button when {@code enableCancel} is true. */
     public ProgressBarDialog(boolean enablePush, boolean enableCancel) {
         super("progressbarThread", enablePush);
         this.enableCancel = enableCancel;
     }
 
+    /** A dialog without a Cancel button. */
     public ProgressBarDialog(boolean enablePush) {
         this(enablePush, false);
     }
 
+    /** Builds the dialog. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
@@ -94,6 +98,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         this.cancelLabel = cancelLabel;
     }
 
+    /** Whether the user cancelled; the action checks it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isCancelled() {
@@ -110,12 +115,14 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         manualCancel = true;
     }
 
+    /** Whether the dialog ends without its after action, see {@link #endWithoutResult()}. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isEndingWithoutResult() {
         return manualCancel;
     }
 
+    /** Sets the action, run on the worker thread with the dialog. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "progressAction", type = ProgressBarDialog.ProgressAction.class)})
@@ -123,6 +130,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         this.progressAction = progressAction;
     }
 
+    /** Sets what runs on the UI thread after the action, before the dialog closes. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "afterAction", type = Runnable.class)})
@@ -130,6 +138,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         this.afterAction = afterAction;
     }
 
+    /** Sets the title of the dialog. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "title", type = String.class)})
@@ -137,6 +146,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         super.setHeaderTitle(title);
     }
 
+    /** Sets the total of the steps, {@code null} for a progress bar that shows no amount. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "total", type = Long.class)})
@@ -144,18 +154,21 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         this.total = total;
     }
 
+    /** Whether the total is known. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     protected boolean isDefined() {
         return total != null;
     }
 
+    /** Counts one step done. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void updateProgress() {
         updateProgressMultiple(1);
     }
 
+    /** Counts steps done; the bar is updated at most every half a second. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "delta", type = long.class)})
@@ -201,12 +214,15 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         }
     }
 
+    /** The work of the dialog. */
     public interface ProgressAction {
 
+        /** Does the work, reporting the progress to the dialog. */
         void run(ProgressBarDialog dialog);
 
     }
 
+    /** Thrown by an action to stop when the user cancelled. */
     public static class CancelProgressException extends RuntimeException {
 
     }

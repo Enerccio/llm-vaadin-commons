@@ -12,6 +12,11 @@ import java.io.UncheckedIOException;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
+/**
+ * An entity that carries extended attributes: the fields marked {@code @ExtendedAttribute} and the dynamic {@link #getAttributes()
+ * attributes} of extensions, stored together as compressed JSON in one column ({@code extendedContent}) by {@link
+ * com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener}, plus a fulltext column for search.
+ */
 @MappedSuperclass
 @EntityListeners({ ExtendableEntityListener.class })
 public class ExtendableEntity extends OwnedEntity {
@@ -91,18 +96,22 @@ public class ExtendableEntity extends OwnedEntity {
         return bytes.toByteArray();
     }
 
+    /** The dynamic attributes: data of extensions, each under its own key, stored with the entity and carried by backups and exports. */
     public JsonObject getAttributes() {
         return attributes;
     }
 
+    /** Sets the dynamic attributes. */
     public void setAttributes(JsonObject attributes) {
         this.attributes = attributes;
     }
 
+    /** The text the full text search matches, made from the {@code Fulltextable} fields. */
     public String get_fulltext() {
         return _fulltext;
     }
 
+    /** Sets the text the full text search matches. */
     public void set_fulltext(String _fulltext) {
         this._fulltext = _fulltext;
     }

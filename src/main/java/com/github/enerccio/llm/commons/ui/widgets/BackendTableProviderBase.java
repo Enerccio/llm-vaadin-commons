@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+/** The base of a {@link BackendTableProvider} whose rows are entities of a repository: the subclass turns an entity into a row. */
 @Configurable
 public abstract class BackendTableProviderBase<
         TI extends BackendTableItem,
@@ -36,8 +37,8 @@ public abstract class BackendTableProviderBase<
     /**
      * Returns an instance of extended BackendTableItem for concrete entity type
      * <p>
-     * @param  entity an instance of <? extends BaseEntity<? extends Serializable>>
-     * @return @notnull instance of <? extends BackendTableItem>
+     * @param  entity an instance of {@code <? extends BaseEntity<? extends Serializable>>}
+     * @return never null, an instance of {@code <? extends BackendTableItem>}
      */
     protected abstract TI entityToTableItem(E entity) throws Exception;
 
@@ -124,6 +125,7 @@ public abstract class BackendTableProviderBase<
         ids.remove(id);
     }
 
+    /** The ids of the rows, in order. */
     public List<Long> getIds() {
         return ids;
     }

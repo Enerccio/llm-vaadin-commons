@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.repository.ExtendableRepository;
 
 import java.util.Objects;
 
+/** The JPA repository of entities with extended attributes: they are written into their column before a save. */
 public abstract class JpaExtendableRepository<T extends ExtendableEntity> extends JpaOwnedRepository<T> implements ExtendableRepository<T> {
 
     protected final ExtendableEntityListener listener = new ExtendableEntityListener();

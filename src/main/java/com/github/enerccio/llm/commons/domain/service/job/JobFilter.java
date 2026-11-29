@@ -15,6 +15,7 @@ public record JobFilter(Long userId, String kind, JobStatus status, Date from, D
 
     public static final JobFilter ALL = new JobFilter(null, null, null, null, null);
 
+    /** The same filter for the jobs that started before the date. */
     public JobFilter withBefore(Date before) {
         return new JobFilter(userId, kind, status, from, before);
     }

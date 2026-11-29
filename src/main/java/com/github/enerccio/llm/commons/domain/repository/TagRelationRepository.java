@@ -10,8 +10,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+/** The repository of the tags on objects. */
 public interface TagRelationRepository extends ExtendableRepository<TagRelation> {
 
+    /** The relations of the tag. */
     List<TagRelation> findAllByTag(Tag tag) throws Exception;
 
     /**
@@ -25,8 +27,10 @@ public interface TagRelationRepository extends ExtendableRepository<TagRelation>
      */
     List<TagRelation> findAllByObject(Long objectId, String clazz) throws Exception;
 
+    /** The plain (not negative) tags of the object that are not deleted. */
     List<Tag> findTagsForObject(Long objectId, String clazz) throws Exception;
 
+    /** The tags of the object that are not deleted, the negative ones or the plain ones. */
     List<Tag> findTagsForObject(Long objectId, String clazz, boolean negative) throws Exception;
 
     /**
@@ -35,15 +39,21 @@ public interface TagRelationRepository extends ExtendableRepository<TagRelation>
      */
     Map<Long, List<Tag>> findTagsForObjects(Collection<Long> objectIds, String clazz) throws Exception;
 
+    /** The ids of the objects of the class that have the tag as a plain tag. */
     List<Long> findObjectIdsForTag(Long tagId, String clazz) throws Exception;
 
+    /** The ids of the objects of the class that have the tag, as a negative or as a plain tag. */
     List<Long> findObjectIdsForTag(Long tagId, String clazz, boolean negative) throws Exception;
 
+    /** The objects of the class that have the tag as a plain tag. */
     <T extends BaseEntity> List<T> findObjectsForTag(Long tagId, Class<T> clazz) throws Exception;
 
+    /** The objects of the class that have the tag, as a negative or as a plain tag. */
     <T extends BaseEntity> List<T> findObjectsForTag(Long tagId, Class<T> clazz, boolean negative) throws Exception;
 
+    /** The plain relation of the tag and the object, {@code null} when there is none. */
     TagRelation findByTagAndObject(Long tagId, Long objectId, String clazz) throws Exception;
 
+    /** The relation of the tag and the object, negative or plain, {@code null} when there is none. */
     TagRelation findByTagAndObject(Long tagId, Long objectId, String clazz, boolean negative) throws Exception;
 }

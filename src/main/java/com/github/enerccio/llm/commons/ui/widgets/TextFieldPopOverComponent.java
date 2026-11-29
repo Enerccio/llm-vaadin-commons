@@ -7,15 +7,18 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.textfield.TextField;
 
+/** A text field with an info icon that opens a popover. */
 public class TextFieldPopOverComponent extends TextField {
 
     private final Icon infoIcon;
     private final Popover popover;
 
+    /** A text field without a label. */
     public TextFieldPopOverComponent() {
         this(null);
     }
 
+    /** A text field with the label. */
     public TextFieldPopOverComponent(String label) {
         super(label);
 
@@ -28,14 +31,17 @@ public class TextFieldPopOverComponent extends TextField {
         setSuffixComponent(infoIcon);
     }
 
+    /** The info icon. */
     public Icon getInfoIcon() {
         return infoIcon;
     }
 
+    /** The popover of the icon. */
     public Popover getPopover() {
         return popover;
     }
 
+    /** Replaces the content of the popover. */
     public void setPopoverContent(Component content) {
         popover.removeAll();
         if (content != null) {
@@ -43,6 +49,7 @@ public class TextFieldPopOverComponent extends TextField {
         }
     }
 
+    /** Adds components to the popover. */
     public void addPopoverContent(Component... components) {
         popover.add(components);
     }

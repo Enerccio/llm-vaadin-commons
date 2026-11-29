@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons;
 
+/** Widths of the tool columns of grids (the action buttons of a row), by how many buttons they hold. */
 public class UIConstants {
     public static final String TOOL_COLUMN_SIZE = "60px";
     public static final String TOOL_COLUMN_SIZE_LARGE = "100px";

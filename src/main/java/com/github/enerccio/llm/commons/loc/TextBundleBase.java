@@ -12,14 +12,17 @@ public abstract class TextBundleBase<K extends Enum<K> & LocalizationKey> implem
     private final Class<K> keys;
     private final Map<K, String> messages;
 
+    /** A bundle of the keys of the enum. */
     protected TextBundleBase(Class<K> keys) {
         this.keys = keys;
         this.messages = new EnumMap<>(keys);
         loadMessages();
     }
 
+    /** Sets the text of every key with {@link #setValue}. */
     protected abstract void loadMessages();
 
+    /** Sets the text of the key. */
     protected void setValue(K key, String text) {
         messages.put(key, text);
     }

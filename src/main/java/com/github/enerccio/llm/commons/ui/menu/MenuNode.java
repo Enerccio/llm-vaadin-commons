@@ -45,6 +45,7 @@ public final class MenuNode<H, T> {
         return id;
     }
 
+    /** Whether the node is a group (it has no item). */
     public boolean isGroup() {
         return item == null;
     }
@@ -56,10 +57,12 @@ public final class MenuNode<H, T> {
         return item;
     }
 
+    /** The nodes under this one. */
     public List<MenuNode<H, T>> getChildren() {
         return children;
     }
 
+    /** The text of the node for the host and the target. */
     public String getText(Localization loc, H host, T target) {
         if (item != null) {
             return item.getText(loc, host, target);

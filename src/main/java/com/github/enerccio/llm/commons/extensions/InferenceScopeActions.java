@@ -30,10 +30,12 @@ public class InferenceScopeActions extends KeyedExtensionRegistry<InferenceScope
     public record Action(String key, java.util.Set<String> kinds, Function<Localization, String> label,
                          Supplier<? extends AbstractIcon<?>> icon, Consumer<InferenceScope> run) {
 
+        /** An action; {@code null} kinds are every kind. */
         public Action {
             kinds = kinds == null ? java.util.Set.of() : java.util.Set.copyOf(kinds);
         }
 
+        /** Whether the action is for the kind of scope. */
         public boolean isFor(String kind) {
             return kinds.isEmpty() || kinds.contains(kind);
         }
@@ -46,6 +48,7 @@ public class InferenceScopeActions extends KeyedExtensionRegistry<InferenceScope
     public record InferenceScope(String kind, String scope) {
     }
 
+    /** The registry of the actions, by key. */
     public InferenceScopeActions() {
         super(Action::key);
     }

@@ -27,6 +27,7 @@ public class UserExtensionContainer extends KeyedExtensionRegistry<UserExtension
     public record Panel(String key, Function<Localization, String> title, Supplier<Component> content) {
     }
 
+    /** The registry of the panels, by key. */
     public UserExtensionContainer() {
         super(Panel::key);
     }

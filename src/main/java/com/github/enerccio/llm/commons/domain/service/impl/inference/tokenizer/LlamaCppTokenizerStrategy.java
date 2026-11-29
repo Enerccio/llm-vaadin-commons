@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+/** Counts the tokens with the {@code /tokenize} endpoint of a llama.cpp server. */
 public class LlamaCppTokenizerStrategy implements TokenizerStrategy {
 
     private final HttpClient httpClient = HttpClient.newHttpClient();

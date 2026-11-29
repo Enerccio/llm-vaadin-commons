@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.job.JobFilter;
 
 import java.util.List;
 
+/** The repository of the finished jobs and their calls. */
 public interface JobRepository extends OwnedRepository<Job> {
 
     /**
@@ -13,6 +14,7 @@ public interface JobRepository extends OwnedRepository<Job> {
      */
     List<Job> search(JobFilter filter, int offset, int limit) throws Exception;
 
+    /** How many jobs match the filter. */
     long count(JobFilter filter) throws Exception;
 
     /**

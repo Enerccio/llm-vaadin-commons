@@ -4,6 +4,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
+/** The Japanese texts of the platform. */
 public class LocalizationBundleJP extends LocalizationBundleBase {
 
     @Override

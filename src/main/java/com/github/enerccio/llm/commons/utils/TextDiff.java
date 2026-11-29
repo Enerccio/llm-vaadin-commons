@@ -34,17 +34,19 @@ public final class TextDiff {
 
     /**
      * @param changes the sentences removed from {@code oldText} and added in {@code newText}, in the order of the texts
-     * @param units   the sentences of the old and of the new text
-     * @return null when the texts are too large to compare, see {@link #MAX_CELLS}
+     * @param oldUnits the number of sentences of the old text
+     * @param newUnits the number of sentences of the new text
      */
     public record Result(List<Change> changes, int oldUnits, int newUnits) {
 
+        /** Whether the texts have the same sentences. */
         public boolean identical() {
             return changes.isEmpty();
         }
 
     }
 
+    /** The sentences of the text (split after the end of a sentence and at line breaks), empty for a blank text. */
     public static List<String> split(String text) {
         if (text == null || text.isBlank()) {
             return List.of();
@@ -52,6 +54,10 @@ public final class TextDiff {
         return Arrays.stream(SEGMENTS.split(text.strip())).filter(s -> !s.isBlank()).toList();
     }
 
+    /**
+     * The sentences removed from the old text and added in the new one; {@code null} when the texts are too large to compare, see {@link
+     * #MAX_CELLS}.
+     */
     public static Result diff(String oldText, String newText) {
         List<String> a = split(oldText);
         List<String> b = split(newText);

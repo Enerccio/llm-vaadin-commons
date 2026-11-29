@@ -33,6 +33,7 @@ public final class OutboundAddressGuard {
     /** Looks up the addresses of a host name. */
     @FunctionalInterface
     public interface Resolver {
+        /** The addresses of the host name. */
         InetAddress[] resolve(String host) throws UnknownHostException;
     }
 
@@ -55,11 +56,13 @@ public final class OutboundAddressGuard {
     public static class RefusedAddressException extends IllegalArgumentException {
         private final String host;
 
+        /** A call refused because the host resolves to an address that is not allowed. */
         public RefusedAddressException(String host, String message) {
             super(message);
             this.host = host;
         }
 
+        /** The host whose address was refused. */
         public String getHost() {
             return host;
         }

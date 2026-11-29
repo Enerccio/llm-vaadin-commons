@@ -21,10 +21,12 @@ public final class TextAlignment {
      */
     public record Segment(int oldStart, int newStart, int length) {
 
+        /** The end of the run in the old text (exclusive). */
         public int oldEnd() {
             return oldStart + length;
         }
 
+        /** The end of the run in the new text (exclusive). */
         public int newEnd() {
             return newStart + length;
         }
@@ -42,6 +44,7 @@ public final class TextAlignment {
         this.approximate = approximate;
     }
 
+    /** The alignment of the two texts; {@code null} is an empty text. */
     public static TextAlignment of(String oldText, String newText) {
         String before = oldText == null ? "" : oldText;
         String after = newText == null ? "" : newText;
@@ -223,6 +226,7 @@ public final class TextAlignment {
         return approximate;
     }
 
+    /** The runs of the old text that are in the new text unchanged, in order. */
     public List<Segment> getSegments() {
         return segments;
     }

@@ -8,6 +8,7 @@ import jakarta.persistence.metamodel.EntityType;
 
 import java.util.*;
 
+/** The JPA repository of the stored files. */
 public class JpaResourceRepository extends JpaExtendableRepository<Resource> implements ResourceRepository {
 
     @Override

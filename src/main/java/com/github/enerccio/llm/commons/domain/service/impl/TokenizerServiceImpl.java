@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.TokenizerService}. */
 public class TokenizerServiceImpl implements TokenizerService {
     private static final Logger log = LoggerFactory.getLogger(TokenizerServiceImpl.class);
 

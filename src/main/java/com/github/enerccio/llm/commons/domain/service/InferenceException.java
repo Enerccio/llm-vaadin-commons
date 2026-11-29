@@ -6,6 +6,7 @@ package com.github.enerccio.llm.commons.domain.service;
  */
 public class InferenceException extends RuntimeException {
 
+    /** What went wrong, in terms the user can act on. */
     public enum Type {
         /** Bad or missing API key (401). */
         AUTHENTICATION,
@@ -40,6 +41,7 @@ public class InferenceException extends RuntimeException {
     private final Integer statusCode;
     private final String providerMessage;
 
+    /** A failure of the kind, with the HTTP status (null when there was none) and the provider's own message. */
     public InferenceException(Type type, Integer statusCode, String providerMessage, Throwable cause) {
         super(type + (providerMessage != null ? ": " + providerMessage : ""), cause);
         this.type = type;
@@ -47,6 +49,7 @@ public class InferenceException extends RuntimeException {
         this.providerMessage = providerMessage;
     }
 
+    /** What went wrong. */
     public Type getType() {
         return type;
     }

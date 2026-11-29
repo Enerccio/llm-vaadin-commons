@@ -12,6 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.OwnedService}: a new entity without an owner gets the current
+ * user when it is saved.
+ */
 public class OwnedServiceImpl<T extends OwnedEntity, R extends OwnedRepository<T>> extends BaseServiceImpl<T, R> implements OwnedService<T, R> {
 
     @Autowired
@@ -79,6 +83,7 @@ public class OwnedServiceImpl<T extends OwnedEntity, R extends OwnedRepository<T
         return super.saveWithoutModification(t);
     }
 
+    /** Saves the entity as it is, without giving it the current user as its owner. */
     protected T saveWithoutOwner(T t) throws Exception {
         return super.save(t);
     }

@@ -62,6 +62,7 @@ public final class MacroTranslator {
     public record Result(String source, List<String> literals) {
     }
 
+    /** Translates a template with SillyTavern macros into a Handlebars template. */
     public static Result translate(String template) {
         MacroTranslator translator = new MacroTranslator();
         String source = translator.translateText(template == null ? "" : template);

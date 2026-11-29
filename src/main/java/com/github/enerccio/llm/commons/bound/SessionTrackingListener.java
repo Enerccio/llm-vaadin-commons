@@ -11,6 +11,7 @@ public class SessionTrackingListener implements HttpSessionListener {
 
     private final ConfigurableApplicationContext context;
 
+    /** A listener that hands the sessions of the container to the {@link SessionManager} of the context. */
     public SessionTrackingListener(ConfigurableApplicationContext context) {
         this.context = context;
     }

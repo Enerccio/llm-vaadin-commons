@@ -44,66 +44,82 @@ public class Job extends OwnedEntity {
     @Column(nullable = false)
     private int failedCalls;
 
+    /** The login of the owner when the job ran; stays readable after the user is renamed or purged. */
     public String getOwnerLogin() {
         return ownerLogin;
     }
 
+    /** Sets the login of the owner when the job ran. */
     public void setOwnerLogin(String ownerLogin) {
         this.ownerLogin = ownerLogin;
     }
 
+    /** The kind of the job (what kind of work it was), for the filters of the overview. */
     public String getKind() {
         return kind;
     }
 
+    /** Sets the kind of the job. */
     public void setKind(String kind) {
         this.kind = kind;
     }
 
+    /** The text the overview shows for the job. */
     public String getLabel() {
         return label;
     }
 
+    /** Sets the text the overview shows for the job. */
     public void setLabel(String label) {
         this.label = label;
     }
 
+    /** How the job ended. */
     public JobStatus getStatus() {
         return status;
     }
 
+    /** Sets how the job ended. */
     public void setStatus(JobStatus status) {
         this.status = status;
     }
 
+    /** When the job started. */
     public Date getStartedAt() {
         return startedAt;
     }
 
+    /** Sets when the job started. */
     public void setStartedAt(Date startedAt) {
         this.startedAt = startedAt;
     }
 
+    /** When the job ended. */
     public Date getEndedAt() {
         return endedAt;
     }
 
+    /** Sets when the job ended. */
     public void setEndedAt(Date endedAt) {
         this.endedAt = endedAt;
     }
 
+    /** How many calls the job made. */
     public int getCallCount() {
         return callCount;
     }
 
+    /** Sets how many calls the job made. */
     public void setCallCount(int callCount) {
         this.callCount = callCount;
     }
 
+    /** How many of its calls failed. */
     public int getFailedCalls() {
         return failedCalls;
     }
 
+    /** Sets how many of its calls failed. */
     public void setFailedCalls(int failedCalls) {
         this.failedCalls = failedCalls;
     }

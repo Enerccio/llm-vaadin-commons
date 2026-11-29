@@ -40,6 +40,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** The admin panel of the database backups: makes, lists, downloads, restores and deletes them. */
 @Configurable
 @Extendable
 public class DatabaseBackupPanel implements LLMInteract {
@@ -62,14 +63,17 @@ public class DatabaseBackupPanel implements LLMInteract {
     private Span schedulePreview;
     private Span scheduleStatus;
 
+    /** The panel for a desktop screen. */
     public DatabaseBackupPanel() {
         this(false);
     }
 
+    /** The panel, laid out for the phone when {@code phone} is true. */
     public DatabaseBackupPanel(boolean phone) {
         this.phone = phone;
     }
 
+    /** Builds the component of the panel. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
@@ -395,6 +399,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         }
     }
 
+    /** Loads the list of the backups again. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})

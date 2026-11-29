@@ -7,6 +7,7 @@ package com.github.enerccio.llm.commons.domain.service.function;
  */
 public class FunctionCallException extends RuntimeException {
 
+    /** Why the call of a function failed. */
     public enum Kind {
         /** No function of that name is bound. */
         UNKNOWN_FUNCTION,
@@ -18,16 +19,19 @@ public class FunctionCallException extends RuntimeException {
 
     private final Kind kind;
 
+    /** A failed call of the kind. */
     public FunctionCallException(Kind kind, String message) {
         super(message);
         this.kind = kind;
     }
 
+    /** A failed call of the kind, with its cause. */
     public FunctionCallException(Kind kind, String message, Throwable cause) {
         super(message, cause);
         this.kind = kind;
     }
 
+    /** Why the call failed. */
     public Kind getKind() {
         return kind;
     }

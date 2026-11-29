@@ -95,6 +95,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         this.resultTarget = resultTarget;
     }
 
+    /** Where the results of the commands go. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = CommandResultTarget.class))
     public CommandResultTarget getResultTarget() {
@@ -137,6 +138,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         this.host = host;
     }
 
+    /** The host the commands run in. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = CommandBarHost.class))
     public CommandBarHost getHost() {

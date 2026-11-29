@@ -376,6 +376,7 @@ public final class FloatingWindow {
         return dialog.isOpened() || minimised;
     }
 
+    /** Whether the window is folded. */
     public boolean isMinimised() {
         return minimised;
     }
@@ -475,6 +476,7 @@ public final class FloatingWindow {
         }
     }
 
+    /** Whether the work of the window runs. */
     public boolean isRunning() {
         return running;
     }
@@ -542,14 +544,17 @@ public final class FloatingWindow {
 
     // for the tests
 
+    /** The minimise button, for tests. */
     public Button minimiseButton() {
         return minimise;
     }
 
+    /** The run of the page, for tests. */
     public PageRuns.Run runForTest() {
         return run;
     }
 
+    /** The run that holds the parts, for tests. */
     public Runs.Run holdForTest() {
         return hold;
     }

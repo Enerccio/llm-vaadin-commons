@@ -86,6 +86,7 @@ public final class WindowRun {
      */
     @FunctionalInterface
     public interface Request<T> {
+        /** Sends the request. */
         T send() throws Exception;
     }
 

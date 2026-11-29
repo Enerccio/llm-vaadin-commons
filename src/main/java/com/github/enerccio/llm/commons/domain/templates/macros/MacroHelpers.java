@@ -64,6 +64,7 @@ public final class MacroHelpers {
         return definition != null && definition.minArgs() == 0 && !Macros.IF.equals(definition.name());
     }
 
+    /** Registers the helpers of every macro (and the helpers the translated templates call) with the Handlebars instance. */
     public static void register(Handlebars handlebars) {
         for (MacroDefinition definition : Macros.all()) {
             if (Macros.IF.equals(definition.name())) {

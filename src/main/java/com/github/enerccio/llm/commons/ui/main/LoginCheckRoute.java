@@ -35,6 +35,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The base of an entry page that needs a login: it shows the login form (or the first user's form when there is none), logs in from the
+ * remember me cookies, and logs out; the application's subclass supplies its texts and what happens after the login.
+ */
 @Configurable(preConstruction = true)
 @Extendable
 public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoint {
@@ -84,16 +88,25 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
+    /** The title of the login form. */
     protected abstract String getAppTitle();
+    /** The description of the login form. */
     protected abstract String getAppDescription();
+    /** Whether the user name and the password are valid. */
     protected abstract boolean authenticate(String userName, String password) throws Exception;
+    /** Opens the application for the user who logged in. */
     protected abstract void proceedWithLogin(String username);
 
+    /** An entry page that needs a login. */
     public LoginCheckRoute() {
         setSizeFull();
         setId(ID);
     }
 
+    /**
+     * Shows the login form, the form of the first user when there is none, or enters the application when the session or the cookies have a
+     * user.
+     */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "authUser", type = String.class),
@@ -135,6 +148,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         return null;
     }
 
+    /** The login of the remember me cookies when they are valid, {@code null} otherwise. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             locals = {@APILocals(name = "cookieLogin", type = String.class),
@@ -191,6 +205,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
+    /** Sets the remember me cookies of the user's persisted login. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = User.class),
@@ -219,6 +234,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
+    /** Deletes the remember me cookies. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "cookiePrefix", type = String.class),
@@ -335,6 +351,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         onAttach(new AttachEvent(UI.getCurrent(), false));
     }
 
+    /** Whether the login form shows the forgot password link, false here. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     protected boolean showForgetPassword() {
@@ -369,6 +386,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         return i18n;
     }
 
+    /** Deletes the remember me cookies and logs out. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "prefix", type = String.class),
@@ -385,6 +403,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         logoutWithoutCookieClear();
     }
 
+    /** Closes the session and goes to the start page, keeping the remember me cookies. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "currentUi", type = UI.class),
@@ -412,6 +431,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
+    /** Whether the user may enter the application after the login, true here. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "userName", type = String.class)})
@@ -419,6 +439,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         return true;
     }
 
+    /** Closes the session and leaves the application (to an empty page). */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "currentUi", type = UI.class),

@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.repository.ApiKeyReposito
 
 import java.util.List;
 
+/** The JPA repository of the API keys. */
 public class JpaApiKeyRepository extends JpaExtendableRepository<ApiKey> implements ApiKeyRepository {
 
     @Override

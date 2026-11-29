@@ -6,6 +6,7 @@ package com.github.enerccio.llm.commons.utils;
  */
 public class RegexTimeoutException extends RuntimeException {
 
+    /** An exception with the message. */
     public RegexTimeoutException(String message) {
         super(message);
     }

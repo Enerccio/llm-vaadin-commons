@@ -15,6 +15,7 @@ import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.shared.Registration;
 
+/** A tree drawn by Treant.js from a JSON configuration, with events for clicks on its nodes. */
 @NpmPackage(value = "raphael", version = "^2.3.0")
 @NpmPackage(value = "treant-js", version = "^1.0.1")
 @CssImport("treant-js/Treant.css")
@@ -22,6 +23,7 @@ import com.vaadin.flow.shared.Registration;
 @Extendable
 public class TreantTree extends Div {
 
+    /** Draws the tree of the Treant.js configuration. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "jsonConfig", type = String.class)})
@@ -29,6 +31,7 @@ public class TreantTree extends Div {
         JavascriptLibrary.renderTreant(getElement(), jsonConfig);
     }
 
+    /** Adds a listener of clicks on a node. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Registration.class),
             parameters = {@APIParameter(name = "listener", type = ComponentEventListener.class)})
@@ -36,6 +39,7 @@ public class TreantTree extends Div {
         return addListener(NodeClickEvent.class, listener);
     }
 
+    /** Adds a listener of clicks on a link inside a node. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Registration.class),
             parameters = {@APIParameter(name = "listener", type = ComponentEventListener.class)})
@@ -51,6 +55,7 @@ public class TreantTree extends Div {
 
         private final String nodeId;
 
+        /** The event of the client. */
         public NodeGotoEvent(TreantTree source,
                              boolean fromClient,
                              @EventData("event.detail.nodeId") String nodeId) {
@@ -58,11 +63,13 @@ public class TreantTree extends Div {
             this.nodeId = nodeId;
         }
 
+        /** The id of the node. */
         public String getNodeId() {
             return nodeId;
         }
     }
 
+    /** A node was clicked. */
     @DomEvent("node-click")
     public static class NodeClickEvent extends ComponentEvent<TreantTree> {
 
@@ -70,6 +77,7 @@ public class TreantTree extends Div {
         private final String nodeName;
         private final String nodeTitle;
 
+        /** The event of the client. */
         public NodeClickEvent(TreantTree source,
                               boolean fromClient,
                               @EventData("event.detail.nodeId") String nodeId,
@@ -81,14 +89,17 @@ public class TreantTree extends Div {
             this.nodeTitle = nodeTitle;
         }
 
+        /** The id of the node. */
         public String getNodeId() {
             return nodeId;
         }
 
+        /** The name of the node. */
         public String getNodeName() {
             return nodeName;
         }
 
+        /** The title of the node. */
         public String getNodeTitle() {
             return nodeTitle;
         }

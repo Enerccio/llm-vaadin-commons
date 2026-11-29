@@ -19,10 +19,12 @@ public class OwnedEntity extends BaseEntity {
     @JoinColumn(name = "userId", nullable = true)
     private User owner;
 
+    /** The user the entity belongs to. */
     public User getOwner() {
         return owner;
     }
 
+    /** Sets the user the entity belongs to. */
     public void setOwner(User owner) {
         this.owner = owner;
     }

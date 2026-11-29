@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.security.permissions.PermissionTyp
 
 import java.util.List;
 
+/** The repository of the permissions. */
 public interface PermissionRepository extends ExtendableRepository<Permission> {
 
     /**

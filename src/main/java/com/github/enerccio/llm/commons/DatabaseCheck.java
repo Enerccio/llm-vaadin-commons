@@ -44,6 +44,7 @@ public final class DatabaseCheck {
         public static final Schema PLATFORM = new Schema("classpath:migration",
                 List.of("users", "settings", "ais", "protocols", "tags", "t2e"));
 
+        /** A schema whose migrations are in a {@code classpath:} folder. */
         public Schema {
             if (!migrationLocation.startsWith("classpath:")) {
                 throw new IllegalArgumentException("Migration location must be classpath:<folder>: " + migrationLocation);
@@ -217,10 +218,12 @@ public final class DatabaseCheck {
      */
     public static class InvalidDatabaseException extends IllegalArgumentException {
 
+        /** A database that is not one of the application (wrong tables, a newer version), with what is wrong. */
         public InvalidDatabaseException(String message) {
             super(message);
         }
 
+        /** A database that is not one of the application, with the failure that showed it. */
         public InvalidDatabaseException(String message, Throwable cause) {
             super(message, cause);
         }

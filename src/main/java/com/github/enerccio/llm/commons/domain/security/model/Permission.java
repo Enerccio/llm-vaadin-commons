@@ -138,130 +138,182 @@ public class Permission extends ExtendableEntity {
     @ExtendedAttribute
     private Integer historyMaxVersions;
 
+    /** What the permission allows. */
     public PermissionType getPermissionType() {
         return permissionType;
     }
 
+    /** Sets what the permission allows. */
     public void setPermissionType(PermissionType permissionType) {
         this.permissionType = permissionType;
     }
 
+    /** The user the permission is for. */
     public User getPermissionHolder() {
         return permissionHolder;
     }
 
+    /** Sets the user the permission is for. */
     public void setPermissionHolder(User permissionHolder) {
         this.permissionHolder = permissionHolder;
     }
 
+    /** Whether the permission is granted. */
     public boolean isGranted() {
         return granted;
     }
 
+    /** Sets whether the permission is granted. */
     public void setGranted(boolean granted) {
         this.granted = granted;
     }
 
+    /** For {@link PermissionType#HELPER}: whether the limits of the user and their usage apply to help questions on a shared help AI. */
     public boolean getHelperApplyLimits() {
         return helperApplyLimits != null && helperApplyLimits;
     }
 
+    /** Sets whether the limits of the user apply to help questions. */
     public void setHelperApplyLimits(boolean helperApplyLimits) {
         this.helperApplyLimits = helperApplyLimits;
     }
 
+    /**
+     * For {@link PermissionType#HELPER}: whether the help assistant may move through the interface for the user (harmless moves that can be
+     * undone).
+     */
     public boolean getHelperInteractions() {
         return helperInteractions != null && helperInteractions;
     }
 
+    /** Sets whether the help assistant may move through the interface for the user. */
     public void setHelperInteractions(boolean helperInteractions) {
         this.helperInteractions = helperInteractions;
     }
 
+    /** For {@link PermissionType#AGENTS}: how many runs of the user can work at once, one when not set. */
     public Integer getAgentsMaxConcurrentRuns() {
         return agentsMaxConcurrentRuns;
     }
 
+    /** Sets how many agent runs of the user can work at once. */
     public void setAgentsMaxConcurrentRuns(Integer agentsMaxConcurrentRuns) {
         this.agentsMaxConcurrentRuns = agentsMaxConcurrentRuns;
     }
 
+    /**
+     * For {@link PermissionType#AGENTS}: how many agents the user can have (clones included), five when not set; zero allows no new ones.
+     */
     public Integer getAgentsMaxAgents() {
         return agentsMaxAgents;
     }
 
+    /** Sets how many agents the user can have. */
     public void setAgentsMaxAgents(Integer agentsMaxAgents) {
         this.agentsMaxAgents = agentsMaxAgents;
     }
 
+    /**
+     * For {@link PermissionType#AGENTS}: how many working copies the runs of the user keep at once; none or zero is no limit besides the
+     * number of agents.
+     */
     public Integer getAgentsMaxCopies() {
         return agentsMaxCopies;
     }
 
+    /** Sets how many working copies the agent runs of the user keep at once. */
     public void setAgentsMaxCopies(Integer agentsMaxCopies) {
         this.agentsMaxCopies = agentsMaxCopies;
     }
 
+    /**
+     * For {@link PermissionType#AGENTS}: the largest file an agent can write to its workspace, in KB; the application's default when not
+     * set.
+     */
     public Integer getAgentsMaxFileKb() {
         return agentsMaxFileKb;
     }
 
+    /** Sets the largest file an agent can write to its workspace, in KB. */
     public void setAgentsMaxFileKb(Integer agentsMaxFileKb) {
         this.agentsMaxFileKb = agentsMaxFileKb;
     }
 
+    /**
+     * For {@link PermissionType#AGENTS}: how much the files in the workspace of one agent can take, in MB; the application's default when
+     * not set.
+     */
     public Integer getAgentsMaxWorkspaceMb() {
         return agentsMaxWorkspaceMb;
     }
 
+    /** Sets how much the files in the workspace of one agent can take, in MB. */
     public void setAgentsMaxWorkspaceMb(Integer agentsMaxWorkspaceMb) {
         this.agentsMaxWorkspaceMb = agentsMaxWorkspaceMb;
     }
 
+    /** For {@link PermissionType#AGENTS}: how many files the workspace of one agent can hold; the application's default when not set. */
     public Integer getAgentsMaxWorkspaceFiles() {
         return agentsMaxWorkspaceFiles;
     }
 
+    /** Sets how many files the workspace of one agent can hold. */
     public void setAgentsMaxWorkspaceFiles(Integer agentsMaxWorkspaceFiles) {
         this.agentsMaxWorkspaceFiles = agentsMaxWorkspaceFiles;
     }
 
+    /**
+     * For {@link PermissionType#AGENTS}: the most the checkpoints of one run take on the disk, in MB; the application's default when not
+     * set.
+     */
     public Integer getAgentsMaxCheckpointMb() {
         return agentsMaxCheckpointMb;
     }
 
+    /** Sets the most the checkpoints of one run take on the disk, in MB. */
     public void setAgentsMaxCheckpointMb(Integer agentsMaxCheckpointMb) {
         this.agentsMaxCheckpointMb = agentsMaxCheckpointMb;
     }
 
+    /** For {@link PermissionType#AGENTS}: how many requests one run (with its sub-agents) can have in the air at once, one when not set. */
     public Integer getAgentsMaxConcurrency() {
         return agentsMaxConcurrency;
     }
 
+    /** Sets how many requests one agent run can have in the air at once. */
     public void setAgentsMaxConcurrency(Integer agentsMaxConcurrency) {
         this.agentsMaxConcurrency = agentsMaxConcurrency;
     }
 
+    /** For {@link PermissionType#NOTIFICATIONS}: whether messages may go to addresses on the server's machine and its private networks. */
     public boolean getNotificationsAllowLocal() {
         return notificationsAllowLocal != null && notificationsAllowLocal;
     }
 
+    /** Sets whether notification messages may go to local and private addresses. */
     public void setNotificationsAllowLocal(boolean notificationsAllowLocal) {
         this.notificationsAllowLocal = notificationsAllowLocal;
     }
 
+    /**
+     * For {@link PermissionType#VERSION_HISTORY}: the most versions of a text the history of the user's objects keeps, {@code null} for no
+     * limit from this level.
+     */
     public Integer getHistoryMaxVersions() {
         return historyMaxVersions;
     }
 
+    /** Sets the most versions of a text the history of the user's objects keeps. */
     public void setHistoryMaxVersions(Integer historyMaxVersions) {
         this.historyMaxVersions = historyMaxVersions;
     }
 
+    /** For {@link PermissionType#AGENTS}: the most tokens (sent and generated) one run can spend; none or zero is no limit. */
     public Long getAgentsRunTokenBudget() {
         return agentsRunTokenBudget;
     }
 
+    /** Sets the most tokens one agent run can spend. */
     public void setAgentsRunTokenBudget(Long agentsRunTokenBudget) {
         this.agentsRunTokenBudget = agentsRunTokenBudget;
     }

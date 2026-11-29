@@ -56,6 +56,7 @@ public interface NotificationService extends ExtensionRegistrations {
      */
     record Source(String id, Supplier<String> name, boolean hasAutomatic) {
 
+        /** A source that does not run by itself. */
         public Source(String id, Supplier<String> name) {
             this(id, name, false);
         }
@@ -89,6 +90,7 @@ public interface NotificationService extends ExtensionRegistrations {
      */
     void register(String owner, Source source);
 
+    /** Removes the source with the id. */
     void unregister(String id);
 
     /**

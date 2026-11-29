@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.*;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.NotificationService}. */
 public class NotificationServiceImpl implements NotificationService, InitializingBean {
 
     private static final String BUILT_IN = BuildInfo.current().getId();

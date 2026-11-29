@@ -59,11 +59,13 @@ public class JobHistoryGrid extends VerticalLayout {
     private ComboBox<JobStatus> statuses;
     private IntegerField olderThanDays;
 
+    /** A grid of the finished jobs. */
     public JobHistoryGrid() {
         setSizeFull();
         setPadding(false);
     }
 
+    /** Builds the grid with its filters and loads the jobs. */
     public JobHistoryGrid create() {
         Span description = new Span(loc.getValue(L.HELP_JOBS_ADMIN));
         description.addClassName(CssStyles.TEXT_SECONDARY);
@@ -148,6 +150,7 @@ public class JobHistoryGrid extends VerticalLayout {
         return new JobFilter(user == null ? null : user.getId(), kinds.getValue(), statuses.getValue(), null, before);
     }
 
+    /** Loads the filter choices and the jobs again. */
     public void reload() {
         loadChoices();
         grid.getDataProvider().refreshAll();

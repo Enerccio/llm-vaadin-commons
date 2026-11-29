@@ -35,6 +35,7 @@ public final class ManualIndex {
     private final Map<String, Integer> documentFrequency = new HashMap<>();
     private final double averageLength;
 
+    /** An index of the sections of the pages, weighting the words of the headings and titles. */
     public ManualIndex(List<ManualPage> pages) {
         long total = 0;
         for (ManualPage page : pages) {
@@ -52,6 +53,7 @@ public final class ManualIndex {
         averageLength = entries.isEmpty() ? 1 : (double) total / entries.size();
     }
 
+    /** The sections that match the words of the query best (BM25), at most {@code limit}. */
     public List<ManualHit> search(String query, int limit) {
         Set<String> terms = new LinkedHashSet<>(tokens(query));
         if (terms.isEmpty() || limit <= 0) {

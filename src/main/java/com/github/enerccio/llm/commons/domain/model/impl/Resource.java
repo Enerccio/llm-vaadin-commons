@@ -44,66 +44,84 @@ public class Resource extends ExtendableEntity {
     @Transient
     private User servedFrom;
 
+    /**
+     * The owner whose folder holds the file, set only on a resource given to a reader of somebody else's published object; never stored.
+     */
     public User getServedFrom() {
         return servedFrom;
     }
 
+    /** Sets the owner whose folder holds the file. */
     public void setServedFrom(User servedFrom) {
         this.servedFrom = servedFrom;
     }
 
+    /** The MIME type of the file. */
     public String getMimeType() {
         return mimeType;
     }
 
+    /** Sets the MIME type of the file. */
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
     }
 
+    /** The path of the file in the resources folder of the owner. */
     public String getPath() {
         return path;
     }
 
+    /** Sets the path of the file. */
     public void setPath(String path) {
         this.path = path;
     }
 
+    /** The name of the file when it was uploaded. */
     public String getOriginalName() {
         return originalName;
     }
 
+    /** Sets the name of the file when it was uploaded. */
     public void setOriginalName(String originalName) {
         this.originalName = originalName;
     }
 
+    /** The hash of the content, which finds a file that is stored already. */
     public String getHash() {
         return hash;
     }
 
+    /** Sets the hash of the content. */
     public void setHash(String hash) {
         this.hash = hash;
     }
 
+    /** The size of the file in bytes. */
     public long getSize() {
         return size;
     }
 
+    /** Sets the size of the file in bytes. */
     public void setSize(long size) {
         this.size = size;
     }
 
+    /** The id of the object that uses the file (with {@link #getClazz()}), bookkeeping only. */
     public Long getObjectId() {
         return objectId;
     }
 
+    /** Sets the id of the object that uses the file. */
     public void setObjectId(Long objectId) {
         this.objectId = objectId;
     }
 
+    /** The class name of the object that uses the file. */
     public String getClazz() {
         return clazz;
     }
 
+    /** Sets the class name of the object that uses the file. */
     public void setClazz(String clazz) {
         this.clazz = clazz;
     }

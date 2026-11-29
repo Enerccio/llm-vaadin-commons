@@ -13,6 +13,7 @@ import java.util.Map;
  */
 public interface TextBundle<K extends Enum<K> & LocalizationKey> {
 
+    /** The language of the texts. */
     Language getLanguage();
 
     /**

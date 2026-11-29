@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
+/** The permissions of the users: what each may do, granted by the administrators. */
 public class PermissionServiceImpl extends ExtendableServiceImpl<Permission, PermissionRepository> implements PermissionService {
 
     @Autowired

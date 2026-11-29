@@ -82,6 +82,7 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
         return group;
     }
 
+    /** A group with a localized text; see {@link #group(String, Enum, String, Function)}. */
     public synchronized MenuGroup<K> group(String owner, K kind, String path, LocalizationKey label) {
         return group(owner, kind, path, loc -> loc.getValue(label));
     }
@@ -102,6 +103,7 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
         return label.append(item.getLabel(loc)).toString();
     }
 
+    /** Removes the item of the key. */
     public synchronized void unregister(String key) {
         I removed = items.remove(key);
         owners.remove(key);
@@ -131,6 +133,7 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
                 });
     }
 
+    /** The item of the key, {@code null} when there is none. */
     public synchronized I find(String key) {
         return items.get(key);
     }

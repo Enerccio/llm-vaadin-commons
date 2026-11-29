@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.repository.ProtocolRepository;
 
 import java.util.List;
 
+/** The protocols of the users. */
 public interface ProtocolService extends ExtendableService<Protocol, ProtocolRepository> {
 
     /**

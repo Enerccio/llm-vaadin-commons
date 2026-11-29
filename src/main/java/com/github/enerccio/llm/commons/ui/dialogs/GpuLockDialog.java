@@ -43,6 +43,7 @@ public class GpuLockDialog extends Dialog {
     @Autowired
     private GpuService gpuService;
 
+    /** A dialog that edits the GPU lock with the GPUs and steps to choose from; {@code onSave} runs after it was saved. */
     public GpuLockDialog(GpuLock lock, List<Gpu> gpus, List<GpuStep> steps, Runnable onSave) {
         setHeaderTitle(loc.getValue(L.LABEL_GPU_LOCK));
         setWidth("min(720px, 95vw)");

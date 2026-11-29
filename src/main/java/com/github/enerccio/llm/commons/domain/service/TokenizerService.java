@@ -7,9 +7,16 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 
 import java.util.List;
 
+/**
+ * Counts the tokens of texts and images for the AIs, with the tokenizers of the providers, the built-in ones and those of extensions,
+ * cached per AI.
+ */
 public interface TokenizerService {
+    /** The tokens the text takes for the AI, counted by its tokenizer, or estimated when none answers. */
     long countTokens(AI ai, String text) throws Exception;
+    /** An estimate of the tokens the text takes, the same for every model. */
     long countTokensApprox(String text) throws Exception;
+    /** Forgets the cached tokenizer of the AI (after its settings changed). */
     void invalidateCache(Long aiId);
 
     /**
@@ -34,6 +41,7 @@ public interface TokenizerService {
      */
     void registerTokenizer(ExtensionTokenizer tokenizer);
 
+    /** Removes a tokenizer that {@link #registerTokenizer} added, in {@code onExtensionUnload}. */
     void unregisterTokenizer(ExtensionTokenizer tokenizer);
 
     /**

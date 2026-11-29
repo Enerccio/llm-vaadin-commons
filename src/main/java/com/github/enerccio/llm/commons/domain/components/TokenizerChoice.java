@@ -8,6 +8,7 @@ public record TokenizerChoice(String id, String label) {
 
     public static final String EXTENSION_PREFIX = "ext:";
 
+    /** Whether the tokenizer comes from an extension. */
     public boolean isExtension() {
         return id.startsWith(EXTENSION_PREFIX);
     }

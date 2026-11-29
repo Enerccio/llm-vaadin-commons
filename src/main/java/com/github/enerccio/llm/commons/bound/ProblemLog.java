@@ -59,6 +59,7 @@ public class ProblemLog {
         return last;
     }
 
+    /** Forgets the problems. */
     public synchronized void clear() {
         problems.clear();
     }

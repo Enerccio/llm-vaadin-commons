@@ -28,6 +28,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.security.service.UserService}. */
 public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> implements UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
@@ -444,6 +445,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         serializePersistedLoginInfo(user, newPersistedLoginInfos);
     }
 
+    /** The hash of the secret of a saved login cookie, salted with the user's id. */
     protected String hashPersistedLoginSecret(User user, String secret) throws Exception {
         secret = user.getId() + "_" + secret;
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -451,6 +453,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         return Base64.getEncoder().encodeToString(digest.digest());
     }
 
+    /** Writes the saved logins into the user's {@code savedLogins}. */
     @NoTx
     protected void serializePersistedLoginInfo(User user, List<PersistedLoginInfo> persistedLoginInfos) throws Exception {
         user.setSavedLogins(persistedLoginInfos.stream().map(pli ->
@@ -494,6 +497,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         }
     }
 
+    /** The hash of the password (PBE key derivation) with the salt and the rounds. */
     protected String hashPassword(String password, String salt, int iterations) throws Exception {
         char[] passwordChars = password.toCharArray();
         byte[] saltBytes = Base64.getDecoder().decode(salt);

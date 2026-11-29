@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+/** A tab sheet with the tabs on the left (with a header and a footer) and the content on the right. */
 public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, HasSize,
         HasSuffix {
 
@@ -33,6 +34,7 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
 
     private final Map<Tab, Component> tabToContent = new HashMap<>();
 
+    /** An empty tab sheet. */
     public HTabSheet() {
         tabs.setOrientation(Orientation.VERTICAL);
         tabs.setSizeFull();
@@ -57,16 +59,19 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         });
     }
 
+    /** Sets the width of the tabs column. */
     public void setTabsWidth(String width) {
         leftLayout.setWidth(width);
         tabs.setWidth(width);
     }
 
+    /** Sets the maximal width of the tabs column. */
     public void setTabsMaxWidth(String maxWidth) {
         leftLayout.setMaxWidth(maxWidth);
         tabs.setMaxWidth(maxWidth);
     }
 
+    /** Sets the component above the tabs, {@code null} for none. */
     public void setHeaderComponent(Component header) {
         if (this.headerComponent != null) {
             leftLayout.remove(this.headerComponent);
@@ -77,10 +82,12 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         }
     }
 
+    /** The component above the tabs, {@code null} when there is none. */
     public Component getHeaderComponent() {
         return headerComponent;
     }
 
+    /** Sets the component under the tabs, {@code null} for none. */
     public void setFooterComponent(Component footer) {
         if (this.footerComponent != null) {
             leftLayout.remove(this.footerComponent);
@@ -91,10 +98,12 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         }
     }
 
+    /** The component under the tabs, {@code null} when there is none. */
     public Component getFooterComponent() {
         return footerComponent;
     }
 
+    /** Shows the component as the content, with no tab selected. */
     public void setCustomContent(Component customContent) {
         tabs.setSelectedTab(null);
         content.removeAll();
@@ -394,10 +403,12 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         }
     }
 
+    /** Adds a tab with the caption and the content. */
     public Tab addTab(String caption, Component component) {
         return add(caption, component);
     }
 
+    /** Removes the tab and its content. */
     public void removeTab(Tab tab) {
         remove(tab);
     }
@@ -424,6 +435,7 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         return addListener(ScrollToEndEvent.class, listener);
     }
 
+    /** Adds a listener of the scrolling of the content. */
     public Registration addScrollListener(ComponentEventListener<ScrollEvent> listener) {
         if (scrollreg == null) {
             JavascriptLibrary.fireTabSheetScrollEvent(getElement());
@@ -439,22 +451,27 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         return addListener(ScrollEvent.class, listener);
     }
 
+    /** Scrolls the content to the top. */
     public void scrollToTop() {
         setScrollTop(0);
     }
 
+    /** Scrolls the content to the bottom and keeps it there while content is added. */
     public void scrollToBottom() {
         JavascriptLibrary.scrollToBottom(getElement());
     }
 
+    /** Scrolls the content to the position from its top. */
     public void setScrollTop(int pixelsFromTop) {
         JavascriptLibrary.setScrollTop(getElement(), pixelsFromTop);
     }
 
+    /** Scrolls the content to the position from its left. */
     public void setScrollLeft(int pixelsFromLeft) {
         JavascriptLibrary.setScrollLeft(getElement(), pixelsFromLeft);
     }
 
+    /** Scrolls the component into view. */
     public void scrollIntoView(Component c) {
         c.scrollIntoView();
     }
@@ -516,6 +533,7 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
 
     }
 
+    /** The content was scrolled to its end. */
     public static class ScrollToEndEvent extends ComponentEvent<HTabSheet> {
 
         /**
@@ -529,6 +547,7 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
         }
     }
 
+    /** The content was scrolled. */
     public static class ScrollEvent extends ComponentEvent<HTabSheet> {
 
         private final int scrollTop;
@@ -547,10 +566,12 @@ public class HTabSheet extends HorizontalLayout implements HasPrefix, HasStyle, 
             this.scrollLeft = Integer.parseInt(split[1]);
         }
 
+        /** The position of the scroll from the left. */
         public int getScrollLeft() {
             return scrollLeft;
         }
 
+        /** The position of the scroll from the top. */
         public int getScrollTop() {
             return scrollTop;
         }

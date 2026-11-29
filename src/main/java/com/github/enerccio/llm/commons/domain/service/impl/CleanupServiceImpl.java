@@ -1210,10 +1210,12 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
         throw new NoSuchFieldException(cls.getName() + "." + name);
     }
 
+    /** The entity manager of the persistence unit. */
     public EntityManager getEntityManager() {
         return entityManager;
     }
 
+    /** Sets the entity manager of the persistence unit. */
     public void setEntityManager(EntityManager entityManager) {
         this.entityManager = entityManager;
     }

@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/** The admin panel that purges soft deleted objects: it analyses what can be purged and purges it. */
 @Configurable
 @Extendable
 public class CleanupPanel implements LLMInteract {
@@ -50,14 +51,17 @@ public class CleanupPanel implements LLMInteract {
     private Button runButton;
     private TrashGrid trashGrid;
 
+    /** The panel for a desktop screen. */
     public CleanupPanel() {
         this(false);
     }
 
+    /** The panel, laid out for the phone when {@code phone} is true. */
     public CleanupPanel(boolean phone) {
         this.phone = phone;
     }
 
+    /** Builds the component of the panel. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
@@ -236,6 +240,7 @@ public class CleanupPanel implements LLMInteract {
         }
     }
 
+    /** Nothing: the analysis is expensive and runs only when the user asks for it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {

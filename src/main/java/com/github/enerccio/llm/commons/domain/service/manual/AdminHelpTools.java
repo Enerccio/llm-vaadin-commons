@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  */
 public interface AdminHelpTools {
 
+    /** The function {@code get_admin_data}: the state of the installation on one topic, what the Admin page shows. */
     @LLMFunction(name = "get_admin_data", description = "Reads the state of the installation, what the Admin "
             + "page shows: topic extensions (every installed extension with its version, whether it is running, "
             + "stopped or failed, and the result of its verification), users (how many, how many administrators or "
@@ -20,6 +21,7 @@ public interface AdminHelpTools {
     void getAdminData(FunctionContinuation<String> done,
                       @LLMParam(description = "One of: extensions, users, backups, cleanup, application") String topic);
 
+    /** The function {@code read_extension_log}: the last lines of the log of an extension. */
     @LLMFunction(name = "read_extension_log", description = "Reads the last lines of the log of an extension (what it "
             + "wrote itself, errors and warnings among them), newest last: the same as Admin > Extensions > Log. Use it "
             + "when an extension fails or misbehaves; get_admin_data with topic extensions lists their names.")

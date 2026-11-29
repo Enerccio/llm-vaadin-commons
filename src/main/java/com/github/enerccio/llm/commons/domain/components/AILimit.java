@@ -29,22 +29,27 @@ public class AILimit {
     private Long totalTokens;
     private boolean hardGeneratedLimit;
 
+    /** A limit that does not limit. */
     public static AILimit unlimited() {
         return new AILimit();
     }
 
+    /** How the user is limited. */
     public LimitStrategy getStrategy() {
         return strategy;
     }
 
+    /** Sets how the user is limited; {@code null} is {@link LimitStrategy#UNLIMITED}. */
     public void setStrategy(LimitStrategy strategy) {
         this.strategy = strategy == null ? LimitStrategy.UNLIMITED : strategy;
     }
 
+    /** When what the user used is counted from zero again. */
     public ResetStrategy getResetStrategy() {
         return resetStrategy;
     }
 
+    /** Sets when what the user used is counted from zero again; {@code null} is {@link ResetStrategy#DAILY}. */
     public void setResetStrategy(ResetStrategy resetStrategy) {
         this.resetStrategy = resetStrategy == null ? ResetStrategy.DAILY : resetStrategy;
     }
@@ -56,6 +61,7 @@ public class AILimit {
         return prefillTokens;
     }
 
+    /** Sets the value of {@link #getPrefillTokens()}. */
     public void setPrefillTokens(Long prefillTokens) {
         this.prefillTokens = prefillTokens;
     }
@@ -67,6 +73,7 @@ public class AILimit {
         return generatedTokens;
     }
 
+    /** Sets the value of {@link #getGeneratedTokens()}. */
     public void setGeneratedTokens(Long generatedTokens) {
         this.generatedTokens = generatedTokens;
     }
@@ -78,6 +85,7 @@ public class AILimit {
         return totalTokens;
     }
 
+    /** Sets the value of {@link #getTotalTokens()}. */
     public void setTotalTokens(Long totalTokens) {
         this.totalTokens = totalTokens;
     }
@@ -88,9 +96,11 @@ public class AILimit {
      * and the last response can go over it
      */
     public boolean isHardGeneratedLimit() {
+        /** Sets the value of {@link #isHardGeneratedLimit()}. */
         return hardGeneratedLimit;
     }
 
+    /** Sets the value of {@link #isHardGeneratedLimit()}. */
     public void setHardGeneratedLimit(boolean hardGeneratedLimit) {
         this.hardGeneratedLimit = hardGeneratedLimit;
     }

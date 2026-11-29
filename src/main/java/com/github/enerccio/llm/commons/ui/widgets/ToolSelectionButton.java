@@ -40,6 +40,7 @@ public class ToolSelectionButton extends Button {
     private ToolSelection value = new ToolSelection();
     private final List<Consumer<ToolSelection>> listeners = new ArrayList<>();
 
+    /** A button that chooses the tools. */
     public ToolSelectionButton() {
         setIcon(VaadinIcon.TOOLS.create());
         setTooltipText(loc.getValue(L.MSG_TOOLS_TOOLTIP));

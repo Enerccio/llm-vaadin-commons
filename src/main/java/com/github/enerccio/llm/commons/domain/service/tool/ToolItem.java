@@ -9,6 +9,7 @@ package com.github.enerccio.llm.commons.domain.service.tool;
  */
 public record ToolItem(String id, String label) {
 
+    /** An item whose label is its id. */
     public ToolItem(String id) {
         this(id, id);
     }

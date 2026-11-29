@@ -31,10 +31,12 @@ public class ExtensionAI extends AI {
     @Transient
     private ExtensionAIFactory inferenceServiceFactory;
 
+    /** The id of the extension that provides the AI. */
     public String getExtensionId() {
         return extensionId;
     }
 
+    /** Sets the id of the extension that provides the AI. */
     public void setExtensionId(String extensionId) {
         this.extensionId = extensionId;
     }
@@ -60,10 +62,12 @@ public class ExtensionAI extends AI {
         return created;
     }
 
+    /** The factory that created the cached inference service, so a service of an extension that was unloaded or reloaded is not used. */
     public ExtensionAIFactory getInferenceServiceFactory() {
         return inferenceServiceFactory;
     }
 
+    /** Sets the factory that created the cached inference service. */
     public void setInferenceServiceFactory(ExtensionAIFactory inferenceServiceFactory) {
         this.inferenceServiceFactory = inferenceServiceFactory;
     }

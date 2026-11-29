@@ -102,6 +102,7 @@ public final class KeyCombo {
         return FUNCTION_KEY.matcher(function).matches() ? function : null;
     }
 
+    /** Whether the text is a key combination. */
     public static boolean isValid(String text) {
         return normalize(text) != null;
     }

@@ -22,6 +22,7 @@ public interface AgentFileTools {
      */
     String FILE_PREFIX = "@file:";
 
+    /** The function {@code list_files}: the files and folders of the workspace with their sizes, or the ones a glob finds. */
     @LLMFunction(name = "list_files", description = "Lists the files and folders of your workspace, the notes and files "
             + "you keep between runs. Shows each path with its size. /checkpoints lists the checkpoints of this run. "
             + "With glob it finds the files by name instead.")
@@ -34,6 +35,7 @@ public interface AgentFileTools {
                            + "not matter. *.md matches by name, chapters/*.md by the path below the folder, **/*.md in all "
                            + "the folders", required = false) String glob);
 
+    /** The function {@code read_file}: a text file of the workspace, a long one in parts by lines. */
     @LLMFunction(name = "read_file", description = "Reads a text file of your workspace. A long file is read in parts: "
             + "pass start_line and end_line, the result says which lines it shows and where to go on.")
     void readFile(FunctionContinuation<String> done,
@@ -43,6 +45,7 @@ public interface AgentFileTools {
                   @LLMParam(name = "end_line", description = "Last line to read, default the end of the file",
                           required = false) int endLine);
 
+    /** The function {@code write_file}: creates a text file or replaces it whole, with the folders on the way. */
     @LLMFunction(name = "write_file", description = "Creates a text file in your workspace, or replaces it whole. The "
             + "folders on the way are created. To change a part of a file use replace_in_file, to add to its end use "
             + "append_file.")
@@ -52,11 +55,13 @@ public interface AgentFileTools {
                            + "contents of another file of your workspace, or @result / @result:3 for the whole result of a "
                            + "command call") String content);
 
+    /** The function {@code list_command_results}: the results of the last command calls that are kept whole. */
     @LLMFunction(name = "list_command_results", description = "Lists the results of your last 10 command calls (commands, not "
             + "file tools) that are kept whole: a number, the function and its arguments (shortened), the length of the "
             + "result. Use it to find a result you want to save with save_command_result.")
     void listCommandResults(FunctionContinuation<String> done);
 
+    /** The function {@code save_command_result}: writes the whole result of a command call to a file, without the model copying it. */
     @LLMFunction(name = "save_command_result", description = "Saves the whole result of a command call to a file of your "
             + "workspace without you writing it out: use it right after a command that returned a long text you want to keep "
             + "or pass on, for example a generated text, so you spend no output on copying it, and the file has all of it "
@@ -70,6 +75,7 @@ public interface AgentFileTools {
                            @LLMParam(description = "true adds the result to the end of the file instead of replacing it, "
                                    + "default false", required = false) boolean append);
 
+    /** The function {@code append_file}: adds text to the end of a file, created when missing. */
     @LLMFunction(name = "append_file", description = "Adds text to the end of a file of your workspace; the file is "
             + "created when it does not exist. Add the line breaks you need to the text.")
     void appendFile(FunctionContinuation<String> done,
@@ -77,6 +83,7 @@ public interface AgentFileTools {
                     @LLMParam(description = "The text to add, or @file:/path (the whole value) to add the contents of another "
                             + "file of your workspace, or @result / @result:3 for a result of a command call") String content);
 
+    /** The function {@code replace_in_file}: replaces a piece of text that is in the file exactly once (or in all files below a folder). */
     @LLMFunction(name = "replace_in_file", description = "Replaces a piece of text in a file of your workspace with "
             + "another. old_text has to be in the file exactly once, character for character with its spaces and line "
             + "breaks; include enough of the lines around it to make it unique. Read the file first when you are not "
@@ -96,6 +103,9 @@ public interface AgentFileTools {
                        @LLMParam(description = "For a folder: change only the files whose name matches this pattern, for "
                                + "example *.md or chapters/*.md; the same patterns as in list_files", required = false) String glob);
 
+    /**
+     * The function {@code regex_replace_in_file}: replaces every match of a regular expression in a file (or in all files below a folder).
+     */
     @LLMFunction(name = "regex_replace_in_file", description = "Replaces every match of a regular expression (Java "
             + "syntax) in a file of your workspace. The replacement can use groups of the pattern as $1, $2; write \\$ "
             + "for a dollar sign. Fails when nothing matches. When path is a folder, it does that in all the text files "
@@ -113,6 +123,7 @@ public interface AgentFileTools {
                             @LLMParam(description = "For a folder: change only the files whose name matches this pattern, for "
                                     + "example *.md or chapters/*.md; the same patterns as in list_files", required = false) String glob);
 
+    /** The function {@code grep_files}: the lines of the files that contain a text or match a regular expression. */
     @LLMFunction(name = "grep_files", description = "Searches the files of your workspace for a text or a regular "
             + "expression and lists the matching lines as path:line: text. Searches one file, or all the files below a "
             + "folder.")
@@ -128,12 +139,14 @@ public interface AgentFileTools {
                            + "chapters/*.md; the same patterns as in list_files. Used when path is a folder",
                            required = false) String glob);
 
+    /** The function {@code move_file}: moves or renames a file or a folder. */
     @LLMFunction(name = "move_file", description = "Moves or renames a file or a folder of your workspace. The target "
             + "must not exist yet; the folders above it are created.")
     void moveFile(FunctionContinuation<String> done,
                   @LLMParam(description = "Path of the file or folder to move") String from,
                   @LLMParam(description = "The new path, for example /notes/old/plot.md") String to);
 
+    /** The function {@code copy_file}: copies a file or a folder with everything in it. */
     @LLMFunction(name = "copy_file", description = "Copies a file or a folder of your workspace, with everything in it. "
             + "The target must not exist yet; the folders above it are created. The copy counts against the limits of the "
             + "workspace. To keep a version of your notes before you change them, copy the folder.")
@@ -141,6 +154,7 @@ public interface AgentFileTools {
                   @LLMParam(description = "Path of the file or folder to copy") String from,
                   @LLMParam(description = "The path of the copy, for example /backup/notes") String to);
 
+    /** The function {@code unzip_file}: unpacks a zip file of the workspace into a new folder. */
     @LLMFunction(name = "unzip_file", description = "Unpacks a zip file of your workspace (for example one the user "
             + "uploaded) into a new folder. The folders inside are made; the files that are kept are text files, images "
             + "and zip files (a zip file inside is stored, not unpacked), the others are left out and listed in the "
@@ -153,6 +167,7 @@ public interface AgentFileTools {
                            + "file without .zip, so /uploads/notes.zip is unpacked into /uploads/notes",
                            required = false) String target);
 
+    /** The function {@code merge_files}: joins several files into one, without the text going through the model. */
     @LLMFunction(name = "merge_files", description = "Joins several files of your workspace into one file, without the "
             + "text going through you. The target is created, or replaced when it exists. Use it to put notes together "
             + "into one document; to add one file to another use append_file with @file:/path.")
@@ -164,6 +179,7 @@ public interface AgentFileTools {
                     @LLMParam(description = "The text put between the files, exactly as written, default one line break",
                             required = false) String delimiter);
 
+    /** The function {@code delete_file}: deletes a file or a folder (a folder that is not empty only with {@code recursive}). */
     @LLMFunction(name = "delete_file", description = "Deletes a file or a folder of your workspace. A folder that is not "
             + "empty is deleted only with recursive true, with everything in it. This cannot be undone.")
     void deleteFile(FunctionContinuation<String> done,

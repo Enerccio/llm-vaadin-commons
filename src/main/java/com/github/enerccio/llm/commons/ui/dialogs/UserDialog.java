@@ -25,6 +25,7 @@ import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+/** The dialog that creates or edits a user: login, name, password and, for an administrator, the admin flag and the account actions. */
 @Configurable
 @Extendable
 public class UserDialog extends Dialog implements LLMInteract {
@@ -56,15 +57,18 @@ public class UserDialog extends Dialog implements LLMInteract {
     private Checkbox isAdminCheckbox;
     private final boolean openedFromUser;
 
+    /** A dialog that creates a new user; {@code openedFromUser} is true when users edit their own account. */
     public UserDialog(boolean openedFromUser) {
         this(new User(), openedFromUser);
     }
 
+    /** A dialog that edits the user; {@code openedFromUser} is true when users edit their own account (with the current password). */
     public UserDialog(User user, boolean openedFromUser) {
         this.user = user != null ? user : new User();
         this.openedFromUser = openedFromUser;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "formLayout", type = FormLayout.class),
@@ -280,12 +284,14 @@ public class UserDialog extends Dialog implements LLMInteract {
         }
     }
 
+    /** Whether the dialog creates the first user, an administrator, and can't be cancelled. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isFirstTime() {
         return firstTime;
     }
 
+    /** Sets whether the dialog creates the first user. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "firstTime", type = boolean.class)})
@@ -293,12 +299,14 @@ public class UserDialog extends Dialog implements LLMInteract {
         this.firstTime = firstTime;
     }
 
+    /** Whether users edit their own account, without changing the admin flag. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isSelfEdit() {
         return selfEdit;
     }
 
+    /** Sets whether users edit their own account. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "selfEdit", type = boolean.class)})
@@ -306,12 +314,14 @@ public class UserDialog extends Dialog implements LLMInteract {
         this.selfEdit = selfEdit;
     }
 
+    /** What runs after the user was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
+    /** Sets what runs after the user was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})

@@ -28,6 +28,7 @@ public class GpuDialog extends Dialog {
     @Autowired
     private GpuService gpuService;
 
+    /** A dialog that edits the GPU; {@code onSave} runs after it was saved. */
     public GpuDialog(Gpu gpu, Runnable onSave) {
         setHeaderTitle(loc.getValue(L.LABEL_GPU));
         setWidth("min(520px, 95vw)");

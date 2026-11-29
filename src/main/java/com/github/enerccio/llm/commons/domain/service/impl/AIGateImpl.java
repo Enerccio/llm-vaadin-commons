@@ -14,6 +14,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntConsumer;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.AIGate}: the connections of each AI, the requests that wait
+ * for one in the order they came.
+ */
 public class AIGateImpl implements AIGate {
 
     private static final Logger log = LoggerFactory.getLogger(AIGateImpl.class);

@@ -96,10 +96,12 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
     private Button addButton;
     private Button saveButton;
 
+    /** A dialog of the permissions of the user. */
     public PermissionsDialog(User user) {
         this.user = user;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "toolbar", type = HorizontalLayout.class),
@@ -312,18 +314,21 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
     // what the grid does with a permission, by its type, for the tests: the components of the grid cells are only
     // created when the browser asks for them
 
+    /** The types of the user's permissions in the grid, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class))
     public List<PermissionType> getTypes() {
         return rows.stream().map(row -> row.permission.getPermissionType()).toList();
     }
 
+    /** The types that can still be added, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class))
     public List<PermissionType> getAvailableTypes() {
         return typeCombo.getListDataView().getItems().toList();
     }
 
+    /** Grants or revokes the permission of the type, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class),
@@ -332,6 +337,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         setGranted(row(type), granted);
     }
 
+    /** Removes the permission of the type, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
@@ -339,6 +345,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         remove(row(type));
     }
 
+    /** Whether the settings of the permission of the type are shown, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
@@ -346,6 +353,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         return isExpanded(row(type)) && grid.isDetailsVisible(row(type));
     }
 
+    /** Shows or hides the settings of the permission of the type, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class),
@@ -354,6 +362,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         setExpanded(row(type), open);
     }
 
+    /** The settings component of the permission of the type, {@code null} when it has none, for tests. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = PermissionUIComponent.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})

@@ -19,6 +19,7 @@ public class ManualToolsImpl implements ManualTools {
     private final ManualService manual;
     private final String language;
 
+    /** The manual tools on the English manual. */
     public ManualToolsImpl(ManualService manual) {
         this(manual, ManualPage.ENGLISH);
     }

@@ -6,6 +6,10 @@ import jakarta.persistence.*;
 
 import java.util.Date;
 
+/**
+ * The settings of the installation, one row: the versions of the data, the scheduled backups, the help assistant, the agents and the
+ * writing statistics.
+ */
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorValue("AppSettings")
@@ -178,162 +182,207 @@ public class AppSettings extends Setting {
     @ExtendedAttribute
     private Integer statisticsKeepMonths;
 
+    /** Whether writing statistics are recorded; on when never set. */
     public boolean isStatisticsRecording() {
         return statisticsRecording == null || statisticsRecording;
     }
 
+    /** Sets whether writing statistics are recorded. */
     public void setStatisticsRecording(Boolean statisticsRecording) {
         this.statisticsRecording = statisticsRecording;
     }
 
+    /** How many months of writing statistics are kept, {@code null} for all. */
     public Integer getStatisticsKeepMonths() {
         return statisticsKeepMonths;
     }
 
+    /** Sets how many months of writing statistics are kept. */
     public void setStatisticsKeepMonths(Integer statisticsKeepMonths) {
         this.statisticsKeepMonths = statisticsKeepMonths;
     }
 
+    /** The version the database data was migrated to, see {@code ApplicationInitializer}. */
     public Integer getDbVersion() {
         return dbVersion;
     }
 
+    /** Sets the version the database data was migrated to. */
     public void setDbVersion(Integer dbVersion) {
         this.dbVersion = dbVersion;
     }
 
+    /** The version the application data was migrated to, see {@code ApplicationInitializer}. */
     public Integer getAppVersion() {
         return appVersion;
     }
 
+    /** Sets the version the application data was migrated to. */
     public void setAppVersion(Integer appVersion) {
         this.appVersion = appVersion;
     }
 
+    /** Whether the database is backed up on a schedule. */
     public Boolean getBackupScheduleEnabled() {
         return backupScheduleEnabled;
     }
 
+    /** Sets whether the database is backed up on a schedule. */
     public void setBackupScheduleEnabled(Boolean backupScheduleEnabled) {
         this.backupScheduleEnabled = backupScheduleEnabled;
     }
 
+    /** The cron expression of the scheduled backups (5 fields, 6 with seconds, or a macro like {@code @daily}). */
     public String getBackupSchedule() {
         return backupSchedule;
     }
 
+    /** Sets the cron expression of the scheduled backups. */
     public void setBackupSchedule(String backupSchedule) {
         this.backupSchedule = backupSchedule;
     }
 
+    /** How many scheduled backups are kept, older ones are deleted; 0 keeps all. */
     public Integer getBackupKeep() {
         return backupKeep;
     }
 
+    /** Sets how many scheduled backups are kept. */
     public void setBackupKeep(Integer backupKeep) {
         this.backupKeep = backupKeep;
     }
 
+    /** When the last scheduled backup was made. */
     public Date getLastScheduledBackup() {
         return lastScheduledBackup;
     }
 
+    /** Sets when the last scheduled backup was made. */
     public void setLastScheduledBackup(Date lastScheduledBackup) {
         this.lastScheduledBackup = lastScheduledBackup;
     }
 
+    /** When the schedule was last changed: runs missed before it are not caught up. */
     public Date getBackupScheduleChanged() {
         return backupScheduleChanged;
     }
 
+    /** Sets when the backup schedule was last changed. */
     public void setBackupScheduleChanged(Date backupScheduleChanged) {
         this.backupScheduleChanged = backupScheduleChanged;
     }
 
+    /**
+     * Whether users who are not administrators may create their own AIs; true when never set. Replaced by a permission, read only by the
+     * migration of the permissions.
+     */
     public Boolean getUserAisAllowed() {
         return userAisAllowed == null || userAisAllowed;
     }
 
+    /** Sets whether users who are not administrators may create their own AIs. */
     public void setUserAisAllowed(Boolean userAisAllowed) {
         this.userAisAllowed = userAisAllowed;
     }
 
+    /** Whether the help assistant is on for everybody. Replaced by a permission, read only by the migration of the permissions. */
     public Boolean getHelpEnabled() {
         return helpEnabled != null && helpEnabled;
     }
 
+    /** Sets whether the help assistant is on for everybody. */
     public void setHelpEnabled(Boolean helpEnabled) {
         this.helpEnabled = helpEnabled;
     }
 
+    /** The uuid of the AI of the help assistant, an AI of an administrator. */
     public String getHelpAiUuid() {
         return helpAiUuid;
     }
 
+    /** Sets the uuid of the AI of the help assistant. */
     public void setHelpAiUuid(String helpAiUuid) {
         this.helpAiUuid = helpAiUuid;
     }
 
+    /** The instructions of the help assistant for administrators, {@code null} or empty for the default. */
     public String getHelpPromptAdmin() {
         return helpPromptAdmin;
     }
 
+    /** Sets the instructions of the help assistant for administrators. */
     public void setHelpPromptAdmin(String helpPromptAdmin) {
         this.helpPromptAdmin = helpPromptAdmin;
     }
 
+    /** The instructions of the help assistant for the other users, {@code null} or empty for the default. */
     public String getHelpPromptUser() {
         return helpPromptUser;
     }
 
+    /** Sets the instructions of the help assistant for the other users. */
     public void setHelpPromptUser(String helpPromptUser) {
         this.helpPromptUser = helpPromptUser;
     }
 
+    /**
+     * Whether the limits of the user apply to help questions on a shared help AI. Replaced by the permission, read only by its migration.
+     */
     public Boolean getHelpApplyLimits() {
         return helpApplyLimits != null && helpApplyLimits;
     }
 
+    /** Sets whether the limits of the user apply to help questions. */
     public void setHelpApplyLimits(Boolean helpApplyLimits) {
         this.helpApplyLimits = helpApplyLimits;
     }
 
+    /** Whether the help assistant may move through the interface for the user. Replaced by the permission, read only by its migration. */
     public Boolean getHelpInteractions() {
         return helpInteractions != null && helpInteractions;
     }
 
+    /** Sets whether the help assistant may move through the interface for the user. */
     public void setHelpInteractions(Boolean helpInteractions) {
         this.helpInteractions = helpInteractions;
     }
 
+    /** The prompt the agents compact their history with when they have none of their own, blank for the built-in one. */
     public String getDefaultAgentCompactionPrompt() {
         return defaultAgentCompactionPrompt;
     }
 
+    /** Sets the prompt the agents compact their history with. */
     public void setDefaultAgentCompactionPrompt(String defaultAgentCompactionPrompt) {
         this.defaultAgentCompactionPrompt = defaultAgentCompactionPrompt;
     }
 
+    /** Whether the server may not call the webhooks of users about their agents; {@code null} is it may. */
     public Boolean getAgentWebhooksDisabled() {
         return agentWebhooksDisabled;
     }
 
+    /** Sets whether the server may not call the webhooks of users about their agents. */
     public void setAgentWebhooksDisabled(Boolean agentWebhooksDisabled) {
         this.agentWebhooksDisabled = agentWebhooksDisabled;
     }
 
+    /** The system prompt of the agents that have none of their own and whose user has none, blank for the built-in one. */
     public String getDefaultAgentPrompt() {
         return defaultAgentPrompt;
     }
 
+    /** Sets the system prompt of the agents that have none of their own. */
     public void setDefaultAgentPrompt(String defaultAgentPrompt) {
         this.defaultAgentPrompt = defaultAgentPrompt;
     }
 
+    /** Whether the help assistant may read the data of the Admin page for an administrator who asks it. */
     public Boolean getHelpAdminData() {
         return helpAdminData != null && helpAdminData;
     }
 
+    /** Sets whether the help assistant may read the data of the Admin page. */
     public void setHelpAdminData(Boolean helpAdminData) {
         this.helpAdminData = helpAdminData;
     }

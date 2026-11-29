@@ -8,6 +8,7 @@ import java.util.Base64;
  */
 public class LLMAttachment {
 
+    /** What the attachment is, which decides how it is sent. */
     public enum Kind {
         IMAGE, AUDIO, FILE;
 
@@ -32,18 +33,22 @@ public class LLMAttachment {
     private byte[] data;
     private String url;
 
+    /** What the attachment is. */
     public Kind getKind() {
         return kind;
     }
 
+    /** Sets what the attachment is. */
     public void setKind(Kind kind) {
         this.kind = kind;
     }
 
+    /** The MIME type of the content. */
     public String getMimeType() {
         return mimeType;
     }
 
+    /** Sets the MIME type of the content. */
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
     }
@@ -53,14 +58,17 @@ public class LLMAttachment {
         return name;
     }
 
+    /** Sets the value of {@link #getName()}. */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** The content, {@code null} for an attachment by URL. */
     public byte[] getData() {
         return data;
     }
 
+    /** Sets the content. */
     public void setData(byte[] data) {
         this.data = data;
     }
@@ -70,10 +78,12 @@ public class LLMAttachment {
         return url;
     }
 
+    /** Sets the value of {@link #getUrl()}. */
     public void setUrl(String url) {
         this.url = url;
     }
 
+    /** The content in Base64, {@code null} when there is none. */
     public String toBase64() {
         return data == null ? null : Base64.getEncoder().encodeToString(data);
     }
@@ -86,10 +96,12 @@ public class LLMAttachment {
         return "data:" + (mimeType != null ? mimeType : "application/octet-stream") + ";base64," + toBase64();
     }
 
+    /** An attachment of the content, its kind from the MIME type. */
     public static LLMAttachment of(String mimeType, byte[] data) {
         return of(Kind.fromMimeType(mimeType), mimeType, null, data);
     }
 
+    /** An attachment of the content with its kind, MIME type and file name. */
     public static LLMAttachment of(Kind kind, String mimeType, String name, byte[] data) {
         LLMAttachment attachment = new LLMAttachment();
         attachment.kind = kind;
@@ -99,6 +111,7 @@ public class LLMAttachment {
         return attachment;
     }
 
+    /** An attachment the provider fetches from the URL. */
     public static LLMAttachment ofUrl(Kind kind, String mimeType, String url) {
         LLMAttachment attachment = new LLMAttachment();
         attachment.kind = kind;

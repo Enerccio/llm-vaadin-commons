@@ -35,6 +35,7 @@ public interface InferenceListener {
         return true;
     }
 
+    /** What a listener is told about one request while it runs. */
     interface Observation {
 
         /**
@@ -81,6 +82,7 @@ public interface InferenceListener {
     record FunctionCall(String name, String arguments, String result, boolean failed) {
     }
 
+    /** How a request ended. */
     enum Outcome {
         COMPLETED, CANCELLED, FAILED
     }

@@ -8,6 +8,10 @@ import com.github.enerccio.llm.commons.domain.service.InferenceService;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.*;
 
+/**
+ * A model the application sends requests to: its provider (the subclass, see {@link AIType}), the limits of the completion and the context,
+ * reasoning, the images, the functions, sharing with the other users and their limits, the connections and the GPU lock.
+ */
 @Entity
 @Table(name = "ais")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -78,10 +82,14 @@ public class AI extends ExtendableEntity {
     @ExtendedAttribute
     private Boolean sendLoreImages;
 
+    /**
+     * Whether the model takes images (multimodal): the application then sends it the images that belong to a request. Off when never set.
+     */
     public boolean isMultimodal() {
         return Boolean.TRUE.equals(sendLoreImages);
     }
 
+    /** Sets whether the model takes images. */
     public void setMultimodal(boolean multimodal) {
         this.sendLoreImages = multimodal ? Boolean.TRUE : null;
     }
@@ -138,10 +146,15 @@ public class AI extends ExtendableEntity {
     @ExtendedAttribute
     private Boolean mergeConsecutiveRoles;
 
+    /**
+     * Whether consecutive messages of the same role are sent as one message, see {@code PromptPlacements#mergeConsecutive}. Off when never
+     * set.
+     */
     public boolean isMergeConsecutiveRoles() {
         return Boolean.TRUE.equals(mergeConsecutiveRoles);
     }
 
+    /** Sets whether consecutive messages of the same role are sent as one message. */
     public void setMergeConsecutiveRoles(boolean mergeConsecutiveRoles) {
         this.mergeConsecutiveRoles = mergeConsecutiveRoles ? Boolean.TRUE : null;
     }
@@ -154,6 +167,7 @@ public class AI extends ExtendableEntity {
         return Boolean.TRUE.equals(loreImagesInSystem) ? PromptPlacement.SYSTEM : PromptPlacement.AFTER;
     }
 
+    /** Sets the value of {@link #getImagePlacement()}. */
     public void setImagePlacement(PromptPlacement imagePlacement) {
         this.imagePlacement = imagePlacement == PromptPlacement.AFTER ? null : imagePlacement;
         this.loreImagesInSystem = null;
@@ -164,14 +178,17 @@ public class AI extends ExtendableEntity {
         return functionsPlacement == null ? PromptPlacement.SYSTEM : functionsPlacement;
     }
 
+    /** Sets the value of {@link #getFunctionsPlacement()}. */
     public void setFunctionsPlacement(PromptPlacement functionsPlacement) {
         this.functionsPlacement = functionsPlacement == PromptPlacement.SYSTEM ? null : functionsPlacement;
     }
 
+    /** The rule added to every request that offers functions ("act only through function calls"), {@code null} for none. */
     public String getFunctionRule() {
         return functionRule;
     }
 
+    /** Sets the rule added to every request that offers functions; blank is none. */
     public void setFunctionRule(String functionRule) {
         this.functionRule = functionRule == null || functionRule.isBlank() ? null : functionRule.strip();
     }
@@ -181,6 +198,7 @@ public class AI extends ExtendableEntity {
         return functionRulePlacement == null ? PromptPlacement.AFTER : functionRulePlacement;
     }
 
+    /** Sets the value of {@link #getFunctionRulePlacement()}. */
     public void setFunctionRulePlacement(PromptPlacement functionRulePlacement) {
         this.functionRulePlacement = functionRulePlacement == PromptPlacement.AFTER ? null : functionRulePlacement;
     }
@@ -193,10 +211,12 @@ public class AI extends ExtendableEntity {
     @ExtendedAttribute
     private String gpuLock;
 
+    /** The uuid of the {@link GpuLock} every request to this AI takes, {@code null} for none. */
     public String getGpuLock() {
         return gpuLock;
     }
 
+    /** Sets the uuid of the GPU lock of the AI; blank is none. */
     public void setGpuLock(String gpuLock) {
         this.gpuLock = gpuLock == null || gpuLock.isBlank() ? null : gpuLock;
     }
@@ -211,95 +231,118 @@ public class AI extends ExtendableEntity {
         return maxConcurrentRequests == null || maxConcurrentRequests < 1 ? 1 : maxConcurrentRequests;
     }
 
+    /** Sets the value of {@link #getMaxConcurrentRequests()}. */
     public void setMaxConcurrentRequests(Integer maxConcurrentRequests) {
         this.maxConcurrentRequests = maxConcurrentRequests;
     }
 
+    /** The kind of the AI, see {@link AIType}. */
     public AIType getAiType() {
         return aiType;
     }
 
+    /** Sets the kind of the AI; forgets the cached inference service. */
     public void setAiType(AIType aiType) {
         this.aiType = aiType;
         this.inferenceService = null;
     }
 
+    /** The inference service of the AI, cached (not stored); {@code null} until it is resolved. */
     public InferenceService getInferenceService() {
         return inferenceService;
     }
 
+    /** Caches the inference service of the AI. */
     public void setInferenceService(InferenceService inferenceService) {
         this.inferenceService = inferenceService;
     }
 
+    /** The name of the AI, shown to the users. */
     public String getName() {
         return name;
     }
 
+    /** Sets the name of the AI. */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** The text sent to unlock answers the model would refuse, used when {@link #getNeedsJailbreak()} is on. */
     public String getJailbreak() {
         return jailbreak;
     }
 
+    /** Sets the text sent to unlock answers the model would refuse. */
     public void setJailbreak(String jailbreak) {
         this.jailbreak = jailbreak;
     }
 
+    /** Whether the requests carry the {@link #getJailbreak() jailbreak}. */
     public Boolean getNeedsJailbreak() {
         return needsJailbreak;
     }
 
+    /** Sets whether the requests carry the jailbreak. */
     public void setNeedsJailbreak(Boolean needsJailbreak) {
         this.needsJailbreak = needsJailbreak;
     }
 
+    /** Whether the model is asked to think (reason) before it answers. */
     public Boolean getEnabledReasoning() {
         return enabledReasoning;
     }
 
+    /** Sets whether the model is asked to think before it answers. */
     public void setEnabledReasoning(Boolean enabledReasoning) {
         this.enabledReasoning = enabledReasoning;
     }
 
+    /** How much the model may think, {@code null} for the provider's default. */
     public ReasoningEffort getReasoningEffort() {
         return reasoningEffort;
     }
 
+    /** Sets how much the model may think. */
     public void setReasoningEffort(ReasoningEffort reasoningEffort) {
         this.reasoningEffort = reasoningEffort;
     }
 
+    /** The most tokens an answer may have, {@code null} for the provider's default. */
     public Integer getMaxCompletionTokens() {
         return maxCompletionTokens;
     }
 
+    /** Sets the most tokens an answer may have. */
     public void setMaxCompletionTokens(Integer maxCompletionTokens) {
         this.maxCompletionTokens = maxCompletionTokens;
     }
 
+    /** The context size of the model in tokens, {@code null} when not known. */
     public Integer getMaxContext() {
         return maxContext;
     }
 
+    /** Sets the context size of the model in tokens. */
     public void setMaxContext(Integer maxContext) {
         this.maxContext = maxContext;
     }
 
+    /** Whether the AI is shared with all users: they can pick it for their work, only its owner (an administrator) sees and changes it. */
     public boolean isShared() {
         return shared;
     }
 
+    /** Sets whether the AI is shared with all users. */
     public void setShared(boolean shared) {
         this.shared = shared;
     }
 
+    /** The limits of the users of a shared AI as stored (JSON keyed by user uuid), read through {@code AILimits}. */
     public String getLimits() {
         return limits;
     }
 
+    /** Sets the stored limits of the users of a shared AI. */
     public void setLimits(String limits) {
         this.limits = limits;
     }

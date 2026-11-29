@@ -6,6 +6,7 @@ import com.knuddels.jtokkit.api.Encoding;
 import com.knuddels.jtokkit.api.EncodingRegistry;
 import com.knuddels.jtokkit.api.ModelType;
 
+/** Counts the tokens locally with JTokkit (the encoding of GPT-4o), the estimate when the provider can't count. */
 public class JavaTokkitStrategy implements TokenizerStrategy {
 
     private final EncodingRegistry registry = Encodings.newDefaultEncodingRegistry();

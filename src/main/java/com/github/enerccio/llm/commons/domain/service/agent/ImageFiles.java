@@ -76,6 +76,7 @@ public final class ImageFiles {
         return null;
     }
 
+    /** Whether the bytes are an image of a kind that can be shown (PNG, JPEG, GIF or WebP). */
     public static boolean isImage(byte[] bytes) {
         return mimeType(bytes) != null;
     }

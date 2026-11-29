@@ -13,6 +13,7 @@ package com.github.enerccio.llm.commons.domain.service.manual;
  */
 public record ManualSection(String pagePath, String pageTitle, String heading, String anchor, String text, String language) {
 
+    /** A section; a blank language is English. */
     public ManualSection {
         language = language == null || language.isBlank() ? ManualPage.ENGLISH : language;
     }

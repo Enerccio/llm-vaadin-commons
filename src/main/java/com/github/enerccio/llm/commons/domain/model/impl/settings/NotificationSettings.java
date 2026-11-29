@@ -11,8 +11,7 @@ import java.util.List;
 
 /**
  * What a user wants to be told about with a desktop notification of the browser when it is over (see {@code NotificationService}): whether
- * notifications are on at all and which of the sources (a generation, a batch...) they are on for. A row of the settings table like
- * {@link StylesSetting}, one per user, created when the user first saves it. Read and written through {@code NotificationService}.
+ * notifications are on at all and which of the sources (a generation, a batch...) they are on for. A row of the settings table, one per user, created when the user first saves it. Read and written through {@code NotificationService}.
  */
 @Entity
 @DiscriminatorValue("NotificationSettings")
@@ -35,18 +34,22 @@ public class NotificationSettings extends Setting {
     @Transient
     private List<String> chosen = new ArrayList<>();
 
+    /** Whether desktop notifications are on at all; the chosen sources are ignored while it is off. */
     public Boolean getEnabled() {
         return enabled;
     }
 
+    /** Sets whether desktop notifications are on at all. */
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** The keys of the sources the user is told about. */
     public List<String> getChosen() {
         return chosen;
     }
 
+    /** Sets the keys of the sources the user is told about; {@code null} is none. */
     public void setChosen(List<String> chosen) {
         this.chosen = chosen == null ? new ArrayList<>() : chosen;
     }

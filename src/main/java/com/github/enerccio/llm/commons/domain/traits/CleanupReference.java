@@ -21,6 +21,7 @@ import java.lang.annotation.*;
 @Repeatable(CleanupReferences.class)
 public @interface CleanupReference {
 
+    /** What the cleanup does with the referenced object, {@link Policy#STRONG} by default. */
     Policy value() default Policy.STRONG;
 
     /**
@@ -38,6 +39,7 @@ public @interface CleanupReference {
      */
     String targetClassField() default "";
 
+    /** How a reference keeps the referenced object from being purged. */
     enum Policy {
         /**
          * Referenced object can't be purged while the reference exists.

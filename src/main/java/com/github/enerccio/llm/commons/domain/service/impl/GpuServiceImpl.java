@@ -29,6 +29,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.GpuService} on the {@link
+ * com.github.enerccio.llm.commons.domain.service.gpu.GpuArbiter}, with the stored GPUs, locks and steps.
+ */
 public class GpuServiceImpl implements GpuService {
 
     private static final Logger log = LoggerFactory.getLogger(GpuServiceImpl.class);
@@ -300,14 +304,17 @@ public class GpuServiceImpl implements GpuService {
 
     // --- wiring ---
 
+    /** Sets the repository of the GPUs. */
     public void setGpuRepository(GpuRepository gpuRepository) {
         this.gpuRepository = gpuRepository;
     }
 
+    /** Sets the repository of the locks. */
     public void setLockRepository(GpuLockRepository lockRepository) {
         this.lockRepository = lockRepository;
     }
 
+    /** Sets the repository of the steps. */
     public void setStepRepository(GpuStepRepository stepRepository) {
         this.stepRepository = stepRepository;
     }

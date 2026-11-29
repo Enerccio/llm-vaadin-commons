@@ -46,6 +46,7 @@ public class ActiveJobsGrid extends VerticalLayout {
     private int previousPollInterval = -1;
     private Registration pollRegistration;
 
+    /** A grid of the jobs that run now. */
     public ActiveJobsGrid() {
         setSizeFull();
         setPadding(false);
@@ -101,6 +102,7 @@ public class ActiveJobsGrid extends VerticalLayout {
                 (job.callCount() - job.runningCalls()) + " / " + job.callCount(), inFlight(job));
     }
 
+    /** Loads the running jobs again. */
     public void refresh() {
         try {
             List<ActiveJob> jobs = jobService.active();

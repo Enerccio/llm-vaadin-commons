@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.ResourceGarbageService}. */
 public class ResourceGarbageServiceImpl implements ResourceGarbageService {
 
     private static final Logger log = LoggerFactory.getLogger(ResourceGarbageServiceImpl.class);

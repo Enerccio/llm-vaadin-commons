@@ -11,6 +11,7 @@ import com.vaadin.flow.component.progressbar.ProgressBar;
  */
 public class LazyLoadIndicator extends Div {
 
+    /** An indicator with the text. */
     public LazyLoadIndicator(String text) {
         addClassName(CssStyles.LAZY_LOAD_INDICATOR);
 

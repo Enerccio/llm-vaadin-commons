@@ -45,6 +45,10 @@ public record CommandHelp(boolean typingName, String commandName, List<CommandDe
         return starts;
     }
 
+    /**
+     * The help for the text typed so far: the commands that match its name, or the parameters of the one it names, with the texts in the
+     * language of {@code localizer}.
+     */
     public static CommandHelp of(List<CommandDefinition> all, String text, Function<LocalizationKey, String> localizer) {
         CommandLine line = CommandLine.parse(text);
         if (!line.command()) {

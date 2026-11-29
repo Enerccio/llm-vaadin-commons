@@ -59,6 +59,7 @@ public class GatedInferenceService implements InferenceService {
     private final AIGate gate;
     private final GpuService gpu;
 
+    /** The service of the AI behind its connections, without a GPU lock. */
     public GatedInferenceService(InferenceService delegate, AI ai, AIGate gate) {
         this(delegate, ai, gate, null);
     }

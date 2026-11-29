@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.security.repository.PermissionRepo
 
 import java.util.List;
 
+/** The JPA repository of the permissions. */
 public class JpaPermissionRepository extends JpaExtendableRepository<Permission> implements PermissionRepository {
 
     @Override

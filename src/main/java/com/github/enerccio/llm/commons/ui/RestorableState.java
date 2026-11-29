@@ -33,11 +33,13 @@ public final class RestorableState {
         return element != null && element.isJsonPrimitive() ? element.getAsString() : null;
     }
 
+    /** The string value, the default when there is none. */
     public static String string(JsonObject parent, String key, String defaultValue) {
         String value = string(parent, key);
         return value != null ? value : defaultValue;
     }
 
+    /** The boolean value, the default when there is none. */
     public static boolean bool(JsonObject parent, String key, boolean defaultValue) {
         JsonElement element = parent == null ? null : parent.get(key);
         return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean()
@@ -60,6 +62,7 @@ public final class RestorableState {
         return values;
     }
 
+    /** A JSON array of the strings. */
     public static JsonArray array(Collection<String> values) {
         JsonArray array = new JsonArray();
         values.forEach(array::add);

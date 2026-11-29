@@ -15,6 +15,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface LocalizedTemplateDescription {
 
+    /** The key of the description. */
     L loc();
 
 }

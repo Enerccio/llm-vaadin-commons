@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.InferenceServices}. */
 public class InferenceServicesImpl implements InferenceServices, InitializingBean {
     private static final Logger log = LoggerFactory.getLogger(InferenceServicesImpl.class);
 
@@ -48,10 +49,12 @@ public class InferenceServicesImpl implements InferenceServices, InitializingBea
     private final FunctionRegistry functionRegistry = new FunctionRegistryImpl();
     private final List<ToolRoleResolver> toolRoleResolvers = new CopyOnWriteArrayList<>();
 
+    /** The classes of the built-in inference services, by the kind of AI. */
     public List<Class<? extends InferenceService>> getInferenceProviders() {
         return inferenceProviders;
     }
 
+    /** Sets the classes of the built-in inference services, from the Spring configuration. */
     public void setInferenceProviders(List<Class<? extends InferenceService>> services) {
         this.inferenceProviders = services;
     }

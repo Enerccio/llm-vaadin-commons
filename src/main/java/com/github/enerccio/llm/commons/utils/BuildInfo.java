@@ -78,6 +78,7 @@ public final class BuildInfo {
         commitTime = value(git, "git.commit.time", null);
     }
 
+    /** The build information of the running application. */
     public static BuildInfo current() {
         return current;
     }
@@ -149,6 +150,7 @@ public final class BuildInfo {
         return name;
     }
 
+    /** The version of the application. */
     public String getVersion() {
         return version;
     }
@@ -160,14 +162,17 @@ public final class BuildInfo {
         return commit;
     }
 
+    /** The full commit id, {@code null} when the build had no Git information. */
     public String getCommitFull() {
         return commitFull;
     }
 
+    /** The time of the commit, {@code null} when the build had no Git information. */
     public String getCommitTime() {
         return commitTime;
     }
 
+    /** The time of the build. */
     public String getBuildTime() {
         return buildTime;
     }

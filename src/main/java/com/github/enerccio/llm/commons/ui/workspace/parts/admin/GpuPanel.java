@@ -51,6 +51,7 @@ public class GpuPanel implements LLMInteract {
     private final Grid<GpuStep> stepGrid = new Grid<>(GpuStep.class, false);
     private Map<String, GpuStatus> statuses = Map.of();
 
+    /** Builds the component of the panel. */
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         layout.setSizeFull();

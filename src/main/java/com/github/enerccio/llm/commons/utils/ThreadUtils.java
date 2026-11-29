@@ -6,6 +6,7 @@ package com.github.enerccio.llm.commons.utils;
  */
 public class ThreadUtils {
 
+    /** Runs the runnable in a new thread. */
     public static void executeInThread(Runnable runnable) {
         Thread t = new Thread(runnable);
         t.start();

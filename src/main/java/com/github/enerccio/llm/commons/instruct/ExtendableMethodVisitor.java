@@ -8,6 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * Weaves the extension hooks into a method of an {@code @Extendable} class: the decorators run before the body and after it (also when it
+ * throws) and read its arguments and named locals, the ones after it can replace the return value.
+ */
 public class ExtendableMethodVisitor extends MethodVisitor {
 
     private static final String SERVICE_TYPE = "com/github/enerccio/llm/commons/domain/service/ExtensionService";
@@ -44,10 +48,14 @@ public class ExtendableMethodVisitor extends MethodVisitor {
     private final Label endLabel = new Label();
     private final Label handlerLabel = new Label();
 
+    /** A visitor of a method with no arguments that returns nothing. */
     public ExtendableMethodVisitor(int api, MethodVisitor targetVisitor, int argSlots, String ownerClassName, String ownerName) {
         this(api, targetVisitor, argSlots, ownerClassName, ownerName, "()V");
     }
 
+    /**
+     * A visitor of a method of the descriptor; {@code argSlots} is the number of local slots the arguments take ({@code this} included).
+     */
     public ExtendableMethodVisitor(int api, MethodVisitor targetVisitor, int argSlots, String ownerClassName, String ownerName, String methodDescriptor) {
         super(api, null);
         this.targetVisitor = targetVisitor;

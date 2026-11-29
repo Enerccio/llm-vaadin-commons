@@ -5,10 +5,13 @@ import com.github.enerccio.llm.commons.domain.repository.TagRepository;
 
 import java.util.List;
 
+/** The tags of the users. */
 public interface TagService extends ExtendableService<Tag, TagRepository> {
 
+    /** A page of the tags of the current user whose value contains the filter. */
     List<Tag> searchTagsForUser(String filter, int offset, int limit) throws Exception;
 
+    /** How many tags of the current user have a value that contains the filter. */
     int countTagsForUser(String filter) throws Exception;
 
     /**

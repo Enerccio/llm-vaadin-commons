@@ -19,6 +19,7 @@ public interface TrashService {
      * @param type    only objects of this type (root entity class from {@link #getTypes()}); null is all
      */
     record TrashFilter(Long ownerId, Class<?> type) {
+        /** Everything the caller may see. */
         public static TrashFilter all() {
             return new TrashFilter(null, null);
         }
@@ -40,6 +41,7 @@ public interface TrashService {
     record Blocker(EntityKey parent, String label, String field) {
     }
 
+    /** What a restore did: all or nothing. */
     class RestoreResult {
         private final Set<EntityKey> restored = new LinkedHashSet<>();
         private final Map<EntityKey, List<Blocker>> blocked = new LinkedHashMap<>();
@@ -59,15 +61,18 @@ public interface TrashService {
             return blocked;
         }
 
+        /** The texts of the blocked objects, for the message. */
         public Map<EntityKey, String> getBlockedLabels() {
             return blockedLabels;
         }
 
+        /** Whether anything blocked the restore (then nothing was restored). */
         public boolean isBlocked() {
             return !blocked.isEmpty();
         }
     }
 
+    /** What a permanent delete did: all or nothing. */
     class DeleteResult {
         private final Set<EntityKey> deleted = new LinkedHashSet<>();
         private final Map<EntityKey, List<String>> blocked = new LinkedHashMap<>();
@@ -88,10 +93,12 @@ public interface TrashService {
             return blocked;
         }
 
+        /** The texts of the blocked objects, for the message. */
         public Map<EntityKey, String> getBlockedLabels() {
             return blockedLabels;
         }
 
+        /** Whether anything blocked the delete (then nothing was removed). */
         public boolean isBlocked() {
             return !blocked.isEmpty();
         }
@@ -102,6 +109,7 @@ public interface TrashService {
      */
     List<Class<?>> getTypes() throws Exception;
 
+    /** How many deleted objects the filter matches. */
     long count(TrashFilter filter) throws Exception;
 
     /**

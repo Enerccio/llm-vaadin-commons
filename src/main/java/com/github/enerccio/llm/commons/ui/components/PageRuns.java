@@ -52,6 +52,7 @@ public final class PageRuns {
             return running;
         }
 
+        /** Sets the value of {@link #isRunning()}. */
         public void setRunning(boolean running) {
             if (this.running != running) {
                 this.running = running;
@@ -66,6 +67,7 @@ public final class PageRuns {
             return minimised;
         }
 
+        /** Sets the value of {@link #isMinimised()}. */
         public void setMinimised(boolean minimised) {
             if (this.minimised != minimised) {
                 this.minimised = minimised;
@@ -81,6 +83,7 @@ public final class PageRuns {
             return registryRun;
         }
 
+        /** Sets the value of {@link #getRegistryRun()}. */
         public void setRegistryRun(Runs.Run run) {
             this.registryRun = run;
             owner.changed();

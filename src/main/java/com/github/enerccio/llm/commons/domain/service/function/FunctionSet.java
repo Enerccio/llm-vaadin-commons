@@ -80,6 +80,7 @@ public final class FunctionSet {
         return offered.size() == bound.size() ? bound : offered;
     }
 
+    /** A set without functions. */
     public static FunctionSet empty() {
         return EMPTY;
     }
@@ -141,10 +142,12 @@ public final class FunctionSet {
         return new FunctionSet(bound, starting, around);
     }
 
+    /** Whether the set has no functions. */
     public boolean isEmpty() {
         return functions.isEmpty();
     }
 
+    /** Whether the set has a function of the name. */
     public boolean contains(String name) {
         return functions.containsKey(name);
     }

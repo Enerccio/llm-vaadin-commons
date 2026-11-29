@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.UUID;
 import java.util.List;
 
+/** The JPA repository of the finished jobs. */
 public class JpaJobRepository extends JpaOwnedRepository<Job> implements JobRepository {
 
     @Override

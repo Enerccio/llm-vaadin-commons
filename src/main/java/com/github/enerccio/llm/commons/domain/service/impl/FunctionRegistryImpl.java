@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 
 import java.util.List;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.FunctionRegistry}. */
 public class FunctionRegistryImpl implements FunctionRegistry {
 
     // stored in the class itself, so the entry of an extension's interface goes away with the extension

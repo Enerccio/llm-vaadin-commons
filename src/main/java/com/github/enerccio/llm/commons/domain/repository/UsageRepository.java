@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import java.util.Date;
 import java.util.List;
 
+/** The repository of the usage counters (a user's tokens per AI). */
 public interface UsageRepository extends OwnedRepository<Usage> {
 
     /**

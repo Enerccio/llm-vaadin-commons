@@ -25,6 +25,10 @@ public class ReadWriteRoutingDataSource extends AbstractRoutingDataSource {
 
     private static final ThreadLocal<Boolean> BEGINNING_WRITE = new ThreadLocal<>();
 
+    /**
+     * Routes the read-only transactions to {@code readOnly} and the others to {@code readWrite}; without a transaction the read-only pool
+     * is used.
+     */
     public ReadWriteRoutingDataSource(javax.sql.DataSource readOnly, javax.sql.DataSource readWrite) {
         setTargetDataSources(Map.of(Boolean.FALSE, readOnly, Boolean.TRUE, readWrite));
         setDefaultTargetDataSource(readOnly);

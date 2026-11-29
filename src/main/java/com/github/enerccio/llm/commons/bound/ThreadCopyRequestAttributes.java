@@ -141,11 +141,15 @@ public class ThreadCopyRequestAttributes extends ServletRequestAttributes {
 		return null;
 	}
 
+	/**
+	 * Makes a request context current on this thread until it is closed, then puts back the one that was current before (try with resources).
+	 */
 	public static class InRequestScope implements AutoCloseable {
 
 		private final RequestAttributes attributes;
 		private final RequestAttributes oldAttributes;
 
+		/** Makes {@code attributes} current; {@code null} clears the context. */
 		public InRequestScope(RequestAttributes attributes) {
 			this.attributes = attributes;
 			oldAttributes = RequestContextHolder.getRequestAttributes();

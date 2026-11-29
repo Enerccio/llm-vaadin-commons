@@ -39,6 +39,7 @@ public final class GpuStepRunner {
     /** A step as it is run: a copy that does not need the database. */
     public record Step(String name, String url, String method, String headers, String body, int timeoutSeconds, int waitSeconds) {
 
+        /** The step of the arbiter for a stored step. */
         public static Step of(GpuStep step) {
             return new Step(step.getName(), step.getUrl(), step.getMethod(), step.getHeaders(), step.getBody(), step.effectiveTimeoutSeconds(),
                     step.effectiveWaitSeconds());

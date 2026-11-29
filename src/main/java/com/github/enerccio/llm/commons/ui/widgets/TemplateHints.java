@@ -50,6 +50,10 @@ public final class TemplateHints {
     private TemplateHints() {
     }
 
+    /**
+     * The content of the hints popover of a template field: the default value, the variables of the template data class and the macros,
+     * which the user can put into the field.
+     */
     public static Component create(Localization loc, HasValue<?, String> field, Popover popover,
                                    Class<? extends TemplateData> clazz, String defaultValue) {
         VerticalLayout layout = new VerticalLayout();

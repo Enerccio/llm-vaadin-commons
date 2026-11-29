@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.utils.AppClock;
 import java.util.Date;
 import java.util.List;
 
+/** The JPA repository of the usage counters. */
 public class JpaUsageRepository extends JpaOwnedRepository<Usage> implements UsageRepository {
 
     @Override

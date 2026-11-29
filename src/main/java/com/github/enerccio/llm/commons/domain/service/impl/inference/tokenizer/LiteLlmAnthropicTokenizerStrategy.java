@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+/** Counts the tokens with the {@code /messages/count_tokens} endpoint of a LiteLLM proxy (Anthropic models). */
 public class LiteLlmAnthropicTokenizerStrategy implements TokenizerStrategy {
 
     private final HttpClient httpClient = HttpClient.newHttpClient();

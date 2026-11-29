@@ -12,6 +12,7 @@ public final class ShownImages {
 
     private final List<VirtualPath> paths = new ArrayList<>();
 
+    /** Adds an image to show after the round (once). */
     public synchronized void add(VirtualPath path) {
         if (!paths.contains(path)) {
             paths.add(path);

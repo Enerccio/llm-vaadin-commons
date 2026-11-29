@@ -21,6 +21,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Date;
 import java.util.Properties;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.UpdateService}. */
 public class UpdateServiceImpl implements UpdateService {
 
     private static final Logger log = LoggerFactory.getLogger(UpdateServiceImpl.class);

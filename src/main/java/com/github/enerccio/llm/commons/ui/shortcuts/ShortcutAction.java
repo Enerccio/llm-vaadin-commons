@@ -37,10 +37,12 @@ public final class ShortcutAction {
         this.handler = handler;
     }
 
+    /** The id of the action. */
     public String getId() {
         return id;
     }
 
+    /** The localized name of the action. */
     public String getLabel(Localization loc) {
         return label.apply(loc);
     }
@@ -52,6 +54,7 @@ public final class ShortcutAction {
         return defaultKey;
     }
 
+    /** What the action does, with the component the key was pressed in. */
     public Consumer<Component> getHandler() {
         return handler;
     }

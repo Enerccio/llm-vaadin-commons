@@ -68,6 +68,7 @@ public class RunCorner extends Div {
     // how many runs waited for the user at the last refresh
     private int waiting;
 
+    /** The corner that shows the runs of the user. */
     public RunCorner() {
         addClassName(CssStyles.RUN_CORNER_ROOT);
         panel.addClassName(CssStyles.RUN_CORNER);
@@ -416,6 +417,7 @@ public class RunCorner extends Div {
 
     // for the tests
 
+    /** The panel, for tests. */
     public Div panelForTest() {
         return panel;
     }
@@ -424,10 +426,12 @@ public class RunCorner extends Div {
         return chip;
     }
 
+   /** Whether the panel is expanded, for tests. */
    public boolean isExpandedForTest() {
         return expanded;
     }
 
+   /** Expands or collapses the panel, for tests. */
    public void setExpandedForTest(boolean value) {
         setExpanded(value);
     }
@@ -437,6 +441,7 @@ public class RunCorner extends Div {
         refresh();
     }
 
+   /** Handles the end of a run, for tests. */
    public void endedForTest(Runs.Run run) {
         ended(run);
     }

@@ -191,6 +191,7 @@ public final class JavascriptLibrary {
                 """, id, css);
     }
 
+    /** Removes the style element with the id from the page. */
     public static void removePageStyle(Page page, String id) {
         page.executeJs("document.getElementById($0)?.remove();", id);
     }
@@ -235,6 +236,7 @@ public final class JavascriptLibrary {
 
     // --- scrolling ---
 
+    /** Scrolls the element to the position from its top. */
     public static void setScrollTop(Element element, int pixelsFromTop) {
         element.executeJs("$0.scrollTop = $1", element, pixelsFromTop);
     }
@@ -280,6 +282,7 @@ public final class JavascriptLibrary {
                 """, textArea);
     }
 
+    /** Scrolls the element to the position from its left. */
     public static void setScrollLeft(Element element, int pixelsFromLeft) {
         element.executeJs("$0.scrollLeft = $1", element, pixelsFromLeft);
     }
@@ -308,6 +311,7 @@ public final class JavascriptLibrary {
             };
             """;
 
+    /** Scrolls the element to its bottom and keeps it there while content is added, until the user scrolls up. */
     public static void scrollToBottom(Element element) {
         element.executeJs(INSTALL_STICKY_SCROLL + """
                 installSticky($0);

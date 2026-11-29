@@ -37,6 +37,7 @@ public enum ApiScope {
         this.administration = administration;
     }
 
+    /** Whether the scope is one of the administration ones, which only administrators may give and use. */
     public boolean isAdministration() {
         return administration;
     }

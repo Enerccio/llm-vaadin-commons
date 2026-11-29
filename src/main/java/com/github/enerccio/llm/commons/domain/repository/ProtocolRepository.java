@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
+/** The repository of the protocols. */
 public interface ProtocolRepository extends ExtendableRepository<Protocol> {
 
     /**

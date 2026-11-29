@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
  */
 public final class WordDiff {
 
+    /** Whether a word is in both texts, only in the new one or only in the old one. */
     public enum Kind {
         SAME, ADDED, REMOVED
     }

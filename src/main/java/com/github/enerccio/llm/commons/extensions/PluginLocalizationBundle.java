@@ -38,40 +38,50 @@ public abstract class PluginLocalizationBundle {
 
     protected Map<Language, Map<String, String>> keys = new HashMap<>();
 
+    /** A bundle with the translations of {@link #loadKeys()}. */
     public PluginLocalizationBundle() {
         loadKeys();
     }
 
+    /** Adds the translations with {@link #ja}, {@link #zh}, {@link #fr}... (the English text is the key). */
     protected abstract void loadKeys();
 
+    /** Adds the translation of the English text into the language. */
     protected void add(Language language, String message, String translation) {
         keys.computeIfAbsent(language, l -> new HashMap<>()).put(message, translation);
     }
 
+    /** Adds the Japanese translation of the English text. */
     protected void ja(String message, String translation) {
         add(JA, message, translation);
     }
 
+    /** Adds the Chinese translation of the English text. */
     protected void zh(String message, String translation) {
         add(ZH, message, translation);
     }
 
+    /** Adds the French translation of the English text. */
     protected void fr(String message, String translation) {
         add(FR, message, translation);
     }
 
+    /** Adds the Spanish translation of the English text. */
     protected void es(String message, String translation) {
         add(ES, message, translation);
     }
 
+    /** Adds the German translation of the English text. */
     protected void de(String message, String translation) {
         add(DE, message, translation);
     }
 
+    /** Adds the Korean translation of the English text. */
     protected void ko(String message, String translation) {
         add(KO, message, translation);
     }
 
+    /** Adds the Italian translation of the English text. */
     protected void it(String message, String translation) {
         add(IT, message, translation);
     }
@@ -93,6 +103,7 @@ public abstract class PluginLocalizationBundle {
         return translated != null ? translated : english;
     }
 
+    /** The text in the language of the session, the English text when there is no translation. */
     public String localized(String message) {
         Language language = loc == null ? null : loc.getCurrentLanguage();
         if (language == null || !keys.containsKey(language)) {

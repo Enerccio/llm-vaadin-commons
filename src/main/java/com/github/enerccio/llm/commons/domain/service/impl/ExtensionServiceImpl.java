@@ -22,6 +22,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.ExtensionService}: the decorators by class and method, the
+ * contexts of the calls and the verification of extensions.
+ */
 public class ExtensionServiceImpl implements ExtensionService, InitializingBean, DisposableBean {
     private static final Logger log = LoggerFactory.getLogger(ExtensionServiceImpl.class);
 

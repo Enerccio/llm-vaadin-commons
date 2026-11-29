@@ -34,6 +34,7 @@ public record LLMSnapshot(String path, String state, List<LLMSnapshot> children,
 
     private static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
 
+    /** A snapshot; {@code null} parts are empty, the ones given are copied. */
     public LLMSnapshot {
         state = state == null ? "" : state.strip();
         children = children == null ? List.of() : List.copyOf(children);

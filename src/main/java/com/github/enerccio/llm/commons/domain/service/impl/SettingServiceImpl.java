@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.SettingService}. */
 public class SettingServiceImpl extends ExtendableServiceImpl<Setting, SettingRepository> implements SettingService {
 
     private Class<? extends BaseUserSetting> userSettingClass;

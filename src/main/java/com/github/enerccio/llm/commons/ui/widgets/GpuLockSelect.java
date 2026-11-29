@@ -31,6 +31,7 @@ public class GpuLockSelect extends ComboBox<GpuLockChoice> {
 
     private List<GpuLockChoice> choices = List.of();
 
+    /** A select of the GPU locks. */
     public GpuLockSelect() {
         if (loc != null) {
             // none outside the application (the tests of an extension)

@@ -38,11 +38,13 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
     private final ConcurrentHashMap<String, SessionInformation> activeSessions = new ConcurrentHashMap<>();
     private long timeout = 1000L * Constants.DEAD_SESSION_CHECK_TIMEOUT;
 
+    /** The session watcher, a daemon thread started with the bean. */
     public SessionManager() {
         setDaemon(true);
         setName("Inactive session watcher");
     }
 
+    /** Starts tracking a new session of the container. */
     public void onSessionCreate(HttpSession session) {
         activeSessions.computeIfAbsent(session.getId(), _ -> {
             SessionInformation sinfo = new SessionInformation();
@@ -51,6 +53,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         });
     }
 
+    /** Stops tracking a session that was destroyed and tells its close listeners. */
     public void onSessionDestroy(HttpSession session) {
         SessionInformation sessionInformation = activeSessions.remove(session.getId());
         if (sessionInformation == null)
@@ -77,6 +80,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         }
     }
 
+    /** Binds the session to the user who logged in on it (and to its Vaadin session and request context). */
     public void userLoggedIn(User user, VaadinSession session) {
         WrappedSession wrappedSession = session.getSession();
         String sessionId = wrappedSession.getId();
@@ -115,6 +119,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         }
     }
 
+    /** The open sessions of the user. */
     public List<SessionInformation> getOpenedSessions(User user) {
         List<SessionInformation> sessionInformations = new ArrayList<>();
         for (SessionInformation sessionInformation : activeSessions.values()) {
@@ -126,6 +131,7 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         return sessionInformations;
     }
 
+    /** Adds a listener that is told when the current session closes. */
     public void addSessionCloseListener(SessionCloseListener listener) {
         String sessionId = VaadinSession.getCurrent().getSession().getId();
         SessionInformation sinfo = activeSessions.get(sessionId);
@@ -222,14 +228,19 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         return timeout;
     }
 
+    /** How long a page may miss its heartbeat before its session counts as gone, in milliseconds. */
     public long getHeartbeatTimeout() {
         return timeout;
     }
 
+    /** The users who have an open session. */
     public List<User> getActiveUsers() {
         return activeSessions.values().stream().filter(FILTER_NO_USERS).map(sinfo -> sinfo.boundUser).collect(Collectors.toList());
     }
 
+    /**
+     * Runs the work for every session of a logged-in user, see {@link #runForUsers(java.util.function.Predicate, RunInSession, boolean)}.
+     */
     public void runForUsers(RunInSession runnable, boolean uiBound) {
         runForUsers(MATCH_ALL, runnable, uiBound);
     }
@@ -309,10 +320,12 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         return null;
     }
 
+    /** What is known of the session with this id, {@code null} for an unknown one. */
     public SessionInformation getSessionInformation(String sessionId) {
         return activeSessions.get(sessionId);
     }
 
+    /** The ids of the sessions being tracked. */
     public Set<String> getActiveSessionIds() {
         return Collections.unmodifiableSet(activeSessions.keySet());
     }
@@ -328,22 +341,27 @@ public class SessionManager extends Thread implements InitializingBean, Disposab
         start();
     }
 
+    /** How long a page may miss its heartbeat, in milliseconds; the same as {@link #getHeartbeatTimeout()}. */
     public long getTimeout() {
         return timeout;
     }
 
+    /** Sets how long a page may miss its heartbeat, in milliseconds. */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
     }
 
+    /** Whether the current thread works for the Vaadin session it entered with {@link #onSessionEnter()}. */
     public static boolean isLocalCall() {
         return VaadinSession.getCurrent() == ACTIVE_SESSION.get();
     }
 
+    /** Marks the current thread as working for the current Vaadin session. */
     public static void onSessionEnter() {
         ACTIVE_SESSION.set(VaadinSession.getCurrent());
     }
 
+    /** Clears the mark of {@link #onSessionEnter()}. */
     public static void onSessionExit() {
         ACTIVE_SESSION.remove();
     }

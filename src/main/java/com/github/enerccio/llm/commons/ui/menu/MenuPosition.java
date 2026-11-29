@@ -62,14 +62,17 @@ public final class MenuPosition {
         return new MenuPosition(Type.AFTER, 0, anchor);
     }
 
+    /** How the position is given. */
     public Type type() {
         return type;
     }
 
+    /** The index, for {@link Type#INDEX}. */
     public int index() {
         return index;
     }
 
+    /** The key of the item the position is relative to, for {@link Type#BEFORE} and {@link Type#AFTER}. */
     public String anchor() {
         return anchor;
     }

@@ -33,6 +33,7 @@ public abstract class JobsView extends LoginCheckRoute {
     @Autowired
     private SessionManager sessionManager;
 
+    /** The view, starting with the login. */
     public JobsView() {
         showLogin();
     }

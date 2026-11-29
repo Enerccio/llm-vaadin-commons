@@ -21,7 +21,7 @@ import java.sql.Statement;
  * {@code {"status":"DOWN","database":"DOWN"}} (the context still starting up counts as down). It tells nothing else
  * (no version, no details), the reason of a failure is in the log.
  * <p>
- * Registered in {@link WebappApplicationInitializer}, the exact mapping goes before the {@code /*} of the Vaadin servlet.
+ * Registered by the application's web initializer, the exact mapping goes before the {@code /*} of the Vaadin servlet.
  */
 public class HealthServlet extends HttpServlet {
 
@@ -34,10 +34,12 @@ public class HealthServlet extends HttpServlet {
      * What the checks found.
      */
     public record Report(boolean context, boolean database) {
+        /** Whether every check passed. */
         public boolean up() {
             return context && database;
         }
 
+        /** The report as the JSON the servlet answers with. */
         public String toJson() {
             if (up()) {
                 return "{\"status\":\"UP\"}";

@@ -21,6 +21,7 @@ public record LimitStatus(AILimit limit, long usedPrefill, long usedGenerated, D
         NOT_AVAILABLE, PREFILL, GENERATED, TOTAL
     }
 
+    /** The tokens sent and generated in the current period, added up. */
     public long usedTotal() {
         return usedPrefill + usedGenerated;
     }
@@ -66,6 +67,7 @@ public record LimitStatus(AILimit limit, long usedPrefill, long usedGenerated, D
         return null;
     }
 
+    /** Whether the user may not send a request now (a limit is reached). */
     public boolean isBlocked() {
         return block() != null;
     }

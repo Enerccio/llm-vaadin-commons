@@ -10,8 +10,10 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
+/** The stored files of the users (images, attachments, files of the workspace): upload, read, deduplicate by hash, list and count. */
 public interface ResourceService extends ExtendableService<Resource, ResourceRepository> {
 
+    /** Stores the content as a new resource of the current user; the file of one with the same content is reused. */
     Resource upload(String filename, byte[] content, String contentType) throws Exception;
 
     /**
@@ -50,8 +52,10 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
      */
     int deleteUnlinked(String originalName, Date before) throws Exception;
 
+    /** The resource of the user whose content has the hash, {@code null} when there is none. */
     Resource findByHash(String hash, User owner) throws Exception;
 
+    /** The content of the file of the resource. */
     byte[] getResourceData(Resource resource) throws Exception;
 
     /**
@@ -135,6 +139,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
      */
     List<Resource> findPageForUser(int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many resources the current user has. */
     long countForUser() throws Exception;
 
     /**
@@ -144,6 +149,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
      */
     List<ResourceRepository.ResourceGroup> findGroupPageForUser(int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many groups the resources of the current user make, see {@code findGroupPageForUser}. */
     long countGroupsForUser() throws Exception;
 
     /**
@@ -151,6 +157,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
      */
     List<Resource> findPageOfGroupForUser(ResourceRepository.ResourceGroup group, int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many resources the group of the current user has. */
     long countOfGroupForUser(ResourceRepository.ResourceGroup group) throws Exception;
 
     /**

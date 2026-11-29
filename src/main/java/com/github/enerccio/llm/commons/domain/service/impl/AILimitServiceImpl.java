@@ -24,6 +24,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.AILimitService}: the limits of the users of shared AIs and
+ * the check before a request.
+ */
 public class AILimitServiceImpl implements AILimitService {
 
     @Autowired

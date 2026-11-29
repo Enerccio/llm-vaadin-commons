@@ -27,6 +27,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.CommandService}: the commands of the application and the
+ * extensions, their forms and their runs.
+ */
 public class CommandServiceImpl implements CommandService, DisposableBean {
 
     @Autowired

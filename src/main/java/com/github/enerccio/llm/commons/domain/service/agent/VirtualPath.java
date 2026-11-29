@@ -144,14 +144,17 @@ public final class VirtualPath implements Comparable<VirtualPath> {
         return clean.length() > 80 ? clean.substring(0, 80) + "..." : clean;
     }
 
+    /** Whether the path is the root {@code /}. */
     public boolean isRoot() {
         return segments.isEmpty();
     }
 
+    /** How many names the path has (0 for the root). */
     public int getDepth() {
         return segments.size();
     }
 
+    /** The names of the path, outermost first. */
     public List<String> getSegments() {
         return segments;
     }

@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
  */
 public record UiProblem(String id, long time, Kind kind, String message, String detail) {
 
+    /** What kind of problem it was, which tells the help assistant what to look at. */
     public enum Kind {
         /** An unexpected failure of the application: an error dialog with a stack trace. */
         EXCEPTION,
@@ -34,6 +35,7 @@ public record UiProblem(String id, long time, Kind kind, String message, String 
     private static final Pattern SECRET = Pattern.compile(
             "(?i)(bearer\\s+|sk-|(?:api[_-]?key|password|token)[\\s\"']*[=:][\\s\"']*)[A-Za-z0-9._\\-/+=]{6,}");
 
+    /** A problem with the message and the detail cleaned. */
     public UiProblem {
         message = clean(message);
         detail = clean(detail);

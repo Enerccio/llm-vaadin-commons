@@ -30,6 +30,7 @@ public class UserExtensionAccordion extends Accordion {
     private final Map<String, AccordionPanel> shown = new LinkedHashMap<>();
     private Registration listening;
 
+    /** An accordion with every panel closed. */
     public UserExtensionAccordion() {
         close();
         addAttachListener(event -> {

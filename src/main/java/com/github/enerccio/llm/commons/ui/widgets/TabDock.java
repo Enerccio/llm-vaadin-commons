@@ -194,6 +194,7 @@ public class TabDock extends Div implements Restorable {
     private Runnable onStateChange;
     private Consumer<String> onClose;
 
+    /** A dock whose tabs can be dragged out into their own sheets. */
     public TabDock() {
         this(true);
     }
@@ -211,6 +212,7 @@ public class TabDock extends Div implements Restorable {
         applyDockSide();
     }
 
+    /** Whether the tabs can be dragged out into their own sheets. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isDetachable() {

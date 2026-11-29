@@ -7,6 +7,7 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
+/** The JPA repository of entities that belong to a user. */
 public abstract class JpaOwnedRepository<T extends OwnedEntity> extends JpaBaseRepository<T> implements OwnedRepository<T> {
 
     @Override

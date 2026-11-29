@@ -25,12 +25,14 @@ public final class MenuGroup<K extends Enum<K>> {
     private boolean separatorAfter;
     private boolean phone = true;
 
+    /** A group of the kind of menu at the path, with its text. */
     public MenuGroup(K kind, String path, Function<Localization, String> label) {
         this.kind = kind;
         this.path = path;
         this.label = label;
     }
 
+    /** A group with a localized text. */
     public static <K extends Enum<K>> MenuGroup<K> of(K kind, String path, LocalizationKey label) {
         return new MenuGroup<>(kind, path, loc -> loc.getValue(label));
     }
@@ -67,6 +69,7 @@ public final class MenuGroup<K extends Enum<K>> {
         return this;
     }
 
+    /** The kind of menu. */
     public K getKind() {
         return kind;
     }
@@ -78,22 +81,27 @@ public final class MenuGroup<K extends Enum<K>> {
         return path;
     }
 
+    /** The text of the group, {@code null} when it has none. */
     public String getText(Localization loc) {
         return label == null ? null : label.apply(loc);
     }
 
+    /** A new icon of the group, {@code null} when it has none. */
     public Icon createIcon() {
         return icon == null ? null : icon.get();
     }
 
+    /** The position of the group in its level. */
     public MenuPosition getPosition() {
         return position;
     }
 
+    /** Whether a line follows the group. */
     public boolean hasSeparatorAfter() {
         return separatorAfter;
     }
 
+    /** Whether the group is shown on the phone. */
     public boolean isPhone() {
         return phone;
     }

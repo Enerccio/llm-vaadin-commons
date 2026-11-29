@@ -9,6 +9,10 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.*;
 
+/**
+ * The JPA implementation of {@link com.github.enerccio.llm.commons.domain.repository.BaseRepository}: saves with the uuid, the creation and
+ * the modification, checks for stale saves ({@link StaleSaves}) and tells the runs what is saved and deleted.
+ */
 @SuppressWarnings("SqlSourceToSinkFlow")
 public abstract class JpaBaseRepository<T extends BaseEntity> implements BaseRepository<T> {
 
@@ -19,8 +23,10 @@ public abstract class JpaBaseRepository<T extends BaseEntity> implements BaseRep
      */
     protected static final int CHUNK_SIZE = 500;
 
+    /** The entity class of the repository. */
     protected abstract Class<T> getEntityClass();
 
+    /** Splits the items into lists of at most {@link #CHUNK_SIZE}, for {@code IN} clauses. */
     protected static <E> List<List<E>> chunks(Collection<E> items) {
         List<E> all = items instanceof List<E> list ? list : new ArrayList<>(items);
         List<List<E>> chunks = new ArrayList<>();
@@ -30,10 +36,12 @@ public abstract class JpaBaseRepository<T extends BaseEntity> implements BaseRep
         return chunks;
     }
 
+    /** The JPQL name of the entity class. */
     protected String getEntityType() {
         return getEntityClass().getSimpleName();
     }
 
+    /** Completes an entity that was loaded (default: nothing), for repositories whose entities need more than JPA loads. */
     protected T hydrate(T t) throws Exception {
         return t;
     }
@@ -152,10 +160,12 @@ public abstract class JpaBaseRepository<T extends BaseEntity> implements BaseRep
         getEntityManager().detach(entity);
     }
 
+    /** The entity manager of the persistence unit. */
     public EntityManager getEntityManager() {
         return entityManager;
     }
 
+    /** Sets the entity manager of the persistence unit. */
     public void setEntityManager(EntityManager entityManager) {
         this.entityManager = entityManager;
     }

@@ -10,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.ProtocolService}. */
 public class ProtocolServiceImpl extends ExtendableServiceImpl<Protocol, ProtocolRepository> implements ProtocolService {
 
     @Override

@@ -16,6 +16,7 @@ public class HtmlText extends Composite<Span> implements HasText, HasStyle, Clic
 	private final Span content;
 	private String text;
 	
+	/** A text of the HTML (not escaped). */
 	public HtmlText(String text) {
 		content = new Span();
 		setText(text);
@@ -44,6 +45,7 @@ public class HtmlText extends Composite<Span> implements HasText, HasStyle, Clic
 		return text;
 	}
 
+	/** A non-breaking space. */
 	public static HtmlText nbsp() {
 		return new HtmlText(NBSP);
 	}

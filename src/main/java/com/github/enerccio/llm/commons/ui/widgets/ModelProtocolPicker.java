@@ -40,6 +40,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     private final ComboBox<AI> aiCombo;
     private final ComboBox<Protocol> protocolCombo;
 
+    /** A picker of a model and a protocol. */
     public ModelProtocolPicker() {
         aiCombo = new ComboBox<>(loc.getValue(L.LABEL_MODEL));
         aiCombo.setItemLabelGenerator(AI::getName);

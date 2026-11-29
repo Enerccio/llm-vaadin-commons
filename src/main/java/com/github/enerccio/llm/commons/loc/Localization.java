@@ -42,20 +42,34 @@ public interface Localization {
      * The key whose text in the language of the session is the text, of any enum; null when there is none.
      */
     LocalizationKey parseValue(String text);
+    /** The locale of the current language. */
     Locale getLocale();
+    /** The format of a date in the current language. */
     DateFormat getDateFormat();
+    /** The format of a time of day in the current language. */
     DateFormat getHourFormat();
+    /** The format of a date with the time in the current language. */
     DateFormat getDateHourFormat();
+    /** A comparator of texts that orders the numbers in them by value (2 before 10), in the order of the current language. */
     Comparator<String> createNaturalLanguageComparator();
+    /** A comparator of texts in the order of the current language. */
     Comparator<String> createLocaleComparator();
 
+    /** The key of the name of the AI type. */
     L getAIType(AIType aiType);
+    /** The key of the name of the protocol type. */
     L getProtocolType(ProtocolType t);
+    /** The key of the name of the reasoning effort. */
     L getReasoningEffort(ReasoningEffort t);
+    /** The key of the name of the reasoning passthrough. */
     L getReasoningPassthrough(ReasoningPassthrough t);
+    /** The key of the name of the limit strategy. */
     L getLimitStrategy(LimitStrategy t);
+    /** The key of the name of the reset strategy. */
     L getResetStrategy(ResetStrategy t);
+    /** The key of the name of the cleanup policy. */
     L getCleanupPolicy(CleanupReference.Policy t);
+    /** The key of the name of the permission type. */
     L getPermissionType(PermissionType t);
 
     /**

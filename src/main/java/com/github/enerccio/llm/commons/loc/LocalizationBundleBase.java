@@ -5,6 +5,7 @@ package com.github.enerccio.llm.commons.loc;
  */
 public abstract class LocalizationBundleBase extends TextBundleBase<L> implements LocalizationBundle {
 
+    /** A bundle of the {@link L} keys. */
     protected LocalizationBundleBase() {
         super(L.class);
     }

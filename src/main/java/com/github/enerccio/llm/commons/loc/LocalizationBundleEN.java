@@ -4,6 +4,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
+/** The English texts of the platform, the default language; it has every key. */
 public class LocalizationBundleEN extends LocalizationBundleBase {
 
     @Override

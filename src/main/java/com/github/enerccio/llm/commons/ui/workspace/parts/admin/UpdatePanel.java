@@ -49,6 +49,7 @@ public class UpdatePanel implements LLMInteract {
     private Button update;
     private Button showLog;
 
+    /** Builds the component of the panel. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),

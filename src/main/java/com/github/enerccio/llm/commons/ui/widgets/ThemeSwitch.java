@@ -28,6 +28,7 @@ public class ThemeSwitch extends Button {
 
     private ThemeMode mode;
 
+    /** A switch of the light and dark theme, starting with the stored one. */
     public ThemeSwitch() {
         mode = load();
         refresh();

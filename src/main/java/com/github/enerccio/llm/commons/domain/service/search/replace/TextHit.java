@@ -11,6 +11,7 @@ package com.github.enerccio.llm.commons.domain.service.search.replace;
  */
 public record TextHit(String field, String before, String match, String after, String replacement) {
 
+    /** The same hit in another field. */
     public TextHit withField(String field) {
         return new TextHit(field, before, match, after, replacement);
     }

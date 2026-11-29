@@ -44,6 +44,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
+/** Helpers of the UI: errors, empty layouts, column headers, cookies, labels of items. */
 public class UIUtils {
 
     /** The screens narrower than this (in pixels) get the phone workspace. */
@@ -76,6 +77,7 @@ public class UIUtils {
         return configuration.getClientAddressResolver().resolve(request.getRemoteAddr(), request.getHeader("X-Forwarded-For"));
     }
 
+    /** Logs the error and shows it in an error dialog. */
     public static void showError(String errorMessage, Throwable cause) {
         log.error(errorMessage, cause);
         UiProblems.exception(errorMessage, cause);
@@ -100,6 +102,9 @@ public class UIUtils {
         Notification.error(description, Notification.DURATION_LONGER);
     }
 
+    /**
+     * Shows an unexpected failure in an error dialog; a {@link LockedException} in the causes is a warning that the object is busy instead.
+     */
     public static void internalServerError(Localization loc, Throwable cause) {
         for (Throwable t = cause; t != null && t.getCause() != t; t = t.getCause()) {
             if (t instanceof LockedException locked) {
@@ -138,10 +143,12 @@ public class UIUtils {
         }, change);
     }
 
+    /** An empty component. */
     public static Component voidComponent() {
         return new Span("");
     }
 
+    /** An empty component of the size, {@code null} keeps a dimension unset. */
     public static Component voidComponent(String height, String width) {
         Span label = new Span("");
 
@@ -154,16 +161,19 @@ public class UIUtils {
         return label;
     }
 
+    /** Adds a disabled tab with a vertical line that separates the tabs around it. */
     public static void addTabDelimiter(VTabSheet tabs) {
         Tab delim = tabs.addTab("", voidComponent());
         delim.setEnabled(false);
         delim.add(VaadinIcon.LINE_V.create());
     }
 
+    /** Sets the tooltip ({@code title}) of the component. */
     public static void addTooltip(Component component, String text) {
         component.getElement().setAttribute("title", text);
     }
 
+    /** Sets the header of the column to the text, aligned. */
     public static void setColumnHeader(Grid.Column<?> column, String text, Alignment alignment) {
         Span label = new Span(text);
 
@@ -178,6 +188,7 @@ public class UIUtils {
         column.setHeader(layout);
     }
 
+    /** Sets the header of the column to the icon, aligned. */
     public static void setColumnHeader(Grid.Column<?> column, Icon icon, Alignment alignment) {
         VerticalLayout layout = new VerticalLayout();
         layout.setSizeFull();
@@ -190,6 +201,7 @@ public class UIUtils {
         column.setHeader(layout);
     }
 
+    /** The icon in the size of a table row. */
     public static Icon createTableIcon(VaadinIcon vaadinIcon) {
         Icon icon = vaadinIcon.create();
         icon.setSize("16px");
@@ -197,6 +209,7 @@ public class UIUtils {
         return icon;
     }
 
+    /** The messages of the validation errors, separated by commas. */
     public static String validationToMessage(ValidationException ve) {
         List<ValidationResult> errors = ve.getValidationErrors();
         List<String> messages = new ArrayList<>();
@@ -207,6 +220,7 @@ public class UIUtils {
         return String.join(", ", messages);
     }
 
+    /** Shows the validation errors in a notification. */
     public static void showValidationErrors(Localization loc, ValidationException ve) {
         String msg = UIUtils.validationToMessage(ve);
         String text = StringUtils.isBlank(msg)
@@ -216,6 +230,7 @@ public class UIUtils {
         Notification.warning(text);
     }
 
+    /** A validation exception with one error, the text. */
     public static ValidationException simpleValidationError(String error) {
         return new ValidationException(Collections.emptyList(),
                 Collections.singletonList(new ValidationResult() {
@@ -231,6 +246,7 @@ public class UIUtils {
                 }));
     }
 
+    /** A vertical layout without spacing, margin and padding. */
     public static VerticalLayout createEmptyVerticalLayout() {
         VerticalLayout layout = new VerticalLayout();
         layout.setSpacing(false);
@@ -240,6 +256,7 @@ public class UIUtils {
         return layout;
     }
 
+    /** A horizontal layout without spacing, margin and padding. */
     public static HorizontalLayout createEmptyHorizontalLayout() {
         HorizontalLayout layout = new HorizontalLayout();
         layout.setSpacing(false);
@@ -249,6 +266,7 @@ public class UIUtils {
         return layout;
     }
 
+    /** The number with two decimals, {@code null} for {@code null}. */
     public static String convertDoubleToHuman(Double number) {
         if (number == null)
             return null;
@@ -258,6 +276,7 @@ public class UIUtils {
         return decimal.toPlainString();
     }
 
+    /** The number formatted for the locale, {@code null} for {@code null}. */
     public static String formatNumber(Number num, Locale locale) {
         if (num == null)
             return null;
@@ -266,6 +285,7 @@ public class UIUtils {
         return numberFormat.format(num);
     }
 
+    /** The component centered in a horizontal layout. */
     public static Component centerComponent(Component component) {
         HorizontalLayout layout = createEmptyHorizontalLayout();
         layout.add(component);
@@ -274,6 +294,7 @@ public class UIUtils {
         return layout;
     }
 
+    /** Reads the position and the size of the element in the browser and gives them to the callback. */
     public static void getPositionAndSizeOfElement(Element element, PositionSizeCallback callback) {
         JavascriptLibrary.getPositionAndSize(element).then(data -> {
             String serializedData = data.asString();
@@ -289,6 +310,7 @@ public class UIUtils {
         });
     }
 
+    /** The number of pixels of a CSS value in {@code px}, -1 for another unit. */
     public static int parsePositionFromPixels(String position) {
         if (position.endsWith("px")) {
             return Integer.parseInt(position.substring(0, position.lastIndexOf("px")).trim());
@@ -390,14 +412,17 @@ public class UIUtils {
         }
     }
 
+    /** Sets a cookie of the request's context path that does not expire. */
     public static void setCookieValue(String name, String value) {
         setCookieValue(name, value, Integer.MAX_VALUE);
     }
 
+    /** A label generator that gives an empty text for a {@code null} label. */
     public static <T> ItemLabelGenerator<T> wrapNull(Function<T, String> function) {
         return wrapNull(function, "");
     }
 
+    /** A label generator that gives the default text for a {@code null} label. */
     public static <T> ItemLabelGenerator<T> wrapNull(Function<T, String> function,
                                                      String defaultValue) {
         if (defaultValue == null) throw new NullPointerException();
@@ -407,6 +432,10 @@ public class UIUtils {
         };
     }
 
+    /**
+     * A label generator that gives the label of the first function, the one of the second when it is {@code null}, and an empty text for a
+     * {@code null} item.
+     */
     public static <T> ItemLabelGenerator<T> selectFirstNonNull(Function<T, String> function, Function<T, String> function2) {
         return v -> {
             if (v == null) {
@@ -421,6 +450,7 @@ public class UIUtils {
         };
     }
 
+    /** Sets a cookie of the request's context path with the maximal age in seconds. */
     public static void setCookieValue(String name, String value, int maxAge) {
         Cookie cookie = getCookie(name);
 
@@ -434,12 +464,14 @@ public class UIUtils {
         VaadinService.getCurrentResponse().addCookie(cookie);
     }
 
+    /** The value of the cookie of the current request, {@code null} when there is none. */
     public static String getCookieValue(String name) {
         Cookie cookie = getCookie(name);
 
         return cookie == null ? null : cookie.getValue();
     }
 
+    /** The cookie of the current request, {@code null} when there is none. */
     public static Cookie getCookie(String name) {
         Cookie[] cookies = VaadinService.getCurrentRequest().getCookies();
         if (cookies == null) {
@@ -456,6 +488,7 @@ public class UIUtils {
         return null;
     }
 
+    /** Makes the overlay of the combo box wide enough for the longest item. */
     public static void setupComboBoxOverlayWidth(ComboBox<?> comboBox, List<String> items) {
         int max = 0;
         for (String item : items)
@@ -467,6 +500,7 @@ public class UIUtils {
         comboBox.getStyle().set("--vaadin-combo-box-overlay-width", width);
     }
 
+    /** A menu item content with the icon and the text. */
     public static Component menuItemWithIcon(Icon icon, String text) {
         Span span = new Span(text);
         span.setWidthFull();
@@ -476,16 +510,20 @@ public class UIUtils {
         return horizontalLayout;
     }
 
+    /** A corner of an element. */
     public enum Anchor {
         NorthEast, NorthWest, SouthWest, SouthEast
     }
 
+    /** Receives the position and the size of an element. */
     public interface PositionSizeCallback {
 
+        /** Called with the position and the size. */
         void callback(PositionSizeInformation information);
 
     }
 
+    /** The position and the size of an element in pixels. */
     public static class PositionSizeInformation {
 
         public double x, y, w, h;

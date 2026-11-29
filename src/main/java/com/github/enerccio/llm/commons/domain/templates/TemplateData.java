@@ -47,17 +47,20 @@ public abstract class TemplateData {
 
     private TemplateContext templateContext = new TemplateContext();
 
-    /*
-     * Not a bean getter on purpose, so templates can't access the context as {{templateContext}}.
+    /**
+     * The context the macros are evaluated against. Not a bean getter on purpose, so templates can't access the context as
+     * {{templateContext}}.
      */
     public TemplateContext templateContext() {
         return templateContext;
     }
 
+    /** Sets the context; {@code null} sets a new one. */
     public void setTemplateContext(TemplateContext templateContext) {
         this.templateContext = templateContext == null ? new TemplateContext() : templateContext;
     }
 
+    /** The variables of the context. */
     protected TemplateVariables variables() {
         return templateContext.getVariables();
     }
@@ -110,6 +113,10 @@ public abstract class TemplateData {
         return value == null ? null : value.value();
     }
 
+    /**
+     * Whether a value counts as true in a condition: not {@code null}, not an empty collection and not a false-like text (false, 0, no,
+     * empty...).
+     */
     public static boolean isTruthy(Object value) {
         if (value == null) {
             return false;
@@ -171,10 +178,12 @@ public abstract class TemplateData {
         return String.join(", ", result);
     }
 
+    /** {{description}} - the description of the work being written. */
     public String description() {
         return Objects.toString(templateContext.getManuscriptDescription(), "");
     }
 
+    /** {{scenario}} - the setting of the scene. */
     public String scenario() {
         return Objects.toString(templateContext.getSceneSetting(), "");
     }
@@ -190,11 +199,13 @@ public abstract class TemplateData {
     // History of the conversation
     // ------------------------------------------------------------------------------------------------------------
 
+    /** {{lastMessage}} - the last message of the branch. */
     public String lastMessage() {
         List<String> messages = templateContext.getStoryMessages();
         return messages.isEmpty() ? "" : Objects.toString(messages.getLast(), "");
     }
 
+    /** {{lastMessageId}} - the index of the last message of the branch. */
     public String lastMessageId() {
         List<String> messages = templateContext.getStoryMessages();
         return messages.isEmpty() ? "" : String.valueOf(messages.size() - 1);
@@ -207,6 +218,7 @@ public abstract class TemplateData {
         return Objects.toString(templateContext.getLastInstructions(), "");
     }
 
+    /** {{summary}} - the closest summary of the branch. */
     public String summary() {
         return Objects.toString(templateContext.getLatestSummary(), "");
     }
@@ -257,10 +269,12 @@ public abstract class TemplateData {
     // Time & date
     // ------------------------------------------------------------------------------------------------------------
 
+    /** The current time of the context's clock. */
     protected ZonedDateTime now() {
         return ZonedDateTime.now(templateContext.getClock());
     }
 
+    /** {{time}}, {{time::UTC+2}} - the current time, in the UTC offset when one is given. */
     public String time(String utcOffset) {
         ZonedDateTime now = now();
         if (utcOffset != null && !utcOffset.isBlank()) {
@@ -279,18 +293,22 @@ public abstract class TemplateData {
         return now.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH));
     }
 
+    /** {{date}} - the current date. */
     public String date() {
         return now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH));
     }
 
+    /** {{weekday}} - the current day of the week. */
     public String weekday() {
         return now().format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH));
     }
 
+    /** {{isotime}} - the current time as HH:mm. */
     public String isoTime() {
         return now().format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 
+    /** {{isodate}} - the current date as YYYY-MM-DD. */
     public String isoDate() {
         return now().format(DateTimeFormatter.ISO_LOCAL_DATE);
     }
@@ -414,10 +432,12 @@ public abstract class TemplateData {
     // Variables
     // ------------------------------------------------------------------------------------------------------------
 
+    /** {{getvar::name}}, {{getglobalvar::name}} - the value of a variable, empty when not set. */
     public String getVar(Scope scope, String name) {
         return Objects.toString(variables().get(scope, name), "");
     }
 
+    /** {{setvar::name::value}}, {{setglobalvar::name::value}} - sets a variable. */
     public String setVar(Scope scope, String name, String value) {
         variables().set(scope, name, value);
         return "";
@@ -438,10 +458,12 @@ public abstract class TemplateData {
         return "";
     }
 
+    /** {{incvar::name}} - adds one to a variable and gives the new value. */
     public String incVar(Scope scope, String name) {
         return stepVar(scope, name, BigDecimal.ONE);
     }
 
+    /** {{decvar::name}} - subtracts one from a variable and gives the new value. */
     public String decVar(Scope scope, String name) {
         return stepVar(scope, name, BigDecimal.ONE.negate());
     }
@@ -453,10 +475,12 @@ public abstract class TemplateData {
         return result;
     }
 
+    /** {{hasvar::name}} - whether the variable is set. */
     public String hasVar(Scope scope, String name) {
         return String.valueOf(variables().has(scope, name));
     }
 
+    /** {{deletevar::name}} - removes a variable. */
     public String deleteVar(Scope scope, String name) {
         variables().delete(scope, name);
         return "";
@@ -652,14 +676,17 @@ public abstract class TemplateData {
     // Runtime state
     // ------------------------------------------------------------------------------------------------------------
 
+    /** {{maxContextTokens}} - the context size of the model in tokens. */
     public String maxContextTokens() {
         return templateContext.getMaxContextTokens() == null ? "" : String.valueOf(templateContext.getMaxContextTokens());
     }
 
+    /** {{maxResponseTokens}} - the maximal length of the response in tokens. */
     public String maxResponseTokens() {
         return templateContext.getMaxResponseTokens() == null ? "" : String.valueOf(templateContext.getMaxResponseTokens());
     }
 
+    /** {{maxPrompt}} - the context size minus the response length. */
     public String maxPrompt() {
         Integer context = templateContext.getMaxContextTokens();
         if (context == null) {
@@ -669,10 +696,12 @@ public abstract class TemplateData {
         return String.valueOf(context - (response == null ? 0 : response));
     }
 
+    /** {{model}} - the name of the model. */
     public String model() {
         return Objects.toString(templateContext.getModelName(), "");
     }
 
+    /** {{lastGenerationType}} - the generation type: normal, regenerate, swipe or quiet. */
     public String lastGenerationType() {
         return Objects.toString(templateContext.getGenerationType(), "");
     }
@@ -692,18 +721,22 @@ public abstract class TemplateData {
         }
     }
 
+    /** {{newline}}, {{newline::n}} - one or n line breaks. */
     public String newline(String count) {
         return "\n".repeat(count(count, 1));
     }
 
+    /** {{space}}, {{space::n}} - one or n spaces. */
     public String space(String count) {
         return " ".repeat(count(count, 1));
     }
 
+    /** {{noop}} - nothing. */
     public String noop() {
         return "";
     }
 
+    /** {{trim}} - removes the white space around the macro. */
     public String trim() {
         return TRIM_MARKER;
     }
@@ -775,6 +808,7 @@ public abstract class TemplateData {
         }
     }
 
+    /** {{reverse::text}} - the text reversed. */
     public String reverse(String text) {
         return text == null ? "" : new StringBuilder(text).reverse().toString();
     }

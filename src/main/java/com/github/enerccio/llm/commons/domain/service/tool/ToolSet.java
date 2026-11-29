@@ -13,6 +13,7 @@ public record ToolSet(FunctionSet functions, String hint) {
 
     public static final ToolSet NONE = new ToolSet(null, "");
 
+    /** Whether the selection gives no functions. */
     public boolean isEmpty() {
         return functions == null;
     }

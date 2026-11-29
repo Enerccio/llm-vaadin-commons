@@ -35,6 +35,7 @@ public class CssRegistry implements ExtensionListener {
 
     private UI ui;
 
+    /** A registry for the page of the entry point, which installs the CSS of the extensions. */
     public CssRegistry(ApplicationEntryPoint entryPoint, OsgiService osgiService) {
         this.entryPoint = entryPoint;
         this.osgiService = osgiService;
@@ -55,6 +56,7 @@ public class CssRegistry implements ExtensionListener {
         }
     }
 
+    /** Stops working on the page: no more extension styles are added or removed. */
     public synchronized void detach() {
         osgiService.removeExtensionListener(this);
         ui = null;

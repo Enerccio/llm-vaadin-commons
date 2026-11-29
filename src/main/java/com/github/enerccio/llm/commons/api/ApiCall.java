@@ -12,6 +12,7 @@ import java.util.Set;
  */
 public record ApiCall(ApiRequest request, Map<String, String> parameters, ApiKeyService.Principal principal) {
 
+    /** A call with an unmodifiable copy of the parameters. */
     public ApiCall {
         parameters = Map.copyOf(parameters);
     }

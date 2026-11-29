@@ -71,6 +71,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         this.allUsers = allUsers;
     }
 
+    /** Builds the grid and loads the deleted objects. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TrashGrid.class),
             locals = {@APILocals(name = "toolbar", type = Component.class),
@@ -217,12 +218,14 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         restoreListeners.add(listener);
     }
 
+    /** Loads the deleted objects again. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {
         refreshGrid();
     }
 
+    /** Loads the rows of the grid again. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     protected void refreshGrid() {
@@ -265,6 +268,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
+    /** The button that shows the extended content of the item, {@code null} when it has none. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "item", type = TrashService.TrashItem.class)},
@@ -311,6 +315,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
+    /** Restores the selected objects. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "keys", type = List.class)})
@@ -342,6 +347,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
+    /** Purges the selected objects. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "keys", type = List.class)})

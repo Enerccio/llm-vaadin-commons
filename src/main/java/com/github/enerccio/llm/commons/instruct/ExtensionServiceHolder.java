@@ -15,11 +15,13 @@ public final class ExtensionServiceHolder {
 
     }
 
+    /** The extension service the woven code calls, {@code null} before it is bound. */
     @SuppressWarnings("unused") // called by the instrumented methods
     public static ExtensionService getInstance() {
         return instance;
     }
 
+    /** Binds the extension service the woven code calls. */
     public static void bind(ExtensionService service) {
         instance = service;
     }

@@ -99,6 +99,7 @@ public final class Jobs {
         }
     }
 
+    /** Removes a sink that {@link #addSink} added. */
     public static void removeSink(Consumer<FinishedJob> sink) {
         SINKS.remove(sink);
     }
@@ -233,6 +234,7 @@ public final class Jobs {
             this.endOnClose = endOnClose;
         }
 
+        /** The uuid of the job. */
         public String uuid() {
             return job.uuid;
         }

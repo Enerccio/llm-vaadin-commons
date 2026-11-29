@@ -11,16 +11,25 @@ import org.slf4j.Logger;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * The OSGi framework of the extensions: loads, verifies, installs and unloads the JARs of the extensions folder and reports the loaded
+ * extensions.
+ */
 public interface OsgiService {
 
+    /** The context of the framework's system bundle. */
     BundleContext getContext();
 
+    /** The installed bundle of the JAR (by file name), {@code null} when there is none. */
     Bundle findBundleByJar(String jarName);
 
+    /** Starts the framework and loads the extensions of the folder. */
     void start() throws Exception;
 
+    /** Unloads the extensions and stops the framework. */
     void stop() throws Exception;
 
+    /** Stops and starts the framework again, loading the extensions anew. */
     void restart() throws Exception;
 
     /**
@@ -43,12 +52,16 @@ public interface OsgiService {
      */
     List<Bundle> getBundles();
 
+    /** The services of the class the bundle registered. */
     List<ServiceReference<?>> getServices(Bundle b, Class<?> service) throws InvalidSyntaxException;
 
+    /** The services of the class all bundles registered. */
     List<ServiceReference<?>> getServices(Class<?> service) throws InvalidSyntaxException;
 
+    /** Adds an observer of the start and the stop of the framework (held weakly). */
     void addSubscriber(ExtensionObserver observer);
 
+    /** Removes an observer of the framework. */
     void removeSubscriber(ExtensionObserver observer);
 
     /**
@@ -58,6 +71,7 @@ public interface OsgiService {
      */
     void addExtensionListener(ExtensionListener listener);
 
+    /** Removes a listener that {@link #addExtensionListener} added. */
     void removeExtensionListener(ExtensionListener listener);
 
     /**
@@ -65,6 +79,7 @@ public interface OsgiService {
      */
     List<LoadedExtension> getLoadedExtensions();
 
+    /** The path of the extensions folder. */
     String getExtensionsPath();
 
     /**
@@ -131,9 +146,11 @@ public interface OsgiService {
      */
     List<Bundle> getInvalidExtensions();
 
+    /** The verification report of an extension: whether it fits and the text. */
     record ExtensionReport(boolean valid, String text) {
     }
 
+    /** An extension that is loaded: its bundle and the extension object. */
     record LoadedExtension(Bundle bundle, ApplicationExtension extension) {
     }
 
@@ -168,11 +185,16 @@ public interface OsgiService {
 
     }
 
+    /** Told before and after the framework starts and stops. */
     interface ExtensionObserver {
 
+        /** The framework is about to start. */
         void beforeServiceStarted(OsgiService service);
+        /** The framework started and loaded the extensions. */
         void afterServiceStarted(OsgiService service);
+        /** The framework is about to stop. */
         void beforeServiceStopped(OsgiService service);
+        /** The framework stopped. */
         void afterServiceStopped(OsgiService service);
 
     }

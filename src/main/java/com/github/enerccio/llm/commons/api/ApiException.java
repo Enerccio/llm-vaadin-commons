@@ -7,11 +7,13 @@ public class ApiException extends RuntimeException {
 
     private final int status;
 
+    /** A failure that the API answers with this HTTP status and message. */
     public ApiException(int status, String message) {
         super(message);
         this.status = status;
     }
 
+    /** The HTTP status of the answer. */
     public int getStatus() {
         return status;
     }

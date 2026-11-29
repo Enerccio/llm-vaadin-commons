@@ -56,6 +56,7 @@ public class SessionPoint {
         return language;
     }
 
+    /** Sets the language of the UI of this session. */
     public void setLanguage(Language language) {
         this.language = language;
     }
@@ -69,6 +70,7 @@ public class SessionPoint {
         return promptLanguage;
     }
 
+    /** Sets the language of the built-in prompts of this session. */
     public void setPromptLanguage(Language promptLanguage) {
         this.promptLanguage = promptLanguage;
     }
@@ -84,6 +86,7 @@ public class SessionPoint {
         return workspace;
     }
 
+    /** Sets the workspace of the page the user logged in on. */
     public void setWorkspace(BaseWorkspace workspace) {
         this.workspace = workspace;
     }

@@ -67,6 +67,7 @@ public class ApiKeysView extends VerticalLayout {
     private final Grid<ApiKey> grid = new Grid<>(ApiKey.class, false);
     private boolean built;
 
+    /** The view of the user's API keys. */
     public ApiKeysView() {
         setSizeFull();
         setPadding(false);
@@ -130,6 +131,7 @@ public class ApiKeysView extends VerticalLayout {
         setFlexGrow(1, grid);
     }
 
+    /** Loads the keys again, once the view is built and shown. */
     public void refresh() {
         if (!built || grid.getParent().isEmpty()) {
             return;

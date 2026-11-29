@@ -15,9 +15,11 @@ public class MassDeleteBox extends Input {
      */
     @FunctionalInterface
     public interface ClickListener {
+        /** Called after the click with the new state and whether Shift was held. */
         void clicked(boolean checked, boolean shift);
     }
 
+    /** A box that reports its clicks to the listener. */
     public MassDeleteBox(ClickListener listener) {
         setType("checkbox");
         addClassName(CssStyles.MASS_DELETE_BOX);
@@ -30,6 +32,7 @@ public class MassDeleteBox extends Input {
                 .addEventData("element.checked").addEventData("event.shiftKey");
     }
 
+    /** Ticks or unticks the box. */
     public void setChecked(boolean checked) {
         getElement().setProperty("checked", checked);
     }

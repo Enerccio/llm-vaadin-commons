@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.*;
 
+/** The JPA repository of the tags on objects. */
 public class JpaTagRelationRepository extends JpaExtendableRepository<TagRelation> implements TagRelationRepository {
 
     private static final int IN_CHUNK = 500;

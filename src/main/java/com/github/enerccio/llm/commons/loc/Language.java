@@ -12,6 +12,7 @@ public record Language(String code) implements Serializable {
 
     public static final Language EN = new Language("en");
 
+    /** A language of the code, trimmed and in lower case; a blank code is refused. */
     public Language {
         if (code == null || code.isBlank()) {
             throw new IllegalArgumentException("Language code can't be blank");
@@ -19,6 +20,7 @@ public record Language(String code) implements Serializable {
         code = code.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** The language of the code. */
     public static Language of(String code) {
         return new Language(code);
     }

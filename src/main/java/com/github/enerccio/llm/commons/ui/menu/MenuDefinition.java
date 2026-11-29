@@ -50,6 +50,7 @@ public final class MenuDefinition<K extends Enum<K>, H, T> {
         return roots;
     }
 
+    /** The kind of the menu. */
     public K getKind() {
         return kind;
     }

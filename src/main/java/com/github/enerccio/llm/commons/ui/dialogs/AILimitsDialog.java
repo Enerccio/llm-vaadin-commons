@@ -39,6 +39,7 @@ public class AILimitsDialog extends Dialog implements LLMInteract {
     private final AI ai;
     private final Grid<Entry> grid = new Grid<>(Entry.class, false);
 
+    /** Opens the dialog of the limits of the users of the shared AI. */
     public static void show(AI ai) {
         new AILimitsDialog(ai).open();
     }

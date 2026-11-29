@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
  */
 public final class ApiRequestAttributes extends DetachedRequestAttributes {
 
+    /** The request context of an API call made by the user, with its session point. */
     public ApiRequestAttributes(User user, SessionPoint sessionPoint) {
         super("api", user, sessionPoint);
     }

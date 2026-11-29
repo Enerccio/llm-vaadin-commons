@@ -41,14 +41,17 @@ public final class GpuArbiter {
     public record LockDef(String uuid, String name, String gpuUuid, int maxConcurrent, List<Step> acquire, List<Step> release, boolean acquireEachJob,
                           List<Step> always) {
 
+        /** A lock; {@code null} always steps are none. */
         public LockDef {
             always = always == null ? List.of() : always;
         }
 
+        /** A lock without always steps. */
         public LockDef(String uuid, String name, String gpuUuid, int maxConcurrent, List<Step> acquire, List<Step> release, boolean acquireEachJob) {
             this(uuid, name, gpuUuid, maxConcurrent, acquire, release, acquireEachJob, List.of());
         }
 
+        /** A lock without always steps whose acquire steps run only when the GPU does not hold it. */
         public LockDef(String uuid, String name, String gpuUuid, int maxConcurrent, List<Step> acquire, List<Step> release) {
             this(uuid, name, gpuUuid, maxConcurrent, acquire, release, false);
         }
@@ -137,6 +140,7 @@ public final class GpuArbiter {
         this(resolver, runner, Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("gpu-switch-", 0).factory()));
     }
 
+    /** An arbiter whose steps run on the executor. */
     public GpuArbiter(Function<String, LockDef> resolver, StepRunner runner, Executor executor) {
         this.resolver = resolver;
         this.runner = runner;
@@ -214,6 +218,7 @@ public final class GpuArbiter {
         return future;
     }
 
+    /** What the GPU holds now and who waits for it. */
     public GpuStatus status(String gpuUuid) {
         State state = state(gpuUuid);
         synchronized (state) {

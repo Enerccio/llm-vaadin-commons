@@ -25,6 +25,7 @@ public class TemplateVariables {
      */
     public static final String ATTRIBUTE_KEY = "templateVariables";
 
+    /** The scope of a variable: local to the object the template renders for, or global. */
     public enum Scope {
         LOCAL, GLOBAL
     }
@@ -36,14 +37,17 @@ public class TemplateVariables {
         return scope == Scope.GLOBAL ? global : local;
     }
 
+    /** The value of a variable, {@code null} when not set. */
     public String get(Scope scope, String name) {
         return map(scope).get(name);
     }
 
+    /** Whether the variable is set. */
     public boolean has(Scope scope, String name) {
         return map(scope).containsKey(name);
     }
 
+    /** Sets a variable, {@code null} is stored as empty text; a variable with no name is not set. */
     public void set(Scope scope, String name, String value) {
         if (name == null || name.isEmpty()) {
             return;
@@ -51,18 +55,22 @@ public class TemplateVariables {
         map(scope).put(name, value == null ? "" : value);
     }
 
+    /** Removes a variable. */
     public void delete(Scope scope, String name) {
         map(scope).remove(name);
     }
 
+    /** The local variables, by name. */
     public Map<String, String> getLocal() {
         return local;
     }
 
+    /** The global variables, by name. */
     public Map<String, String> getGlobal() {
         return global;
     }
 
+    /** A copy of the variables. */
     public TemplateVariables copy() {
         TemplateVariables copy = new TemplateVariables();
         copy.local.putAll(local);
@@ -70,12 +78,14 @@ public class TemplateVariables {
         return copy;
     }
 
+    /** The variables of the scope as a JSON object. */
     public JsonObject toJson(Scope scope) {
         JsonObject object = new JsonObject();
         map(scope).forEach(object::addProperty);
         return object;
     }
 
+    /** Adds the variables stored under {@link #ATTRIBUTE_KEY} of the attributes to the scope; nothing happens when there are none. */
     public void loadFrom(Scope scope, JsonObject attributes) {
         if (attributes == null || !attributes.has(ATTRIBUTE_KEY)) {
             return;
@@ -93,6 +103,7 @@ public class TemplateVariables {
         }
     }
 
+    /** Stores the variables of the scope under {@link #ATTRIBUTE_KEY} of the attributes. */
     public void storeTo(Scope scope, JsonObject attributes) {
         if (attributes == null) {
             return;

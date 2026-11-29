@@ -34,6 +34,7 @@ public class LocalizationOverride {
      */
     @FunctionalInterface
     public interface TextTransformer {
+        /** The text after the change. */
         String transform(Language language, LocalizationKey key, String text);
     }
 
@@ -65,6 +66,7 @@ public class LocalizationOverride {
         }
     }
 
+    /** Sets the transformers, run in this order after the replacements. */
     public void setTransformers(List<TextTransformer> transformers) {
         this.transformers.clear();
         if (transformers != null) {
@@ -88,6 +90,7 @@ public class LocalizationOverride {
         return this;
     }
 
+    /** Adds a transformer, run after the ones added before. */
     public LocalizationOverride transformer(TextTransformer transformer) {
         transformers.add(transformer);
         return this;

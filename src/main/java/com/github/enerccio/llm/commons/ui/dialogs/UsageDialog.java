@@ -37,6 +37,7 @@ public class UsageDialog extends Dialog implements LLMInteract {
 
     private final Grid<Usage> grid = new Grid<>(Usage.class, false);
 
+    /** Opens the dialog of what every user used of every AI. */
     public static void show() {
         new UsageDialog().open();
     }

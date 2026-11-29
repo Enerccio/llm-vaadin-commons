@@ -44,6 +44,7 @@ public class AILimitInfoDialog extends Dialog implements LLMInteract {
 
     private final AI ai;
 
+    /** Opens the dialog of the user's limit of the AI. */
     public static void show(AI ai) {
         new AILimitInfoDialog(ai).open();
     }

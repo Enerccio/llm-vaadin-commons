@@ -24,11 +24,16 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The JPA listener of {@link com.github.enerccio.llm.commons.domain.model.ExtendableEntity}: writes the extended attributes into the {@code
+ * extendedContent} of the row (and the fulltext column) before it is saved and reads them back after it is loaded.
+ */
 public class ExtendableEntityListener {
     private static final Logger log = LoggerFactory.getLogger(ExtendableEntityListener.class);
 
     private static final ConcurrentHashMap<Class<?>, AttributesAccessor> accessorMap = new ConcurrentHashMap<>();
 
+    /** Writes the extended attributes and the fulltext of the entity into its columns. */
     public void serialize(ExtendableEntity entity) throws Exception {
         ExtendableEntity target = unproxy(entity);
         accessorFor(target).serialize(target);
@@ -43,6 +48,7 @@ public class ExtendableEntityListener {
         accessorFor(target).updateFulltext(target);
     }
 
+    /** Reads the extended attributes of a loaded entity from its {@code extendedContent}. */
     @PostLoad
     public void deserialize(ExtendableEntity entity) throws Exception {
         ExtendableEntity target = unproxy(entity);

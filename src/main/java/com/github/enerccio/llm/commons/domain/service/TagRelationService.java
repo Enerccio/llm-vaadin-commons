@@ -9,16 +9,22 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+/** The tags on objects: a tag is on an object (an entity, or an id and class) as a plain or a negative tag. */
 public interface TagRelationService extends ExtendableService<TagRelation, TagRelationRepository> {
 
+    /** Puts the tag on the object as a plain tag (an existing relation is returned as it is). */
     TagRelation createRelation(Tag tag, BaseEntity object) throws Exception;
 
+    /** Puts the tag on the object as a negative or a plain tag. */
     TagRelation createRelation(Tag tag, BaseEntity object, boolean negative) throws Exception;
 
+    /** Puts the tag on the object of the class with the id as a plain tag. */
     TagRelation createRelation(Tag tag, Long objectId, Class<?> clazz) throws Exception;
 
+    /** Puts the tag on the object of the class with the id as a negative or a plain tag. */
     TagRelation createRelation(Tag tag, Long objectId, Class<?> clazz, boolean negative) throws Exception;
 
+    /** Deletes every relation of the tag. */
     void deleteForTag(Tag tag, boolean hard) throws Exception;
 
     /**
@@ -38,12 +44,16 @@ public interface TagRelationService extends ExtendableService<TagRelation, TagRe
      */
     void deleteForObject(BaseEntity object, boolean hard) throws Exception;
 
+    /** The plain tags of the object. */
     List<Tag> getTagsForObject(BaseEntity object) throws Exception;
 
+    /** The negative or the plain tags of the object. */
     List<Tag> getTagsForObject(BaseEntity object, boolean negative) throws Exception;
 
+    /** The plain tags of the object of the class with the id. */
     List<Tag> getTagsForObject(Long objectId, Class<?> clazz) throws Exception;
 
+    /** The negative or the plain tags of the object of the class with the id. */
     List<Tag> getTagsForObject(Long objectId, Class<?> clazz, boolean negative) throws Exception;
 
     /**
@@ -52,19 +62,27 @@ public interface TagRelationService extends ExtendableService<TagRelation, TagRe
      */
     Map<Long, List<Tag>> getTagsForObjects(Collection<Long> objectIds, Class<?> clazz) throws Exception;
 
+    /** The ids of the objects of the class that have the tag as a plain tag. */
     List<Long> getObjectIdsForTag(Tag tag, Class<?> clazz) throws Exception;
 
+    /** The ids of the objects of the class that have the tag as a negative or a plain tag. */
     List<Long> getObjectIdsForTag(Tag tag, Class<?> clazz, boolean negative) throws Exception;
 
+    /** The objects of the class that have the tag as a plain tag. */
     <T extends BaseEntity> List<T> getObjectsForTag(Tag tag, Class<T> clazz) throws Exception;
 
+    /** The objects of the class that have the tag as a negative or a plain tag. */
     <T extends BaseEntity> List<T> getObjectsForTag(Tag tag, Class<T> clazz, boolean negative) throws Exception;
 
+    /** Takes the plain tag off the object of the class with the id. */
     void removeRelation(Tag tag, Long objectId, Class<?> clazz) throws Exception;
 
+    /** Takes the negative or the plain tag off the object of the class with the id. */
     void removeRelation(Tag tag, Long objectId, Class<?> clazz, boolean negative) throws Exception;
 
+    /** Takes the plain tag off the object. */
     void removeRelation(Tag tag, BaseEntity object) throws Exception;
 
+    /** Takes the negative or the plain tag off the object. */
     void removeRelation(Tag tag, BaseEntity object, boolean negative) throws Exception;
 }

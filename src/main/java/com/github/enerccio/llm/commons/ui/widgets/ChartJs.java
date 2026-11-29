@@ -20,6 +20,7 @@ import com.vaadin.flow.component.html.Div;
 @Extendable
 public class ChartJs extends Div {
 
+    /** An empty chart. */
     public ChartJs() {
         addClassName(CssStyles.CHART_JS);
     }

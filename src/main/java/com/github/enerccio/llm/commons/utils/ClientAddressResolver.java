@@ -33,10 +33,12 @@ public class ClientAddressResolver {
         }
     }
 
+    /** Whether any proxy is trusted. */
     public boolean hasTrustedProxies() {
         return !trusted.isEmpty();
     }
 
+    /** Whether the address is one of the trusted proxies. */
     public boolean isTrusted(String address) {
         byte[] bytes = literal(address);
         return bytes != null && trusted.stream().anyMatch(n -> n.contains(bytes));

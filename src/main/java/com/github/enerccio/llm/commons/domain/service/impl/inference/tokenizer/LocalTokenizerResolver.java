@@ -15,6 +15,7 @@ public class LocalTokenizerResolver implements TokenizerResolver {
 
     private final TokenizerStrategy tokkit;
 
+    /** The resolver with the local tokenizer. */
     public LocalTokenizerResolver(TokenizerStrategy tokkit) {
         this.tokkit = tokkit;
     }

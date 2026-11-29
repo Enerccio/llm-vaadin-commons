@@ -39,6 +39,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
 
     private final Grid<TagUsage> grid = new Grid<>(TagUsage.class, false);
 
+    /** The view of the user's tags and where they are used. */
     public TagsView() {
         setSizeFull();
         setPadding(false);
@@ -74,6 +75,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_HUGE);
     }
 
+    /** Loads the tags again. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})

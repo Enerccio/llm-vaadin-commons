@@ -21,6 +21,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+/**
+ * A combo box of the tags of an object, plain or negative ones, which adds and removes them as the user picks them; a new text creates a
+ * tag.
+ */
 @Configurable
 @Extendable
 public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
@@ -41,14 +45,17 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
     private boolean negative = false;
     private boolean loading = false;
 
+    /** A combo box without a label. */
     public TagMultiComboBox() {
         this(null);
     }
 
+    /** A combo box of plain tags with the label. */
     public TagMultiComboBox(String label) {
         this(label, false);
     }
 
+    /** A combo box with the label, of negative tags when {@code negative} is true. */
     public TagMultiComboBox(String label, boolean negative) {
         super(label);
         this.negative = negative;
@@ -108,12 +115,14 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         });
     }
 
+    /** Whether the box holds the negative tags. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isNegative() {
         return negative;
     }
 
+    /** Sets whether the box holds the negative tags. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "negative", type = boolean.class)})
@@ -121,12 +130,14 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         this.negative = negative;
     }
 
+    /** Loads the tags to choose from again. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refreshData() {
         getDataProvider().refreshAll();
     }
 
+    /** Shows the tags of the entity. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entity", type = BaseEntity.class)})
@@ -134,6 +145,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         setForEntity(entity, negative);
     }
 
+    /** Shows the tags of the entity, the negative ones when {@code negative} is true. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entity", type = BaseEntity.class),
@@ -146,6 +158,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         }
     }
 
+    /** Shows the tags of the object of the class with the id. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "objectId", type = Long.class),
@@ -154,6 +167,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         setForEntity(objectId, clazz, negative);
     }
 
+    /** Shows the tags of the object of the class with the id, the negative ones when {@code negative} is true. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "objectId", type = Long.class),

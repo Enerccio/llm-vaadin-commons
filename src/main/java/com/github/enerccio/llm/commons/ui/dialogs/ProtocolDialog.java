@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+/** The dialog that creates or edits a protocol. */
 @Configurable
 @Extendable
 public class ProtocolDialog extends Dialog implements LLMInteract {
@@ -60,14 +61,17 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
 
     private Checkbox sharedCheckbox;
 
+    /** A dialog that creates a new protocol. */
     public ProtocolDialog() {
         this(null);
     }
 
+    /** A dialog that edits the protocol, a new one when it is {@code null}. */
     public ProtocolDialog(Protocol protocol) {
         this.protocol = protocol;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
@@ -275,12 +279,14 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
         return value != null && value > 0 ? value : null;
     }
 
+    /** What runs after the protocol was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
+    /** Sets what runs after the protocol was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})

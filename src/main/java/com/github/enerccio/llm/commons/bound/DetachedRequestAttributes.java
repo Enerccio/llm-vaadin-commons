@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * A request context with no browser, no servlet request and no session of the container behind it: what the session scoped beans
  * ({@code user}, {@code sessionPoint}) resolve against for work that a program does as a user, the run of an agent
- * ({@link AgentRequestAttributes}) or a call of the HTTP API ({@link ApiRequestAttributes}). The session scope is kept in memory and
+ * (a subclass of the application) or a call of the HTTP API ({@link ApiRequestAttributes}). The session scope is kept in memory and
  * shared by all the threads of the work: {@code ThreadCopyRequestAttributes.create()} hands it on as it is.
  * <p>
  * The session scope starts with the {@code user} (a copy of the user, as the login makes it) and the {@code sessionPoint} (an

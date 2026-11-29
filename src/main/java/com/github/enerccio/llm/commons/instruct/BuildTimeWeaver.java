@@ -104,6 +104,7 @@ public final class BuildTimeWeaver {
         return declares(type, ExtendableWeaving.EXTENDABLE);
     }
 
+   /** Whether the class was woven by the build (marked {@code @Woven}). */
    public static boolean isWoven(TypeDescription type) {
         return declares(type, ExtendableWeaving.WOVEN);
     }

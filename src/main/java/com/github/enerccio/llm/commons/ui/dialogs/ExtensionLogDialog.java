@@ -38,6 +38,7 @@ public class ExtensionLogDialog extends Dialog implements LLMInteract {
     private final Bundle bundle;
     private final TextArea text = new TextArea();
 
+    /** Opens the log of the extension. */
     public static void show(Bundle bundle, String name) {
         new ExtensionLogDialog(bundle, name).open();
     }

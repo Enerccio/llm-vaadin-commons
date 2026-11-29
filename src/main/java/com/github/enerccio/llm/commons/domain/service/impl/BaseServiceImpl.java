@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.BaseService} over its repository, in transactions. */
 public class BaseServiceImpl<T extends BaseEntity, R extends BaseRepository<T>> implements BaseService<T, R> {
 
     @Autowired
@@ -77,10 +78,12 @@ public class BaseServiceImpl<T extends BaseEntity, R extends BaseRepository<T>> 
         getRepository().evict(entity);
     }
 
+    /** The repository of the service. */
     public R getRepository() {
         return repository;
     }
 
+    /** Sets the repository of the service. */
     public void setRepository(R repository) {
         this.repository = repository;
     }

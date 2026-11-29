@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+/** A dialog that asks the user to choose an item of a list. */
 @Configurable
 @Extendable
 public class ListSelectDialog<T> extends Dialog implements LLMInteract {
@@ -36,14 +37,17 @@ public class ListSelectDialog<T> extends Dialog implements LLMInteract {
     private Button ok;
     private ComboBox<T> list;
 
+    /** A dialog whose items are shown with {@code toString}. */
     public ListSelectDialog(String title, String label, Consumer<T> onSelect) {
         this(title, label, Objects::toString, onSelect);
     }
 
+    /** A dialog whose items are shown with the label generator. */
     public ListSelectDialog(String title, String label, ItemLabelGenerator<T> labelGenerator, Consumer<T> onSelect) {
         this(title, label, labelGenerator, onSelect, true);
     }
 
+    /** A dialog whose items are shown with the label generator, with a Cancel button when {@code showCancel} is true. */
     public ListSelectDialog(String title, String label, ItemLabelGenerator<T> labelGenerator, Consumer<T> onSelect, boolean showCancel) {
         this.title = title;
         this.label = label;
@@ -52,6 +56,7 @@ public class ListSelectDialog<T> extends Dialog implements LLMInteract {
         this.showCancel = showCancel;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "hl", type = HorizontalLayout.class),
@@ -103,6 +108,7 @@ public class ListSelectDialog<T> extends Dialog implements LLMInteract {
         add(vl);
     }
 
+    /** Sets the items to choose from. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "items", type = List.class)})

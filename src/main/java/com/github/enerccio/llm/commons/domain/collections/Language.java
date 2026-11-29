@@ -201,6 +201,7 @@ public enum Language {
         return code;
     }
 
+    /** The English name of the language. */
     public String getDisplayName() {
         return displayName;
     }

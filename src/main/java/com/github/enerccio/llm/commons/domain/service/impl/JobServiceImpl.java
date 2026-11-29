@@ -25,6 +25,10 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.JobService}: the running jobs in memory, the finished ones
+ * written from a thread of their own.
+ */
 public class JobServiceImpl extends BaseServiceImpl<Job, JobRepository> implements JobService, InitializingBean, DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(JobServiceImpl.class);

@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.util.HtmlUtils;
 
+/** A dialog that asks the user for a text. */
 @Configurable(preConstruction = true)
 @Extendable
 public class TextInputDialog extends Dialog implements LLMInteract {
@@ -89,6 +90,7 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 		return message;
 	}
 
+	/** Builds a {@link TextInputDialog}. */
 	public static class Builder {
 		private final String message;
 		private final MessageAction yes;
@@ -98,42 +100,50 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 		private boolean messageRequired = false;
 		private String initialValue;
 
+		/** A builder of a dialog with the message; {@code yes} gets the text. */
 		public Builder(String message, MessageAction yes) {
 			this.message = message;
 			this.yes = yes;
 		}
 
+		/** Whether the dialog has a Cancel button. */
 		public Builder showCancel(boolean showCancel) {
 			this.showCancel = showCancel;
 
 			return this;
 		}
 
+		/** Sets the label of the text field. */
 		public Builder inputMessageLabel(String inputMessageLabel) {
 			this.inputMessageLabel = inputMessageLabel;
 
 			return this;
 		}
 
+		/** Makes the text required. */
 		public Builder messageRequired() {
 			messageRequired = true;
 
 			return this;
 		}
 
+		/** Sets the text the field starts with. */
 		public Builder initialValue(String initialValue) {
 			this.initialValue = initialValue;
 
 			return this;
 		}
 
+		/** The dialog. */
 		public TextInputDialog build() {
 			return new TextInputDialog(message, yes, showCancel, inputMessageLabel, messageRequired, initialValue);
 		}
 	}
 
+	/** Receives the text. */
 	@FunctionalInterface
 	public interface MessageAction {
+		/** Called with the text. */
 		void run(String message);
 	}
 }

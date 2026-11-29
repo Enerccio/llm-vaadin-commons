@@ -25,6 +25,10 @@ import java.util.Date;
 import java.util.HexFormat;
 import java.util.Set;
 
+/**
+ * The API keys: creating them (the token is shown once, only a hash is stored), checking a token and the scopes, and the limits of a user's
+ * keys.
+ */
 public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepository> implements ApiKeyService {
 
     static final int MAX_NAME_LENGTH = 100;

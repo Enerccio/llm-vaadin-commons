@@ -26,6 +26,7 @@ public record ManualPage(String path, String title, String description, String t
         return BuildInfo.current().getManualSite();
     }
 
+    /** A page; a blank language is English. */
     public ManualPage {
         language = language == null || language.isBlank() ? ENGLISH : language;
     }

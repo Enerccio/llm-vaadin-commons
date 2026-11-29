@@ -52,26 +52,32 @@ public class ApiKey extends ExtendableEntity {
     @ExtendedAttribute
     private Date lastUsed;
 
+    /** The name the user gave the key. */
     public String getName() {
         return name;
     }
 
+    /** Sets the name of the key. */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** The part of the key that finds it (stored as it is). */
     public String getKeyPrefix() {
         return keyPrefix;
     }
 
+    /** Sets the part of the key that finds it. */
     public void setKeyPrefix(String keyPrefix) {
         this.keyPrefix = keyPrefix;
     }
 
+    /** The SHA-256 of the whole key, which checks it. */
     public String getSecretHash() {
         return secretHash;
     }
 
+    /** Sets the SHA-256 of the whole key. */
     public void setSecretHash(String secretHash) {
         this.secretHash = secretHash;
     }
@@ -93,26 +99,32 @@ public class ApiKey extends ExtendableEntity {
         return set;
     }
 
+    /** Sets the value of {@link #getScopes()}. */
     public void setScopes(Collection<ApiScope> scopes) {
         this.scopes = ApiScope.normalized(scopes).stream().map(Enum::name).collect(Collectors.joining(","));
     }
 
+    /** When the key stops working, {@code null} for never. */
     public Date getExpires() {
         return expires;
     }
 
+    /** Sets when the key stops working. */
     public void setExpires(Date expires) {
         this.expires = expires;
     }
 
+    /** When the key was last used, written at most once a minute. */
     public Date getLastUsed() {
         return lastUsed;
     }
 
+    /** Sets when the key was last used. */
     public void setLastUsed(Date lastUsed) {
         this.lastUsed = lastUsed;
     }
 
+    /** Whether the key has expired at the time {@code now} (milliseconds). */
     public boolean isExpired(long now) {
         return expires != null && expires.getTime() <= now;
     }

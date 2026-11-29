@@ -58,6 +58,7 @@ public final class ExpressionEvaluator {
      * The expression is not valid: a syntax error or a name that is not known.
      */
     public static final class ExpressionException extends RuntimeException {
+        /** An exception with the message. */
         public ExpressionException(String message) {
             super(message);
         }

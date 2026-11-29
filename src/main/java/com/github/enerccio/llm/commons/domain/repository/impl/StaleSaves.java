@@ -36,8 +36,7 @@ public final class StaleSaves {
 
     private static final Logger log = LoggerFactory.getLogger(StaleSaves.class);
 
-    /** The system property that chooses the {@link Mode} (case does not matter). */
-    /** The system property that sets what a stale save does, {@code <id>.staleSaves}. */
+    /** The system property that chooses the {@link Mode} (case does not matter), {@code <id>.staleSaves}. */
     public static String property() {
         return BuildInfo.current().setting("staleSaves");
     }
@@ -45,6 +44,7 @@ public final class StaleSaves {
     /** How many rows are remembered for each persistence unit; the oldest saves are forgotten first. */
     private static final int REMEMBERED = 20_000;
 
+    /** What a stale save does: nothing, a warning in the log (the default), or an exception instead of the save. */
     public enum Mode {OFF, LOG, FAIL}
 
     private static volatile Mode mode = readMode();
@@ -70,6 +70,7 @@ public final class StaleSaves {
         }
     }
 
+    /** What a stale save does now. */
     public static Mode getMode() {
         return mode;
     }
@@ -81,6 +82,7 @@ public final class StaleSaves {
 
     /** Thrown in {@link Mode#FAIL} instead of the save. */
     public static class StaleSaveException extends IllegalStateException {
+        /** A stale save, with where it came from. */
         public StaleSaveException(String message) {
             super(message);
         }

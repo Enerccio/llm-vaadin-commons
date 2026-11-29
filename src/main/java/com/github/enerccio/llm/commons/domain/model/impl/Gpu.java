@@ -20,18 +20,22 @@ public class Gpu extends BaseEntity {
     @Column(name = "used_outside", nullable = false)
     private boolean usedOutside;
 
+    /** The name of the GPU. */
     public String getName() {
         return name;
     }
 
+    /** Sets the name of the GPU. */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** Whether programs or people outside the application use the GPU too: the acquire steps then run before every job. */
     public boolean isUsedOutside() {
         return usedOutside;
     }
 
+    /** Sets whether the GPU is used outside the application. */
     public void setUsedOutside(boolean usedOutside) {
         this.usedOutside = usedOutside;
     }

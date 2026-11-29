@@ -13,11 +13,13 @@ public class ExtensionTokenizerStrategy implements TokenizerStrategy {
     private final ExtensionTokenizer tokenizer;
     private final TokenizerKey key;
 
+    /** The strategy of the tokenizer of an extension under its key. */
     public ExtensionTokenizerStrategy(ExtensionTokenizer tokenizer, TokenizerKey key) {
         this.tokenizer = tokenizer;
         this.key = key;
     }
 
+    /** The tokenizer of the extension. */
     public ExtensionTokenizer tokenizer() {
         return tokenizer;
     }

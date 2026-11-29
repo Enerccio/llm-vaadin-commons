@@ -56,6 +56,7 @@ public class NotificationSettingsEditor extends VerticalLayout {
     // true while the fields are filled: their listeners must not count that as a change
     private boolean loading;
 
+    /** An editor of the user's notification settings. */
     public NotificationSettingsEditor(Localization loc, NotificationService service) {
         this.loc = loc;
         this.service = service;
@@ -189,18 +190,22 @@ public class NotificationSettingsEditor extends VerticalLayout {
         return entries.fetch(new Query<>()).toList();
     }
 
+    /** The field that turns the notifications on. */
     public Checkbox getEnabledField() {
         return enabled;
     }
 
+    /** The button that registers this browser for notifications. */
     public Button getRegisterButton() {
         return register;
     }
 
+    /** The button that sends a test notification. */
     public Button getTestButton() {
         return test;
     }
 
+    /** The field that filters the events. */
     public TextField getFilterField() {
         return filter;
     }

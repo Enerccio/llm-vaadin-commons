@@ -46,6 +46,7 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
      */
     @FunctionalInterface
     public interface ContextLabel<H, T> {
+        /** The text of the item. */
         String get(Localization loc, H host, T target);
     }
 
@@ -54,6 +55,7 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
      */
     @FunctionalInterface
     public interface ContextAction<H, T> {
+        /** The id of the action. */
         String get(H host, T target);
     }
 
@@ -243,10 +245,12 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         return self();
     }
 
+    /** The key of the item. */
     public String getKey() {
         return key;
     }
 
+    /** The kind of menu. */
     public K getKind() {
         return kind;
     }
@@ -265,6 +269,7 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         return contextLabel == null ? label.apply(loc) : contextLabel.get(loc, host, target);
     }
 
+    /** A new icon of the item, {@code null} when it has none. */
     public Icon createIcon() {
         return icon == null ? null : icon.get();
     }
@@ -276,14 +281,17 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         return actionId;
     }
 
+    /** The default key combination of the item's action, {@code null} when it has none. */
     public String getDefaultKey() {
         return defaultKey;
     }
 
+    /** Whether the item is shown on the phone. */
     public boolean isPhone() {
         return phone;
     }
 
+    /** The path of the group the item is in, {@code null} for the top level. */
     public String getParent() {
         return parent;
     }
@@ -295,18 +303,22 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         return new ArrayList<>(path);
     }
 
+    /** The position of the item in its level. */
     public MenuPosition getPosition() {
         return position;
     }
 
+    /** Whether a line follows the item. */
     public boolean hasSeparatorAfter() {
         return separatorAfter;
     }
 
+    /** Whether the item does something (it may only hold a sub menu). */
     public boolean hasAction() {
         return hostAction != null || targetAction != null;
     }
 
+    /** Whether the item has a sub menu of choices. */
     public boolean hasChoices() {
         return choices != null;
     }
@@ -319,10 +331,12 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         return entries == null ? List.of() : entries;
     }
 
+    /** Whether the item can be ticked. */
     public boolean isCheckable() {
         return checked != null;
     }
 
+    /** Whether the item is ticked for the host. */
     public boolean isChecked(H host) {
         return checked != null && checked.test(host);
     }
@@ -338,10 +352,12 @@ public abstract class MenuItemDefinition<K extends Enum<K>, H, T, S extends Menu
         retired = true;
     }
 
+    /** Whether the item is shown for the host and the target; never once its owner unregistered it. */
     public boolean isVisible(H host, T target) {
         return !retired && visible.test(host, target);
     }
 
+    /** Whether the item is enabled for the host and the target. */
     public boolean isEnabled(H host, T target) {
         return enabled.test(host, target);
     }

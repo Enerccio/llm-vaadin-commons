@@ -16,7 +16,9 @@ import java.lang.annotation.Target;
 @Target({})
 public @interface CommandParameterText {
 
+    /** The {@link CommandParameter#name()} of the described parameter. */
     String name();
 
+    /** The description of the parameter, one key. */
     L[] description();
 }

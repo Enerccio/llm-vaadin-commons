@@ -21,6 +21,7 @@ import com.vaadin.flow.component.html.Div;
 @Extendable
 public class GraphView extends Div {
 
+    /** An empty graph. */
     public GraphView() {
         addClassName(CssStyles.GRAPH_VIEW);
     }

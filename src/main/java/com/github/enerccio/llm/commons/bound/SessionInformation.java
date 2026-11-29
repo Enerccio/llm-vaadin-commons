@@ -10,6 +10,10 @@ import org.springframework.web.context.request.RequestAttributes;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * What {@link SessionManager} knows of a session of the container: the HTTP and the Vaadin session, the user who logged in, its page and
+ * its listeners.
+ */
 public class SessionInformation {
 	// written on login (request thread), read by the session watcher and runForUsers threads
 	public volatile UI mainUi;
@@ -20,6 +24,7 @@ public class SessionInformation {
 	public volatile boolean initialized = false;
 	public final Set<SessionCloseListener> sessionCloseListeners = ConcurrentHashMap.newKeySet();
 
+	/** The page of the session whose workspace is of the class (or a subclass), {@code null} when it has none. */
 	public UI getUI(Class<?> workspaceClazz, ApplicationPoint applicationPoint) {
 		if (boundVaadinSession == null)
 			return null;
@@ -35,6 +40,7 @@ public class SessionInformation {
 		return null;
 	}
 
+	/** The workspace of the class (or a subclass) of a page of the session, {@code null} when it has none. */
 	public BaseWorkspace getWorkspace(Class<?> workspaceClazz, ApplicationPoint applicationPoint) {
 		UI ui = getUI(workspaceClazz, applicationPoint);
 

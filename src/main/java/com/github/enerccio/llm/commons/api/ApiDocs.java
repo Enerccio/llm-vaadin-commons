@@ -50,6 +50,7 @@ public final class ApiDocs {
     public record Route(String method, String path, ApiScope scope, String tag, String summary, String description, boolean changes, Body body,
                         Answer answer, Map<String, String> query, Set<String> flags) {
 
+        /** A route; {@code null} query parameters and flags are empty, the ones given are copied. */
         public Route {
             query = query == null ? Map.of() : Map.copyOf(query);
             flags = flags == null ? Set.of() : Set.copyOf(flags);

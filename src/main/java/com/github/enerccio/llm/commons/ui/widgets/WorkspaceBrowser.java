@@ -133,6 +133,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         this.busy = busy;
     }
 
+    /** Builds the browser. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "refreshButton", type = Button.class),

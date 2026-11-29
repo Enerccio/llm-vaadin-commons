@@ -27,6 +27,7 @@ public final class ManualParser {
     private ManualParser() {
     }
 
+    /** Parses an English page of the manual: its title and its sections. */
     public static ManualPage parse(String path, String source) {
         return parse(ManualPage.ENGLISH, path, source);
     }

@@ -50,10 +50,12 @@ public final class ShortcutRegistry {
         ACTIONS.put(action.getId(), action);
     }
 
+    /** Removes the action. */
     public static synchronized void unregister(String id) {
         ACTIONS.remove(id);
     }
 
+    /** The action of the id, {@code null} when there is none. */
     public static synchronized ShortcutAction get(String id) {
         return ACTIONS.get(id);
     }
@@ -65,6 +67,7 @@ public final class ShortcutRegistry {
         return new ArrayList<>(ACTIONS.values());
     }
 
+    /** The ids of every action. */
     public static synchronized Collection<String> getIds() {
         return new ArrayList<>(ACTIONS.keySet());
     }

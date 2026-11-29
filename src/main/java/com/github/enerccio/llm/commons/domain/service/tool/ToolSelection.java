@@ -30,6 +30,7 @@ public class ToolSelection {
             return enabled;
         }
 
+        /** Sets the value of {@link #isEnabled()}. */
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
         }
@@ -39,6 +40,7 @@ public class ToolSelection {
             return items == null ? List.of() : items;
         }
 
+        /** Sets the value of {@link #getItems()}. */
         public void setItems(List<String> items) {
             this.items = items == null ? new ArrayList<>() : new ArrayList<>(items);
         }
@@ -48,6 +50,7 @@ public class ToolSelection {
             return hint;
         }
 
+        /** Sets the value of {@link #getHint()}. */
         public void setHint(String hint) {
             this.hint = hint == null || hint.isBlank() ? null : hint;
         }
@@ -62,10 +65,12 @@ public class ToolSelection {
         return bundleIdentifier + "/" + providerKey;
     }
 
+    /** The selection of each provider by its reference ({@link #ref}). */
     public Map<String, Entry> getProviders() {
         return providers == null ? Map.of() : providers;
     }
 
+    /** Sets the selection of each provider; {@code null} is none. */
     public void setProviders(Map<String, Entry> providers) {
         this.providers = providers == null ? new LinkedHashMap<>() : new LinkedHashMap<>(providers);
     }

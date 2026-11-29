@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
+/** The JPA repository of the tags. */
 public class JpaTagRepository extends JpaExtendableRepository<Tag> implements TagRepository {
 
     @Override

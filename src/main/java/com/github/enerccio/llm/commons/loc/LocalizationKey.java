@@ -10,6 +10,7 @@ package com.github.enerccio.llm.commons.loc;
  */
 public interface LocalizationKey {
 
+    /** The name of the key, the name of the enum constant. */
     String name();
 
     /**

@@ -64,6 +64,7 @@ public interface UpdateService {
         }
     }
 
+    /** The state of the updates of the installation. */
     UpdateStatus getStatus() throws Exception;
 
     /**

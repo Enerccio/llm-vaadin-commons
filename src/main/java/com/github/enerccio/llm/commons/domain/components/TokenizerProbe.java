@@ -5,6 +5,7 @@ package com.github.enerccio.llm.commons.domain.components;
  */
 public record TokenizerProbe(String name, Long tokens, String error) {
 
+    /** Whether the test counted the tokens. */
     public boolean worked() {
         return tokens != null;
     }

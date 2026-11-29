@@ -10,6 +10,7 @@ import com.vaadin.flow.component.Component;
  */
 public class JobsPanel implements LLMInteract {
 
+    /** Builds the component of the panel, the job history. */
     public Component create() {
         return new JobHistoryGrid().create();
     }

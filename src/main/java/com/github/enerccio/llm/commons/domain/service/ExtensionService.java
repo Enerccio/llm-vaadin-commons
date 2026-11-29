@@ -5,11 +5,21 @@ import org.osgi.framework.Bundle;
 
 import java.io.File;
 
+/**
+ * The hooks of the extensions into the {@code @Extendable} classes: decorators that run before and after their methods, with the arguments,
+ * the local variables and the return value of the call.
+ */
 public interface ExtensionService {
 
+    /** The context of one call of an instrumented method of {@code owner}; made by the woven code. */
     ExtendableMethodContext createContextHolder(Object owner);
 
+    /**
+     * Runs the decorator before and after every call of the method of the class (by name, all overloads), after the decorators registered
+     * before it.
+     */
     void registerDecorator(ExtensionDecorator decorator, String className, String methodName) throws Exception;
+    /** Removes the decorator from every method it was registered for, in {@code onExtensionUnload}. */
     void unregisterDecorator(ExtensionDecorator decorator);
 
     /**
@@ -28,21 +38,44 @@ public interface ExtensionService {
      */
     ExtensionVerification verifyExtension(Bundle bundle, File jar) throws Exception;
 
+    /** Runs the decorators of the method before its body; called by the woven code. */
     void onExtendableMethodEnter(Class<?> cls, Object extendableSelf, ExtendableMethodContext context, String method);
+    /** Runs the decorators of the method after its body (also when it threw); called by the woven code. */
     void onExtendableMethodLeave(Class<?> cls, Object extendableSelf, ExtendableMethodContext context, String method, Throwable throwing);
 
+    /**
+     * What a decorator sees of one call: the arguments and the named locals the method registered, its fields and methods by reflection,
+     * and the return value. Asking for a name or type that is not there throws a {@code ModCompatibilityException} that says the class was
+     * changed.
+     */
     interface ExtendableMethodContext {
 
+        /** Registers a local variable of the method; called by the woven code. */
         void registerLocalVariable(String name, Object value, Class<?> type);
+        /** The local variable, checked against the type; throws when the method has none of that name or type. */
         <T> T getLocalVariable(String name, Class<T> type) throws Exception;
+        /** Whether the method registered a local variable of that name. */
         boolean hasLocalVariable(String name);
+        /** Whether the method registered a local variable of that name and type. */
         boolean hasLocalVariable(String name, Class<?> isOfType);
+        /**
+         * Reads a field of the object (private ones too, and those of its superclasses), checked against the type; throws when there is
+         * none.
+         */
         <T> T getReflectiveFieldValue(Object object, String field, Class<T> fieldReturnType);
+        /** Writes a field of the object (private ones too), checked against the type; throws when there is none. */
         <T> void setReflectiveFieldValue(Object object, String field, T value, Class<T> fieldReturnType);
+        /**
+         * Registers an argument of the method; called by the woven code. The method reads the argument back through the returned refresher.
+         */
         MethodArgumentRefresher registerMethodArgument(String name, Object value, Class<?> type);
+        /** The argument of the call, checked against the type; throws when the method has none of that name or type. */
         <T> T getMethodArgument(String name, Class<T> type) throws Exception;
+        /** Whether the method has an argument of that name. */
         boolean hasMethodArgument(String name);
+        /** Whether the method has an argument of that name and type. */
         boolean hasMethodArgument(String name, Class<?> isOfType);
+        /** Calls a method of the object (private ones too) and returns its result, checked against the type; throws when there is none. */
         <T> T callReflectiveMethod(Object object, String methodName, Class<?>[] argumentTypes, Object[] arguments, Class<T> returnType);
 
         /**
@@ -84,13 +117,24 @@ public interface ExtensionService {
         void setCurrentReturn(Object value);
     }
 
+    /** Gives the current value of an argument of the call. */
     interface MethodArgumentRefresher {
+        /** The current value of the argument. */
         Object get();
     }
 
+    /**
+     * Code of an extension that runs before and after a method of an {@code @Extendable} class, see {@link
+     * ExtensionService#registerDecorator}.
+     */
     interface ExtensionDecorator {
 
+        /** Runs before the body of the method: can read and replace the arguments. */
         void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception;
+        /**
+         * Runs after the body of the method, also when it threw ({@code throwing} not null): can read the locals and replace the return
+         * value.
+         */
         void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception;
 
     }

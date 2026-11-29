@@ -93,6 +93,7 @@ public final class VirtualFileSystem {
         return this;
     }
 
+    /** The limits of the workspace (size of a file, of all files, number of files). */
     public WorkspaceLimits getLimits() {
         return limits;
     }
@@ -329,6 +330,7 @@ public final class VirtualFileSystem {
         writableMountFor(folder).createFolder(folder);
     }
 
+    /** Deletes the file or the folder; a folder that is not empty only when {@code recursive}. */
     public void delete(VirtualPath path, boolean recursive) {
         writableMountFor(path).delete(path, recursive);
     }

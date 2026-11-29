@@ -4,6 +4,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
+/** The French texts of the platform. */
 public class LocalizationBundleFR extends LocalizationBundleBase {
 
     @Override

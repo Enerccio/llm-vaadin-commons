@@ -18,15 +18,19 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface CommandTexts {
 
+    /** The name of the command shown to the user, one key. */
     L[] humanName() default {};
 
+    /** The description of the command shown to the user, one key. */
     L[] description() default {};
 
+    /** The description of the command given to the model, one key. */
     L[] llmDescription() default {};
 
     /** What the returned value is. */
     L[] returns() default {};
 
+    /** The descriptions of the parameters of the command. */
     CommandParameterText[] parameters() default {};
 
 }

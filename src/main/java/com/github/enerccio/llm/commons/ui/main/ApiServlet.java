@@ -19,7 +19,7 @@ import java.util.Map;
 
 /**
  * The HTTP API under {@value #PATH}: reads the request (the body up to a limit) and hands it to {@link ApiDispatcher}, which does
- * everything else. It never creates a session of the container. Registered in {@link WebappApplicationInitializer}; the prefix
+ * everything else. It never creates a session of the container. Registered by the application's web initializer; the prefix
  * mapping goes before the {@code /*} of the Vaadin servlet.
  */
 public class ApiServlet extends HttpServlet {

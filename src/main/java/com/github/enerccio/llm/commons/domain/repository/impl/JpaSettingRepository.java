@@ -9,6 +9,7 @@ import jakarta.persistence.TypedQuery;
 
 import java.util.List;
 
+/** The JPA repository of the settings. */
 public class JpaSettingRepository extends JpaExtendableRepository<Setting> implements SettingRepository {
 
     @Override

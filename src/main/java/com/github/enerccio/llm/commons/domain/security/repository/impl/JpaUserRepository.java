@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.repository.UserRepository
 
 import java.util.List;
 
+/** The JPA repository of the users. */
 public class JpaUserRepository extends JpaBaseRepository<User> implements UserRepository {
 
     @Override

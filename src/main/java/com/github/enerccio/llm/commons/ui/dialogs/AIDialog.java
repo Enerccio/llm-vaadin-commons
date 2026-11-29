@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/** The dialog that creates or edits an AI: its connection, model, limits, reasoning and the settings of its provider. */
 @Configurable
 @Extendable
 public class AIDialog extends Dialog implements LLMInteract {
@@ -120,14 +121,17 @@ public class AIDialog extends Dialog implements LLMInteract {
     private ExtensionAIFactory extensionFactory;
     private ExtensionAIForm extensionForm;
 
+    /** A dialog that creates a new AI. */
     public AIDialog() {
         this(null);
     }
 
+    /** A dialog that edits the AI, a new one when it is {@code null}. */
     public AIDialog(AI ai) {
         this.ai = ai;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
@@ -1080,12 +1084,14 @@ public class AIDialog extends Dialog implements LLMInteract {
     protected void applyApplicationFields(AI ai) {
     }
 
+    /** What runs after the AI was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
+    /** Sets what runs after the AI was saved. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})

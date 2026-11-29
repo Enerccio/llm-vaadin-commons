@@ -33,8 +33,10 @@ public interface JobService extends BaseService<Job, JobRepository> {
      */
     List<Job> search(JobFilter filter, int offset, int limit) throws Exception;
 
+    /** How many jobs match the filter. */
     long count(JobFilter filter) throws Exception;
 
+    /** The calls of the job, the first one first. */
     List<JobCall> calls(Job job) throws Exception;
 
     /**

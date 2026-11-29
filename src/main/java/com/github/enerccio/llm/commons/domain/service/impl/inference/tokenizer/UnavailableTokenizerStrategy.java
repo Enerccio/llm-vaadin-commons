@@ -9,6 +9,7 @@ public class UnavailableTokenizerStrategy implements TokenizerStrategy {
 
     private final String name;
 
+    /** A strategy that always fails: the tokenizer of the name is not available (an extension that is not loaded). */
     public UnavailableTokenizerStrategy(String name) {
         this.name = name;
     }

@@ -5,8 +5,13 @@ import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSettin
 import com.github.enerccio.llm.commons.domain.repository.SettingRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 
+/**
+ * The settings: of the installation (one row per class) and of the users (one row per class and user), created when they are first asked
+ * for.
+ */
 public interface SettingService extends ExtendableService<Setting, SettingRepository> {
 
+    /** The setting of the class of the current user, created when missing. */
     <T extends Setting> T getOrCreate(Class<T> clazz) throws Exception;
 
     /**
@@ -21,7 +26,9 @@ public interface SettingService extends ExtendableService<Setting, SettingReposi
      * {@link #getUserSettingClass()}).
      */
     BaseUserSetting getUserSetting() throws Exception;
+    /** The setting of the class of the installation, created when missing. */
     <T extends Setting> T getOrCreateApp(Class<T> clazz) throws Exception;
+    /** The setting of the class of the user, created when missing. */
     <T extends Setting> T getOrCreate(Class<T> clazz, User user) throws Exception;
 
     /**

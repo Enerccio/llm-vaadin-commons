@@ -40,6 +40,7 @@ public final class CronSchedule {
         }
     }
 
+    /** Parses a cron expression in the time zone of the system, see {@link #parse(String, ZoneId)}. */
     public static CronSchedule parse(String expression) {
         return parse(expression, ZoneId.systemDefault());
     }
@@ -64,6 +65,7 @@ public final class CronSchedule {
         };
     }
 
+    /** The expression as it was given. */
     public String getExpression() {
         return expression;
     }
@@ -75,6 +77,7 @@ public final class CronSchedule {
         return cron.toString();
     }
 
+    /** The time zone the expression is read in. */
     public ZoneId getZone() {
         return zone;
     }
@@ -86,6 +89,7 @@ public final class CronSchedule {
         return cron.next(time.withZoneSameInstant(zone));
     }
 
+    /** The next {@code count} times the schedule fires after {@code from}. */
     public List<ZonedDateTime> next(ZonedDateTime from, int count) {
         List<ZonedDateTime> result = new ArrayList<>();
         ZonedDateTime time = from;

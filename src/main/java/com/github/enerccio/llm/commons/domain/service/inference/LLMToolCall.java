@@ -16,14 +16,17 @@ public class LLMToolCall {
         return id;
     }
 
+    /** Sets the value of {@link #getId()}. */
     public void setId(String id) {
         this.id = id;
     }
 
+    /** The name of the function the model called. */
     public String getName() {
         return name;
     }
 
+    /** Sets the name of the function the model called. */
     public void setName(String name) {
         this.name = name;
     }
@@ -33,6 +36,7 @@ public class LLMToolCall {
         return arguments != null ? arguments : "{}";
     }
 
+    /** Sets the value of {@link #getArguments()}. */
     public void setArguments(String arguments) {
         this.arguments = arguments;
     }
@@ -45,10 +49,12 @@ public class LLMToolCall {
         return signature;
     }
 
+    /** Sets the value of {@link #getSignature()}. */
     public void setSignature(String signature) {
         this.signature = signature;
     }
 
+    /** A call of the function with the id and the arguments (JSON). */
     public static LLMToolCall of(String id, String name, String arguments) {
         LLMToolCall call = new LLMToolCall();
         call.id = id;
@@ -57,6 +63,7 @@ public class LLMToolCall {
         return call;
     }
 
+    /** A call of the function with the signature the provider gave its thinking (sent back with it). */
     public static LLMToolCall of(String id, String name, String arguments, String signature) {
         LLMToolCall call = of(id, name, arguments);
         call.signature = signature;

@@ -16,6 +16,7 @@ public final class ImageToolsImpl implements ImageTools {
     private final VirtualFileSystem fs;
     private final ShownImages shown;
 
+    /** The image tools on the file system, putting the images to show into {@code shown}. */
     public ImageToolsImpl(VirtualFileSystem fs, ShownImages shown) {
         this.fs = fs;
         this.shown = shown;

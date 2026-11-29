@@ -27,6 +27,10 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.*;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.ResourceService}: files in the folders of the owners, shared
+ * by resources with the same content.
+ */
 public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, ResourceRepository> implements ResourceService {
 
     private static final long MAX_IMAGE_PIXELS = 50_000_000L;

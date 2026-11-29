@@ -11,6 +11,7 @@ import com.vaadin.flow.component.shared.Tooltip;
  */
 public class BuildInfoFooter extends Span {
 
+    /** The footer with the version, the commit and the build time of the running application. */
     public BuildInfoFooter() {
         BuildInfo info = BuildInfo.current();
         setText(info.getNamedShortText());

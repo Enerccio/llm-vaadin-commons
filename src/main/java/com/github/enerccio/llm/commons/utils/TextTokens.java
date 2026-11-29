@@ -16,6 +16,10 @@ public final class TextTokens {
     private TextTokens() {
     }
 
+    /**
+     * The tokens of the text: runs of white space, words (letters, digits, underscores) and single other characters; joined they give the
+     * text.
+     */
     public static List<String> tokenize(String text) {
         List<String> tokens = new ArrayList<>();
         Matcher matcher = TOKEN.matcher(text);
@@ -25,6 +29,7 @@ public final class TextTokens {
         return tokens;
     }
 
+    /** Whether the token is white space. */
     public static boolean isSpace(String token) {
         return Character.isWhitespace(token.charAt(0));
     }

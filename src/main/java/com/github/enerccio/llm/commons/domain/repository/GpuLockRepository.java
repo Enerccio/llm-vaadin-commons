@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.GpuStep;
 
 import java.util.List;
 
+/** The repository of the GPU locks. */
 public interface GpuLockRepository extends BaseRepository<GpuLock> {
 
     /** The locks of the GPU. */

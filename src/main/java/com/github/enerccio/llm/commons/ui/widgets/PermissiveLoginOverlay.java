@@ -11,10 +11,12 @@ import com.vaadin.flow.component.login.LoginOverlay;
  */
 public class PermissiveLoginOverlay extends LoginOverlay {
 
+    /** A login overlay without the validation of the password. */
     public PermissiveLoginOverlay() {
         disablePasswordValidation();
     }
 
+    /** A login overlay with the texts, without the validation of the password. */
     public PermissiveLoginOverlay(LoginI18n i18n) {
         super(i18n);
         disablePasswordValidation();

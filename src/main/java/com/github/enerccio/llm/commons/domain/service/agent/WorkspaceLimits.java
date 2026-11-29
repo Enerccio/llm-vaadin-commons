@@ -19,6 +19,7 @@ public record WorkspaceLimits(long maxFileBytes, long maxTotalBytes, int maxFile
 
     public static final WorkspaceLimits DEFAULT = new WorkspaceLimits(1024 * 1024, 20L * 1024 * 1024, 500);
 
+    /** Limits that must all be positive. */
     public WorkspaceLimits {
         if (maxFileBytes < 1 || maxTotalBytes < 1 || maxFiles < 1 || maxImageBytes < 1 || maxArchiveBytes < 1) {
             throw new IllegalArgumentException("The limits must be positive");

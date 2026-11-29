@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.ManualService}. */
 public class ManualServiceImpl implements ManualService {
     private static final Logger log = LoggerFactory.getLogger(ManualServiceImpl.class);
 

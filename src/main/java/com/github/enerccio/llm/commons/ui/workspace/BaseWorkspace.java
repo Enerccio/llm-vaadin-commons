@@ -6,11 +6,12 @@ import com.vaadin.flow.component.Component;
 
 /**
  * The top-level layout of a page after the login, what the platform knows of it: it is built, refreshed, locked while
- * something has unsaved changes, and keeps its state for the next visit. The application's is {@link Workspace}.
+ * something has unsaved changes, and keeps its state for the next visit. The application implements it with the layout of its own pages.
  */
 public interface BaseWorkspace extends Restorable, LLMInteract {
 
 
+    /** Builds the component of the workspace. */
     Component create() throws Exception;
 
     /**
@@ -23,6 +24,7 @@ public interface BaseWorkspace extends Restorable, LLMInteract {
      */
     void setNavigationLocked(boolean locked);
 
+    /** Whether the navigation is locked, see {@link #setNavigationLocked}. */
     boolean isNavigationLocked();
 
     /**
@@ -37,6 +39,7 @@ public interface BaseWorkspace extends Restorable, LLMInteract {
      */
     void restoreAutosaved();
 
+    /** The logout action, {@code null} when there is none. */
     Runnable getOnLogout();
 
     /**

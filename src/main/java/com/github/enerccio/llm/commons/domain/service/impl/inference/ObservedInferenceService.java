@@ -40,6 +40,7 @@ public class ObservedInferenceService implements InferenceService {
     private final AI ai;
     private final List<InferenceListener> listeners;
 
+    /** The service of the AI that tells the listeners about every request. */
     public ObservedInferenceService(InferenceService delegate, AI ai, List<InferenceListener> listeners) {
         this.delegate = delegate;
         this.ai = ai;

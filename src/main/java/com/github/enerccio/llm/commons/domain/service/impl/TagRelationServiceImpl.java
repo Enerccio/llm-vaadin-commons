@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.TagRelationService}. */
 public class TagRelationServiceImpl extends ExtendableServiceImpl<TagRelation, TagRelationRepository> implements TagRelationService {
 
     @Override

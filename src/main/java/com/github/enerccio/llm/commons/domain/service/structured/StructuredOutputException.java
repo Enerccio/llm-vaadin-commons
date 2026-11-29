@@ -11,6 +11,7 @@ public class StructuredOutputException extends Exception {
     private final String answer;
     private final List<String> errors;
 
+    /** The answer of the model does not match the schema, with the errors. */
     public StructuredOutputException(String answer, List<String> errors, Throwable cause) {
         super("The answer of the model does not match the schema: " + String.join("; ", errors), cause);
         this.answer = answer;
@@ -22,6 +23,7 @@ public class StructuredOutputException extends Exception {
         return answer;
     }
 
+    /** What does not match the schema. */
     public List<String> getErrors() {
         return errors;
     }

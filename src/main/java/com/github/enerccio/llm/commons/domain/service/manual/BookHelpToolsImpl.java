@@ -12,6 +12,7 @@ public final class BookHelpToolsImpl implements BookHelpTools {
 
     private final BookDataSource source;
 
+    /** The tools on the data the application gives. */
     public BookHelpToolsImpl(BookDataSource source) {
         this.source = source;
     }

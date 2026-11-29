@@ -5,10 +5,13 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
+/** The repository of the tags. */
 public interface TagRepository extends ExtendableRepository<Tag> {
 
+    /** A page of the tags of the user whose value contains the filter. */
     List<Tag> searchByValue(String filter, User user, int offset, int limit) throws Exception;
 
+    /** How many tags of the user have a value that contains the filter. */
     int countByValue(String filter, User user) throws Exception;
 
     /**

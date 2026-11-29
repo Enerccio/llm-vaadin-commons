@@ -15,6 +15,7 @@ public final class AdminHelpToolsImpl implements AdminHelpTools {
 
     private final AdminDataSource source;
 
+    /** The administration tools on the data the application gives. */
     public AdminHelpToolsImpl(AdminDataSource source) {
         this.source = source;
     }

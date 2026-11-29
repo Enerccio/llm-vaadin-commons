@@ -8,11 +8,13 @@ public class CommandException extends RuntimeException {
 
     private final String commandName;
 
+    /** The command failed with the cause. */
     public CommandException(String commandName, Throwable cause) {
         super("Command " + commandName + " failed: " + cause, cause);
         this.commandName = commandName;
     }
 
+    /** The name of the command that failed. */
     public String getCommandName() {
         return commandName;
     }

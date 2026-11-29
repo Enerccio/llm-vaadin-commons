@@ -52,6 +52,7 @@ public final class AgentFileToolsImpl implements AgentFileTools {
     private final CommandResults commandResults;
     private final Supplier<String> fileHint;
 
+    /** The file tools on the file system, with the default time limit of the regular expressions and no command results. */
     public AgentFileToolsImpl(VirtualFileSystem fs) {
         this(fs, REGEX_MILLIS);
     }
@@ -70,6 +71,7 @@ public final class AgentFileToolsImpl implements AgentFileTools {
         this(fs, REGEX_MILLIS, commandResults);
     }
 
+    /** The file tools on the file system with the results of the commands of the run and the default hint of a file. */
     public AgentFileToolsImpl(VirtualFileSystem fs, long regexMillis, CommandResults commandResults) {
         this(fs, regexMillis, commandResults, () -> FILE_HINT);
     }

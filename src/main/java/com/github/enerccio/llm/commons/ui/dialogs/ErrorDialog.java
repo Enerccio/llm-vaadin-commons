@@ -18,6 +18,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+/** The dialog of an error: the message and the stack trace of its cause. */
 @Configurable
 @Extendable
 public class ErrorDialog {
@@ -28,6 +29,7 @@ public class ErrorDialog {
     private final String message;
     private final Throwable cause;
 
+    /** A dialog of the message and the cause; a {@code null} message is the message of the cause. */
     public ErrorDialog(String message, Throwable cause) {
         if (message == null)
             message = "";
@@ -36,12 +38,14 @@ public class ErrorDialog {
         this.cause = cause;
     }
 
+    /** Opens the dialog with the stack trace. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void open() {
         open(true);
     }
 
+    /** Opens the dialog, with the stack trace when {@code showDetails} is true. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "showDetails", type = boolean.class)},

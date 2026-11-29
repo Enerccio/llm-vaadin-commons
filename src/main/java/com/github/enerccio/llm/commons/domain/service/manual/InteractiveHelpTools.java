@@ -12,6 +12,7 @@ import java.util.List;
  */
 public interface InteractiveHelpTools extends HelpTools {
 
+    /** The function {@code interact_with_ui}: opens a section or selects a tab for the user (the harmless moves an element offers). */
     @LLMFunction(name = "interact_with_ui", description = "Moves through the interface of the application for the user: opens a "
             + "section or selects a tab, so that you can show them where something is. Only moves that the elements "
             + "list under \"Interactions\" in the result of get_ui_state are possible; nothing that changes, saves, "

@@ -48,6 +48,7 @@ public class CommandProgressDialog extends Dialog {
         this.onStop = onStop;
     }
 
+    /** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "progress", type = ProgressBar.class),

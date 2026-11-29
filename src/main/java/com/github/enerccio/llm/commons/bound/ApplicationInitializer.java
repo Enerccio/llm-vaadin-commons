@@ -9,6 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Runs the application's {@link Migration}s of the data (not of the schema, which is Flyway's) when it starts: the ones of the database
+ * version and the ones of the application version, from the versions stored in {@code AppSettings} up to the ones set here.
+ */
 public class ApplicationInitializer implements InitializingBean {
 
     @Autowired
@@ -45,26 +49,32 @@ public class ApplicationInitializer implements InitializingBean {
         settingService.save(settings);
     }
 
+    /** The version of the application's data, set in its Spring XML. */
     public int getAppVersion() {
         return appVersion;
     }
 
+    /** Sets the version of the application's data. */
     public void setAppVersion(int appVersion) {
         this.appVersion = appVersion;
     }
 
+    /** The version of the database data, set in its Spring XML. */
     public int getDbVersion() {
         return dbVersion;
     }
 
+    /** Sets the version of the database data. */
     public void setDbVersion(int dbVersion) {
         this.dbVersion = dbVersion;
     }
 
+    /** The migrations, run in this order. */
     public List<Migration> getMigrations() {
         return migrations;
     }
 
+    /** Sets the migrations, run in this order. */
     public void setMigrations(List<Migration> migrations) {
         this.migrations = migrations;
     }

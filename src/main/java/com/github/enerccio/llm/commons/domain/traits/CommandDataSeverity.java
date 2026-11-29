@@ -33,6 +33,7 @@ public enum CommandDataSeverity {
         return description;
     }
 
+    /** Whether the command destroys data ({@link #DESTRUCTIVE}). */
     public boolean isDestructive() {
         return this == DESTRUCTIVE;
     }

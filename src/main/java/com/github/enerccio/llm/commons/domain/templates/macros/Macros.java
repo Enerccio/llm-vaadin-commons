@@ -21,8 +21,10 @@ public final class Macros {
      */
     public static final String IF = "if";
 
+    /** The implementation of a macro. */
     @FunctionalInterface
     public interface MacroFunction {
+        /** The text the macro gives for the call. */
         String apply(TemplateData data, MacroCall call);
     }
 
@@ -33,10 +35,12 @@ public final class Macros {
      */
     public record MacroCall(int site, String templateKey, List<String> args) {
 
+        /** The i-th argument, {@code null} when there are fewer. */
         public String arg(int i) {
             return i < args.size() ? args.get(i) : null;
         }
 
+        /** The i-th argument, empty text when there are fewer. */
         public String argOrEmpty(int i) {
             return Objects.toString(arg(i), "");
         }
@@ -52,6 +56,7 @@ public final class Macros {
     public record MacroDefinition(String name, String signature, int minArgs, int maxArgs, L description,
                                   MacroFunction function) {
 
+        /** Whether the macro takes arguments. */
         public boolean acceptsArguments() {
             return maxArgs != 0;
         }
@@ -188,6 +193,7 @@ public final class Macros {
         return MACROS.get(name.toLowerCase(Locale.ROOT));
     }
 
+    /** The hints of the macros shown in the UI. */
     public static List<MacroHint> hints() {
         return Collections.unmodifiableList(HINTS);
     }
@@ -199,6 +205,7 @@ public final class Macros {
         return MacroTranslator.HELPER_PREFIX + name;
     }
 
+    /** Every macro, aliases included. */
     public static Collection<MacroDefinition> all() {
         return Collections.unmodifiableCollection(MACROS.values());
     }

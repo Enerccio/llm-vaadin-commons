@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.repository.GpuLockRepository;
 
 import java.util.List;
 
+/** The JPA repository of the GPU locks. */
 public class JpaGpuLockRepository extends JpaBaseRepository<GpuLock> implements GpuLockRepository {
 
     @Override

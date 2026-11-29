@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.loc;
 
+/** The keys of the platform's UI texts; the texts are in the {@link LocalizationBundle}s, one per language. */
 public enum L implements LocalizationKey {
 
     // --- LABEL ---

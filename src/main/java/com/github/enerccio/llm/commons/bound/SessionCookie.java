@@ -31,7 +31,7 @@ public final class SessionCookie {
     }
 
     /**
-     * Sets the name of the session cookie: the setting {@value #setting()} when it is set, else {@code defaultName};
+     * Sets the name of the session cookie: the setting {@link #setting()} when it is set, else {@code defaultName};
      * when both are empty the container's default ({@code JSESSIONID}) stays.
      *
      * @return the name set, {@code null} when the default stays

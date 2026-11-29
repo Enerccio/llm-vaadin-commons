@@ -3,10 +3,12 @@ package com.github.enerccio.llm.commons.loc;
 import java.text.Collator;
 import java.util.Comparator;
 
+/** Compares texts with the numbers in them ordered by value (item 2 before item 10), the other parts with the collator. */
 public class NaturalOrderComparator implements Comparator<String> {
 
     private final Collator collator;
 
+    /** A comparator with the collator for the parts that are not numbers. */
     public NaturalOrderComparator(Collator collator) {
         this.collator = collator;
     }

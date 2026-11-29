@@ -119,6 +119,10 @@ public class ApiDispatcher {
         }
     }
 
+    /**
+     * Answers a call of the API: checks the key, finds the call (a command, a target, a run, an administration call or an {@link
+     * ApiRoute}), runs it as the key's user and turns exceptions into error answers.
+     */
     public ApiResponse handle(ApiRequest request) {
         List<String> path = split(request.path());
         if (path == null) {
@@ -333,6 +337,7 @@ public class ApiDispatcher {
         registeredRoutes.add(route);
     }
 
+    /** Removes a route that {@link #registerRoute} added, in {@code onExtensionUnload}. */
     public void unregisterRoute(ApiRoute route) {
         registeredRoutes.remove(route);
     }

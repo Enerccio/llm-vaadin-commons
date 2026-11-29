@@ -33,6 +33,7 @@ public final class TextMarkup {
      */
     public record Mark(int start, int end, String cssClass, String attributes) {
 
+        /** A mark with no more attributes. */
         public Mark(int start, int end, String cssClass) {
             this(start, end, cssClass, "");
         }

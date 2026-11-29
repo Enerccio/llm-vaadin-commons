@@ -28,6 +28,10 @@ import java.text.DateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The implementation of {@link Localization}: the bundles by language, the language of the session's {@link SessionPoint} and the {@link
+ * LocalizationOverride}s.
+ */
 public class LocalizationImpl implements Localization, InitializingBean {
 
     private final static Logger log = LoggerFactory.getLogger(LocalizationImpl.class);
@@ -52,10 +56,12 @@ public class LocalizationImpl implements Localization, InitializingBean {
     private final Map<PermissionType, L> permissionTypes = new HashMap<>();
     private final Map<Class<?>, LocalizationKey> domainObjects = new HashMap<>();
 
+    /** A localization with the names of the enums of the platform. */
     public LocalizationImpl() {
         loadMaps();
     }
 
+    /** The {@link L} bundles, one per language. */
     public void setBundles(List<LocalizationBundle> bundles) {
         for (LocalizationBundle bundle : bundles) {
             registerBundle(bundle);
@@ -83,6 +89,7 @@ public class LocalizationImpl implements Localization, InitializingBean {
         }
     }
 
+    /** Sets the language used when the session has none or a bundle has no text. */
     public void setDefaultLanguage(Language defaultLanguage) {
         this.defaultLanguage = defaultLanguage;
     }

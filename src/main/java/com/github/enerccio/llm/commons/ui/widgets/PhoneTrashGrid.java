@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 @Extendable
 public class PhoneTrashGrid extends TrashGrid {
 
+    /** The trash for the phone, of every user when {@code allUsers} is true. */
     public PhoneTrashGrid(boolean allUsers) {
         super(allUsers);
     }

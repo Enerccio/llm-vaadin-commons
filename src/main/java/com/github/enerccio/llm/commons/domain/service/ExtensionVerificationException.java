@@ -8,6 +8,7 @@ public class ExtensionVerificationException extends Exception {
 
     private final String extension;
 
+    /** The extension JAR was refused with this verification report. */
     public ExtensionVerificationException(String extension, String report) {
         super(report);
         this.extension = extension;
@@ -20,6 +21,7 @@ public class ExtensionVerificationException extends Exception {
         return extension;
     }
 
+    /** The verification report, the same as the message. */
     public String getReport() {
         return getMessage();
     }

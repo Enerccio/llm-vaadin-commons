@@ -19,16 +19,19 @@ public record CommandText(LocalizationKey key, String text) {
     /** No text. */
     public static final CommandText NONE = new CommandText(null, null);
 
+    /** A text that is either a key or a plain text, never both. */
     public CommandText {
         if (key != null && text != null) {
             throw new IllegalArgumentException("A command text is a localization key or a plain text, not both");
         }
     }
 
+    /** A text from a localization key, {@link #NONE} for {@code null}. */
     public static CommandText of(LocalizationKey key) {
         return key == null ? NONE : new CommandText(key, null);
     }
 
+    /** A literal text (one of an extension without translations), {@link #NONE} for a blank one. */
     public static CommandText ofText(String text) {
         return text == null || text.isBlank() ? NONE : new CommandText(null, text);
     }

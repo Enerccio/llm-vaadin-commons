@@ -28,6 +28,7 @@ public class KeyBindingsEditor extends CustomField<Map<String, String>> {
     private final Grid<ShortcutAction> grid = new Grid<>();
     private Map<String, String> keys = new LinkedHashMap<>();
 
+    /** An editor of the user's key bindings. */
     public KeyBindingsEditor(Localization loc) {
         super(new LinkedHashMap<>());
         this.loc = loc;

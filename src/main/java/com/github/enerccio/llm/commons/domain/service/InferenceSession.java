@@ -51,6 +51,7 @@ public final class InferenceSession implements AutoCloseable {
         }
     }
 
+    /** Removes a listener that {@link #addListener} installed. */
     public static void removeListener(InferenceListener listener) {
         LISTENERS.remove(listener);
     }

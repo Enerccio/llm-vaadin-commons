@@ -14,11 +14,13 @@ import java.util.Map;
  */
 public record ApiRequest(String method, String path, Map<String, String> query, String authorization, byte[] body) {
 
+    /** A request; a {@code null} query is empty, a {@code null} body has no bytes. */
     public ApiRequest {
         query = query == null ? Map.of() : Map.copyOf(query);
         body = body == null ? new byte[0] : body;
     }
 
+    /** The value of a query parameter, {@code null} when the call has none. */
     public String query(String name) {
         return query.get(name);
     }

@@ -65,6 +65,7 @@ public final class ExtensionVerifier {
         this.runtime = runtime;
     }
 
+    /** Checks the decorators the classes of the bundle register against the classes of the application. */
     public ExtensionVerification verify(Bundle bundle, File jar) throws IOException {
         return new Run(bundle, jar).execute();
     }
@@ -84,6 +85,7 @@ public final class ExtensionVerifier {
         Files.writeString(reportFile(jar, verification.valid()).toPath(), verification.report(), StandardCharsets.UTF_8);
     }
 
+    /** Deletes both reports of the extension JAR. */
     public static void deleteReports(File jar) throws IOException {
         Files.deleteIfExists(reportFile(jar, true).toPath());
         Files.deleteIfExists(reportFile(jar, false).toPath());

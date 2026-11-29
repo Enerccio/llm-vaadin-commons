@@ -12,6 +12,7 @@ public class LockedException extends IllegalStateException {
 
     private final String agentName;
 
+    /** A refused change, with the name of what holds the object. */
     public LockedException(String message, String agentName) {
         super(message);
         this.agentName = agentName;

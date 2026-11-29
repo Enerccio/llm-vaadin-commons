@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 
+/** The JPA repository of the protocols. */
 public class JpaProtocolRepository extends JpaExtendableRepository<Protocol> implements ProtocolRepository {
 
     private static final String SHARED = "SELECT p FROM Protocol p WHERE p.deleted = false AND p.shared = true"

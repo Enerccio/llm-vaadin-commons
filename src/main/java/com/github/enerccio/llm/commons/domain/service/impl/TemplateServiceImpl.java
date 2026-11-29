@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.TemplateService} on Handlebars. */
 public class TemplateServiceImpl implements TemplateService, InitializingBean {
 
     private static final Pattern ROOT_NAME = Pattern.compile("[./\\[]");

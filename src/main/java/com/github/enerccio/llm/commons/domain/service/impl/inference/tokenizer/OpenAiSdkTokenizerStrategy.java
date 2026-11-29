@@ -7,6 +7,7 @@ import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.responses.inputtokens.InputTokenCountParams;
 
+/** Counts the tokens with the input token count of the OpenAI Responses API. */
 public class OpenAiSdkTokenizerStrategy implements TokenizerStrategy {
 
     @Override

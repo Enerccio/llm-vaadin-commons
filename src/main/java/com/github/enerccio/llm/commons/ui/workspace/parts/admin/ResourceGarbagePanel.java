@@ -65,10 +65,12 @@ public class ResourceGarbagePanel implements LLMInteract {
     private int scanned;
     private String found = "";
 
+    /** The panel for a desktop screen. */
     public ResourceGarbagePanel() {
         this(false);
     }
 
+    /** The panel, laid out for the phone when {@code phone} is true. */
     public ResourceGarbagePanel(boolean phone) {
         this.phone = phone;
     }
@@ -78,6 +80,7 @@ public class ResourceGarbagePanel implements LLMInteract {
      */
     private volatile List<StoredFile> checked = List.of();
 
+    /** Builds the component of the panel. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
@@ -324,6 +327,7 @@ public class ResourceGarbagePanel implements LLMInteract {
         return total;
     }
 
+    /** Nothing: reading the folders is expensive and runs only when the user asks for it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {

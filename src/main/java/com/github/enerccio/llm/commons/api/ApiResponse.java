@@ -16,24 +16,29 @@ public record ApiResponse(int status, String contentType, byte[] body, Map<Strin
 
     static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeNulls().setPrettyPrinting().create();
 
+    /** An answer; {@code null} headers are empty, the ones given are copied. */
     public ApiResponse {
         headers = headers == null ? Map.of() : Map.copyOf(headers);
     }
 
+    /** An answer with a JSON body. */
     public static ApiResponse json(int status, JsonElement json) {
         return new ApiResponse(status, "application/json; charset=utf-8", GSON.toJson(json).getBytes(StandardCharsets.UTF_8), null);
     }
 
+    /** An answer with a plain text body. */
     public static ApiResponse text(int status, String text) {
         return new ApiResponse(status, "text/plain; charset=utf-8", text.getBytes(StandardCharsets.UTF_8), null);
     }
 
+    /** An error answer: {@code {"error": message}} with the status. */
     public static ApiResponse error(int status, String message) {
         JsonObject json = new JsonObject();
         json.addProperty("error", message);
         return json(status, json);
     }
 
+    /** A copy of the answer with one more header. */
     public ApiResponse withHeader(String name, String value) {
         HashMap<String, String> copy = new HashMap<>(headers);
         copy.put(name, value);

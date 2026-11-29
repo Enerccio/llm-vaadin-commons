@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.*;
 
+/** An AI behind an OpenAI-compatible API: the base URI, the model, the key and the request options. */
 @Entity
 @Table(name = "ais_openaicompat")
 public class OpenAICompatible extends AI {
@@ -54,58 +55,72 @@ public class OpenAICompatible extends AI {
     @ExtendedAttribute(inject = true, injectPrefix = "additionalParameters")
     private JsonObject additionalParameters = new JsonObject();
 
+    /** The base URI of the API. */
     public String getUri() {
         return uri;
     }
 
+    /** Sets the base URI of the API. */
     public void setUri(String uri) {
         this.uri = uri;
     }
 
+    /** The id of the model sent with the requests. */
     public String getModel() {
         return model;
     }
 
+    /** Sets the id of the model sent with the requests. */
     public void setModel(String model) {
         this.model = model;
     }
 
+    /** The API key, stored encrypted; {@code null} for none. */
     public String getApiKey() {
         return apiKey;
     }
 
+    /** Sets the API key. */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
     }
 
+    /** The name the model is shown with, {@code null} for its id. */
     public String getModelName() {
         return modelName;
     }
 
+    /** Sets the name the model is shown with. */
     public void setModelName(String modelName) {
         this.modelName = modelName;
     }
 
+    /** Parameters added to every request as they are. */
     public JsonObject getAdditionalParameters() {
         return additionalParameters;
     }
 
+    /** Sets the parameters added to every request. */
     public void setAdditionalParameters(JsonObject additionalParameters) {
         this.additionalParameters = additionalParameters;
     }
 
+    /** Seconds to wait for the provider, {@code null} for the default of the inference service. */
     public Integer getRequestTimeoutSeconds() {
         return requestTimeoutSeconds;
     }
 
+    /** Sets the seconds to wait for the provider. */
     public void setRequestTimeoutSeconds(Integer requestTimeoutSeconds) {
         this.requestTimeoutSeconds = requestTimeoutSeconds;
     }
 
+    /** Retries after 429, 5xx and connection errors, {@code null} for the default of the inference service. */
     public Integer getMaxRetries() {
         return maxRetries;
     }
 
+    /** Sets the retries after failed requests. */
     public void setMaxRetries(Integer maxRetries) {
         this.maxRetries = maxRetries;
     }
@@ -115,14 +130,17 @@ public class OpenAICompatible extends AI {
         return reasoningPassthrough == null ? ReasoningPassthrough.NONE : reasoningPassthrough;
     }
 
+    /** Sets the value of {@link #getReasoningPassthrough()}. */
     public void setReasoningPassthrough(ReasoningPassthrough reasoningPassthrough) {
         this.reasoningPassthrough = reasoningPassthrough == ReasoningPassthrough.NONE ? null : reasoningPassthrough;
     }
 
+    /** How the tokens are counted, {@code null} for automatic (the server's tokenizer endpoints, then a local estimate). */
     public String getTokenizer() {
         return tokenizer;
     }
 
+    /** Sets how the tokens are counted. */
     public void setTokenizer(String tokenizer) {
         this.tokenizer = tokenizer;
     }

@@ -53,6 +53,7 @@ import java.util.function.Consumer;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.OsgiService} on Apache Felix. */
 public class OsgiServiceImpl implements OsgiService, ApplicationListener<ContextRefreshedEvent>, InitializingBean, DisposableBean {
     private static final Logger log = LoggerFactory.getLogger(OsgiServiceImpl.class);
 
@@ -132,6 +133,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
         return null;
     }
 
+    /** Stops the framework when the bean is destroyed (the application stops). */
     protected void onExit() {
         try {
             if (f != null) {
@@ -829,6 +831,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
         return new File(s);
     }
 
+   /** A file name for an uploaded JAR: its base name with only letters, digits, dots, dashes and underscores. */
    public static String sanitizeJarName(String fileName) {
         String baseName = FilenameUtils.getBaseName(StringUtils.defaultIfBlank(fileName, "extension"));
         baseName = baseName.replaceAll("[^A-Za-z0-9._-]", "_").replaceAll("^\\.+", "");
@@ -924,18 +927,22 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
         return extensionPath;
     }
 
+    /** Tells the observers that the framework is about to start. */
     protected synchronized void onBeforeStart() {
         runObserverMethod(ExtensionObserver::beforeServiceStarted);
     }
 
+    /** Tells the observers that the framework started. */
     protected synchronized void onStart() {
         runObserverMethod(ExtensionObserver::afterServiceStarted);
     }
 
+    /** Tells the observers that the framework is about to stop. */
     protected synchronized void onBeforeStop() {
         runObserverMethod(ExtensionObserver::beforeServiceStopped);
     }
 
+    /** Tells the observers that the framework stopped. */
     protected synchronized void onStop() {
         runObserverMethod(ExtensionObserver::afterServiceStopped);
     }
@@ -951,8 +958,10 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
         observers.removeAll(remSet);
     }
 
+    /** A method of the observers to call. */
     protected interface ObserverCallback {
 
+        /** Calls the method on the observer. */
         void run(ExtensionObserver observer, OsgiService service);
 
     }

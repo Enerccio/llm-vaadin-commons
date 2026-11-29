@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.AIService}. */
 public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> implements AIService {
 
     @Autowired

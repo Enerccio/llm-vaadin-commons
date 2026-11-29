@@ -4,16 +4,19 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
+/** A layout whose content scrolls. */
 public class ScrollPanel extends VerticalLayout {
     private VerticalLayout content;
     private Component header;
     private Component footer;
 
+    /** An empty panel. */
     public ScrollPanel(){
         super();
         preparePanel();
     }
 
+    /** A panel with the components in its content. */
     public ScrollPanel(Component... children){
         super();
         preparePanel();
@@ -29,6 +32,7 @@ public class ScrollPanel extends VerticalLayout {
         setHeight("100%");
     }
 
+    /** The layout of the content. */
     public VerticalLayout getContent(){
         return content;
     }

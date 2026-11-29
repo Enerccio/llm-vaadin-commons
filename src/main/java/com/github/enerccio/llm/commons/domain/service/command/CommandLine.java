@@ -18,6 +18,7 @@ import java.util.List;
  */
 public record CommandLine(boolean command, String name, List<String> arguments, boolean trailingSeparator) {
 
+    /** Parses a typed line: whether it is a command (starts with {@code /}), its name and its arguments; {@code null} is an empty line. */
     public static CommandLine parse(String text) {
         String line = text == null ? "" : text.stripLeading();
         boolean command = line.startsWith("/");

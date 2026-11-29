@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.util.HtmlUtils;
 
+/** A dialog that asks the user to confirm: Yes runs one action, No another. */
 @Configurable
 @Extendable
 public class ConfirmDialog extends Dialog implements LLMInteract {
@@ -29,10 +30,12 @@ public class ConfirmDialog extends Dialog implements LLMInteract {
 	private final String yesLabel;
 	private final String noLabel;
 
+	/** Asks to confirm the message; Yes runs {@code yes}, No does nothing. */
 	public static void show(String message, Runnable yes) {
 		show(message, yes, () -> {});
 	}
 	
+	/** Asks to confirm the message; Yes runs {@code yes}, No runs {@code no}. */
 	public static void show(String message, Runnable yes, Runnable no) {
 		new ConfirmDialog(message, yes, no, false).create();
 	}
@@ -46,6 +49,7 @@ public class ConfirmDialog extends Dialog implements LLMInteract {
 		return dialog;
 	}
 
+	/** Asks to confirm the message, with a Cancel button that closes the dialog when {@code showCancel} is true. */
 	public static void show(String message, Runnable yes, Runnable no, boolean showCancel) {
 		new ConfirmDialog(message, yes, no, showCancel).create();
 	}
@@ -70,6 +74,7 @@ public class ConfirmDialog extends Dialog implements LLMInteract {
 		this.noLabel = noLabel;
 	}
 	
+	/** Builds the dialog and opens it. */
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "hl", type = HorizontalLayout.class),

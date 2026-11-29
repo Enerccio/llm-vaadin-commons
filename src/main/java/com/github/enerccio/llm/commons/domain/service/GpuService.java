@@ -98,21 +98,28 @@ public interface GpuService {
 
     // --- for the administrator ---
 
+    /** All GPUs. */
     List<Gpu> findGpus() throws Exception;
 
+    /** All GPU locks. */
     List<GpuLock> findLocks() throws Exception;
 
+    /** All steps of the GPU locks. */
     List<GpuStep> findSteps() throws Exception;
 
+    /** Saves the GPU. */
     Gpu saveGpu(Gpu gpu) throws Exception;
 
     /** Deletes the GPU and its locks. */
     void deleteGpu(Gpu gpu) throws Exception;
 
+    /** Saves the lock. */
     GpuLock saveLock(GpuLock lock) throws Exception;
 
+    /** Deletes the lock. */
     void deleteLock(GpuLock lock) throws Exception;
 
+    /** Saves the step. */
     GpuStep saveStep(GpuStep step) throws Exception;
 
     /** Deletes the step and takes it out of the locks that run it. */

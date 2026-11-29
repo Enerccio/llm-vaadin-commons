@@ -10,6 +10,7 @@ package com.github.enerccio.llm.commons.ui.components;
 @FunctionalInterface
 public interface CommandResultTarget {
 
+    /** Shows the result of a command. */
     void onCommandResult(CommandResult result);
 
     /**

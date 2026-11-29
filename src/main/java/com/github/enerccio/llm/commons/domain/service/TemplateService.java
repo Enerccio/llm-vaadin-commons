@@ -4,8 +4,10 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import java.util.List;
 
+/** Renders the Handlebars templates of the prompts (with the SillyTavern macros translated) and checks them. */
 public interface TemplateService {
 
+    /** Whether the template compiles, with the error when it doesn't. */
     ValidationResult isValidTemplate(String template, String templateName) throws Exception;
 
     /**
@@ -18,6 +20,7 @@ public interface TemplateService {
      */
     ValidationResult isValidTemplate(String template, String templateName, Class<? extends TemplateData> dataClass) throws Exception;
 
+    /** Renders the template with the data. */
     String processTemplate(String template, String templateName, TemplateData values) throws Exception;
 
     /**
@@ -25,14 +28,17 @@ public interface TemplateService {
      */
     record ValidationResult(boolean isValid, String errorMessage, List<String> unknownNames) {
 
+        /** A result without unknown names. */
         public ValidationResult(boolean isValid, String errorMessage) {
             this(isValid, errorMessage, List.of());
         }
 
+        /** A result; {@code null} unknown names are none. */
         public ValidationResult {
             unknownNames = unknownNames == null ? List.of() : List.copyOf(unknownNames);
         }
 
+        /** Whether the template uses names that are not defined for its data. */
         public boolean hasWarnings() {
             return !unknownNames.isEmpty();
         }

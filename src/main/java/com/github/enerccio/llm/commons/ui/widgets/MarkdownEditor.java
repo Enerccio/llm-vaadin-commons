@@ -92,6 +92,7 @@ public class MarkdownEditor extends ReactAdapterComponent implements HasSize, Ha
         String upload(String fileName, byte[] content) throws Exception;
     }
 
+    /** An empty editor in the live mode. */
     public MarkdownEditor() {
         addClassName(CssStyles.MARKDOWN_EDITOR);
         setState("value", value);
@@ -149,10 +150,12 @@ public class MarkdownEditor extends ReactAdapterComponent implements HasSize, Ha
         return () -> linkListeners.remove(listener);
     }
 
+    /** The Markdown text. */
     public String getValue() {
         return value;
     }
 
+    /** Sets the Markdown text, {@code null} is empty. */
     public void setValue(String value) {
         this.value = value == null ? "" : value;
         setState("value", this.value);
@@ -250,19 +253,23 @@ public class MarkdownEditor extends ReactAdapterComponent implements HasSize, Ha
         return imageRegistrations;
     }
 
+    /** Sets the text shown while the editor is empty. */
     public void setPlaceholder(String placeholder) {
         setState("placeholder", placeholder);
     }
 
+    /** Makes the editor read only or editable. */
     public void setReadOnly(boolean readOnly) {
         setState("readOnly", readOnly);
     }
 
+    /** Sets the mode of the editor, {@code null} is the live mode. */
     public void setMode(Mode mode) {
         this.mode = mode == null ? Mode.LIVE : mode;
         setState("preview", this.mode.key);
     }
 
+    /** The mode of the editor. */
     public Mode getMode() {
         return mode;
     }

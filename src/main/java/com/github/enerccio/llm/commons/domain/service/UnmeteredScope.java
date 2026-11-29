@@ -4,7 +4,7 @@ package com.github.enerccio.llm.commons.domain.service;
  * Marks the requests an inference service starts on this thread as not metered: the limits an administrator set for
  * the user ({@link AILimitService#check}) are not applied and the tokens are not added to the user's {@link
  * com.github.enerccio.llm.commons.domain.model.impl.Usage}. For work the application does on its own account with an
- * AI an administrator chose, like the help assistant ({@link HelpAssistantService}); everything else is metered.
+ * AI an administrator chose, like a help assistant; everything else is metered.
  * <pre>
  * try (UnmeteredScope _ = UnmeteredScope.open()) {
  *     service.stream(payload, protocol, callback);

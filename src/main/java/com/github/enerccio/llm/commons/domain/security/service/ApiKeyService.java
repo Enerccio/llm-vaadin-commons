@@ -45,6 +45,7 @@ public interface ApiKeyService extends ExtendableService<ApiKey, ApiKeyRepositor
      *               administrator
      */
     record Principal(ApiKey key, User user, Set<ApiScope> scopes) {
+        /** Whether the key may do what the scope allows. */
         public boolean has(ApiScope scope) {
             return scopes.contains(scope);
         }

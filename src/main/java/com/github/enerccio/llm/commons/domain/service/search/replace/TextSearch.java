@@ -135,6 +135,7 @@ public final class TextSearch {
      */
     public record Result(List<TextHit> hits, String newText) {
 
+        /** Whether the search found anything. */
         public boolean found() {
             return !hits.isEmpty();
         }
@@ -180,6 +181,7 @@ public final class TextSearch {
         return caseSensitive || search.chars().allMatch(c -> c < 128) ? search : null;
     }
 
+    /** Finds the matches in the text and replaces them, see {@link #apply(String, String)}. */
     public Result apply(String text) {
         return apply(null, text);
     }
@@ -266,6 +268,7 @@ public final class TextSearch {
      */
     public static final class InvalidSearchException extends IllegalArgumentException {
 
+        /** Which part was not valid: the search or the replacement. */
         public enum Kind {SEARCH, REPLACEMENT}
 
         private final Kind kind;
@@ -275,6 +278,7 @@ public final class TextSearch {
             this.kind = kind;
         }
 
+        /** Which part was not valid. */
         public Kind getKind() {
             return kind;
         }

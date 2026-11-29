@@ -38,6 +38,7 @@ public class RunsGrid extends VerticalLayout {
     private final Span summary = new Span();
     private final List<Registration> registrations = new ArrayList<>();
 
+    /** A grid of the runs that are not ended. */
     public RunsGrid() {
         setSizeFull();
         setPadding(false);
@@ -128,6 +129,7 @@ public class RunsGrid extends VerticalLayout {
                 run.canStop() + "/" + run.isStopping());
     }
 
+    /** Loads the runs again. */
     public void refresh() {
         List<Runs.Run> runs = Runs.all().stream().filter(run -> !run.isEnded()).toList();
         if (!rows.update(runs)) {

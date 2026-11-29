@@ -57,6 +57,7 @@ public final class FunctionDefinition {
     @FunctionalInterface
     public interface Handler {
 
+        /** Runs the function with the arguments and answers through the continuation. */
         void call(FunctionContinuation<Object> continuation, Map<String, Object> arguments);
 
     }
@@ -100,10 +101,12 @@ public final class FunctionDefinition {
         return new FunctionDefinition(name, description == null ? "" : description, parametersSchema, handler);
     }
 
+    /** The name the model calls the function by. */
     public String getName() {
         return name;
     }
 
+    /** What the function does, for the model. */
     public String getDescription() {
         return description;
     }

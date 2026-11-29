@@ -13,6 +13,7 @@ public final class MenuItemContent extends Div {
     private final Span text = new Span();
     private final Span key = new Span();
 
+    /** The content of a menu item with the icon (may be {@code null}). */
     public MenuItemContent(Icon icon) {
         addClassName(CssStyles.MENU_ITEM_CONTENT);
         if (icon != null) {
@@ -24,6 +25,7 @@ public final class MenuItemContent extends Div {
         key.setVisible(false);
     }
 
+    /** Sets the text and the key combination shown next to it ({@code null} for none). */
     public void set(String label, String keyCombination) {
         text.setText(label);
         key.setText(keyCombination == null ? "" : keyCombination);

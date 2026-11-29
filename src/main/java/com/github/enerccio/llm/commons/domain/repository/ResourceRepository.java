@@ -7,8 +7,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+/** The repository of the stored files (resources). */
 public interface ResourceRepository extends ExtendableRepository<Resource> {
 
+    /** The resource of the user whose content has the hash, {@code null} when there is none. */
     Resource findByHash(String hash, User owner) throws Exception;
 
     /**
@@ -23,6 +25,7 @@ public interface ResourceRepository extends ExtendableRepository<Resource> {
      */
     List<Resource> findPage(User owner, int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many resources the user has that are not deleted. */
     long count(User owner) throws Exception;
 
     /**
@@ -45,6 +48,7 @@ public interface ResourceRepository extends ExtendableRepository<Resource> {
      */
     List<ResourceGroup> findGroupPage(User owner, int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many groups {@link #findGroupPage} has for the user. */
     long countGroups(User owner) throws Exception;
 
     /**
@@ -52,6 +56,7 @@ public interface ResourceRepository extends ExtendableRepository<Resource> {
      */
     List<Resource> findPageOfGroup(User owner, String clazz, Long objectId, int offset, int limit, String sortProperty, boolean ascending) throws Exception;
 
+    /** How many resources the group has, see {@link #findPageOfGroup}. */
     long countOfGroup(User owner, String clazz, Long objectId) throws Exception;
 
     /**

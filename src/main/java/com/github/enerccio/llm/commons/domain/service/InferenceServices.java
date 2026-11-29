@@ -7,6 +7,10 @@ import com.github.enerccio.llm.commons.extensions.ExtensionAIFactory;
 
 import java.util.List;
 
+/**
+ * Makes the {@link InferenceService} of an AI, from the providers of the platform and those of extensions, wrapped with the connections of
+ * the AI and the listeners; and the role of function results per model.
+ */
 public interface InferenceServices {
 
     /**
@@ -44,6 +48,7 @@ public interface InferenceServices {
      */
     void registerExtensionFactory(ExtensionAIFactory factory);
 
+    /** Removes a factory that {@code registerExtensionFactory} added, in {@code onExtensionUnload}. */
     void unregisterExtensionFactory(ExtensionAIFactory factory);
 
     /**
@@ -90,6 +95,7 @@ public interface InferenceServices {
      */
     void addToolRoleResolver(ToolRoleResolver resolver);
 
+    /** Removes a resolver that {@code addToolRoleResolver} added. */
     void removeToolRoleResolver(ToolRoleResolver resolver);
 
     /**
@@ -101,6 +107,9 @@ public interface InferenceServices {
     /** The role of the results of function calls in the OpenAI chat API. */
     String DEFAULT_TOOL_ROLE = "tool";
 
+    /**
+     * Chooses the role of the results of function calls for the model of an AI (some chat templates want another one than {@code tool}).
+     */
     interface ToolRoleResolver {
 
         /**
@@ -110,8 +119,10 @@ public interface InferenceServices {
 
     }
 
+    /** Makes the inference service of an AI of one kind. */
     interface InferenceProvider {
 
+        /** The inference service of the AI. */
         InferenceService create(AI ai) throws Exception;
 
     }

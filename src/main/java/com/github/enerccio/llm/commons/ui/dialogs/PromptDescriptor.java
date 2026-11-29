@@ -50,25 +50,30 @@ public final class PromptDescriptor<T> {
         this.title = title;
     }
 
+    /** A descriptor with the title. */
     public static <T> PromptDescriptor<T> titled(String title) {
         return new PromptDescriptor<>(title);
     }
 
+    /** Adds a column as wide as its content. */
     public PromptDescriptor<T> column(String header, Function<T, String> value) {
         columns.add(new Column<>(header, value, false));
         return this;
     }
 
+    /** Adds a column that takes the room that is left. */
     public PromptDescriptor<T> growColumn(String header, Function<T, String> value) {
         columns.add(new Column<>(header, value, true));
         return this;
     }
 
+    /** Adds a section whose text is made at every refresh. */
     public PromptDescriptor<T> section(String name, Function<T, String> text) {
         sections.add(new Section<>(name, text, false));
         return this;
     }
 
+    /** Adds a section whose text is made once when the item is shown. */
     public PromptDescriptor<T> stableSection(String name, Function<T, String> text) {
         sections.add(new Section<>(name, text, true));
         return this;
@@ -86,22 +91,27 @@ public final class PromptDescriptor<T> {
         return this;
     }
 
+    /** The title of the dialog. */
     public String getTitle() {
         return title;
     }
 
+    /** The columns of the list. */
     public List<Column<T>> getColumns() {
         return List.copyOf(columns);
     }
 
+    /** The sections of the selected item. */
     public List<Section<T>> getSections() {
         return List.copyOf(sections);
     }
 
+    /** The index of the item selected when the dialog opens. */
     public int getSelected() {
         return selected;
     }
 
+    /** The text shown when there are no items. */
     public String getEmptyText() {
         return emptyText;
     }

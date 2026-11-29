@@ -56,6 +56,10 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
+/**
+ * The inference service of the OpenAI-compatible AIs (the OpenAI Java SDK): chat completions that stream, functions, structured output,
+ * retries, usage and token counts.
+ */
 @SupportedAI(AIType.OPEN_AI_COMPATIBLE)
 @Configurable
 public class OpenAICompatibleInferenceService implements InferenceService, InitializingBean, DisposableBean {
@@ -94,6 +98,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
 
     private final OpenAICompatible ai;
 
+    /** The service of the AI. */
     public OpenAICompatibleInferenceService(AI ai) {
         this.ai = (OpenAICompatible) ai;
     }

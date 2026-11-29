@@ -20,6 +20,7 @@ public class PlacedInferenceService implements InferenceService {
     private final InferenceService delegate;
     private final AI ai;
 
+    /** The service of the AI that puts the images and the functions where the AI wants them. */
     public PlacedInferenceService(InferenceService delegate, AI ai) {
         this.delegate = delegate;
         this.ai = ai;

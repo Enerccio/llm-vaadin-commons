@@ -7,10 +7,12 @@ package com.github.enerccio.llm.commons.domain.service.agent;
  */
 public class VirtualFileException extends RuntimeException {
 
+    /** A file operation refused, with a message for the model. */
     public VirtualFileException(String message) {
         super(message);
     }
 
+    /** A file operation that failed, with its cause. */
     public VirtualFileException(String message, Throwable cause) {
         super(message, cause);
     }

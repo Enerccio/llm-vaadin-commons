@@ -21,6 +21,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * The implementation of {@link com.github.enerccio.llm.commons.domain.service.UsageService}: the tokens of the users per AI, counted in
+ * SQL.
+ */
 public class UsageServiceImpl extends OwnedServiceImpl<Usage, UsageRepository> implements UsageService {
 
     private static final Logger log = LoggerFactory.getLogger(UsageServiceImpl.class);

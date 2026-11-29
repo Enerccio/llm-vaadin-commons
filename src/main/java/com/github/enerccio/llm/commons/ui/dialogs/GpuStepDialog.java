@@ -45,6 +45,7 @@ public class GpuStepDialog extends Dialog {
     private final IntegerField timeout = new IntegerField();
     private final IntegerField wait = new IntegerField();
 
+    /** A dialog that edits the GPU step; {@code onSave} runs after it was saved. */
     public GpuStepDialog(GpuStep step, Runnable onSave) {
         setHeaderTitle(loc.getValue(L.LABEL_GPU_STEPS));
         setWidth("min(720px, 95vw)");

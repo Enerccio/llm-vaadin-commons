@@ -5,10 +5,12 @@ public class GpuException extends Exception {
 
     private final boolean cancelled;
 
+    /** The GPU could not be taken. */
     public GpuException(String message) {
         this(message, null, false);
     }
 
+    /** The GPU could not be taken, with the cause. */
     public GpuException(String message, Throwable cause) {
         this(message, cause, false);
     }
@@ -23,6 +25,7 @@ public class GpuException extends Exception {
         return new GpuException("Cancelled", null, true);
     }
 
+    /** Whether the wait was cancelled (not a failure of a step). */
     public boolean isCancelled() {
         return cancelled;
     }

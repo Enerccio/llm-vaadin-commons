@@ -31,6 +31,11 @@ import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/**
+ * The installation's configuration: the application folder and its subfolders, the database file, the secret key that encrypts the stored
+ * secrets and derives the keys of {@link #hmac}, the saved login and the cookies. A Spring bean set from the application's XML; it prepares
+ * the folders and the key when it starts.
+ */
 public class Configuration implements InitializingBean {
 
     private static final Logger log = LoggerFactory.getLogger(Configuration.class);
@@ -68,10 +73,12 @@ public class Configuration implements InitializingBean {
     private SecretKeySpec secretKey;
     private String cookieNamespace = "";
 
+    /** How long a saved login (the "remember me" cookie) stays valid, in seconds. */
     public Long getPersistentLoginInfoTTL() {
         return persistentLoginInfoTTL;
     }
 
+    /** Sets how long a saved login stays valid; {@code null} (an empty setting) keeps the default. */
     public void setPersistentLoginInfoTTL(Long persistentLoginInfoTTL) {
         // an empty setting (an environment variable set to nothing) keeps the default
         if (persistentLoginInfoTTL != null) {
@@ -79,10 +86,12 @@ public class Configuration implements InitializingBean {
         }
     }
 
+    /** Whether the login page offers to save the login. */
     public boolean isAllowPersistentLogin() {
         return allowPersistentLogin;
     }
 
+    /** Sets whether the login page offers to save the login. */
     public void setAllowPersistentLogin(boolean allowPersistentLogin) {
         this.allowPersistentLogin = allowPersistentLogin;
     }
@@ -104,14 +113,17 @@ public class Configuration implements InitializingBean {
         return cookieNamespace;
     }
 
+    /** Sets the namespace of the cookie names, see {@link #getCookieNamespace()}; {@code null} is none. */
     public void setCookieNamespace(String cookieNamespace) {
         this.cookieNamespace = cookieNamespace == null ? "" : cookieNamespace.trim();
     }
 
+    /** Finds the address of the client of a request, believing {@code X-Forwarded-For} only from the trusted proxies. */
     public ClientAddressResolver getClientAddressResolver() {
         return clientAddressResolver;
     }
 
+    /** The application folder, where the database, the secret key and the data of the users are. */
     public File getFolder() {
         return folder;
     }
@@ -141,6 +153,7 @@ public class Configuration implements InitializingBean {
         return secretLabel == null || secretLabel.isBlank() ? BuildInfo.current().getId() : secretLabel;
     }
 
+    /** Sets the label the keys of {@link #hmac} are derived under, see {@link #getSecretLabel()}. */
     public void setSecretLabel(String secretLabel) {
         this.secretLabel = secretLabel;
     }
@@ -153,6 +166,7 @@ public class Configuration implements InitializingBean {
         return databaseSchema;
     }
 
+    /** Sets the migrations and the core tables of the application's database, see {@link #getDatabaseSchema()}. */
     public void setDatabaseSchema(DatabaseCheck.Schema databaseSchema) {
         this.databaseSchema = databaseSchema;
     }
@@ -234,6 +248,7 @@ public class Configuration implements InitializingBean {
         }
     }
 
+    /** Whether a stored value is one that {@code encrypt} made (it starts with the prefix of encrypted values). */
     public boolean isEncrypted(String value) {
         return value != null && value.startsWith(ENCRYPTED_PREFIX);
     }
@@ -299,6 +314,10 @@ public class Configuration implements InitializingBean {
         }
     }
 
+    /**
+     * The JDBC URL of the database file {@code db} in the application folder. Applies a restore that is waiting for the restart and backs
+     * the database up before a migration first.
+     */
     public String resolveDb(String db) throws IOException {
         databaseFile = new File(folder, db);
         applyPendingRestore(databaseFile);
@@ -439,18 +458,22 @@ public class Configuration implements InitializingBean {
         }
     }
 
+    /** The database file, set by {@link #resolveDb}. */
     public File getDatabaseFile() {
         return databaseFile;
     }
 
+    /** The folder of the database backups. */
     public File getDatabaseBackupFolder() {
         return databaseBackupFolder;
     }
 
+    /** The folder of the users' files, one subfolder per user. */
     public File getDataFolder() {
         return dataFolder;
     }
 
+    /** The folder of the files of a user (by login), created when it does not exist yet. */
     public File getUserDataFolder(User user) {
         File file = new File(dataFolder, user.getLogin());
         if (!file.exists())
@@ -458,6 +481,7 @@ public class Configuration implements InitializingBean {
         return file;
     }
 
+    /** The folder of the images of a user, created when it does not exist yet. */
     public File getImagesFolder(User user) {
         File file = new File(getUserDataFolder(user), "images");
         if (!file.exists())
@@ -465,6 +489,7 @@ public class Configuration implements InitializingBean {
         return file;
     }
 
+    /** The folder of the stored files (resources) of a user, created when it does not exist yet. */
     public File getResourcesFolder(User user) {
         File file = new File(getUserDataFolder(user), "resources");
         if (!file.exists())
@@ -472,10 +497,15 @@ public class Configuration implements InitializingBean {
         return file;
     }
 
+    /**
+     * Whether work started on another thread keeps the stack of the code that started it, for the log of its failure (slower; for
+     * development).
+     */
     public boolean isSaveAsyncStacks() {
         return saveAsyncStacks;
     }
 
+    /** Sets whether work started on another thread keeps the stack of the code that started it. */
     public void setSaveAsyncStacks(boolean saveAsyncStacks) {
         this.saveAsyncStacks = saveAsyncStacks;
     }

@@ -18,6 +18,7 @@ import java.util.List;
 public record CommandParameterDefinition(String name, Class<?> type, CommandText description, boolean optional,
                                          String defaultValue, List<String> allowed, String min, String max) {
 
+    /** A parameter; {@code null} texts are empty, a {@code null} list of allowed values is empty. */
     public CommandParameterDefinition {
         defaultValue = defaultValue == null ? "" : defaultValue;
         allowed = allowed == null ? List.of() : List.copyOf(allowed);
@@ -25,11 +26,13 @@ public record CommandParameterDefinition(String name, Class<?> type, CommandText
         max = max == null ? "" : max;
     }
 
+    /** A parameter with its name, type, description, whether it may be left out, its default and the values it allows (empty: any). */
     public CommandParameterDefinition(String name, Class<?> type, CommandText description, boolean optional,
                                       String defaultValue, List<String> allowed) {
         this(name, type, description, optional, defaultValue, allowed, "", "");
     }
 
+    /** A required parameter that allows any value. */
     public CommandParameterDefinition(String name, Class<?> type, CommandText description) {
         this(name, type, description, false, "", List.of());
     }

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/** The implementation of {@link com.github.enerccio.llm.commons.domain.service.ToolService}. */
 public class ToolServiceImpl implements ToolService {
 
     private static final Logger log = LoggerFactory.getLogger(ToolServiceImpl.class);
@@ -33,6 +34,7 @@ public class ToolServiceImpl implements ToolService {
     /** ref → provider, in the order of registration. */
     private final Map<String, Registered> providers = new LinkedHashMap<>();
 
+    /** Sets the service of the commands. */
     public void setCommandService(CommandService commandService) {
         this.commandService = commandService;
     }
