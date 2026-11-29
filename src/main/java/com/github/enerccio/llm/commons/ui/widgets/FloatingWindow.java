@@ -23,7 +23,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 /**
- * Makes the window of a model run (annotate, redraft, a summary, the generators of the plugins) one the author can work beside: on
+ * Makes the window of a model run (the application's model windows, the generators of the plugins) one the user can work beside: on
  * the desktop it is not modal, stands at the right and can be moved and resized; on the phone it stays modal. On both it can be
  * folded into the corner of the page ({@link com.github.enerccio.llm.commons.ui.components.RunCorner}) and opened again from there,
  * while the model goes on.
@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * <b>Close and Stop are two things.</b> The window's own Stop stops the model and the window stays with what arrived. Closing the
  * window while the model works ({@link #setRunning}) folds it into the corner instead: the run goes on in the queue of the model and
  * in the panel of the runs, where the window opens again (its answer is there when the model is done) or is stopped and closed. Closing
- * it when the model does not work ends it, and so does closing the book window it was opened from or the tab of its page (also
+ * it when the model does not work ends it, and so does closing the window of the object it was opened from or the tab of its page (also
  * while it is folded), which stops the model. A page without a corner (no shell, as in the tests) has nowhere to fold to: there closing stops as before.
  * <p>
  * The window is in the {@link PageRuns} of its page (the corner) and, while the model works, a run of the {@link Runs}: its place in
@@ -39,12 +39,12 @@ import java.util.function.Supplier;
  * {@link #holdParts}) has that run from its opening until it is closed for good, so the parts are held all the time it is there.
  * <pre>{@code
  * private final FloatingWindow floating = new FloatingWindow(this, "my-plugin", () -> T.localized(GENERATING), this::stop)
- *         .book(book);
+ *         .book(item);
  *
  * // when the request starts, on the thread of the page:
  * floating.setRunning(true);
  * try (Runs.Binding _ = floating.bind()) {
- *     token = service.generate(book, callbacks);        // the requests made here, and from their callbacks, report to the run
+ *     token = service.generate(item, callbacks);        // the requests made here, and from their callbacks, report to the run
  * }
  * // in the end callbacks, in ui.access: floating.setRunning(false);
  * // a window that closes itself (at the end of its work, also when it is folded): floating.closeForGood();
@@ -54,7 +54,7 @@ import java.util.function.Supplier;
 @Configurable(preConstruction = true)
 public final class FloatingWindow {
 
-    /** The source of the runs of the story's windows (annotate, redraft). */
+    /** The source of the runs of these windows. */
     public static final String SOURCE = "story-window";
 
     @Autowired
@@ -66,15 +66,15 @@ public final class FloatingWindow {
     private final Runnable stop;
     private final boolean stoppable;
     private final Button minimise;
-    // the book window (the dialog that was modal when this one was made), whose closing ends this one
+    // the window of the object (the dialog that was modal when this one was made), whose closing ends this one
     private final Component owner;
 
     private Registration ownerGone;
-    // the page itself: a window folded in a tab that is closed (or whose heartbeats stop) ends with it, also without a book window
+    // the page itself: a window folded in a tab that is closed (or whose heartbeats stop) ends with it, also without a window of the object
     private Registration pageGone;
     private PageRuns.Run run;
     private Runs.Run hold;
-    // the run of the registry the window is a part of (what follows a generated part), instead of one of its own
+    // the run of the registry the window is a part of (the work that follows a generation), instead of one of its own
     private Runs.Run phase;
     private OwnedEntity book;
     private List<BaseEntity> parts = List.of();
@@ -94,7 +94,7 @@ public final class FloatingWindow {
     private final List<Runnable> endListeners = new ArrayList<>();
 
     /**
-     * A window of the story (annotate, redraft): source {@link #SOURCE}.
+     * A window of a model run of the application: source {@link #SOURCE}.
      *
      * @param label what the window does, for the corner and the cards
      * @param stop  stops the model when it is working; called by the window's Stop in the panel and when the window is closed for good
@@ -146,11 +146,11 @@ public final class FloatingWindow {
                 end(true);
             }
         });
-        // opened over another modal (the summaries overview), Vaadin attaches the window to that one, and when it closes it takes the
+        // opened over another modal (an overview window), Vaadin attaches the window to that one, and when it closes it takes the
         // window out of the page while the window is still open: nothing would show it again. It is closed as by its Close (folded
         // while the model works); a page that is going away ends it by itself.
         dialog.addDetachListener(event -> {
-            // not one that has ended already (its book window closed and ended it first)
+            // not one that has ended already (the window of its object closed and ended it first)
             if (!forGood && run != null && dialog.isOpened() && !event.getUI().isClosing()) {
                 dialog.close();
             }
@@ -158,7 +158,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * The size of the window on the desktop (it stands at the right, the story stays readable at the left and in the middle). The
+     * The size of the window on the desktop (it stands at the right, the page stays readable at the left and in the middle). The
      * window keeps its own size otherwise.
      */
     public FloatingWindow size(String width, String height) {
@@ -189,7 +189,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * The book the window works on, shown in the panel of the runs.
+     * The object the window works on, shown in the panel of the runs.
      */
     public FloatingWindow book(OwnedEntity book) {
         this.book = book;
@@ -197,8 +197,8 @@ public final class FloatingWindow {
     }
 
     /**
-     * While the window is there, no generation of its book starts ({@link Runs.Run#setBlocksGeneration}): a window that rewrites a
-     * part (the redraft) would otherwise apply its text after the next part was written from the old one. The generation is refused
+     * While the window is there, no generation of its object starts ({@link Runs.Run#setBlocksGeneration}): a window that rewrites
+     * a text would otherwise apply it after the next one was written from the old one. The generation is refused
      * with the window's name.
      */
     public FloatingWindow blocksGeneration() {
@@ -210,14 +210,14 @@ public final class FloatingWindow {
     }
 
     /**
-     * The modal window the run is opened from (the book), whose closing ends the run: the one Vaadin holds as modal, else the last
+     * The modal window the run is opened from (the object's window), whose closing ends the run: the one Vaadin holds as modal, else the last
      * modal dialog of the page that is open.
      */
     private static Component bookWindow(UI ui) {
         if (ui == null) {
             return null;
         }
-        // only the window of a book: another modal on top of it (the summaries overview the window was opened from) closes while the
+        // only the window of the object: another modal on top of it (an overview the window was opened from) closes while the
         // window goes on, and would end it with itself
         return ui.getChildren().filter(HostWindow.class::isInstance).map(Dialog.class::cast)
                 .filter(Dialog::isOpened).reduce((first, second) -> second).orElse(null);
@@ -239,7 +239,7 @@ public final class FloatingWindow {
             run = runs.add(label, dialog::open, stop, this::closeForGood);
             run.setRunning(running);
             if (phase != null) {
-                // the run it is a part of holds the part and has the Stop
+                // the run it is a part of holds the object and has the Stop
                 run.setRegistryRun(phase);
             } else if (hold != null) {
                 // started by a request sent before the window was opened
@@ -369,7 +369,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * Whether the window is still there, open or folded: what it does at the end of its run (adding the notes, applying the redraft
+     * Whether the window is still there, open or folded: what it does at the end of its run (applying what the model wrote
      * by itself) is done.
      */
     public boolean isLive() {
@@ -423,7 +423,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * The window is a part of the run (what follows a generated part, which holds the part): it has no run of its own. Before it is
+     * The window is a part of the run (the work that follows a generation, which holds the object): it has no run of its own. Before it is
      * opened.
      */
     public void partOf(Runs.Run run) {
@@ -431,7 +431,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * The work of the window is a run of the registry a service started (a batch of summaries): the corner shows the window as that
+     * The work of the window is a run of the registry a service started (a batch job): the corner shows the window as that
      * run's entry, and the window starts no run of its own.
      */
     public void follow(Runs.Run serviceRun) {
@@ -446,7 +446,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * As {@link #follow(Runs.Run)}, with the newest run of the book with that source the service started on this page; on the thread
+     * As {@link #follow(Runs.Run)}, with the newest run of the object with that source the service started on this page; on the thread
      * of the page, right after the service was called.
      */
     public void follow(String serviceSource) {
@@ -504,7 +504,7 @@ public final class FloatingWindow {
     }
 
     /**
-     * Runs when the window ends: closed for good (also from the corner, or with its book), not when it is folded.
+     * Runs when the window ends: closed for good (also from the corner, or with its object), not when it is folded.
      */
     public Registration addEndListener(Runnable listener) {
         endListeners.add(listener);

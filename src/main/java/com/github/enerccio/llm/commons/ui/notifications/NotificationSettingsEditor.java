@@ -26,10 +26,10 @@ import java.util.*;
 /**
  * The notifications of the user ({@link NotificationService}): a switch for all of them, which turns them on in general and enables the
  * button that registers this browser (asks it for the permission, which belongs to the browser and not to the user; the check box itself
- * never asks), and the list of what notifies (a generation, an annotation, the automatic annotation... and what extensions add), each
+ * never asks), and the list of what notifies (the sources of the application and what extensions add), each
  * chosen on its own. The list has a filter by name and buttons that check or uncheck what the filter shows.
  * <p>
- * Like {@code PartStyleEditor} it is a part of the settings page, which saves and discards for it: edits only fill the fields and tell the
+ * It is a part of the settings page, which saves and discards for it: edits only fill the fields and tell the
  * page ({@link #setOnChange}); {@link #save} is called by the save of the page, {@link #reload} by its refresh (the discard).
  */
 public class NotificationSettingsEditor extends VerticalLayout {

@@ -15,7 +15,7 @@ public interface BaseRepository<T extends BaseEntity> {
 
     /**
      * Saves the entity as it is: {@code modification} is not set to now, and nothing that follows a change of the entity
-     * (see {@code JpaBaseRepository#changed}, a book changes when its part does) happens. For a save that is not a change of
+     * (see {@code JpaBaseRepository#changed}, a parent changes when its child does) happens. For a save that is not a change of
      * the content, like moving to another branch. A new entity still gets its first {@code modification}.
      */
     T saveWithoutModification(T t) throws Exception;

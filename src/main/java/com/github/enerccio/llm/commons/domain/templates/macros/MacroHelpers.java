@@ -149,7 +149,7 @@ public final class MacroHelpers {
     /**
      * Resolves properties of {@link TemplateData}: declared properties with null value resolve to empty string (instead
      * of being reported as missing) and properties of the shared {@link com.github.enerccio.llm.commons.domain.templates.TemplateContext}
-     * are available in every template ({{povCharacter}}, {{manuscriptName}}...).
+     * are available in every template ({{user}}, {{char}}...).
      */
     private enum TemplateDataValueResolver implements ValueResolver {
         INSTANCE;

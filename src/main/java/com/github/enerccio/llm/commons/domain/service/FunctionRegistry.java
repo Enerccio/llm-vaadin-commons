@@ -25,7 +25,7 @@ public interface FunctionRegistry {
      * Binds the functions of the interface to an implementation, to be passed to
      * {@link InferenceService#stream(List, com.github.enerccio.llm.commons.domain.model.impl.Protocol, FunctionSet, InferenceService.InferenceAsyncCallback)}.
      * The implementation is what the model's calls end in; make it a short-lived object of the request if it needs to
-     * know the user, story or session it works for.
+     * know the user, object or session it works for.
      */
     <T> FunctionSet bind(Class<T> type, T implementation);
 

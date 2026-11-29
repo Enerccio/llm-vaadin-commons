@@ -59,7 +59,7 @@ public interface Localization {
     L getPermissionType(PermissionType t);
 
     /**
-     * Localized name of the kind of object an entity class stands for (book, lorebook...), subclasses use the name of
+     * Localized name of the kind of object an entity class stands for (a model, a user...), subclasses use the name of
      * their closest known superclass.
      */
     String localizeDomainObject(Class<?> clazz);

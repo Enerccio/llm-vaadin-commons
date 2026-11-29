@@ -9,11 +9,11 @@ import java.util.Random;
 import java.util.function.IntFunction;
 
 /**
- * Environment that macros are evaluated against (who is the POV character, which model is used, what the story looks
+ * Environment that macros are evaluated against (who the characters are, which model is used, what the conversation looks
  * like so far, variables...).
  * <p>
  * One instance is created per generation and shared by every template processed during that generation (user prompt,
- * all lorebook entries, master template), so a variable set in one lorebook entry is visible in the following entries
+ * all included pieces, master template), so a variable set in one piece is visible in the following ones
  * and in the master template.
  */
 public class TemplateContext {
@@ -37,7 +37,7 @@ public class TemplateContext {
     private String generationType = "normal";
 
     /**
-     * Story responses of the current branch, oldest first, not including the message being generated.
+     * Responses of the current branch, oldest first, not including the message being generated.
      */
     private List<String> storyMessages = new ArrayList<>();
     private String lastInstructions;
@@ -49,12 +49,12 @@ public class TemplateContext {
      */
     private IntFunction<String> summaryLookup;
     /**
-     * Text of the part a regenerate or a swipe replaces, {@code null} for a new part.
+     * Text of the message a regenerate or a swipe replaces, {@code null} for a new one.
      */
     private String currentMessage;
 
     /**
-     * Seed used for stable {{pick}} results - usually the manuscript id.
+     * Seed used for stable {{pick}} results - usually the id of the object the template renders for.
      */
     private String pickSeed = "";
 
@@ -63,7 +63,7 @@ public class TemplateContext {
     private Random random = new Random();
 
     /**
-     * Runs {{command::name}}, {@code null} when the render has no book to run commands in.
+     * Runs {{command::name}}, {@code null} when the render has no scope to run commands in.
      */
     private CommandMacroRunner commandRunner;
 

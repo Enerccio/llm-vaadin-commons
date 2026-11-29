@@ -12,7 +12,7 @@ import java.util.List;
  * {@code /checkpoints} can only be listed. Every result is bounded, and every error says what to do about it.
  * <p>
  * The tools of an agent are these and the ones made from the commands; the files are scratch space and notes for the
- * agent, the manuscript is not among them.
+ * agent, the application's own objects are not among them.
  */
 public interface AgentFileTools {
 
@@ -141,7 +141,7 @@ public interface AgentFileTools {
                   @LLMParam(description = "Path of the file or folder to copy") String from,
                   @LLMParam(description = "The path of the copy, for example /backup/notes") String to);
 
-    @LLMFunction(name = "unzip_file", description = "Unpacks a zip file of your workspace (for example one the author "
+    @LLMFunction(name = "unzip_file", description = "Unpacks a zip file of your workspace (for example one the user "
             + "uploaded) into a new folder. The folders inside are made; the files that are kept are text files, images "
             + "and zip files (a zip file inside is stored, not unpacked), the others are left out and listed in the "
             + "result. All or nothing: the archive is refused when it has more files or bytes than the workspace has room "

@@ -6,6 +6,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The Javadoc, the comments and the developer manual name no application: the examples use neutral names (an item,
+  a document) and the links to an application's classes are gone. No code, text or stored name changed.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

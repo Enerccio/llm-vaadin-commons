@@ -105,7 +105,7 @@ vaadin-markdown table {
     max-width: 100%;
 }
 
-/* The check box of a part while the mass delete of the story is on */
+/* The check box of an item while a mass delete is on (MassDeleteBox) */
 .mass-delete-box {
     margin: var(--lumo-space-m) var(--lumo-space-s);
     width: var(--lumo-icon-size-s);
@@ -745,7 +745,7 @@ vaadin-dialog-overlay.phone-dialog::part(overlay) {
     width: var(--lumo-size-s);
 }
 
-/* the items of the menus of the story editor: icon, text and the key of the action at the end */
+/* the items of the menus (MenuItemContent): icon, text and the key of the action at the end */
 .menu-item-content {
     display: flex;
     align-items: center;
@@ -804,7 +804,7 @@ vaadin-dialog-overlay.phone-dialog::part(overlay) {
     gap: var(--lumo-space-xs);
 }
 
-/* the label, the book, the state and the text of an entry each on a line of its own, cut to the panel's width */
+/* the label, the object, the state and the text of an entry each on a line of its own, cut to the panel's width */
 .run-corner-body {
     display: flex;
     flex-direction: column;
@@ -947,7 +947,7 @@ vaadin-dialog-overlay.phone-dialog::part(overlay) {
     font-size: var(--lumo-font-size-m);
 }
 
-/* A dense window (the full-screen lorebook editor): the Lumo sizes are scaled down for everything inside, so more of the
+/* A dense window (a full-screen editor): the Lumo sizes are scaled down for everything inside, so more of the
    entries fits on a screen; the panels of a tab dock lose their padding. */
 .compact-sizes {
     --lumo-size-xl: 3rem;

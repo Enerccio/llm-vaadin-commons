@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The one exception to the plain queue of an AI: the author's generation goes before what follows the part before it.
+ * The one exception to the plain queue of an AI: the user's main generation goes before what follows the one before it.
  */
 class AIGatePriorityTest extends PlatformTestBase {
 

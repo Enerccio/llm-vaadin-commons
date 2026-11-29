@@ -7,8 +7,8 @@ import java.util.Set;
 
 /**
  * What the application adds to the trash ({@link TrashService}): which kinds of objects may be deleted for good and what goes with
- * them, and the work around a restore or a delete that only the application knows (the parts of a book hang in a tree, the size of a
- * book is kept). The trash calls it from its own transaction; without one, nothing can be deleted for good.
+ * them, and the work around a restore or a delete that only the application knows (children hang in a tree, the size of a
+ * parent is kept). The trash calls it from its own transaction; without one, nothing can be deleted for good.
  */
 public interface TrashPolicy {
 
@@ -24,7 +24,7 @@ public interface TrashPolicy {
     }
 
     /**
-     * The kinds that go with a deleted object without being a reason to refuse the delete (its summaries, its annotations, its
+     * The kinds that go with a deleted object without being a reason to refuse the delete (notes about it, its
      * tag links); anything else that belongs to it blocks the delete.
      */
     default Set<Class<?>> ownedOnDelete() {

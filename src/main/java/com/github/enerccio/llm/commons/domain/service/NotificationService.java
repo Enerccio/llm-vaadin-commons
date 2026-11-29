@@ -7,15 +7,15 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * The desktop notifications of the browser that tell the user a long run of a model is over (a generation, an annotation...), so they
+ * The desktop notifications of the browser that tell the user a long run of a model is over (a generation, a batch...), so they
  * can leave the tab while the model works. The service knows <i>what</i> can notify (the {@link Source sources}: built in ones
  * and the ones extensions register), what the current user chose ({@code NotificationSettings}) and builds the text; showing the
  * notification is the browser's job, see {@code ui.widgets.DesktopNotifier}.
  * <p>
- * A source that has an automatic run (the annotation that the book starts by itself after a generation, as opposed to the dialog the
- * author opens) lists two {@link Entry entries}, the user chooses them apart: a run reports itself as automatic or not
- * ({@link #prepare}), and only the entry of that kind decides. So the user who chose <i>Annotate with AI</i> is not told about the
- * automatic annotation, only the one who chose <i>Annotate with AI (automatic)</i> is.
+ * A source that has an automatic run (work the application starts by itself after a generation, as opposed to the dialog the
+ * user opens) lists two {@link Entry entries}, the user chooses them apart: a run reports itself as automatic or not
+ * ({@link #prepare}), and only the entry of that kind decides. So a user who chose an entry is not told about its
+ * automatic runs, only the one who chose the automatic entry is.
  * <p>
  * The sources of an extension are removed when the extension is unloaded ({@link #unregisterAll}); what the user chose for them stays in
  * their settings and applies again when the extension is back.
@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 public interface NotificationService extends ExtensionRegistrations {
 
     /**
-     * The id of the source of the generation of the next part of the story.
+     * The id of the source of the application's main generation.
      */
     String GENERATION = "generation";
     String ANNOTATE = "annotate";
@@ -131,7 +131,7 @@ public interface NotificationService extends ExtensionRegistrations {
      *
      * @param source    the id of the {@link Source}
      * @param automatic whether the run started by itself; ignored for a source that has no automatic run
-     * @param detail    what the run was about (the title of the book), null for nothing; shown in the text
+     * @param detail    what the run was about (a title), null for nothing; shown in the text
      */
     Notice prepare(String source, boolean automatic, Outcome outcome, String detail) throws Exception;
 

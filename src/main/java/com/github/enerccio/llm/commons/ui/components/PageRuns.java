@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * The windows of model runs that are open in one page (a browser tab): the annotation and the redraft of the story, open or folded
+ * The windows of model runs that are open in one page (a browser tab): the floating windows of model runs, open or folded
  * into the corner of the page ({@link RunCorner}). What a window holds (its parts, which the cards show as busy) is a run of the
  * {@link Runs}, which the panel lists for every page of the user; this is only what the page itself can do with its windows: open
  * one again, close it. Touched on the thread of the UI only (the windows change it from {@code ui.access}).

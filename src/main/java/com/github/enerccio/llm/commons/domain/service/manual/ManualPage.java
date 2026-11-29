@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * One page of the user manual.
  *
- * @param path        path in the manual, e.g. {@code books/story-editor.md}, the same form the pages link to each other
+ * @param path        path in the manual, e.g. {@code models/adding-a-model.md}, the same form the pages link to each other
  * @param title       the page's first level heading
  * @param description the first paragraph of the page, shortened
  * @param text        the whole page as Markdown, pictures removed
@@ -38,7 +38,7 @@ public record ManualPage(String path, String title, String description, String t
     /** The code of the language of the manual as it is written. */
     public static final String ENGLISH = "en";
 
-    /** The address of the page in the published manual, in the language of its text, e.g. {@code .../user/books/story-editor/}. */
+    /** The address of the page in the published manual, in the language of its text, e.g. {@code .../user/models/adding-a-model/}. */
     public String url() {
         return url(path, "", language);
     }

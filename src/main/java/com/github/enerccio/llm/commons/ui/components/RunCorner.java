@@ -29,13 +29,13 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.*;
 
 /**
- * The panel of the runs (bottom left of every page, above the book window as the help assistant is): every run of the user that works
- * on a book now, from any of the user's pages, a command or a plugin: what it does and in which book, whether it waits for the model
+ * The panel of the runs (bottom left of every page, above the application's windows as the help assistant is): every run of the user that works
+ * on something now, from any of the user's pages, a command or a plugin: what it does and on what, whether it waits for the model
  * (and how many requests are before it), the end of what the model writes, and <b>Stop</b>. The windows of this page that were folded
- * into it (annotate, redraft) have <b>Open</b> and, once the model is done, <b>Close</b>.
+ * into it (a model window of the application) have <b>Open</b> and, once the model is done, <b>Close</b>.
  * <p>
  * Collapsed it is a chip: a bar while something runs, the first run and how many more; a click opens the list. Hidden when the user has
- * no run. On the desktop it can be moved by its grip, and stays where the author left it (in the browser). When a run whose page is
+ * no run. On the desktop it can be moved by its grip, and stays where the user left it (in the browser). When a run whose page is
  * gone ends, the panel of one live page of the user sends its notification.
  */
 @Configurable(preConstruction = true)
@@ -65,7 +65,7 @@ public class RunCorner extends Div {
     private PageRuns runs;
     private boolean expanded;
     private int folded;
-    // how many runs waited for the author at the last refresh
+    // how many runs waited for the user at the last refresh
     private int waiting;
 
     public RunCorner() {
@@ -100,7 +100,7 @@ public class RunCorner extends Div {
         registrations.add(RunsOnPage.listenText(ui, this::refreshText));
         registrations.add(RunsOnPage.listenEnd(ui, this::ended));
         refresh();
-        // a book is a strict dialog: the clicks would be dropped on the server and the panel would be under it in the browser
+        // a strict modal dialog is open: the clicks would be dropped on the server and the panel would be under it in the browser
         ElementUtil.setIgnoreParentInert(getElement(), true);
         JavascriptLibrary.keepOnTopOfDialogs(getElement());
         if (!UIUtils.isPhone()) {
@@ -150,7 +150,7 @@ public class RunCorner extends Div {
                 items.add(new Item(null, window));
             }
         }
-        // what ended lately, after what runs: the author sees how the work they left went
+        // what ended lately, after what runs: the user sees how the work they left went
         for (Runs.Run run : Runs.finishedOfUser(userId)) {
             // a window of this page that followed it is its entry already
             if (windows.stream().noneMatch(window -> window.getRegistryRun() == run)) {
@@ -170,7 +170,7 @@ public class RunCorner extends Div {
         folded = nowFolded;
         int nowWaiting = (int) items.stream().filter(item -> item.run() != null && item.run().isWaitingForUser()).count();
         if (nowWaiting > waiting) {
-            // a run waits for the author's decision: show it
+            // a run waits for the user's decision: show it
             expanded = true;
         }
         waiting = nowWaiting;
@@ -298,7 +298,7 @@ public class RunCorner extends Div {
         }
 
         /**
-         * What a click on the entry opens: the folded window of this page, or the result of a run that waits for the author; null
+         * What a click on the entry opens: the folded window of this page, or the result of a run that waits for the user; null
          * when there is nothing to open.
          */
         private Runnable opener() {
@@ -328,7 +328,7 @@ public class RunCorner extends Div {
                 open.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
                 buttons.add(open);
             } else if (window == null && run != null && run.getOnOpen() != null) {
-                // a result waits for the author (Review), or the run can be shown (Open): it opens in this page
+                // a result waits for the user (Review), or the run can be shown (Open): it opens in this page
                 Button review = new Button(loc.getValue(run.isWaitingForUser() ? L.LABEL_REVIEW : L.LABEL_OPEN), _ -> {
                     Runnable open = run.getOnOpen();
                     if (open != null) {

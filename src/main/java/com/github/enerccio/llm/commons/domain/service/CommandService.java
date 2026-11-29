@@ -97,12 +97,12 @@ public interface CommandService {
     }
 
     /**
-     * Like {@link #execute(String, Map, boolean)}, for the book and the caller of the {@code scope}: this is how an
+     * Like {@link #execute(String, Map, boolean)}, for the target and the caller of the {@code scope}: this is how an
      * agent aims a command at its working copy and gets no questions asked.
      *
      * @param scope what the command works on, see {@link BaseCommandScope} (in the application a
      *              {@code CommandScope}); null for the scope of the session of the calling thread
-     *              ({@link CommandScopeSource#session()}), which is the book the user has open
+     *              ({@link CommandScopeSource#session()}), which is the object the user has open
      */
     CommandRun execute(String commandName, Map<String, Object> arguments, boolean uninterruptable, BaseCommandScope scope);
 

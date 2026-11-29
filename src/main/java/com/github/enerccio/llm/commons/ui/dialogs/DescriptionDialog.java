@@ -12,7 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.function.Consumer;
 
 /**
- * Asks for a description of something (a lorebook): a few lines of text, empty clears it.
+ * Asks for a description of something (a collection, a model): a few lines of text, empty clears it.
  */
 public final class DescriptionDialog {
 

@@ -9,7 +9,7 @@ import java.util.Optional;
 /**
  * The user manual packed in the WAR ({@code classpath:/manual/}, Markdown pages without pictures), kept in memory.
  * Global read-only data: no user, no transaction. Page paths are relative to the manual and end with {@code .md},
- * e.g. {@code books/story-editor.md}, the same form the pages use to link to each other.
+ * e.g. {@code models/adding-a-model.md}, the same form the pages use to link to each other.
  * <p>
  * The manual is also translated ({@code classpath:/manual-translations/<language>/}, made by {@code tools/manual_i18n.py}); the methods
  * with a language give a page in it, or in English when the language has no such page (a translation that does not exist yet, or a

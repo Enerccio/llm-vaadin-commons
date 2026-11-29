@@ -14,14 +14,14 @@ import java.util.function.Consumer;
 
 /**
  * A part of the UI the help assistant's model can look at: it describes what the user currently sees as a tree of
- * elements, each with a logical path (the simple class names from the root, {@code DesktopWorkspace/ManuscriptPart}) and
+ * elements, each with a logical path (the simple class names from the root, {@code DesktopWorkspace/ItemsPart}) and
  * a Markdown text of its state. The model reads the tree with the function {@code get_ui_state}.
  * <p>
  * Everything has a default, so a class that implements the interface only is listed with its name; override
- * {@link #getLLMState()} to say what is worth knowing about it (the selected book, the open tab, a filter), and
+ * {@link #getLLMState()} to say what is worth knowing about it (the selected item, the open tab, a filter), and
  * {@link #getLLMChildren(boolean)} when the children are not components in its own component tree (a part of the
  * workspace is not a {@link Component}, the components it creates belong to the workspace). Describe only what the user
- * can see and would say himself: no secrets, no ids, nothing long (a title of a book, not its text).
+ * can see and would say himself: no secrets, no ids, nothing long (a title, not the text behind it).
  * <p>
  * A snapshot holds only the <b>active branch</b> of the UI: what is not shown (a hidden component, the content of a
  * tab that is not selected) is not expanded. Where the UI offers alternatives, report the active one as it is and the
@@ -226,7 +226,7 @@ public interface LLMInteract {
     }
 
     /**
-     * The interactions for buttons that open a dialog (Add book, Add model): pressing each as {@code
+     * The interactions for buttons that open a dialog (Add model, Add user): pressing each as {@code
      * open-dialog:Label}, the label being the text of the button. A dialog only opens, nothing is created until the
      * user confirms in it. A button is offered only when it is shown and enabled, and no dialog is open (the page is
      * blocked by it; opening one on top of another would stack them).

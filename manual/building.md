@@ -25,7 +25,7 @@ mvn clean test -Dbuild.dir=/tmp/llmc-build   # build elsewhere than target/ (cla
 
 Always run the tests with `clean`: after a `package` or `install`, an incremental compile can leave classes unwoven.
 
-As the submodule of an application (Marginalia's `marginalia/platform`), a change of the library is a commit and a push
+As the submodule of an application (a `platform` folder in its repository), a change of the library is a commit and a push
 here first, then the new pointer in the application.
 
 ## Rules a change keeps

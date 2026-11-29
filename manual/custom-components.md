@@ -21,7 +21,7 @@ how to add another one. Plugins can use all four; a plugin can't bring a library
 
 | Component | Library | Draws | Used by |
 |---|---|---|---|
-| [`TreantTree`](#treanttree) | [Treant.js](https://fperucic.github.io/treant-js/) (and Raphaël) | A tree of HTML nodes. | Trees of nodes (in Marginalia, the story tree). |
+| [`TreantTree`](#treanttree) | [Treant.js](https://fperucic.github.io/treant-js/) (and Raphaël) | A tree of HTML nodes. | Trees of nodes (a tree of versions, for example). |
 | [`ChartJs`](#chartjs) | [Chart.js](https://www.chartjs.org/) | Bar, doughnut and other charts. | Statistics, token usage. |
 | [`GraphView`](#graphview) | [Cytoscape.js](https://js.cytoscape.org/) | A graph (nodes and edges, cycles allowed). | Maps of relations (a plugin's relationship map). |
 | [`MarkdownEditor`](#markdowneditor) | [@uiw/react-md-editor](https://github.com/uiwjs/react-md-editor) (React) | A Markdown editor with a toolbar and a preview. | Long texts edited as Markdown. |

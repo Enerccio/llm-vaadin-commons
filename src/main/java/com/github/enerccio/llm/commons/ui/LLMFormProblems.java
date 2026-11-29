@@ -14,7 +14,7 @@ import java.util.List;
  * What is wrong with the fields of a form right now, for the help assistant's model, see {@link
  * LLMInteract#getLLMProblems()}: the fields that are marked invalid (with the message they show) and the required ones
  * that are empty. Only the label of a field and what it says about itself, never its value (a password, a title, a
- * text of a story).
+ * text the user wrote).
  */
 public final class LLMFormProblems {
 

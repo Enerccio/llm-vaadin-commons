@@ -4,8 +4,8 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.vaadin.flow.component.html.Input;
 
 /**
- * The check box of a part while the mass delete of the story is on. A plain browser check box that reports one event per click with
- * everything the story needs: the state it has after the click and whether Shift was held, so a range of parts can be ticked with
+ * The check box of an item while a mass delete is on. A plain browser check box that reports one event per click with
+ * everything the list needs: the state it has after the click and whether Shift was held, so a range of items can be ticked with
  * one click. (The Vaadin check box tells the server about the click and about the new value in separate events.)
  */
 public class MassDeleteBox extends Input {

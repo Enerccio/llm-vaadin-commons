@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Tells the page that holds a settings form that something changed which is not a value change of a field it listens to: a row added to
- * or removed from a list, a button that clears a stored secret. The settings page ({@code UserPart}) {@link #listen listens} on its layout;
+ * or removed from a list, a button that clears a stored secret. The settings page of the application {@link #listen listens} on its layout;
  * a form calls {@link #changed} with one of its components and the nearest listening ancestor marks the page as changed (it also starts to
  * track the fields that were added since). Outside of such a page nothing happens.
  */

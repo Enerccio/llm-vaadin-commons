@@ -20,8 +20,8 @@ verified: e292d81
 
 A plugin can bring a model API of its own. The user creates an AI of the type **Extension**, picks the plugin's
 provider in the AI dialog, and the AI then works like an OpenAI-compatible one: it is shared, limited, gated and
-counted. Marginalia's `google-genai` (Google Gen AI SDK), `anthropic` (Anthropic Java SDK) and `grok` (plain REST)
-plugins are worked examples.
+counted. The extensions `google-genai` (Google Gen AI SDK), `anthropic` (Anthropic Java SDK) and `grok` (plain REST) of
+[llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) are worked examples.
 
 ```mermaid
 flowchart LR

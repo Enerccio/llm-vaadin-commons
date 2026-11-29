@@ -93,14 +93,14 @@ public @interface Command {
 
     /**
      * Whether an agent (LLM) can be given the command. {@code false} for a command that only makes sense for the user
-     * at the book window, such as one that acts on the book the user has open: it is not offered in the allowlist of an
+     * at the application's window, such as one that acts on the object the user has open: it is not offered in the allowlist of an
      * agent and an agent never gets it as a function, even when an older allowlist names it. The user can still run it
      * from the command bar. The same for all the overloads of a command.
      */
     boolean availableForAgent() default true;
 
     /**
-     * Whether the command only reads: it changes nothing of the book, the lorebooks or the data of extensions (and
+     * Whether the command only reads: it changes nothing of the user's objects or the data of extensions (and
      * nothing else the user keeps), however often it is run. The runner of an agent takes a checkpoint of the working copy
      * before a round that changes something, so a command that is not declared read only is taken to change data. The same
      * for all the overloads of a command.
@@ -110,9 +110,9 @@ public @interface Command {
     /**
      * Whether a template can run the command with the {@code {{command::name::argument}}} macro and put what it returns
      * into the prompt. It is for a command that only reads and answers quickly with text, so it requires
-     * {@link #readOnly()}: a template (a lorebook entry from the internet, for one) must never be able to change data.
-     * The answer is kept with the part the generation continues from, so the command is not run again for every
-     * template and every generation from there until the part is regenerated or swiped. The same for all the overloads of
+     * {@link #readOnly()}: a template (one copied from the internet, for one) must never be able to change data.
+     * The application may keep the answer with what a generation continues from, so the command is not run again for every
+     * template and every generation from there until that is generated again. The same for all the overloads of
      * a command. {@code false} by default.
      */
     boolean availableInMacros() default false;
@@ -136,9 +136,9 @@ public @interface Command {
     String[] linkedCommand() default {};
 
     /**
-     * Whether the command shows its progress in the story itself: it generates a part, which streams into the story tab that the command
+     * Whether the command shows its progress in its host itself (a {@code CommandBarHost}): it generates text, which streams into the host that the command
      * bar belongs to (the generation view of its scope), and the round
-     * button of the story stops it. The command bar then opens no progress window for it. Only for an {@link #async()} command; the
+     * host stops it. The command bar then opens no progress window for it. Only for an {@link #async()} command; the
      * same for all the overloads of a command. {@code false} by default.
      */
     boolean progressInStory() default false;

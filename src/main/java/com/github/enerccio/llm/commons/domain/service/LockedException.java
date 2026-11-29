@@ -4,8 +4,8 @@ import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 
 /**
- * A change refused because somebody else holds the object: an agent that works on a book, a run that writes it. Reading
- * is allowed, changing is not until the holder lets go. The application has its own kinds (a book, a lorebook, a folder);
+ * A change refused because somebody else holds the object: an agent that works on it, a run that writes it. Reading
+ * is allowed, changing is not until the holder lets go. The application has its own kinds (its containers, a folder);
  * this is what code that only needs to know "it is locked, by whom" catches.
  */
 public class LockedException extends IllegalStateException {

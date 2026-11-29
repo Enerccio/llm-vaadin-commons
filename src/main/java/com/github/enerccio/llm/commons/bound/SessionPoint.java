@@ -75,7 +75,7 @@ public class SessionPoint {
 
     /**
      * The workspace of the page the user logged in on, {@code null} before the login completes. It is the way for code
-     * that has no UI component at hand (a command, a service) to reach what the user sees: the open part, the open book.
+     * that has no UI component at hand (a command, a service) to reach what the user sees: the open item, the open document.
      * A session shared by several browser tabs holds the workspace of the page that logged in last; the workspace of
      * a given page is {@code ApplicationPoint.getUIs().get(ui)}. Touching its components from a thread without the UI
      * lock goes through {@code ui.access(...)}.

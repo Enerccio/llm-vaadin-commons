@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The runs that work on the books now (the registry of runs, {@link Runs}): whose they are, which book, what they do and what they
- * hold, with <b>Stop</b> and, for a run whose work never reached its end (it holds its book until a restart), <b>End</b>, which gives
+ * The runs that work now (the registry of runs, {@link Runs}): whose they are, on what, what they do and what they
+ * hold, with <b>Stop</b> and, for a run whose work never reached its end (it holds its object until a restart), <b>End</b>, which gives
  * back what it holds without stopping anything. For administrators, on {@code /jobs}.
  */
 @Configurable
@@ -79,7 +79,7 @@ public class RunsGrid extends VerticalLayout {
             return loc.getValue(L.MSG_RUN_WAITS_FOR_YOU);
         }
         if (Runs.BOOK_WINDOW.equals(run.getSource())) {
-            // it holds the book open, it does no work
+            // it holds its object, it does no work
             return "";
         }
         // what the panel of the runs says: an empty column would look the same for a run that works and one that is stuck

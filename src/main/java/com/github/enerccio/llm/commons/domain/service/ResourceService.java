@@ -61,7 +61,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
 
     /**
      * Makes another resource of the current user for the same file, for an object that must not share the resource
-     * with the original (a cloned book). Files are never changed, so the copy does not copy the file. The data of the
+     * with the original (a cloned object). Files are never changed, so the copy does not copy the file. The data of the
      * extensions ({@link Resource#getAttributes()}) is copied.
      *
      * @return the copy, not linked to anything
@@ -70,7 +70,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     Resource copy(Resource resource) throws Exception;
 
     /**
-     * Gives the user's resource the data of the extensions from an export (a backup, a lorebook file) and saves it; the
+     * Gives the user's resource the data of the extensions from an export (a backup, an exported file) and saves it; the
      * resource as it is for null or empty attributes.
      *
      * @throws IllegalArgumentException if the resource is not the user's
@@ -78,9 +78,9 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     Resource withAttributes(Resource resource, JsonObject attributes) throws Exception;
 
     /**
-     * A new image of the current user with the content of an image of another user: the images of a lorebook that user shared, when
+     * A new image of the current user with the content of an image of another user: the images of an object that user shared, when
      * the current user takes a copy of it. The caller has checked that the user may see the image (it is shown by an entry of a
-     * lorebook shared with them by its owner).
+     * object shared with them by its owner).
      *
      * @return the copy, null when the owner has no such image (or it is deleted)
      */
@@ -181,7 +181,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     Resource findImage(String uuid) throws Exception;
 
     /**
-     * An image of the current user, or an image linked to a part of a book they may view: a published one, when its
+     * An image of the current user, or an image linked to an object they may view ({@link SharedResources}): a published one, when its
      * setting of the application lets readers see the images.
      * The content of the returned resource can be read with {@link #getResourceData} either way.
      *
@@ -190,12 +190,12 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     Resource findImageForReader(String uuid, String manuscriptUuid) throws Exception;
 
     /**
-     * The content of a resource that is linked to a part of a book the current user may view: their own book, or a published
-     * one, whoever owns it (the resource is read from its owner's folder). This is how the readers of a published book get the
+     * The content of a resource that is linked to an object the current user may view: their own, or a published
+     * one, whoever owns it (the resource is read from its owner's folder). This is how the readers of a published object get the
      * files its parts carry (the audio of the Audiobook extension). Images are not read this way, see {@link #findImageForReader}.
      *
-     * @return the bytes, null when the book can't be viewed by the user, or the resource is deleted, belongs to somebody else
-     * than the owner of the book, is an image, or is not linked to a part of the book
+     * @return the bytes, null when the object can't be viewed by the user, or the resource is deleted, belongs to somebody else
+     * than the owner of the object, is an image, or is not linked to the object
      */
     byte[] readForReader(String resourceUuid, String manuscriptUuid) throws Exception;
 

@@ -182,7 +182,7 @@ what it says and review the difference - that difference is exactly the change a
 AspectJ adds to the `@Configurable` classes (`readResolve()`) have no source and are skipped.
 
 **The diff between two versions.** An application can list what changed for plugins between two revisions from the
-annotations alone (Marginalia's `tools/plugin_api_diff.py` reads them from git); the library's `CHANGELOG.md` lists
+annotations alone (a script that reads them from git at two revisions); the library's `CHANGELOG.md` lists
 the changes of its own classes.
 
 ## Registering a decorator

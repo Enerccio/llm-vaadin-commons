@@ -52,7 +52,7 @@ public class ExtendableEntityListener {
     /**
      * The entity behind a lazy proxy of Hibernate. The fields are read and written by reflection, and the fields of a proxy are
      * its own, empty ones (its getters go to the entity): serialized from the proxy, an entity lost all its extended attributes at
-     * the save (a book read by id in a transaction that had loaded one of its parts got the proxy of the part's book).
+     * the save (a parent read by id in a transaction that had loaded one of its children got the proxy of the child's parent).
      */
     private static ExtendableEntity unproxy(ExtendableEntity entity) {
         return entity instanceof HibernateProxy ? (ExtendableEntity) Hibernate.unproxy(entity) : entity;
@@ -153,11 +153,11 @@ public class ExtendableEntityListener {
         }
 
         /**
-         * The guard against a save that drops all the attributes of an entity (the data of the plugins, the layout of the tabs of a
-         * book) at once: the content the entity holds (as it was read or last saved) has several attributes and the new one none. A
+         * The guard against a save that drops all the attributes of an entity (the data of the plugins, the layout of the tabs of an
+         * object) at once: the content the entity holds (as it was read or last saved) has several attributes and the new one none. A
          * plugin removes its own key, never all of them together, so this is an object whose fields were not read from its content
          * (the proxy fixed by {@link #unproxy}, or a way not found yet). Only logged, with the stack of the caller, so that the code
-         * that does it shows up in the log; the save goes on (an author who empties a book by hand must be able to).
+         * that does it shows up in the log; the save goes on (a user who empties an object by hand must be able to).
          */
         private void checkAttributesKept(ExtendableEntity entity, JsonObject root) {
             for (String key : root.keySet()) {

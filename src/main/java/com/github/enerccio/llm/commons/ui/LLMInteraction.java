@@ -7,7 +7,7 @@ import java.util.Map;
  * move through the interface (open a section, select a tab) that the user could make with one click and undo with
  * another. Never something that changes or deletes data, saves, sends, generates or logs out.
  *
- * @param description what it does, in English, as the model reads it ("Open the section Lorebooks.")
+ * @param description what it does, in English, as the model reads it ("Open the section Models.")
  * @param action      does it, on the thread of the page under its lock
  */
 public record LLMInteraction(String description, Runnable action) {

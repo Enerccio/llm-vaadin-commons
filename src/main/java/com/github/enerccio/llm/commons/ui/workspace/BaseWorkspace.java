@@ -27,7 +27,7 @@ public interface BaseWorkspace extends Restorable, LLMInteract {
 
     /**
      * Stores the state of the workspace into the user settings. The parts call it after the user did something worth
-     * coming back to (navigated to a part, opened a book, changed a filter); it does nothing while the old state is
+     * coming back to (navigated to a part, opened an object, changed a filter); it does nothing while the old state is
      * being restored and when the state did not change.
      */
     void autosave();

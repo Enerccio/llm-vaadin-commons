@@ -40,8 +40,8 @@ public class DesktopNotifier {
      * The run of the source ended well.
      *
      * @param source    the id of the source, see {@link NotificationService.Source}
-     * @param automatic whether the run started by itself and not by the user (the automatic annotation of a generated part)
-     * @param detail    what it was about (the title of the book), null for nothing
+     * @param automatic whether the run started by itself and not by the user (work the application starts after a generation)
+     * @param detail    what it was about (a title), null for nothing
      */
     public void finished(String source, boolean automatic, String detail) {
         notify(source, automatic, Outcome.FINISHED, detail);

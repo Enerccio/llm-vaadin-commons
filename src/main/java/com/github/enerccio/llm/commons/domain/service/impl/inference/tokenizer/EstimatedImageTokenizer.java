@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
  * The estimate of an image by its pixels, for every model: one token per {@value #PIXELS_PER_TOKEN} pixels (Anthropic's
  * published rule; Qwen VL takes about one per 784, OpenAI and Gemini take fewer, Gemma a fixed 256), of the image as it is
  * sent, that is scaled down to {@link ImageFiles#MAX_SIDE} like {@link ImageFiles#prepare} does. Rather too much than too
- * little: an image that does not fit fails the request, a story part too many only shortens the story so far.
+ * little: an image that does not fit fails the request, one message too many only shortens the history.
  * <p>
  * An image whose size can't be read from its header (a link, a file the application does not know) counts as
  * {@value #UNKNOWN_TOKENS} tokens, about a full size image of most providers.

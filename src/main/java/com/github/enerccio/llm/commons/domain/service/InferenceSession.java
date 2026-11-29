@@ -7,11 +7,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Names the kind of work the requests an inference service starts on this thread belong to, so that the service can
  * send it to the provider as the header {@value #HEADER}. The value is an opaque hash of the user and the kind (see
  * {@link InferenceServices#currentSessionId()}): the same user doing the same kind of work always sends the same value,
- * whatever book it is about. A server that keeps a prompt cache can use it to route the request to the cache of the
+ * whatever object it is about. A server that keeps a prompt cache can use it to route the request to the cache of the
  * previous one (or save and restore a slot by it, as a proxy in front of llama.cpp can), so the cache of a
  * kind of work is not thrown away by another one and the number of caches is bounded: one per user and kind.
  * <p>
- * Generating, swiping and regenerating a part are one kind ({@link #GENERATION}), as their prompts share the story. A
+ * Generating, swiping and regenerating are one kind ({@link #GENERATION}), as their prompts share the history. A
  * plugin chooses a kind of its own, named like the plugin.
  * <pre>
  * try (InferenceSession _ = InferenceSession.open(InferenceSession.ANNOTATE)) {
@@ -28,7 +28,7 @@ public final class InferenceSession implements AutoCloseable {
     /** The header the session id is sent in. Harmless to a server that does not use it. */
     public static final String HEADER = "X-Session-ID";
 
-    /** A new part, a regenerated part and a swipe. */
+    /** A new answer, a regenerated one and a swipe. */
     public static final String GENERATION = "generation";
     public static final String IMPERSONATE = "impersonate";
     public static final String ANNOTATE = "annotate";

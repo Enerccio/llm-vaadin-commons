@@ -1,7 +1,7 @@
 package com.github.enerccio.llm.commons.domain.collections;
 
 /**
- * ISO 639-1 languages a book can be written in. English is listed first, the rest follows code order.
+ * ISO 639-1 languages a text can be written in. English is listed first, the rest follows code order.
  */
 public enum Language {
     ENGLISH("en", "English"),

@@ -35,7 +35,7 @@ import java.util.function.Consumer;
  * arranged in columns next to each other, the sheets of a column are stacked under each other: a strip between the sheets of
  * a column makes a new sheet in that column, a strip between the columns (and at the sides) makes a new column. Splitters
  * between the sheets and between the columns let the user resize them, the sizes are a part of the layout. A sheet that
- * loses its last tab is gone, and so is a column without sheets. Used by the story editor, whose tabs are the story itself, the
+ * loses its last tab is gone, and so is a column without sheets. Used for example by an editor whose tabs are the document itself and the panels around it, the
  * outline and the other sidebar tabs (extensions add theirs with {@link #add}), a dock that is not {@code detachable} is just
  * one tab sheet. A tab sheet hides the content of the tabs it does not show and disables it, so {@link #select} is how code
  * shows a tab.
@@ -52,14 +52,14 @@ import java.util.function.Consumer;
  * the tab where it was. Which tabs are minimized, the side of the bar and the order of the icons are a part of the
  * {@linkplain #getLayout() layout}: the user drags the icons to reorder them, until then they are in the alphabetical order
  * of the captions of the tabs.
- * A tab can be made {@linkplain #setMinimizable not minimizable} (the story, so that something is always on the screen).
+ * A tab can be made {@linkplain #setMinimizable not minimizable} (the main one, so that something is always on the screen).
  * <p>
  * A tab can be made {@linkplain #setClosable closable} instead: it has a close button where the minimize button is, and
  * {@linkplain #close closing} it removes the tab and its content and drops its place from the layout (the code that opened it
  * hears of it through {@link #setOnClose}). A closable tab is never minimized, a dock whose tabs are all closable or not
- * minimizable never shows the bar. Used by the lorebook editor, whose entry tabs come and go.
+ * minimizable never shows the bar. Used by editors whose tabs come and go.
  * <p>
- * A general widget: it knows nothing of the story, whoever needs detachable tabs can use it (and keep the layout where it
+ * A general widget: it knows nothing of what it shows, whoever needs detachable tabs can use it (and keep the layout where it
  * likes).
  */
 @Configurable
@@ -799,7 +799,7 @@ public class TabDock extends Div implements Restorable {
     }
 
     /**
-     * Gives the tab a minimize button or takes it away. The story is not minimizable: when everything else is in the bar, it is
+     * Gives the tab a minimize button or takes it away. A tab that is not minimizable stays: when everything else is in the bar, it is
      * still on the screen. A tab that is minimized when it becomes not minimizable comes back. Works for tabs that are not in the
      * dock yet.
      */

@@ -45,7 +45,7 @@ public class AI extends ExtendableEntity {
     private Integer maxContext;
 
     /**
-     * Shared with all users: they can pick it for their books, only the owner (an administrator) can see and change
+     * Shared with all users: they can pick it for their work, only the owner (an administrator) can see and change
      * it. Real column because the lookups of the user's AIs filter on it.
      */
     @Column(nullable = false)
@@ -131,7 +131,7 @@ public class AI extends ExtendableEntity {
     /**
      * Whether consecutive messages of the same role (user, user, user) are sent as one message ({@code PromptPlacements#mergeConsecutive}).
      * A block inserted as a user message just before the latest one then becomes the start of it: llama.cpp keeps a checkpoint of the
-     * prompt at the start of the last user message, so the story before the block stays cached on models with sliding window
+     * prompt at the start of the last user message, so the text before the block stays cached on models with sliding window
      * attention. Off when never set.
      */
     @Transient

@@ -7,9 +7,9 @@ package com.github.enerccio.llm.commons.domain.service.function;
  * exactly one of {@link #complete} or {@link #fail}. The model is asked again only after that. The first finish wins,
  * later ones are ignored.
  * <pre>
- * &#64;LLMFunction(description = "Finds lorebook entries by name")
+ * &#64;LLMFunction(description = "Finds notes by name")
  * void find(FunctionContinuation&lt;List&lt;String&gt;&gt; done, String name) {
- *     executor.submit(() -&gt; done.complete(lorebooks.findByName(name)));
+ *     executor.submit(() -&gt; done.complete(notes.findByName(name)));
  * }
  * </pre>
  *

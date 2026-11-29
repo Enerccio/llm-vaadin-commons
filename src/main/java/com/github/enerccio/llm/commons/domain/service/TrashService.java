@@ -119,7 +119,7 @@ public interface TrashService {
     /**
      * Restores the objects, or nothing when some of them depend on a deleted object that is not among them
      * ({@link RestoreResult#getBlocked()}). Objects that are no longer deleted are skipped. The deleted objects the
-     * restored ones own are restored with them (messages of a manuscript, entries of a lorebook...), as the soft
+     * restored ones own are restored with them (the children of a parent...), as the soft
      * delete deleted them together.
      *
      * @throws SecurityException when any object belongs to someone else (and the caller is not an administrator)
@@ -127,16 +127,16 @@ public interface TrashService {
     RestoreResult restore(Collection<EntityKey> keys) throws Exception;
 
     /**
-     * Types of deleted objects that {@link #deletePermanently} removes: only the small ones (story parts, lorebook
-     * entries), so a user can clean up the trash without removing a whole book.
+     * Types of deleted objects that {@link #deletePermanently} removes: only the small ones (the children the application
+     * lists), so a user can clean up the trash without removing a whole parent.
      */
     List<Class<?>> getPermanentlyDeletableTypes();
 
     /**
      * Removes the deleted objects from the database for good, without waiting for the cleanup. Only objects of
-     * {@link #getPermanentlyDeletableTypes()} are accepted, and only their summaries and tag links go with them.
-     * Like the delete of a story part does, the parts below a removed part (deleted or not) are moved to its parent
-     * (the nearest part that stays), and the active part of a book on the removed part moves to the parent too.
+     * {@link #getPermanentlyDeletableTypes()} are accepted, and only what belongs to them and their tag links go with them.
+     * Like the delete of an item of a tree does, the items below a removed one (deleted or not) are moved to its parent
+     * (the nearest one that stays), and an active item that was the removed one moves to the parent too.
      * Objects that are no longer deleted are skipped. Nothing is removed when anything is blocked
      * ({@link DeleteResult#getBlocked()}), e.g. by an extension that still needs the object.
      *

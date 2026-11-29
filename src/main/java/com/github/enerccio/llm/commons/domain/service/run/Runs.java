@@ -27,18 +27,18 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The registry of the runs that work on the books now: a generation, the window of a book, the windows that annotate or redraft a part,
+ * The registry of the runs that work on the containers now: a generation, the window of a container, the windows that rewrite an item,
  * a translation. In memory (a restart ends every run, and with them what they held); static like {@link
  * com.github.enerccio.llm.commons.domain.service.job.Jobs}, so the libraries the plugins embed and the base of the repositories reach the
  * same one.
  * <p>
  * A run <b>holds</b> objects in a {@link Mode}, and the holds are what the rest asks about: {@link #check} refuses an {@link Operation}
  * that would pull a held object from under its run (the base {@code delete} of every repository asks it, so a service or a plugin
- * cannot forget it), and {@link #busyWith} tells the cards of the story which of their parts a run works on. A hold is never stored:
+ * cannot forget it), and {@link #busyWith} tells the cards of the editor which of their items a run works on. A hold is never stored:
  * it lives with its run and ends with it ({@link Run#end()}, in the {@code finally} of the work), so it cannot be stuck apart from it.
  * <p>
  * The agent lock is not here: it is a state of the agent's run in the database ({@code AgentRunService.findLockingRun}), checked by the
- * services that change a book (it outlives the worker: a run that waits for the author still locks its book). The work session of an
+ * services that change a container (it outlives the worker: a run that waits for the user still locks its container). The work session of an
  * agent is a run here ({@link #AGENT}), for the panel and for {@link Operation#START_AGENT}.
  */
 public final class Runs {
@@ -51,11 +51,11 @@ public final class Runs {
     public enum Mode {
         /** It writes the object: no delete. */
         WRITE,
-        /** The object must stay where and what it is (a window works on the part): no delete; its text may be saved. */
+        /** The object must stay where and what it is (a window works on the item): no delete; its text may be saved. */
         STRUCTURE,
         /** It only reads the object: nothing is refused, a delete ends the run. */
         READ,
-        /** The window of the book: only one per book; a delete, a restore or an import of the book is refused to other pages. */
+        /** The window of the container: only one per container; a delete, a restore or an import of the container is refused to other pages. */
         OPEN
     }
 
@@ -63,54 +63,54 @@ public final class Runs {
      * What is asked of a held object.
      */
     public enum Operation {
-        /** Delete it (soft or hard); for a book also everything in it. */
+        /** Delete it (soft or hard); for a container also everything in it. */
         DELETE,
-        /** Replace the book as a whole: restore a backup into it, import into it. */
+        /** Replace the container as a whole: restore a backup into it, import into it. */
         REPLACE,
-        /** Generate the next part of the book. */
+        /** Generate the next item of the container. */
         GENERATE,
-        /** Open the window of the book. */
+        /** Open the window of the container. */
         OPEN,
-        /** Write the object (a translation of a part): refused while another run writes it. */
+        /** Write the object (a rewrite of an item): refused while another run writes it. */
         WRITE,
-        /** Change the text of a part by hand (an edit, a redraft or a translation applied, a merge into it): refused while a generation writes it. */
+        /** Change the text of an item by hand (an edit, a rewrite applied, a merge into it): refused while a generation writes it. */
         EDIT,
-        /** Change where a part is in the tree (merge it into the one before, insert a part after it): refused by a hold that writes it or needs it to stay. */
+        /** Change where an item is in the tree (merge it into the one before, insert an item after it): refused by a hold that writes it or needs it to stay. */
         MOVE,
-        /** Change the end of the active branch of a book (swipe, switch to a branch): refused while a generation writes the book's next part. */
+        /** Change the end of the active branch of a container (swipe, switch to a branch): refused while a generation writes the container's next item. */
         SWITCH,
-        /** Start an agent on the book: refused by any run of it (the window of the book too, also the page's own). */
+        /** Start an agent on the container: refused by any run of it (the window of the container too, also the page's own). */
         START_AGENT
     }
 
     /**
-     * Where a generation is. Before the inference it builds the prompt from one state of the book: its page holds everything; from the
-     * inference on it holds only the part it writes and the branch above it.
+     * Where a generation is. Before the inference it builds the prompt from one state of the container: its page holds everything; from the
+     * inference on it holds only the item it writes and the branch above it.
      */
     public enum Stage {
-        /** Building the prompt and creating the part (seconds). */
+        /** Building the prompt and creating the item (seconds). */
         PREPARE,
-        /** The model writes the part. */
+        /** The model writes the item. */
         INFERENCE
     }
 
-    /** The source of a generation of the story. */
+    /** The source of a generation of the editor. */
     public static final String GENERATION = "generation";
-    /** The source of the window of a book. */
+    /** The source of the window of a container. */
     public static final String BOOK_WINDOW = "book-window";
     /**
-     * The source of the hold of a command of the story's command bar that will generate ({@code /next}, {@code /regenerate}), from
-     * its start to the start of its generation: no other generation of the book starts in between (the command's own does, from the
+     * The source of the hold of a command of the editor's command bar that will generate ({@code /next}, {@code /regenerate}), from
+     * its start to the start of its generation: no other generation of the container starts in between (the command's own does, from the
      * thread it is bound to, and ends it).
      */
     public static final String GENERATION_COMMAND = "generation-command";
-    /** The source of the work session of an agent run (its worker), on the agent's book; the lock of the book is the run's status. */
+    /** The source of the work session of an agent run (its worker), on the agent's container; the lock of the container is the run's status. */
     public static final String AGENT = "agent";
-    /** The source of what follows a generated part (its annotation, redraft, translation...): the second phase of the generation. */
+    /** The source of what follows a generated item (the steps the application runs after it): the second phase of the generation. */
     public static final String AFTER_PART = "after-part";
 
     /**
-     * What a run holds: the object (its class and id) and the book it is in.
+     * What a run holds: the object (its class and id) and the container it is in.
      */
     public record Hold(Class<?> type, Long id, Long bookId, Mode mode) {
     }
@@ -146,7 +146,7 @@ public final class Runs {
 
     /**
      * What the panel says at the end of a run whose page is gone: the source of the notification ({@code NotificationService.Source}),
-     * whether the run started by itself, and what it was about (the title of the book).
+     * whether the run started by itself, and what it was about (the title of the container).
      */
     public record Notice(String source, boolean automatic, String detail) {
     }
@@ -268,7 +268,7 @@ public final class Runs {
         }
 
         /**
-         * The run whose work started this one (a translation started by a step after the part), null for a run of its own. The panel
+         * The run whose work started this one (a step after the item), null for a run of its own. The panel
          * does not list it apart: it is a part of the parent's entry, which shows its text and whose Stop stops it.
          */
         public Run getParent() {
@@ -283,7 +283,7 @@ public final class Runs {
             this.adopts = adopts;
         }
 
-        /** Whether a new generation of its book is refused while it runs (the part is being written again). */
+        /** Whether a new generation of its container is refused while it runs (the item is being written again). */
         public boolean blocksGeneration() {
             return blocksGeneration && !ended;
         }
@@ -320,7 +320,7 @@ public final class Runs {
             return ownerLogin;
         }
 
-        /** The title of the book when the run started, null when it is not known. */
+        /** The title of the container when the run started, null when it is not known. */
         public String getBookName() {
             return bookName;
         }
@@ -454,12 +454,12 @@ public final class Runs {
             }
         }
 
-        /** The book it works on, null when none. */
+        /** The container it works on, null when none. */
         public Long getBookId() {
             return bookId;
         }
 
-        /** The user the book belongs to, null when it is not known. */
+        /** The user the container belongs to, null when it is not known. */
         public Long getOwnerId() {
             return ownerId;
         }
@@ -469,7 +469,7 @@ public final class Runs {
             return page == null ? null : page.get();
         }
 
-        /** Whether the cards of the parts it holds show it (a generation does not: the page shows it already). */
+        /** Whether the cards of the items it holds show it (a generation does not: the page shows it already). */
         public boolean marksParts() {
             return marksParts;
         }
@@ -501,7 +501,7 @@ public final class Runs {
             changed();
         }
 
-        /** The id of the part the run writes, null when it writes none (or more than one). */
+        /** The id of the item the run writes, null when it writes none (or more than one). */
         public Long getWrittenPart() {
             Long found = null;
             for (Hold hold : holds) {
@@ -515,7 +515,7 @@ public final class Runs {
             return found;
         }
 
-        /** The ids of the parts held in the mode. */
+        /** The ids of the items held in the mode. */
         public Set<Long> getParts(Mode mode) {
             Set<Long> ids = new HashSet<>();
             for (Hold hold : holds) {
@@ -527,7 +527,7 @@ public final class Runs {
         }
 
         /**
-         * Holds one more object (the part a generation created).
+         * Holds one more object (the item a generation created).
          */
         public void hold(BaseEntity entity, Mode mode) {
             Hold hold = holdOf(entity, mode);
@@ -540,7 +540,7 @@ public final class Runs {
         }
 
         /**
-         * Holds exactly these parts (and nothing else of theirs).
+         * Holds exactly these items (and nothing else of theirs).
          */
         public void holdParts(Collection<? extends BaseEntity> parts, Mode mode) {
             if (ended) {
@@ -557,7 +557,7 @@ public final class Runs {
         }
 
         /**
-         * Holds these parts too, in the mode, beside what it holds already (the branch above the part a generation writes); a part it
+         * Holds these items too, in the mode, beside what it holds already (the branch above the item a generation writes); an item it
          * holds already keeps its hold.
          */
         public void holdMore(Collection<? extends BaseEntity> parts, Mode mode) {
@@ -650,7 +650,7 @@ public final class Runs {
             return endedAt;
         }
 
-        /** The author has seen that it ended: it leaves the list of the {@link #finishedOfUser finished runs}. */
+        /** The user has seen that it ended: it leaves the list of the {@link #finishedOfUser finished runs}. */
         public void dismiss() {
             if (FINISHED.remove(this)) {
                 changed();
@@ -706,11 +706,11 @@ public final class Runs {
             this.label = label;
         }
 
-        /** The book (the container of the {@link RunScope}) it works on (needed: the holds of its parts are by book). */
+        /** The container (the container of the {@link RunScope}) it works on (needed: the holds of its items are by container). */
         public Builder book(OwnedEntity book) {
             if (book != null) {
                 this.bookId = idOf(book);
-                // a proxy of a book read in another session is not touched
+                // a proxy of a container read in another session is not touched
                 boolean plain = !(book instanceof HibernateProxy);
                 this.ownerId = !plain || book.getOwner() == null ? null : idOf(book.getOwner());
                 this.bookName = plain ? SCOPE.nameOf(book) : null;
@@ -718,7 +718,7 @@ public final class Runs {
             return this;
         }
 
-        /** The user it works for, when it has no book or the book is a proxy (the session's user). */
+        /** The user it works for, when it has no container or the container is a proxy (the session's user). */
         public Builder owner(Long userId) {
             if (userId != null) {
                 this.ownerId = userId;
@@ -745,7 +745,7 @@ public final class Runs {
             return this;
         }
 
-        /** The page that started it; the page itself is never refused by the {@link Mode#OPEN} hold of its own book window. */
+        /** The page that started it; the page itself is never refused by the {@link Mode#OPEN} hold of its own container's window. */
         public Builder page(Object page) {
             this.page = page;
             return this;
@@ -756,15 +756,15 @@ public final class Runs {
             return page(UI.getCurrent());
         }
 
-        /** The cards of its parts do not show it. */
+        /** The cards of its items do not show it. */
         public Builder quiet() {
             this.marksParts = false;
             return this;
         }
 
         /**
-         * The run is a window of its {@link #page page} (the window of a book, an annotation window): it ends when the window closes,
-         * and the {@link #sweep sweeper} ends it only when its page is gone, however long it waits for the author.
+         * The run is a window of its {@link #page page} (the window of a container, a model window): it ends when the window closes,
+         * and the {@link #sweep sweeper} ends it only when its page is gone, however long it waits for the user.
          */
         public Builder window() {
             this.window = true;
@@ -814,7 +814,7 @@ public final class Runs {
         }
 
         /**
-         * As {@link #startUnless(BaseEntity, Operation)} for several objects (the parts of a range).
+         * As {@link #startUnless(BaseEntity, Operation)} for several objects (the items of a range).
          */
         public Run startUnless(Collection<? extends BaseEntity> entities, Operation operation) {
             Run run;
@@ -866,9 +866,9 @@ public final class Runs {
     }
 
     /**
-     * Makes the current thread one that only reads the text of the parts until the result is closed: a change of the text of a part
-     * made on it is refused ({@link #checkMayWriteText}). For the steps after a part that run beside each other
-     * ({@code AfterPart.Mode.PARALLEL}): two of them writing the part would lose one of the texts.
+     * Makes the current thread one that only reads the text of the items until the result is closed: a change of the text of an item
+     * made on it is refused ({@link #checkMayWriteText}). For the steps after an item that run beside each other
+     * (the application's steps that run in parallel): two of them writing the item would lose one of the texts.
      */
     public static Binding readingOnly() {
         Boolean before = READ_ONLY.get();
@@ -883,7 +883,7 @@ public final class Runs {
     }
 
     /**
-     * Refuses a change of the text of a part on a thread that only reads ({@link #readingOnly}).
+     * Refuses a change of the text of an item on a thread that only reads ({@link #readingOnly}).
      *
      * @throws IllegalStateException on such a thread
      */
@@ -899,7 +899,7 @@ public final class Runs {
         return run == null || run.isEnded() ? null : run;
     }
 
-    /** The runs of a user (the owner of their books, or the user the run said), oldest first. */
+    /** The runs of a user (the owner of their containers, or the user the run said), oldest first. */
     public static List<Run> ofUser(Long userId) {
         if (userId == null) {
             return List.of();
@@ -944,9 +944,9 @@ public final class Runs {
     }
 
     /**
-     * The runs of a user that ended lately ({@link #FINISHED_SHOWN}) and that the author has not {@link Run#dismiss() dismissed},
-     * newest first: the work that went on by itself (a translation, a summary batch, what followed a part, an agent's session, an
-     * import). A window, the window of a book, a generation of the story (the story shows its end), a run that was a part of
+     * The runs of a user that ended lately ({@link #FINISHED_SHOWN}) and that the user has not {@link Run#dismiss() dismissed},
+     * newest first: the work that went on by itself (a batch, what followed an item, an agent's session, an
+     * import). A window, the window of a container, a generation of the editor (the editor shows its end), a run that was a part of
      * another and a run that was stopped are not kept.
      */
     public static List<Run> finishedOfUser(Long userId) {
@@ -959,7 +959,7 @@ public final class Runs {
     }
 
     private static void keepFinished(Run run) {
-        // a run the author stopped is not news to them
+        // a run the user stopped is not news to them
         if (run.window || run.parent != null || run.outcome == Outcome.STOPPED || BOOK_WINDOW.equals(run.source)
                 || GENERATION.equals(run.source) || GENERATION_COMMAND.equals(run.source)) {
             return;
@@ -975,7 +975,7 @@ public final class Runs {
         return List.copyOf(RUNS);
     }
 
-    /** The runs of a book. */
+    /** The runs of a container. */
     public static List<Run> ofBook(Long bookId) {
         if (bookId == null) {
             return List.of();
@@ -983,7 +983,7 @@ public final class Runs {
         return RUNS.stream().filter(run -> bookId.equals(run.getBookId())).toList();
     }
 
-    /** The generation of a book that runs now, null when none. */
+    /** The generation of a container that runs now, null when none. */
     public static Run generationOf(Long bookId) {
         for (Run run : ofBook(bookId)) {
             if (GENERATION.equals(run.getSource()) && !run.isEnded()) {
@@ -997,7 +997,7 @@ public final class Runs {
      * Called after every change of a run (started, held more, moved on to a stage, ended), on the thread that changed it.
      */
     /**
-     * Tells the runs which objects are containers and parts ({@link RunScope}); the application calls it once at start.
+     * Tells the runs which objects are containers and items ({@link RunScope}); the application calls it once at start.
      */
     public static void setScope(RunScope scope) {
         SCOPE = scope == null ? RunScope.NONE : scope;
@@ -1009,7 +1009,7 @@ public final class Runs {
     }
 
     /**
-     * What a run that shows itself on the cards does to the part, null when no such run holds it.
+     * What a run that shows itself on the cards does to the item, null when no such run holds it.
      */
     public static String busyWith(Long partId) {
         if (partId == null) {
@@ -1029,7 +1029,7 @@ public final class Runs {
 
     /**
      * The run that refuses the operation on the object, null when nothing is in the way. The {@link Mode#OPEN} hold of the current
-     * page (its own book window) is never in the way.
+     * page (its own container's window) is never in the way.
      */
     public static Run holder(BaseEntity entity, Operation operation) {
         if (entity == null || entity.getId() == null || RUNS.isEmpty()) {
@@ -1062,13 +1062,13 @@ public final class Runs {
     }
 
     /**
-     * Whether a hold of an object (not a book) in the mode refuses the operation on it.
+     * Whether a hold of an object (not a container) in the mode refuses the operation on it.
      */
     private static boolean refuses(Run run, Mode mode, Operation operation) {
         return switch (operation) {
             case DELETE, MOVE -> mode == Mode.WRITE || mode == Mode.STRUCTURE;
             case WRITE -> mode == Mode.WRITE;
-            // a translation writes its part, the author may still edit it (the translation sees the change): only a generation refuses
+            // a rewrite writes its item, the user may still edit it (the rewrite sees the change): only a generation refuses
             case EDIT -> mode == Mode.WRITE && GENERATION.equals(run.getSource());
             case REPLACE, GENERATE, OPEN, SWITCH, START_AGENT -> false;
         };
@@ -1081,13 +1081,13 @@ public final class Runs {
         boolean window = BOOK_WINDOW.equals(run.getSource());
         boolean ownWindow = window && current != null && current == run.getPage();
         return switch (operation) {
-            // a part is being written again after it was generated: the next part would be written after the old text
+            // an item is being written again after it was generated: the next item would be written after the old text
             case GENERATE -> GENERATION.equals(run.getSource()) || GENERATION_COMMAND.equals(run.getSource()) || run.blocksGeneration();
             case OPEN -> window && !ownWindow;
             case DELETE, REPLACE -> !ownWindow;
-            // the generation itself moves the end of the branch to its new part while it prepares
+            // the generation itself moves the end of the branch to its new item while it prepares
             case SWITCH -> GENERATION.equals(run.getSource()) && run.getStage() == Stage.INFERENCE;
-            // the agent works on a copy and compares it with the book when it is merged: nothing else may work on the book meanwhile
+            // the agent works on a copy and compares it with the container when it is merged: nothing else may work on the container meanwhile
             case START_AGENT -> true;
             case WRITE, EDIT, MOVE -> false;
         };
@@ -1130,7 +1130,7 @@ public final class Runs {
      * what they hold is given back without a restart:
      * <ul>
      *     <li>a {@link Builder#window() window} whose page is closed or gone;</li>
-     *     <li>any other run that no thread works for, that does not wait for the author or for its place at a model, and that showed
+     *     <li>any other run that no thread works for, that does not wait for the user or for its place at a model, and that showed
      *     no sign of life ({@link Run#touch()}) for the idle time.</li>
      * </ul>
      * The application does it every minute with {@link #IDLE_LIMIT}; public for tests.
@@ -1148,7 +1148,7 @@ public final class Runs {
             if (run.window) {
                 gone = pageGone(run);
             } else {
-                // the page does not keep it: a generation whose step never went on still has its book window
+                // the page does not keep it: a generation whose step never went on still has its container's window
                 gone = !run.isWorking() && !run.isWaitingForUser() && run.getText().getWaiting() < 0
                         && run.getLastActivity().isBefore(limit);
             }
@@ -1202,7 +1202,7 @@ public final class Runs {
     }
 
     /**
-     * The check of the base {@code save}: the part a generation writes is saved only by the generation's own work (a thread bound to
+     * The check of the base {@code save}: the item a generation writes is saved only by the generation's own work (a thread bound to
      * its run, or to a run that is a part of it); any other save of it (a stale copy of the page, a plugin, a command) is refused. The
      * paths by hand ask {@link Operation#EDIT} before they get here and say it better; this is the floor under them.
      *

@@ -33,8 +33,8 @@ public enum PermissionType {
     NOTIFICATIONS,
 
     /**
-     * The version history of the parts of the user's books: how many versions of a part are kept ({@code historyMaxVersions}
-     * of the permission, the ceiling over what a book, a folder or the user set). <b>Unlike the other types a user without
+     * The version history of the user's texts: how many versions of a text are kept ({@code historyMaxVersions}
+     * of the permission, the ceiling over what an object, a folder or the user set). <b>Unlike the other types a user without
      * the permission has it</b>, with the default of {@code EffectiveHistoryLimit#DEFAULT_MAX_VERSIONS}; a permission that is
      * not granted keeps no history.
      */
@@ -42,7 +42,7 @@ public enum PermissionType {
 
     /**
      * Keys of the HTTP API ({@code ApiKeyService}): the user can create bearer keys that act as them, with read or write access to
-     * their own books. A key stops working when the permission is taken away. Administrators need no permission, and only they can
+     * their own objects. A key stops working when the permission is taken away. Administrators need no permission, and only they can
      * create keys for the administration.
      */
     API,

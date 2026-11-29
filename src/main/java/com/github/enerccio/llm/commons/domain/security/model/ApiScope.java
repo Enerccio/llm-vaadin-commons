@@ -12,7 +12,7 @@ import java.util.Set;
 public enum ApiScope {
 
     /**
-     * The books of the user and the commands that only read ({@code readOnly}), the runs of the key's user.
+     * The targets of the user ({@code ApiTargets}) and the commands that only read ({@code readOnly}), the runs of the key's user.
      */
     READ(false),
 

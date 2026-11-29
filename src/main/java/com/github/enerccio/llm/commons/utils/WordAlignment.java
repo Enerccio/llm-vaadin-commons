@@ -6,8 +6,8 @@ import java.util.stream.IntStream;
 
 /**
  * Matches the words of a text to the words of an older text: the longest common subsequence of the words (white space is not
- * compared), found after the common start and the common end are matched. Used to tell what stayed of a text from what was added to it,
- * see {@link GeneratedTextHighlighter} and {@link AuthorshipTracker}.
+ * compared), found after the common start and the common end are matched. Used to tell what stayed of a text from what was added to it
+ * (for example, which words a model wrote and which the user changed).
  */
 public final class WordAlignment {
 

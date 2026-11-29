@@ -12,7 +12,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * The {@code .md} files of an uploaded zip archive, for the imports that make a lorebook or a story of them. The files are
+ * The {@code .md} files of an uploaded zip archive, for imports that make objects of them. The files are
  * in natural order of their paths (numbers inside the names compare as numbers). Folders, hidden files, the
  * {@code __MACOSX} folder and files of other types are left out. An optional {@code names.txt} in the root of the archive
  * gives the names of the files, one on a line, in the same order.

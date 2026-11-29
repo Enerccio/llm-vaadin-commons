@@ -341,7 +341,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
      * Resources that are not deleted but that nothing uses any more: the object they are linked to ({@code clazz} and
      * {@code objectId}, a note kept by whoever added them: the audio of an audiobook, a picture of a part) is no longer in
      * the database or is purged by this plan, and no other row names the uuid of the resource (a branch made from the
-     * part has the same pictures, a lorebook entry names its images). Rows in the trash count, so restoring them keeps
+     * copy has the same pictures, an object names its images). Rows in the trash count, so restoring them keeps
      * their files; rows purged by this plan do not. A resource that is linked to nothing, or to a class that is not an
      * entity, is kept: there is no telling whether it is needed.
      *
@@ -730,7 +730,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
     }
 
     /**
-     * Purged entities can reference each other (even in cycles, ie manuscript and its active message), hibernate
+     * Purged entities can reference each other (even in cycles, ie a parent and its active child), hibernate
      * refuses to remove entity still referenced by loaded one, so references are nulled first.
      */
     private void detachReferences(Model m, Set<EntityKey> purge) {
@@ -925,7 +925,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
         Closure closure = closure(m, selection, Set.of());
         Map<EntityKey, List<String>> reasons = new LinkedHashMap<>();
         Set<EntityKey> purge = new LinkedHashSet<>(closure.members);
-        // what else would go with the selection: only summaries, annotations and tag links belong to a part or an entry
+        // what else would go with the selection: only what the application says belongs to it and tag links
         for (EntityKey member : closure.members) {
             if (!selection.contains(member) && !policy.ownedOnDelete().contains(member.type())) {
                 for (EntityKey root : closure.origins.getOrDefault(member, selection)) {
@@ -944,7 +944,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
                     }
                 }
             } else {
-                // a summary that something else uses stays
+                // something that something else uses stays
                 purge.remove(blocked.getKey());
             }
         }
@@ -1038,7 +1038,7 @@ public class CleanupServiceImpl implements CleanupService, TrashService {
 
     /**
      * Deleted objects the selection owns, directly or through each other: the objects that are OWNED_BY a selected
-     * object (messages of a manuscript) and the objects a selected one OWNS (summary of a message). Soft delete
+     * object (the children of a parent) and the objects a selected one OWNS (a note of a child). Soft delete
      * of an object deletes these too.
      */
     private Set<EntityKey> deletedOwned(Model m, Set<EntityKey> selection) throws Exception {

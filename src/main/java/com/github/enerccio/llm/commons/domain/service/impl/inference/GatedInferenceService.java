@@ -38,9 +38,9 @@ import java.util.function.IntConsumer;
  * goes to the back of the queue like any request).
  * <p>
  * With a free place the request is passed on at once, on the thread of the caller, exactly as without the gate. Otherwise the
- * caller gets a token at once (the methods never block: the story window calls them on the thread of the page), the callback
+ * caller gets a token at once (the methods never block: a window calls them on the thread of the page), the callback
  * is told {@link InferenceAsyncCallback#onWaiting how many are before it}, and the request is passed on from a thread of its
- * own when its turn comes, with what the caller's thread had for it: the request scope (the user), the book of the usage, the
+ * own when its turn comes, with what the caller's thread had for it: the request scope (the user), the object of the usage, the
  * unmetered scope, the session of the prompt cache and the job. The time in the queue does not run against the timeout of the
  * request. Cancelling the token while it waits takes it out of the queue and calls {@code onCancel}.
  * <p>

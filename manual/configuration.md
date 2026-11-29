@@ -65,7 +65,7 @@ The `configuration` bean of the application's Spring XML:
 | `saveAsyncStacks` | Keeps the stack of the caller of async work for error reports (development). |
 
 How a value reaches the property is the application's choice. With Spring's placeholders, a `-D` system property or an
-environment variable (`EXAMPLE_DATA` for `example.data`) overrides a properties file, which is what Marginalia does.
+environment variable (`EXAMPLE_DATA` for `example.data`) overrides a properties file.
 
 ## The folder
 

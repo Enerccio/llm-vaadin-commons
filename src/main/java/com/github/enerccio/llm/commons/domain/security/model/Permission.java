@@ -74,7 +74,7 @@ public class Permission extends ExtendableEntity {
     private Integer agentsMaxAgents;
 
     /**
-     * {@link PermissionType#AGENTS}: how many working copies of books the runs of the user keep at once (a run that is
+     * {@link PermissionType#AGENTS}: how many working copies the agent runs of the user keep at once (a run that is
      * not finished keeps its copy, a paused one too); none or zero is no limit besides the number of agents.
      */
     @Transient
@@ -130,8 +130,8 @@ public class Permission extends ExtendableEntity {
     private Boolean notificationsAllowLocal = false;
 
     /**
-     * {@link PermissionType#VERSION_HISTORY}: the most versions of a part the history of the user's books keeps; the ceiling
-     * the administrator sets, none is no limit from this level (the books, folders and user settings may still limit). The
+     * {@link PermissionType#VERSION_HISTORY}: the most versions of a text the history of the user's objects keeps; the ceiling
+     * the administrator sets, none is no limit from this level (the objects, folders and user settings may still limit). The
      * application default ({@code EffectiveHistoryLimit#DEFAULT_MAX_VERSIONS}) when the user has no permission at all.
      */
     @Transient

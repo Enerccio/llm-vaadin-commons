@@ -20,7 +20,7 @@ public class AIGateImpl implements AIGate {
 
     /**
      * A request in the queue, with whom to tell its place; {@code background} for a request of what follows a part (the second
-     * phase of a generation), which the author's next generation passes.
+     * phase of a generation), which the user's next main generation passes.
      */
     private record Waiter(CompletableFuture<Permit> future, IntConsumer position, boolean background) {
     }
@@ -96,7 +96,7 @@ public class AIGateImpl implements AIGate {
                 Waiter waiter = new Waiter(future, position, isBackground(caller));
                 int before = isGeneration(caller) ? firstBackground(mine.queue) : -1;
                 if (before >= 0) {
-                    // the author waits for the story: the requests of the annotation, the translation... of the part before wait longer
+                    // the user waits for the main generation: the requests of the work that follows the one before wait longer
                     mine.queue.add(before, waiter);
                     positions(mine, notices);
                 } else {
@@ -142,7 +142,7 @@ public class AIGateImpl implements AIGate {
         }
     }
 
-    /** A request of the author's generation of the story. */
+    /** A request of the user's main generation. */
     private static boolean isGeneration(Runs.Run run) {
         return run != null && Runs.GENERATION.equals(run.getSource());
     }

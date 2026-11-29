@@ -27,7 +27,7 @@ public final class ShortcutRegistry {
         register(new ShortcutAction(ShortcutActions.ORGANISE_COPY, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_COPY), "c", null));
         register(new ShortcutAction(ShortcutActions.ORGANISE_MOVE, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_MOVE), "m", null));
         register(new ShortcutAction(ShortcutActions.ORGANISE_SWITCH_PANE, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_SWITCH_PANE), "Tab", null));
-        // plain r is the regeneration of a story turn
+        // plain r is the regeneration of a turn
         register(new ShortcutAction(ShortcutActions.ORGANISE_NEW_FOLDER, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_NEW_FOLDER), "n", null));
         register(new ShortcutAction(ShortcutActions.ORGANISE_RENAME, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_RENAME), "Shift+r", null));
         register(new ShortcutAction(ShortcutActions.ORGANISE_DELETE, loc -> loc.getValue(L.LABEL_ORGANISE) + ": " + loc.getValue(L.LABEL_DELETE), "Delete", null));

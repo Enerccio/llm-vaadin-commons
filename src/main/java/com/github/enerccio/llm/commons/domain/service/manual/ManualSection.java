@@ -4,7 +4,7 @@ package com.github.enerccio.llm.commons.domain.service.manual;
  * One searchable part of a manual page: the text under a second or third level heading (the text before the first
  * heading is the introduction, its heading is the page title and its anchor empty).
  *
- * @param pagePath  path of the page in the manual, e.g. {@code books/story-editor.md}
+ * @param pagePath  path of the page in the manual, e.g. {@code models/adding-a-model.md}
  * @param pageTitle title of the page
  * @param heading   heading of the section, {@code Parent > Child} for a third level one
  * @param anchor    anchor of the heading in the page, empty for the introduction
@@ -22,7 +22,7 @@ public record ManualSection(String pagePath, String pageTitle, String heading, S
         this(pagePath, pageTitle, heading, anchor, text, ManualPage.ENGLISH);
     }
 
-    /** Link to the section as the pages themselves write it: {@code books/story-editor.md#images}. */
+    /** Link to the section as the pages themselves write it: {@code models/adding-a-model.md#limits}. */
     public String link() {
         return anchor.isEmpty() ? pagePath : pagePath + "#" + anchor;
     }

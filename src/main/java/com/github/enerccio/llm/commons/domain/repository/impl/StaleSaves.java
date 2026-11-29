@@ -20,12 +20,12 @@ import java.util.WeakHashMap;
  * Finds a <em>stale save</em>: an entity saved from a copy that was read before the last save of its row. A save writes the whole row
  * (and the whole {@code extendedContent} JSON, with the data of every plugin), so such a save puts back what somebody else saved since
  * the copy was read. The way to change an entity held from an earlier time is the {@code update(entity, change)} of its service
- * ({@code ManuscriptService.update}, {@code ChatMessageService.update}): it reads the row fresh and saves it in one write transaction.
+ * (an application's {@code update} of a service): it reads the row fresh and saves it in one write transaction.
  * <p>
  * The check compares the {@code modification} of the copy with the one the last committed save of the row wrote, remembered here in
  * memory for the rows saved since the start (the most recent ones), by the persistence unit that owns the row (the ids of two databases
  * are the same numbers, a row of one is not the row of the other). Not with the {@code modification} in the database: the bulk updates
- * that only touch it (a saved part touches its book, a book its folder) change nothing a copy could put back, and a copy older than such
+ * that only touch it (a saved child touches its parent, a parent its folder) change nothing a copy could put back, and a copy older than such
  * a touch is not stale. A row not saved since the start is not checked.
  * <p>
  * It only reports, it repairs nothing: in production it logs a warning with the caller ({@link Mode#LOG}, the default), in the tests it

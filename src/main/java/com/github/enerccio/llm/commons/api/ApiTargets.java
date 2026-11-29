@@ -22,14 +22,14 @@ public interface ApiTargets {
     };
 
     /**
-     * The segment of the targets in the paths ({@code books}: {@code GET /books}, {@code POST /books/{book}/commands/{name}}); null
+     * The segment of the targets in the paths ({@code items}: {@code GET /items}, {@code POST /items/{item}/commands/{name}}); null
      * (the default) for no targets and none of these calls.
      */
     default String collection() {
         return null;
     }
 
-    /** The name of one target, the path parameter in the description ({@code book}). */
+    /** The name of one target, the path parameter in the description ({@code item}). */
     default String item() {
         return "target";
     }

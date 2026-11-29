@@ -9,9 +9,9 @@ import java.util.*;
 /**
  * Registry of SillyTavern compatible macros supported by the templates.
  * <p>
- * Macros that make sense for a story writing tool are implemented in {@link TemplateData}. Macros that only make sense
+ * Macros that make sense outside of a chat front end are implemented in {@link TemplateData}. Macros that only make sense
  * for SillyTavern chats (instruct sequences, swipes, author's notes, character card fields an application may not have...)
- * are registered as "ignored" - they render to an empty string, so lorebooks imported from SillyTavern do not leak raw
+ * are registered as "ignored" - they render to an empty string, so texts imported from SillyTavern do not leak raw
  * macros into the prompt.
  */
 public final class Macros {
@@ -103,7 +103,7 @@ public final class Macros {
         define("{{scenario}}", 0, 0, L.DESC_MACRO_SCENARIO, (d, _) -> d.scenario(), "scenario");
         define("{{input}}", 0, 0, L.DESC_MACRO_INPUT, (d, _) -> d.input(), "input");
 
-        // story history
+        // history of the conversation
         define("{{lastMessage}}", 0, 0, L.DESC_MACRO_LAST_MESSAGE, (d, _) -> d.lastMessage(), "lastMessage", "lastCharMessage");
         define("{{lastMessageId}}", 0, 0, L.DESC_MACRO_LAST_MESSAGE_ID, (d, _) -> d.lastMessageId(), "lastMessageId");
         define("{{lastUserMessage}}", 0, 0, L.DESC_MACRO_LAST_USER_MESSAGE, (d, _) -> d.lastUserMessage(), "lastUserMessage");

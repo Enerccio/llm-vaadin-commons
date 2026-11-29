@@ -5,7 +5,7 @@ package com.github.enerccio.llm.commons.ui.widgets;
  * with a drawn {@linkplain #glyph(String) glyph} or with one or two {@linkplain #letters(String) letters}. A tab that is given no
  * icon gets the initials of its caption.
  * <p>
- * The tabs of the story have the icons below. An extension draws its own glyph: the SVG elements on a 24 x 24 grid, as
+ * The tabs of a dock have the icons below. An extension draws its own glyph: the SVG elements on a 24 x 24 grid, as
  * {@code <path d="..."/>}, drawn with a white 2 px round stroke and no fill (see {@link TabDockIcons#glyphUri}).
  */
 public final class TabDockIcon {
@@ -14,7 +14,7 @@ public final class TabDockIcon {
     public static final TabDockIcon CHAPTERS = glyph(
             "<path d='M9 6h11M9 12h11M9 18h11'/><circle cx='4.5' cy='6' r='1' fill='white'/>"
                     + "<circle cx='4.5' cy='12' r='1' fill='white'/><circle cx='4.5' cy='18' r='1' fill='white'/>");
-    /** An open book. */
+    /** An open book (a document). */
     public static final TabDockIcon LOREBOOK = glyph(
             "<path d='M12 6.5C10.5 5 8 4.5 3.5 5v13c4.5-.5 7 0 8.5 1.5 1.5-1.5 4-2 8.5-1.5V5c-4.5-.5-7 0-8.5 1.5zM12 6.5v13'/>");
     /** A speech bubble with lines. */

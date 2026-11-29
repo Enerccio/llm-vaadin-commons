@@ -24,7 +24,7 @@ public final class StoryMenuKeys {
     public static final String HIGHLIGHT_GENERATED = "tools.highlightGenerated";
     public static final String ANNOTATIONS_IN_MARGIN = "tools.annotationsInMargin";
     public static final String SEARCH_REPLACE = "tools.searchReplace";
-    // the import into the book; the key is from the time it only took archives, it is kept so that menus the users arranged stay
+    // the import into the open object; the key is from the time it only took archives, it is kept so that menus the users arranged stay
     public static final String IMPORT_ARCHIVE = "tools.importArchive";
     public static final String ANNOTATE_RANGE = "tools.annotateRange";
     public static final String CREATE_SUMMARIES = "tools.createSummaries";

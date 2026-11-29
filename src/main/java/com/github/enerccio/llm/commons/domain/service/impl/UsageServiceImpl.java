@@ -45,7 +45,7 @@ public class UsageServiceImpl extends OwnedServiceImpl<Usage, UsageRepository> i
     @Autowired
     private AdminGuard adminGuard;
 
-    /** Told of every counted request (the statistics of a book), looked up at each use. */
+    /** Told of every counted request (the statistics of an object), looked up at each use. */
     @Autowired
     private ObjectProvider<UsageListener> listeners;
 

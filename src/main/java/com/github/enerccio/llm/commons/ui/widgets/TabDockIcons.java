@@ -18,7 +18,7 @@ public final class TabDockIcons {
 
     /**
      * The letters a tab gets when its owner gave none: the initials of the first two words of the caption, or the first two
-     * letters of a single word ({@code "Side Query"} is {@code SQ}, {@code "Lorebook"} is {@code Lo}).
+     * letters of a single word ({@code "Side Query"} is {@code SQ}, {@code "Models"} is {@code Mo}).
      */
     public static String letters(String caption) {
         List<String> words = new ArrayList<>();

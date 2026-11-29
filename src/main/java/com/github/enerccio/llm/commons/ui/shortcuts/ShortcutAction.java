@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Something the user can do with a key in the story editor. The application's own actions have no handler (the story tab
+ * Something the user can do with a key in the editor. The application's own actions have no handler (the editor
  * knows what they do), the ones of extensions bring theirs. All of them show up in the key bindings of the user settings.
  */
 public final class ShortcutAction {
@@ -21,7 +21,7 @@ public final class ShortcutAction {
      * @param id         unique id, extensions prefix it with their name (for example {@code myplugin.summarize})
      * @param label      the name in the key bindings table, given the localization of the user's session
      * @param defaultKey the canonical key combination (see {@link KeyCombo}) the action has until the user changes it, null for none
-     * @param handler    runs on the key, given the component of the story tab; null for the actions the application handles itself
+     * @param handler    runs on the key, given the component of the editor; null for the actions the application handles itself
      */
     public ShortcutAction(String id, Function<Localization, String> label, String defaultKey, Consumer<Component> handler) {
         if (id == null || id.isBlank()) {

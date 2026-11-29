@@ -7,7 +7,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A context menu that is filled when the user opens it, not when it is created. Every item costs a server-side
- * listener and a rebuild of the event settings of the menu, which adds up for a story with a menu on each part. Flow
+ * listener and a rebuild of the event settings of the menu, which adds up for a list with a menu on each item. Flow
  * makes a server round-trip before it opens the menu, the items added in {@code beforeOpen} are sent before the menu
  * is shown.
  */

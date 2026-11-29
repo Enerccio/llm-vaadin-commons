@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The request of a window the author waits in, as a run of the registry: there while the model answers, bound while the request is
+ * The request of a window the user waits in, as a run of the registry: there while the model answers, bound while the request is
  * made, stopped by the panel through the window's own Stop, and gone with the window.
  */
 class WindowRunTest {

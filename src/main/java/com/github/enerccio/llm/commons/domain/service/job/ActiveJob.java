@@ -9,14 +9,14 @@ import java.util.List;
  * @param calls        the calls it made so far (running ones have no end), oldest first
  * @param runningCalls how many of them are in flight now
  * @param callCount    all calls it made
- * @param book         the name of the book of the run the job works for ({@code Runs}), null when none or the job was opened outside
+ * @param book         the name of the object of the run the job works for ({@code Runs}), null when none or the job was opened outside
  *                     of a run
  * @param stoppable    whether that run has a Stop ({@link Jobs#stop})
  */
 public record ActiveJob(String uuid, Long userId, String login, String kind, String label, Instant startedAt, List<ActiveCall> calls,
                         int runningCalls, int callCount, String book, boolean stoppable) {
 
-    /** A job that knows no run: no book, no Stop. */
+    /** A job that knows no run: no object, no Stop. */
     public ActiveJob(String uuid, Long userId, String login, String kind, String label, Instant startedAt, List<ActiveCall> calls,
                      int runningCalls, int callCount) {
         this(uuid, userId, login, kind, label, startedAt, calls, runningCalls, callCount, null, false);

@@ -103,7 +103,7 @@ public final class CssStyles {
     public static final String RESIZABLE_TEXT_AREA_ICON = "resizable-text-area-icon";
     public static final String RESIZABLE_TEXT_AREA_FIELD = "resizable-text-area-field";
 
-    // --- Phone manuscript dialog ---
+    // --- Phone dialog of the open object ---
     public static final String PHONE_DIALOG = "phone-dialog";
 
     // --- Help assistant (ui.components.HelpAssistantWidget) ---
@@ -144,7 +144,7 @@ public final class CssStyles {
     public static final String RUN_CORNER_LIST = "run-corner-list";
     public static final String RUN_CORNER_STATUS = "run-corner-status";
     public static final String RUN_CORNER_TEXT = "run-corner-text";
-    /** A dense window: smaller fields, buttons, icons, text and gaps inside it (the full-screen lorebook editor). */
+    /** A dense window: smaller fields, buttons, icons, text and gaps inside it (a full-screen editor). */
     public static final String COMPACT_SIZES = "compact-sizes";
     /** The browser of a workspace (WorkspaceBrowser): small text, the list and the viewer share the height. */
     public static final String WORKSPACE_BROWSER = "workspace-browser";

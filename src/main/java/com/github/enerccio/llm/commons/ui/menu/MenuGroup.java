@@ -9,7 +9,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * The text and the icon of a group of a menu of the story editor, a sub menu that the paths of the items make
+ * The text and the icon of a group of a menu, a sub menu that the paths of the items make
  * ({@link StoryMenuItem#path}). A group needs no registration: without one it shows the last name of its path. Registering it
  * ({@link StoryMenuRegistry#group}) gives it a translated text, an icon and a place among its siblings.
  */

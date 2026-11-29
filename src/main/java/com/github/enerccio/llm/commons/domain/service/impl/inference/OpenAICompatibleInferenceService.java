@@ -83,7 +83,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     @Autowired
     private AILimitService limitService;
 
-    /** The generating time of a book (the application's activity tracker); may be missing. */
+    /** The generating time of an object (the application's activity tracker); may be missing. */
     @Autowired(required = false)
     private RequestActivity activityTracker;
 
@@ -401,10 +401,10 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     /**
      * What stays the same through the rounds of a request: with functions the model is asked again after each call.
      * {@code metered}: whether the limits apply and the usage is counted, see {@link UnmeteredScope}. {@code book}: the id of the
-     * book the request is made for, null for none, see {@link UsageContext}.
+     * object the request is made for, null for none, see {@link UsageContext}.
      */
     /**
-     * The registration of the time the request of the book is on the wire; nothing for a request that is not metered or has no book.
+     * The registration of the time the request of the object is on the wire; nothing for a request that is not metered or has none.
      */
     private RequestActivity.Registration generating(Request request) {
         return request.metered() ? activity(request.book()) : RequestActivity.NONE;
@@ -930,7 +930,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         Duration timeout = Duration.ofSeconds(timeoutSeconds);
 
         // read is the wait for the first text and between the chunks; the whole request limit must not cut a long
-        // story in the middle, so it is much longer
+        // history in the middle, so it is much longer
         Timeout timeouts = Timeout.builder()
                 .connect(timeout.compareTo(Duration.ofSeconds(30)) < 0 ? timeout : Duration.ofSeconds(30))
                 .read(timeout)
@@ -954,7 +954,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     }
 
     /**
-     * Counts a request for the user whose thread runs it, whoever started it (generation, summary, an extension): what
+     * Counts a request for the user whose thread runs it, whoever started it (the application, an extension): what
      * the provider reported, otherwise our count of the payload and of the text that arrived (a stopped request has no
      * report).
      */
@@ -965,7 +965,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     /**
      * @param metered whether the usage is recorded for the user, the counts are returned either way (zeros when they
      *                could not be made)
-     * @param book    the id of the book the request is made for, see {@link UsageContext}
+     * @param book    the id of the object the request is made for, see {@link UsageContext}
      */
     /** The calls arrive in pieces: the first has the id and the name, then the JSON arguments follow. */
     private static void collectToolCalls(SortedMap<Long, PendingToolCall> calls,
@@ -1022,7 +1022,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
 
     private TokenUsage recordUsage(RequestAttributes attributes, List<LLMChatMessage> payload, TokenUsage reported,
                                    String generated, boolean metered, Long book) {
-        // the book of the request, not of the thread that runs it now
+        // the object of the request, not of the thread that runs it now
         try (InRequestScope _ = new InRequestScope(attributes); UsageContext _ = UsageContext.open(book)) {
             long prefill;
             long generatedTokens;

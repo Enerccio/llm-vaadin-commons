@@ -5,9 +5,9 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import jakarta.persistence.*;
 
 /**
- * A file of a user (an image of a lore entry, a picture of a part, a file of an agent's workspace). An
+ * A file of a user (an image, an attachment of an object, a file of an agent's workspace). An
  * {@link ExtendableEntity} since V33: extensions keep their own data about a file under their key of
- * {@link #getAttributes()}, which a {@code ResourceService.copy}, a book backup and a lorebook file carry along.
+ * {@link #getAttributes()}, which a {@code ResourceService.copy} and the application's backups and exports carry along.
  */
 @Entity
 @Table(name = "resources")
@@ -38,7 +38,7 @@ public class Resource extends ExtendableEntity {
     private String clazz;
 
     /**
-     * Set only on a resource that {@code ResourceService} gave to a reader of somebody else's published book: the owner, whose folder holds the
+     * Set only on a resource that {@code ResourceService} gave to a reader of somebody else's published object: the owner, whose folder holds the
      * file. Never stored.
      */
     @Transient

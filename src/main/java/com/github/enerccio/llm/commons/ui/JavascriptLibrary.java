@@ -336,7 +336,7 @@ public final class JavascriptLibrary {
     /**
      * Puts the element back where the user had it after its content was replaced: at the bottom when it was stuck
      * there, otherwise at the same distance from the top, which is set again while the new content settles (its
-     * Markdown is rendered after it is in the page) until the user scrolls on their own. A story that is not seen when its
+     * Markdown is rendered after it is in the page) until the user scrolls on their own. A list that is not seen when its
      * content is replaced (another tab of the window, which hides it and loses its scroll, or another tab of the browser, which
      * does not run animation frames or resize observers) is put back when it is seen again, from where it was when the content
      * was replaced.
@@ -349,15 +349,15 @@ public final class JavascriptLibrary {
                 const el = $0;
                 const content = $1;
                 installSticky(el);
-                // a story drawn again before it was seen, or while the last drawing is still being put back (several steps
-                // after a generation: notes, a redraft, a translation), keeps the place of the first time: the scroll of a
-                // story being put back is not where the user reads, its content may still be too short to reach it
+                // a list drawn again before it was seen, or while the last drawing is still being put back (several steps
+                // after a generation that change it), keeps the place of the first time: the scroll of a
+                // list being put back is not where the user reads, its content may still be too short to reach it
                 const pending = el._restorePos || el._restoreTarget;
                 if (el._restoreStop) el._restoreStop();
                 // read now: the new content is shorter, the browser moves the scroll up and tells it later
                 const stick = pending ? pending.stick : el._stick;
                 const top = pending ? pending.top : el._lastTop;
-                // the edges load nothing until the story is back in place (see watchEdge)
+                // the edges load nothing until the list is back in place (see watchEdge)
                 el._restoring = true;
                 const settled = () => {
                   el._restoring = false;
@@ -522,7 +522,7 @@ public final class JavascriptLibrary {
                 const check = '_check-' + name;
                 if (!el[check]) {
                   el[check] = () => {
-                    // a story that is not seen has no scroll (0 from both edges) and one being put back is not where the user
+                    // a list that is not seen has no scroll (0 from both edges) and one being put back is not where the user
                     // reads yet: loading there would fill it with parts the user is not near
                     if (el[busy] || el._restoring || document.hidden || el.clientHeight === 0) return;
                     const bottomGap = el.scrollHeight - el.scrollTop - el.clientHeight;
@@ -534,7 +534,7 @@ public final class JavascriptLibrary {
                     }
                   };
                   el.addEventListener('scroll', el[check], {passive: true});
-                  // checked again when the story is seen again (the size of a hidden one is 0)
+                  // checked again when the list is seen again (the size of a hidden one is 0)
                   new ResizeObserver(() => el[check]()).observe(el);
                   document.addEventListener('visibilitychange', () => el[check]());
                 }
@@ -621,8 +621,8 @@ public final class JavascriptLibrary {
     private static final String READER_POSITION_KEY = BuildInfo.current().setting("reader.position.");
 
     /**
-     * Keeps the id of the part the reader sees first in the {@code localStorage} of the browser, under the uuid of
-     * the book, while the user scrolls (the server never learns it, it is read back by {@link #readReaderPosition}).
+     * Keeps the id of the item the reader sees first in the {@code localStorage} of the browser, under the uuid of
+     * the document, while the user scrolls (the server never learns it, it is read back by {@link #readReaderPosition}).
      * The parts are the children of {@code content} that have the attribute {@code data-message-id}.
      *
      * @param element the scroll element
@@ -658,7 +658,7 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * The id of the part the reader saw first when the user left the book last time, as text; {@code null} when there
+     * The id of the item the reader saw first when the user left the document last time, as text; {@code null} when there
      * is none or the storage is blocked.
      */
     public static PendingJavaScriptResult readReaderPosition(Page page, String manuscriptUuid) {
@@ -904,7 +904,7 @@ public final class JavascriptLibrary {
      * Lights up together the note in the margin and the marks of its passage: the pointer over a mark lights the notes of the
      * annotations it is part of, the pointer over a note lights its marks. The listeners are added once to the elements.
      *
-     * @param markdown the text of the part, whose marks have the uuid of their annotation in {@code data-annotation}
+     * @param markdown the text, whose marks have the uuid of their annotation in {@code data-annotation}
      * @param margin   the column of the notes, whose notes have it in {@code data-annotation-id}
      */
     public static void linkMarginNotes(Element markdown, Element margin) {
@@ -1146,8 +1146,8 @@ public final class JavascriptLibrary {
     /**
      * Makes the element fire {@code llmc-shortcut} ({@code detail}: the id of the action) when the user presses the
      * key of an action. The keys are the page wide map in {@code window.llmcKeys} ({@link #setShortcutKeys}), so
-     * a change of the settings reaches the open story tabs. The shortcut fires only while the element is visible (the tab is
-     * the open one) and nothing is open above it (a dialog over the book); a key without Ctrl, Alt or Meta fires only
+     * a change of the settings reaches the open tabs. The shortcut fires only while the element is visible (the tab is
+     * the open one) and nothing is open above it (a dialog over the page); a key without Ctrl, Alt or Meta fires only
      * when no input has the focus. On a Mac a combination with Cmd that no action has fires the action of the same combination with
      * Ctrl. Done once for an element.
      *
@@ -1278,7 +1278,7 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Replaces the keys of the shortcuts on the page (the open story tabs use them from the next key on).
+     * Replaces the keys of the shortcuts on the page (the open tabs use them from the next key on).
      *
      * @param keys JSON object, action id to canonical key combination
      */
@@ -1349,7 +1349,7 @@ public final class JavascriptLibrary {
 
     /**
      * Tells the element, with the event {@code llmc-visibility} (the detail is true or false), whether the page of the
-     * browser is visible: now, and on every change. A book left open in a hidden tab does not count as open. Calling it again
+     * browser is visible: now, and on every change. A document left open in a hidden tab does not count as open. Calling it again
      * replaces the earlier watch.
      */
     public static void watchPageVisibility(Element element) {
@@ -1376,14 +1376,14 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Tells the element, with the event {@code llmc-typing} (the detail is true or false), whether the author is typing in
+     * Tells the element, with the event {@code llmc-typing} (the detail is true or false), whether the user is typing in
      * the text area: true on a key after an idle time, again at most once a minute while the keys go on (the server treats a
      * silence longer than the cut-off as idle, so a long run of typing must be heard now and then), false when the last key was
      * {@code cutoffMillis} ago. Only the keys of the text areas that were watched count; the mouse and the scrolling are reading.
      *
      * @param element      the element the events are fired on
      * @param textArea     the editor of a part (its element)
-     * @param cutoffMillis the time after the last key when the author is idle
+     * @param cutoffMillis the time after the last key when the user is idle
      */
     public static void watchTyping(Element element, Element textArea, int cutoffMillis) {
         element.executeJs("""
@@ -1410,7 +1410,7 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Stops watching the keys of the editor of a part; when it was the last one the author is idle.
+     * Stops watching the keys of an editor; when it was the last one the user is idle.
      */
     public static void unwatchTyping(Element element, Element textArea) {
         element.executeJs("""

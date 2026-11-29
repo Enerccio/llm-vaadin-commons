@@ -2,7 +2,7 @@ package com.github.enerccio.llm.commons.domain.service.command;
 
 /**
  * What the command framework itself needs of the scope a command runs in: whether an agent calls it and how to ask the caller
- * a question. What a command works on (in the application the book, its lorebooks and the run of an agent) is in the
+ * a question. What a command works on (in an application, for example, the open document and the run of an agent) is in the
  * application's subtype, {@code CommandScope}, which a command gets with {@code CommandScope.of(context)}.
  */
 public interface BaseCommandScope {

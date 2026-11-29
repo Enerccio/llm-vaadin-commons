@@ -4,7 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.command.BaseCommandScope;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 
 /**
- * What a {@link CommandBar} is in (in the application: the story of a book): the scope its commands run in, and the hold a command
+ * What a {@link CommandBar} is in (for example the editor of a document): the scope its commands run in, and the hold a command
  * that shows its progress there takes until its work starts ({@code progressInStory}).
  */
 public interface CommandBarHost {

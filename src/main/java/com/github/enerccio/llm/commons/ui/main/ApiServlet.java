@@ -28,7 +28,7 @@ public class ApiServlet extends HttpServlet {
 
     /** A JAR of an extension. */
     static final int MAX_UPLOAD_BYTES = 256 * 1024 * 1024;
-    /** Anything else (the arguments of a command, a chapter of text in them). */
+    /** Anything else (the arguments of a command, long texts in them). */
     static final int MAX_BODY_BYTES = 16 * 1024 * 1024;
 
     @Override

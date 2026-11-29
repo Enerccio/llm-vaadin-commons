@@ -41,7 +41,7 @@ public interface CommandContext {
     /**
      * What the command works on and who answers its questions. The user at the command bar and an agent get different ones,
      * so a command takes what it works on from here and not from the open window. In the application it is a
-     * {@code CommandScope} (the book and its lorebooks), see {@code CommandScope.of(context)}.
+     * {@code CommandScope} (what the command works on), see {@code CommandScope.of(context)}.
      */
     BaseCommandScope getScope();
 
@@ -66,7 +66,7 @@ public interface CommandContext {
     void setStatus(String status);
 
     /**
-     * Sets the second line of status, under the main one: the detail of the step ("Chapter 3 of 12"). Replaces the
+     * Sets the second line of status, under the main one: the detail of the step ("Step 3 of 12"). Replaces the
      * previous one; {@code null} or blank clears it. Can be called from any thread; ignored when the run is over.
      */
     void setSubStatus(String subStatus);

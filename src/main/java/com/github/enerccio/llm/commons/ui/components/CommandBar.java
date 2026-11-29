@@ -48,10 +48,10 @@ import java.util.function.Supplier;
  * none, in which case it is run.
  * <p>
  * The bar does not show what a command returns: it sends it to its {@link #setResultTarget result target}, which each
- * place that uses the bar decides about (the story tab shows it in a {@link CommandResultView} above the bar). The
+ * place that uses the bar decides about (for example a tab that shows it in a {@link CommandResultView} above the bar). The
  * bar reports failed and stopped commands itself, and an asynchronous command (one declared with
  * {@code async = true}) blocks the UI with a modal window that has a Stop button, which cancels the run. A command that generates the
- * story ({@code progressInStory}) does not, in a bar that is in a story ({@link #setHost}): the story shows it.
+ * host ({@code progressInStory}) does not, in a bar that is in a host ({@link #setHost}): the host shows it.
  */
 @Configurable
 @Extendable
@@ -66,9 +66,9 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
 
 
     private ComboBox<String> input;
-    // the story the bar is in: it shows the generations of the commands (null: a progress window shows them)
+    // the host the bar is in: it shows the generations of the commands (null: a progress window shows them)
     private CommandBarHost host;
-    // the command the story shows now, null when none
+    // the command the host shows now, null when none
     private CommandRun inStory;
     private String inStoryName;
     private Popover helpPopover;
@@ -125,8 +125,8 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     }
 
     /**
-     * Makes the commands that generate the story ({@code progressInStory}: {@code /next}, {@code /swipe}, {@code /regenerate}) show their
-     * generation in the story the bar is in, as one started by the round button: no progress window over the page, the new part
+     * Makes the commands that show their progress in the host ({@code progressInStory}) show their
+     * generation in the host the bar is in, as one started from the host itself: no progress window over the page, the new text
      * streams in and the round button stops it. Another such command waits until that one is done. Null (the default): every
      * asynchronous command has the progress window.
      */
@@ -492,7 +492,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         String humanName = overloads.getFirst().humanName().get(loc);
         boolean progressInStory = lineRunner == null && host != null && overloads.getFirst().progressInStory();
         if (progressInStory && inStory != null && !inStory.isDone()) {
-            // one generation of the story at a time: the user keeps the text to run it later
+            // one generation of the host at a time: the user keeps the text to run it later
             Notification.error(String.format(loc.getValue(L.ERROR_COMMAND_STILL_RUNNING), inStoryName));
             return;
         }
@@ -520,8 +520,8 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
             dialog.create();
             dialog.open();
         }
-        // a command that generates holds its book until its generation starts (its thread is bound to the hold and ends it): a
-        // generation by the round button in between is refused instead of taking the book from under the command
+        // a command that generates holds its object until its generation starts (its thread is bound to the hold and ends it): a
+        // generation started from the host in between is refused instead of taking the object from under the command
         Runs.Run held = progressInStory ? host.holdForGeneration(humanName) : null;
         CommandRun future;
         try (Runs.Binding _ = dialog != null ? dialog.bind() : held != null ? held.bind() : null) {
@@ -548,7 +548,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         UI ui = UI.getCurrent();
         RequestAttributes attributes = ThreadCopyRequestAttributes.create();
         if (progressInStory) {
-            // the story shows the generation (the part streams in, its round button stops it): no window over the page
+            // the host shows the generation (the text streams in, the host stops it): no window over the page
             inStory = future;
             inStoryName = humanName;
             future.whenComplete((_, _) -> {
@@ -645,7 +645,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         } catch (CompletionException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
             if (cause instanceof CommandException failure && failure.getCause() instanceof CancellationException) {
-                // its generation was stopped (the round button of the story)
+                // its generation was stopped (from the host)
                 Notification.warning(String.format(loc.getValue(L.MSG_COMMAND_STOPPED), humanName));
             } else if (cause instanceof CommandException failure) {
                 Throwable reason = failure.getCause() == null ? failure : failure.getCause();

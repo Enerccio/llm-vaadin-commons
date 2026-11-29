@@ -701,7 +701,7 @@ public class AIDialog extends Dialog implements LLMInteract {
             serverModels = List.copyOf(models);
 
             if (modelCombo.getValue() != null && !models.contains(modelCombo.getValue())) {
-                // kept (a server without the list endpoint, a model loaded later), but the author is told: a request with it fails
+                // kept (a server without the list endpoint, a model loaded later), but the user is told: a request with it fails
                 models.add(0, modelCombo.getValue());
                 Notification.warning(String.format(loc.getValue(L.MSG_MODEL_NOT_ON_SERVER), modelCombo.getValue()));
             }

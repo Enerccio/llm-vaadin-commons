@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import java.util.Date;
 
 /**
- * A finished unit of work that talked to an external AI (a generation, a summary, an audiobook chapter...), logged for the
+ * A finished unit of work that talked to an external AI (a generation, a speech clip, an image...), logged for the
  * administrator's overview, metadata only: no prompt, no answer, no text. The owner is the user it ran for. A job that is
  * running now is not here but in the {@code JobRegistry}; it is written when it ends, together with its {@link JobCall}s.
  */

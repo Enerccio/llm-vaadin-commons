@@ -3,8 +3,8 @@ package com.github.enerccio.llm.commons.domain.templates;
 import java.util.List;
 
 /**
- * Runs the command of a {@code {{command::name::argument}}} macro. A render that has none (the summary prompts, the
- * export) leaves the macro empty; the generation brings one that runs the command for the book it generates in and keeps
+ * Runs the command of a {@code {{command::name::argument}}} macro. A render that has none (for example a prompt of a batch or an
+ * export) leaves the macro empty; a generation brings one that runs the command for the object it generates in and keeps
  * the answer, see {@code CommandMacros}.
  */
 @FunctionalInterface

@@ -12,9 +12,9 @@ import java.util.Map;
  * <p>
  * The templates map SillyTavern variable scopes to its own concepts:
  * <ul>
- *     <li><b>local</b> variables follow the story branch - they are stored on every generated message and loaded from
+ *     <li><b>local</b> variables follow the branch of the conversation - they are stored on every generated message and loaded from
  *     the message the new one continues from, so swiping/regenerating does not apply changes twice,</li>
- *     <li><b>global</b> variables belong to the whole manuscript, regardless of the branch.</li>
+ *     <li><b>global</b> variables belong to the whole object (the conversation, the document), regardless of the branch.</li>
  * </ul>
  * Values are always kept as strings, same as SillyTavern does when it renders them.
  */

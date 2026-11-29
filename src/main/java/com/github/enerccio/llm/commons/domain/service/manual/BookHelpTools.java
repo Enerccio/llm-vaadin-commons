@@ -5,9 +5,9 @@ import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
 import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 
 /**
- * What the help assistant's model may read of the books of the user: the folders, the titles and descriptions, a search
- * and the settings a book resolves to. Given to the model only when the user turned it on in the panel of the assistant
- * (what it reads is sent to the AI that answers). Read only; the text of a story is never returned.
+ * What the help assistant's model may read of the user's objects (the application's containers, for example documents): the folders, the titles and descriptions, a search
+ * and the settings an object resolves to. Given to the model only when the user turned it on in the panel of the assistant
+ * (what it reads is sent to the AI that answers). Read only; the content itself is never returned.
  */
 public interface BookHelpTools {
 

@@ -6,7 +6,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 
 /**
- * What a menu item of the story editor shows: an optional icon, the text and, pushed to the end, the key combination of its action.
+ * What a menu item shows: an optional icon, the text and, pushed to the end, the key combination of its action.
  */
 public final class MenuItemContent extends Div {
 

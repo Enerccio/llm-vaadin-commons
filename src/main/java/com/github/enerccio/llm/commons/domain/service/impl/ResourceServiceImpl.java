@@ -31,7 +31,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
 
     private static final long MAX_IMAGE_PIXELS = 50_000_000L;
 
-    /** What others share with the user (the files of a published book); may be missing. */
+    /** What others share with the user (the files of a published object); may be missing. */
     @Autowired(required = false)
     private SharedResources sharedResources;
 
@@ -412,7 +412,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         if (StringUtils.isAnyBlank(resourceUuid, manuscriptUuid)) {
             return null;
         }
-        // the images have their own way, which looks at the setting of the book
+        // the images have their own way, which looks at the setting of the object
         Resource resource = sharedResources == null ? null : sharedResources.findForReader(resourceUuid, manuscriptUuid, currentUser, false);
         if (resource == null || resource.getPath() == null) {
             return null;

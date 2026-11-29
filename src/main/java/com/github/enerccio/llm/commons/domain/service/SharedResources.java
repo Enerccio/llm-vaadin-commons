@@ -5,14 +5,14 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 /**
  * The resources a user may see although somebody else owns them, because they belong to something shared with them (a
- * published book, for example the files of its parts). {@link ResourceService#findImageForReader} and
+ * published object, for example its images). {@link ResourceService#findImageForReader} and
  * {@link ResourceService#readForReader} ask the bean of this type; without one nothing of others is shown.
  */
 public interface SharedResources {
 
     /**
      * @param resourceUuid the uuid of the resource
-     * @param sharedUuid   the uuid of what is shared (the book)
+     * @param sharedUuid   the uuid of what is shared (a published object)
      * @param reader       the user who asks
      * @param image        true for an image (only when the shared thing shows its images to readers), false for any
      *                     other file

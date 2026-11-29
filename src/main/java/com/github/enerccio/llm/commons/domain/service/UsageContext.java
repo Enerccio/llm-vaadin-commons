@@ -3,18 +3,19 @@ package com.github.enerccio.llm.commons.domain.service;
 import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 
 /**
- * Says which book the requests an inference service starts on this thread are made for, so that the tokens they cost are
- * counted for the book as well as for the user and the AI ({@link UsageService#record}, the writing statistics of the book
+ * Says which object (the application's container, a document for example) the requests an inference service starts on this
+ * thread are made for, so that the tokens they cost are
+ * counted for the object as well as for the user and the AI ({@link UsageService#record}, the statistics of the object
  * through a {@link UsageListener}). Without it a request counts for the AI only.
  * <pre>
- * try (UsageContext _ = UsageContext.open(book)) {
+ * try (UsageContext _ = UsageContext.open(document)) {
  *     service.stream(payload, protocol, callback);
  * }
  * </pre>
  * The scope only covers the call that starts the request: an inference service reads {@link #current()} in the calling thread
  * (before it hands the request to another one) and remembers the answer for the request, then counts the usage of the request
  * in its own threads with {@link #open(Long)} of that answer. An extension AI ({@code ExtensionAIFactory}) has to do the same
- * around its call of {@link UsageService#record}, the book is the one of the request, not of the thread that happens to run it.
+ * around its call of {@link UsageService#record}, the object is the one of the request, not of the thread that happens to run it.
  */
 public final class UsageContext implements AutoCloseable {
 
@@ -27,15 +28,15 @@ public final class UsageContext implements AutoCloseable {
     }
 
     /**
-     * Starts the scope on this thread for the book (any entity the {@link UsageListener}s count for); close it
-     * (try-with-resources) in the same thread. A book that is not saved is no book.
+     * Starts the scope on this thread for the object (any entity the {@link UsageListener}s count for); close it
+     * (try-with-resources) in the same thread. An object that is not saved counts for nothing.
      */
     public static UsageContext open(BaseEntity book) {
         return open(book == null ? null : book.getId());
     }
 
     /**
-     * Starts the scope on this thread for the book with the id; {@code null} starts a scope of no book, inside another one.
+     * Starts the scope on this thread for the object with the id; {@code null} starts a scope of none, inside another one.
      */
     public static UsageContext open(Long manuscriptId) {
         UsageContext scope = new UsageContext(ACTIVE.get());
@@ -48,7 +49,7 @@ public final class UsageContext implements AutoCloseable {
     }
 
     /**
-     * @return the id of the book the request that is started on this thread now is made for, null outside of a scope
+     * @return the id of the object the request that is started on this thread now is made for, null outside of a scope
      */
     public static Long current() {
         return ACTIVE.get();

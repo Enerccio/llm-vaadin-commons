@@ -114,7 +114,7 @@ class FloatingWindowTest extends PlatformTestBase {
         dialog.close();
         assertThat(floating.isMinimised()).isTrue();
 
-        // the tab is closed: no book window owns the window, the page itself ends it
+        // the tab is closed: no window of an object owns the window, the page itself ends it
         ComponentUtil.fireEvent(ui, new DetachEvent(ui));
         assertThat(stopped.get()).isEqualTo(1);
         assertThat(run.isEnded()).isTrue();
@@ -126,7 +126,7 @@ class FloatingWindowTest extends PlatformTestBase {
     void aModalThatIsNotABookWindowDoesNotEndTheWindowWithItself() {
         RunCorner corner = new RunCorner();
         ui.add(corner);
-        // the summaries overview: a strict modal the window is opened from, closed while the summaries are written
+        // an overview: a strict modal the window is opened from, closed while the batch is written
         Dialog overview = new Dialog();
         overview.setModality(ModalityMode.STRICT);
         overview.open();

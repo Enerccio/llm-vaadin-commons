@@ -103,7 +103,7 @@ public class UIUtils {
     public static void internalServerError(Localization loc, Throwable cause) {
         for (Throwable t = cause; t != null && t.getCause() != t; t = t.getCause()) {
             if (t instanceof LockedException locked) {
-                // not a fault: a run works on it (a generation, a translation) or an agent holds the book, the user has
+                // not a fault: a run works on it (a generation) or an agent holds the object, the user has
                 // to wait, or pause or stop it
                 Notification.warning(locked.describe(loc));
                 return;
@@ -311,7 +311,7 @@ public class UIUtils {
     }
 
     /**
-     * On a phone the dialog fills the screen (and has no rounded corners or margin, like the phone book window); elsewhere
+     * On a phone the dialog fills the screen (and has no rounded corners or margin, like a phone window); elsewhere
      * it is left as it is.
      *
      * @param fullHeight whether the dialog is as high as the screen too, for a dialog with a transcript or a table that wants room

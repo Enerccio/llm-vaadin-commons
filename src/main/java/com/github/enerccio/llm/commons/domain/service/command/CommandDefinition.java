@@ -27,7 +27,7 @@ import java.util.List;
  *                       empty
  * @param parameters     the parameters of the signature in order
  * @param returns        what the command returns
- * @param progressInStory whether the command shows its progress in the story itself (a generation), see
+ * @param progressInStory whether the command shows its progress in its host itself (a generation), see
  *                       {@link com.github.enerccio.llm.commons.domain.traits.Command#progressInStory()}
  */
 public record CommandDefinition(String commandName, CommandText humanName, CommandText description, CommandText llmDescription,
@@ -35,7 +35,7 @@ public record CommandDefinition(String commandName, CommandText humanName, Comma
                                 List<CommandParameterDefinition> parameters, CommandReturnDefinition returns, boolean progressInStory) {
 
     /**
-     * A command that does not show its progress in the story.
+     * A command that does not show its progress in its host.
      */
     public CommandDefinition(String commandName, CommandText humanName, CommandText description, CommandText llmDescription,
                              boolean async, CommandDataSeverity dataSeverity, boolean availableForAgent, boolean readOnly, boolean availableInMacros, BatchPolicy batch, List<String> linkedCommands, Object instance, boolean anyArguments,

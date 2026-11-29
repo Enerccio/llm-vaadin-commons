@@ -53,7 +53,7 @@ public abstract class BaseUserSetting extends Setting {
     private String promptLanguage;
 
     /**
-     * Where the user left the workspace (selected tab, filters, the open book, ...), written by the workspace autosave
+     * Where the user left the workspace (selected tab, filters, the open object, ...), written by the workspace autosave
      * as the {@code Restorable} state of the workspace and read back after the login.
      */
     @ExtendedAttribute(inject = true, injectPrefix = "workspaceState")
@@ -61,7 +61,7 @@ public abstract class BaseUserSetting extends Setting {
     private JsonObject workspaceState = new JsonObject();
 
     /**
-     * The keys of the user for the keyboard shortcuts of the story editor: action id to key combination, only the ones
+     * The keys of the user for the keyboard shortcuts of the editor: action id to key combination, only the ones
      * that differ from the default of the action (an empty text is no key), see {@code KeyBindings}.
      */
     @ExtendedAttribute(inject = true, injectPrefix = "keyBindings")

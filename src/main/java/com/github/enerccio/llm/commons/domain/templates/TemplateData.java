@@ -187,7 +187,7 @@ public abstract class TemplateData {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Story history
+    // History of the conversation
     // ------------------------------------------------------------------------------------------------------------
 
     public String lastMessage() {
@@ -201,7 +201,7 @@ public abstract class TemplateData {
     }
 
     /**
-     * {{lastUserMessage}} - instructions that were used for the last story message.
+     * {{lastUserMessage}} - instructions that were used for the last message.
      */
     public String lastUserMessage() {
         return Objects.toString(templateContext.getLastInstructions(), "");
@@ -212,8 +212,8 @@ public abstract class TemplateData {
     }
 
     /**
-     * {{closest-message}}, {{closest-message::n}} - the n-th closest part of the story to the one being written, 1 (the
-     * default) is the last part. Empty when the story has not that many parts or n is not a position.
+     * {{closest-message}}, {{closest-message::n}} - the n-th closest message to the one being written, 1 (the
+     * default) is the last one. Empty when there are not that many messages or n is not a position.
      */
     public String closestMessage(String n) {
         List<String> messages = templateContext.getStoryMessages();
@@ -233,7 +233,7 @@ public abstract class TemplateData {
     }
 
     /**
-     * {{current-message}} - the text of the part that a regenerate or a swipe replaces; empty for a new part.
+     * {{current-message}} - the text of the message that a regenerate or a swipe replaces; empty for a new one.
      */
     public String currentMessage() {
         return Objects.toString(templateContext.getCurrentMessage(), "");
@@ -311,7 +311,7 @@ public abstract class TemplateData {
     }
 
     /**
-     * {{idleDuration}} - time since the last story message was requested.
+     * {{idleDuration}} - time since the last message was requested.
      */
     public String idleDuration() {
         Date last = templateContext.getLastMessageTime();
@@ -591,7 +591,7 @@ public abstract class TemplateData {
     }
 
     /**
-     * {{pick::a::b::c}} - random choice that is stable for the manuscript and position in the template.
+     * {{pick::a::b::c}} - random choice that is stable for the object ({@code TemplateContext.getPickSeed}) and position in the template.
      */
     public String pick(List<String> args, String position) {
         List<String> choices = choices(args);
@@ -710,7 +710,7 @@ public abstract class TemplateData {
 
     /**
      * {{command::name::argument}} - what the command answers, see {@link CommandMacroRunner}. Empty when the template is
-     * rendered without a book to run it in, and "Error" when no command was named.
+     * rendered without a scope to run it in, and "Error" when no command was named.
      */
     public String command(List<String> args) {
         if (args == null || args.isEmpty() || args.getFirst() == null || args.getFirst().isBlank()) {

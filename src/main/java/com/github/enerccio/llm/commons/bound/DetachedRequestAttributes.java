@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * shared by all the threads of the work: {@code ThreadCopyRequestAttributes.create()} hands it on as it is.
  * <p>
  * The session scope starts with the {@code user} (a copy of the user, as the login makes it) and the {@code sessionPoint} (an
- * {@link SessionPoint} without a workspace; the application gives an {@code AgenticSessionPoint}, which holds the book directly). Any other session bean is created on first use, empty, as in
+ * {@link SessionPoint} without a workspace; the application gives an {@code AgenticSessionPoint}, which holds the target directly). Any other session bean is created on first use, empty, as in
  * a new browser session.
  */
 public abstract class DetachedRequestAttributes implements RequestAttributes, AutoCloseable {
@@ -37,7 +37,7 @@ public abstract class DetachedRequestAttributes implements RequestAttributes, Au
     /**
      * @param kind         the start of the session id ({@code agent}, {@code api})
      * @param user         the user, loaded from the database; the {@code user} bean is a copy of it
-     * @param sessionPoint where the commands find the book
+     * @param sessionPoint where the commands find their target
      */
     protected DetachedRequestAttributes(String kind, User user, SessionPoint sessionPoint) {
         if (user == null || sessionPoint == null) {

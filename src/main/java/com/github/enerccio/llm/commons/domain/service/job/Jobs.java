@@ -26,10 +26,10 @@ import java.util.function.Supplier;
  * with its own start and end. Metadata only, never the text.
  * <p>
  * Every request to a model is a call (the inference services report it, see {@code JobRecorder}); a request outside of any job
- * is a job of its own with one call. A <i>unit of work</i> that makes many calls (summarizing a book, converting a chapter to
+ * is a job of its own with one call. A <i>unit of work</i> that makes many calls (summarizing a long text, converting a text to
  * audio, an agent run) opens a job around them, so its calls belong together:
  * <pre>
- * try (Jobs.Handle job = Jobs.open("audiobook", "Chapter 3", JobCallType.AUDIO)) {
+ * try (Jobs.Handle job = Jobs.open("speech", "Part 3", JobCallType.AUDIO)) {
  *     // work on this thread; its calls are in the job
  * }
  * </pre>
@@ -355,7 +355,7 @@ public final class Jobs {
         final AtomicInteger inFlight = new AtomicInteger();
         final AtomicBoolean finished = new AtomicBoolean();
         volatile Instant lastActivity = startedAt;
-        // the run of the registry the thread worked for when the job was opened: its book and its Stop
+        // the run of the registry the thread worked for when the job was opened: its object and its Stop
         final Runs.Run run = Runs.current();
 
         Running(String kind, String label, JobCallType defaultType, boolean auto) {

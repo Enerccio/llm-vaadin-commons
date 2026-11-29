@@ -11,15 +11,15 @@ import com.vaadin.flow.component.dialog.Dialog;
 import java.util.function.Supplier;
 
 /**
- * The request of a window the author waits in (impersonate, a quick translation, a chat, the help assistant) as a run of the
+ * The request of a window the user waits in (a chat, a quick answer, the help assistant) as a run of the
  * {@link Runs}: while the model answers it is in the panel of the runs of every page of the user (its place in the queue of the
  * model, what the model writes, a Stop), and in {@code /jobs}. It holds nothing: the window only reads, and its answer stays in the
  * window as before. Closing the window, or the page, ends the run.
  * <pre>{@code
- * private final WindowRun request = WindowRun.of(this, "my-plugin", () -> T.localized(ASKING)).book(book);
+ * private final WindowRun request = WindowRun.of(this, "my-plugin", () -> T.localized(ASKING)).book(item);
  *
  * try (Runs.Binding _ = request.start(token::cancel)) {    // what the window's Stop does, run in the window's page
- *     service.ask(book, question, callbacks);              // the requests made here, and from their callbacks, report to the run
+ *     service.ask(item, question, callbacks);              // the requests made here, and from their callbacks, report to the run
  * }
  * // in the end callbacks (any thread): request.finished();
  * }</pre>
@@ -54,7 +54,7 @@ public final class WindowRun {
     }
 
     /**
-     * The book the window works on, shown in the panel; none for a run that is about no book (the help assistant).
+     * The object the window works on, shown in the panel; none for a run that is about none (the help assistant).
      */
     public WindowRun book(OwnedEntity book) {
         this.book = book;
