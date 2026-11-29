@@ -138,6 +138,14 @@ Long work is tracked twice, in memory:
 - **`Jobs`** (`domain.service.job`): every request to a model is a call of the job of its thread; ended jobs are
   written with their calls (`JobService`) for the administrators' job log, and `JobsView` shows the running ones.
 
+`Runs`, `Jobs`, the listeners of `InferenceSession` and `StaleSaves` keep their state in static fields, which the beans
+fill at startup (`Runs.setScope`, `Jobs.setOwnerResolver`, the sinks and listeners). A static belongs to its
+classloader: the library is in the WAR's `WEB-INF/lib`, and the servlet container (Jetty, Tomcat) gives each webapp its
+own classloader, the desktop app runs the one WAR in an embedded Jetty in a JVM of its own. So the state is the
+application's. Only several Spring contexts in one classloader share it, which happens in the tests: there the last
+`setScope` / `setOwnerResolver` wins and a listener is added once (`JobServiceImpl` checks for `JobRecorder`). Never put
+the library on the server's own classpath (Jetty's `lib/ext`, Tomcat's `lib`): two applications would share it.
+
 ## Sessions
 
 `SessionManager` tracks every HTTP session (fed by `SessionTrackingListener`), binds the logged-in user to it and

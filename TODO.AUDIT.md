@@ -41,10 +41,12 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
 
 ## 2. Public API before it freezes
 
-- [ ] **JVM-wide static state.** `Runs` (`setScope`, the run list, listeners), `Jobs` (`setOwnerResolver`: the last
+- [x] **JVM-wide static state.** `Runs` (`setScope`, the run list, listeners), `Jobs` (`setOwnerResolver`: the last
       context wins; sinks), `InferenceSession` listeners, `StaleSaves.setMode`. Every Spring context in the JVM shares
       them (the tests keep several; `JobServiceImpl` already works around it for `JobRecorder`). Decide: document as
-      one application per JVM, or move the state into beans.
+      one application per JVM, or move the state into beans. Documented (`manual/architecture.md`, Runs and jobs): the
+      state is per webapp classloader (Jetty and Tomcat give each WAR its own, the desktop app is one WAR in an
+      embedded Jetty), only the tests share it.
 - [ ] **Service interfaces leak the repository type.** `BaseService<T, R extends BaseRepository<T>>` and its
       subinterfaces, with a public `getRepository()` on `BaseServiceImpl`. A plugin that names a service names its
       repository too.
