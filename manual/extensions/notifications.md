@@ -11,6 +11,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/notifications/NotificationSettingsEditor.java
   - src/main/java/com/github/enerccio/llm/commons/ui/JavascriptLibrary.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
+verified: e292d81
 ---
 
 # Desktop notifications

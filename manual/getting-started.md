@@ -12,6 +12,7 @@ covers:
   - src/test/resources/META-INF/spring/test-application-config.xml
   - src/test/resources/platform-test
   - src/test/resources/platform-test-migration
+verified: e292d81
 ---
 
 # Getting started

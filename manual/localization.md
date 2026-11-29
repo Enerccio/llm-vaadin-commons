@@ -7,6 +7,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionHasLocalization.java
   - src/main/java/com/github/enerccio/llm/commons/extensions/PluginLocalizationBundle.java
   - src/main/java/com/github/enerccio/llm/commons/ui/widgets/LanguageSelector.java
+verified: e292d81
 ---
 
 # Localization
