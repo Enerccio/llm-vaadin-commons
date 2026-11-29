@@ -3,20 +3,15 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <!-- The platform (TODO.REFACTOR.md, Phase 2): the classes without a story concept that Marginalia and other
-       applications build on. Same packages as the application (com.github.enerccio.marginalia...), only the module
-       differs. Its @Configurable classes are woven by its own AspectJ compile and its @Extendable classes by its own
-       BuildTimeWeaver step, so the application never weaves them again. -->
-  <parent>
-    <groupId>io.github.enerccio</groupId>
-    <artifactId>marginalia-parent</artifactId>
-    <version>1.9.1</version>
-    <relativePath>../../pom.xml</relativePath>
-  </parent>
-
-  <artifactId>marginalia-platform</artifactId>
+  <!-- LLM Vaadin Commons: the base of web applications that work with language models (users, models and limits,
+       prompts, extensions, jobs, the generic UI), packages com.github.enerccio.llm.commons. Its @Configurable classes
+       are woven by its own AspectJ compile and its @Extendable classes by its own BuildTimeWeaver step, so an
+       application never weaves them again. No parent POM: it is built on its own or as a module of an application. -->
+  <groupId>io.github.enerccio</groupId>
+  <artifactId>llm-vaadin-commons</artifactId>
+  <version>1.0.0</version>
   <packaging>jar</packaging>
-  <name>marginalia-platform</name>
+  <name>llm-vaadin-commons</name>
 
   <properties>
     <java.version>25</java.version>
@@ -481,7 +476,7 @@
               <goal>java</goal>
             </goals>
             <configuration>
-              <mainClass>com.github.enerccio.marginalia.instruct.BuildTimeWeaver</mainClass>
+              <mainClass>com.github.enerccio.llm.commons.instruct.BuildTimeWeaver</mainClass>
               <classpathScope>compile</classpathScope>
               <arguments>
                 <argument>${project.build.outputDirectory}</argument>

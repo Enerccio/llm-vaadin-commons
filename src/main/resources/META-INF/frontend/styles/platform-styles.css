@@ -1,4 +1,4 @@
-/* The platform's look, shared by every application on it: the classes of CssStyles (com.github.enerccio.marginalia) and the
+/* The platform's look, shared by every application on it: the classes of CssStyles (com.github.enerccio.llm.commons) and the
    rules of the platform widgets and of Vaadin's own elements. Shipped in the platform JAR (META-INF/frontend, Vaadin copies it
    to frontend/generated/jar-resources); an application imports it at the top of its own stylesheet, its rules come after. */
 
