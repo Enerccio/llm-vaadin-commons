@@ -27,7 +27,7 @@ applications can be built on it.
 | Plugins | OSGi bundles (Apache Felix), loaded at runtime |
 | Artifact | `io.github.enerccio:llm-vaadin-commons` (+ `tests` test-jar) |
 | Packages | `com.github.enerccio.llm.commons.*` |
-| API reference | [Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/) |
+| API reference | [Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/) |
 
 ## What is in it
 
@@ -50,7 +50,7 @@ applications can be built on it.
 1. [Getting started](getting-started.md): add the library to an application and wire it.
 2. [Architecture](architecture.md): the few rules everything else follows (weaving, transactions, the current user,
    threads).
-3. The page of the area you need, and the [Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/) for the
+3. The page of the area you need, and the [Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/) for the
    details of a class.
 
 [Building and contributing](building.md) describes how to build the library, its documentation, and the checks that

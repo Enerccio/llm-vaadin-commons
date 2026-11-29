@@ -327,7 +327,7 @@ log.
 
 Inner classes reach their outer instance through the synthetic field `this$0`. The application's documentation lists
 its extension points; the library's own `@Extendable` classes are the widgets and dialogs of `ui.*` (`AIDialog`, the
-administration panels, ...): the [Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/) shows which carry the
+administration panels, ...): the [Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/) shows which carry the
 annotation.
 
 ## Verification before loading

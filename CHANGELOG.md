@@ -80,6 +80,8 @@ All notable changes to this library are documented in this file. The format is b
   hashes with no transaction open and takes the write lock only to store a failure, the end of a lockout or an upgraded
   hash; the usual login takes none. Failures of parallel attempts add up, and an address that is blocked is answered
   without a hash.
+- The developer site: the page of the HTTP API (`manual/api.md`, at `/api/`) was overwritten by the Javadoc, so its link
+  opened the Javadoc. The Javadoc is at `/javadoc/` now (`tools/docs_build.sh`, the links of the manual and the README).
 - Reloading the page could log the user out: the session watcher ended a session at the moment it had no live page,
   which is the case between the old page of a reload and the new one. It now waits 30 seconds
   (`SessionManager.setPageGrace`) for a new page.

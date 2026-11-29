@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the developer site: the Retype manual (manual/ -> docs/, ignored by git) with the version and the commit in the
-# label and the footer, then the Javadoc (mvn javadoc:javadoc) copied to docs/api. The Docs workflow
+# label and the footer, then the Javadoc (mvn javadoc:javadoc) copied to docs/javadoc. The Docs workflow
 # (.github/workflows/docs.yml) runs this and publishes docs/ to GitHub Pages. Run from anywhere.
 #
 #   tools/docs_build.sh               manual and Javadoc
@@ -27,7 +27,8 @@ if [ "$javadoc" = 1 ]; then
     # compiles nothing (only the sources are read), so target/classes of an IDE is left alone
     mvn -B -q -ntp javadoc:javadoc
     apidocs=target/reports/apidocs
-    rm -rf docs/api
-    cp -R "$apidocs" docs/api
+    # not docs/api: that is the page of the HTTP API (manual/api.md)
+    rm -rf docs/javadoc
+    cp -R "$apidocs" docs/javadoc
 fi
-echo "Site in docs/ (Javadoc in docs/api)"
+echo "Site in docs/ (Javadoc in docs/javadoc)"

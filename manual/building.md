@@ -47,7 +47,7 @@ This site has two parts: the manual (Retype, sources in `manual/`) and the Javad
 by git, never committed) by:
 
 ```sh
-tools/docs_build.sh               # Retype into docs/, then mvn javadoc:javadoc copied to docs/api
+tools/docs_build.sh               # Retype into docs/, then mvn javadoc:javadoc copied to docs/javadoc
 tools/docs_build.sh --no-javadoc  # the manual only
 retype start                      # the manual with live reload
 ```

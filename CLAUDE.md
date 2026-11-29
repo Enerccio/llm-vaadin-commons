@@ -48,7 +48,7 @@ mvn install -DskipTests      # JAR and test-jar into ~/.m2 (applications build a
 mvn clean test               # the tests, on the library alone (its test Spring XML)
 mvn clean test -Dtest=BuildInfoTest
 mvn clean test -Dtest='PublicAPISignatureTest,BundleCompletenessTest'
-tools/docs_build.sh                 # manual (retype 4.6.0) into docs/ and the Javadoc into docs/api
+tools/docs_build.sh                 # manual (retype 4.6.0) into docs/ and the Javadoc into docs/javadoc
 tools/docs_build.sh --no-javadoc    # the manual only; `retype start` for live reload
 python3 tools/check_dev_docs.py -v  # pages whose covered code changed since their verified commit
 ```

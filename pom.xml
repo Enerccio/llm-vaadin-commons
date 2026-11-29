@@ -488,7 +488,7 @@
         </executions>
       </plugin>
       <!-- the Javadoc of the developers' site (mvn javadoc:javadoc, target/reports/apidocs; tools/docs_build.sh copies it
-           to docs/api): the public and protected API, missing comments are not errors -->
+           to docs/javadoc): the public and protected API, missing comments are not errors -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>

@@ -17,7 +17,7 @@ with its own subject.
 - **Tests:** a test-jar with `PlatformTestBase`, a mock OpenAI-compatible server and CRUD contracts.
 
 Documentation for developers: **https://enerccio.github.io/llm-vaadin-commons/** (the manual and the
-[Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/)).
+[Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/)).
 
 ## Using it
 
