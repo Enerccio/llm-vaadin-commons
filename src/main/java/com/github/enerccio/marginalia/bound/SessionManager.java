@@ -2,8 +2,8 @@ package com.github.enerccio.marginalia.bound;
 
 import com.github.enerccio.marginalia.Constants;
 import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.marginalia.utils.ThreadUtils;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinSession;

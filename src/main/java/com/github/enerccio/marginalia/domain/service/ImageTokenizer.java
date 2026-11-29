@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.AI;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 
 /**
  * Counts the tokens an image takes in the prompt of a model: the part of the token budget the text tokenizers can't see.

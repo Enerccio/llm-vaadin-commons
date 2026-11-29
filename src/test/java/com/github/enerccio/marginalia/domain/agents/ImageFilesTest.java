@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.agents;
 import com.github.enerccio.marginalia.domain.service.agent.ImageFiles;
 import com.github.enerccio.marginalia.domain.service.agent.VirtualFileException;
 import com.github.enerccio.marginalia.domain.service.agent.VirtualPath;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 import com.github.enerccio.marginalia.test.TestImages;
 import org.junit.jupiter.api.Test;
 

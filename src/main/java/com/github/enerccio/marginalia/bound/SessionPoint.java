@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.bound;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.marginalia.loc.Language;
 import com.github.enerccio.marginalia.ui.workspace.BaseWorkspace;
 

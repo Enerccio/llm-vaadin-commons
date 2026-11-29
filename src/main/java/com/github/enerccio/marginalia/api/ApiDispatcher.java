@@ -10,7 +10,7 @@ import com.github.enerccio.marginalia.domain.security.service.ApiKeyService.Prin
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.command.*;
 import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.marginalia.utils.BuildInfo;
 import com.google.gson.*;
 import org.apache.commons.lang3.StringUtils;

@@ -7,7 +7,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.InferenceException;
 import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.marginalia.extensions.ExtensionAIFactory;
 import com.github.enerccio.marginalia.extensions.ExtensionAIForm;
 import com.github.enerccio.marginalia.test.PlatformTestBase;

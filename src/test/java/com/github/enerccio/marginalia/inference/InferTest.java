@@ -8,8 +8,8 @@ import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceR
 import com.github.enerccio.marginalia.domain.service.InferenceService.TypedInferenceCallback;
 import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
 import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.domain.service.structured.SchemaCheck;
 import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputException;
 import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs;

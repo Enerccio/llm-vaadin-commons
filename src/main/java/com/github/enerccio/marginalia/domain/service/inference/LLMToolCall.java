@@ -1,4 +1,4 @@
-package com.github.enerccio.marginalia.domain.service.impl.generation.dto;
+package com.github.enerccio.marginalia.domain.service.inference;
 
 /**
  * A call of a function the model asked for in an {@link LLMChatMessage} of the {@link LLMRole#ASSISTANT}. The result

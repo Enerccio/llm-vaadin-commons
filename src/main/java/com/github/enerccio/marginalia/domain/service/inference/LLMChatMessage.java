@@ -1,4 +1,4 @@
-package com.github.enerccio.marginalia.domain.service.impl.generation.dto;
+package com.github.enerccio.marginalia.domain.service.inference;
 
 import java.util.ArrayList;
 import java.util.List;

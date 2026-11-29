@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl.inference.tokenizer;
 
 import com.github.enerccio.marginalia.domain.service.agent.ImageFiles;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;

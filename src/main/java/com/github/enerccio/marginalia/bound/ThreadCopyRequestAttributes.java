@@ -1,4 +1,4 @@
-package com.github.enerccio.marginalia.ui.components;
+package com.github.enerccio.marginalia.bound;
 
 import com.github.enerccio.marginalia.bound.DetachedRequestAttributes;
 import jakarta.servlet.ServletContext;

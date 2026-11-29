@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service.impl.inference.tokenizer;
 import com.github.enerccio.marginalia.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.service.ImageTokenizer;
 import com.github.enerccio.marginalia.domain.service.agent.ImageFiles;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 
 /**
  * The estimate of an image by its pixels, for every model: one token per {@value #PIXELS_PER_TOKEN} pixels (Anthropic's

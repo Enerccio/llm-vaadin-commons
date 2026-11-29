@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service;
 import com.github.enerccio.marginalia.domain.components.TokenizerChoice;
 import com.github.enerccio.marginalia.domain.components.TokenizerProbe;
 import com.github.enerccio.marginalia.domain.model.impl.AI;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 
 import java.util.List;
 

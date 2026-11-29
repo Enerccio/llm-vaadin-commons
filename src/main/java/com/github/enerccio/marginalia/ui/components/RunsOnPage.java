@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.marginalia.domain.service.run.Runs;
 import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
 import com.vaadin.flow.component.UI;

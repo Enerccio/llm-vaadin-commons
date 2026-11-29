@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
