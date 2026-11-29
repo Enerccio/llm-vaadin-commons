@@ -1,9 +1,9 @@
 -- The tables of the platform, for the platform's own tests only (never shipped: the test-jar has them in
--- platform-test-migration, an application keeps its own Flyway history, Marginalia's is src/main/resources/migration).
--- Generated from Marginalia's schema at the migration below; PlatformSchemaTest (in Marginalia's tests) checks that the
+-- platform-test-migration, an application keeps its own Flyway history).
+-- Generated from the schema of the first application at the migration below; its PlatformSchemaTest checks that the
 -- columns still match, a change of a platform table there is copied here as a new migration. Hibernate's temporary
 -- tables (HTE_*, HT_*) are left out, Hibernate creates them when it needs them.
--- Marginalia schema version: 31
+-- schema version of that application: 31
 
 CREATE TABLE users
 (

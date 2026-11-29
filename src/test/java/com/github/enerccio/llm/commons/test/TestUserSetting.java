@@ -6,7 +6,7 @@ import jakarta.persistence.Entity;
 
 /**
  * The user settings of the platform's own tests: an application has its own subclass of {@link BaseUserSetting}
- * (Marginalia's {@code UserSetting}), the platform none. Same discriminator as Marginalia's, so the table looks alike.
+ * (for example a {@code UserSetting}), the platform none. The same discriminator an application would use, so the table looks alike.
  */
 @Entity
 @DiscriminatorValue("UserSetting")

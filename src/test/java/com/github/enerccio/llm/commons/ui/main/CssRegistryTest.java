@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionListener;
 import com.github.enerccio.llm.commons.domain.service.OsgiService.LoadedExtension;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.page.Page;
 import com.vaadin.flow.component.page.PendingJavaScriptResult;
@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CssRegistryTest {
 
-    private static class StyledExtension implements MarginaliaExtension, ExtensionHasCss {
+    private static class StyledExtension implements ApplicationExtension, ExtensionHasCss {
 
         String css = "a { color: red; }";
 
@@ -44,7 +44,7 @@ class CssRegistryTest {
         }
     }
 
-    private static class PlainExtension implements MarginaliaExtension {
+    private static class PlainExtension implements ApplicationExtension {
 
         @Override
         public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {

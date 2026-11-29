@@ -31,7 +31,7 @@ import java.lang.annotation.*;
  * the {@code CommandContext} arguments.
  * The texts the user (or an agent) reads come in pairs: a localization key (shown in the language of the user) in the
  * method's {@link CommandTextSource} annotation, one per layer since an annotation holds one enum
- * ({@link CommandTexts} for the platform's {@code L}, {@code MarginaliaCommandTexts} for the application's
+ * ({@link CommandTexts} for the platform's {@code L}, an annotation of its own for the application's
  * {@code M_L}), and a {@code ...Text} element here with a plain string for extensions that bring no translations. Both
  * are arrays only so that "not given" can be told from "given" (the default is the empty array); give one element, or
  * write the value alone, as for any annotation array: {@code humanName = L.LABEL_X} or
@@ -137,7 +137,7 @@ public @interface Command {
 
     /**
      * Whether the command shows its progress in the story itself: it generates a part, which streams into the story tab that the command
-     * bar belongs to ({@link com.github.enerccio.marginalia.domain.service.command.CommandScope#getGenerationView()}), and the round
+     * bar belongs to (the generation view of its scope), and the round
      * button of the story stops it. The command bar then opens no progress window for it. Only for an {@link #async()} command; the
      * same for all the overloads of a command. {@code false} by default.
      */

@@ -132,7 +132,6 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_ALL_TYPES, "모든 유형");
         setValue(L.LABEL_EXTENDED_CONTENT, "확장 콘텐츠");
         setValue(L.LABEL_ERROR, "오류");
-        setValue(L.LABEL_APP_DESC, "LLM과 함께 쓰는 공동 이야기 집필 앱");
         setValue(L.LABEL_LOG, "로그");
         setValue(L.LABEL_CLEAR, "지우기");
         setValue(L.LABEL_SHARED_WITH_ALL_USERS, "모든 사용자와 공유됨");
@@ -303,7 +302,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_UNLOAD_NOW, "지금 해제");
         setValue(L.LABEL_TEST_STEP, "테스트");
         setValue(L.LABEL_REMOVE, "제거");
-        setValue(L.LABEL_USED_OUTSIDE_MARGINALIA, "Marginalia 밖에서도 사용");
+        setValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION, "이 애플리케이션 밖에서도 사용");
         setValue(L.LABEL_NEW_API_KEY, "새 API 키");
         setValue(L.LABEL_CREATE_KEY, "키 만들기");
         setValue(L.LABEL_ACCESS, "접근 권한");
@@ -489,15 +488,15 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_UPDATE_RUNNING_VERSION, "실행 중인 버전: %s");
         setValue(L.MSG_UPDATE_BRANCH, "브랜치 %s, 추적 대상 %s. 최신 커밋: %s (확인 %s).");
         setValue(L.MSG_UPDATE_NO_UPSTREAM, "브랜치 %s은(는) 원격 브랜치를 추적하지 않으므로 업데이트할 곳이 없습니다.");
-        setValue(L.MSG_UPDATE_NOT_SET_UP, "서버에서 업데이트 감시기가 실행되고 있지 않아 여기서 Marginalia를 업데이트할 수 없습니다. 감시기는 Docker를 실행하는 컴퓨터에서 한 번 설정합니다: 매뉴얼의 관리, 업데이트를 참조하세요.");
+        setValue(L.MSG_UPDATE_NOT_SET_UP, "서버에서 업데이트 감시기가 실행되고 있지 않아 여기서 애플리케이션을 업데이트할 수 없습니다. 감시기는 Docker를 실행하는 컴퓨터에서 한 번 설정합니다: 매뉴얼의 관리, 업데이트를 참조하세요.");
         setValue(L.MSG_UPDATE_AVAILABLE, "새 버전이 있습니다.");
-        setValue(L.MSG_UPDATE_UP_TO_DATE, "Marginalia가 최신 상태입니다.");
-        setValue(L.MSG_UPDATE_IN_PROGRESS, "업데이트가 실행 중입니다: 새 버전을 빌드하는 중입니다. 준비되면 Marginalia가 다시 시작됩니다.");
+        setValue(L.MSG_UPDATE_UP_TO_DATE, "애플리케이션이 최신 상태입니다.");
+        setValue(L.MSG_UPDATE_IN_PROGRESS, "업데이트가 실행 중입니다: 새 버전을 빌드하는 중입니다. 준비되면 애플리케이션이 다시 시작됩니다.");
         setValue(L.MSG_UPDATE_REQUESTED, "업데이트가 요청되어 곧 시작됩니다.");
         setValue(L.MSG_UPDATE_FETCH_FAILED, "서버가 마지막 확인 때 Git 저장소에 연결하지 못해, 최신 커밋이 실제보다 오래된 것일 수 있습니다.");
         setValue(L.MSG_UPDATE_LAST_OK, "마지막 업데이트: %s, 완료됨.");
         setValue(L.MSG_UPDATE_LAST_FAILED, "마지막 업데이트: %s, 실패. 이전 버전이 계속 실행되며 로그에 이유가 있습니다.");
-        setValue(L.MSG_CONFIRM_UPDATE, "서버가 브랜치의 최신 버전을 가져와 빌드하고(몇 분 소요) Marginalia를 다시 시작합니다. 다시 시작하면 작업 중인 모든 사람이 중단되고 생성 중인 것도 멈춥니다. 새 내용이 없어도 빌드하고 다시 시작합니다. 지금 업데이트하시겠습니까?");
+        setValue(L.MSG_CONFIRM_UPDATE, "서버가 브랜치의 최신 버전을 가져와 빌드하고(몇 분 소요) 애플리케이션을 다시 시작합니다. 다시 시작하면 작업 중인 모든 사람이 중단되고 생성 중인 것도 멈춥니다. 새 내용이 없어도 빌드하고 다시 시작합니다. 지금 업데이트하시겠습니까?");
         setValue(L.MSG_CONFIRM_UPDATE_JOBS, "현재 실행 중인 작업: %d개. 다시 시작하면 중지됩니다.");
         setValue(L.MSG_UPDATE_LOG_EMPTY, "여기서 실행한 업데이트가 아직 없습니다.");
         setValue(L.MSG_WAITING_FOR_MODEL_AHEAD, "모델을 기다리는 중: 이 요청 앞에 요청 %d개.");
@@ -514,7 +513,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_GPU, "GPU \"%s\"와 그 잠금을 삭제할까요?");
         setValue(L.MSG_DELETE_GPU_LOCK, "잠금 \"%s\"을(를) 삭제할까요? 이를 쓰는 AI와 백엔드는 잠금 없이 동작합니다.");
         setValue(L.MSG_DELETE_GPU_STEP, "단계 \"%s\"을(를) 삭제할까요? 이를 실행하는 잠금에서 빠집니다.");
-        setValue(L.MSG_API_KEYS_INFO, "프로그램과 스크립트는 헤더 Authorization: Bearer <키>에 키를 넣어 HTTP API(/api/v1)로 사용자 본인으로서 Marginalia를 사용합니다.");
+        setValue(L.MSG_API_KEYS_INFO, "프로그램과 스크립트는 헤더 Authorization: Bearer <키>에 키를 넣어 HTTP API(/api/v1)로 사용자 본인으로서 애플리케이션을 사용합니다.");
         setValue(L.MSG_API_NOT_ALLOWED, "관리자가 API 사용을 허용하지 않았습니다.");
         setValue(L.MSG_API_KEY_CREATED, "지금 키를 복사하세요. 다시 표시되지 않습니다.");
         setValue(L.MSG_REVOKE_API_KEY, "키 %s을(를) 폐기할까요? 이 키를 사용하는 프로그램은 접근할 수 없게 됩니다.");
@@ -549,7 +548,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_PROTOCOL_SHARED, "다른 사용자는 \"다른 사용자에게서 가져오기\"에서 이 프로토콜을 보고 사본을 가져올 수 있습니다. 내 것을 변경할 수는 없습니다.");
         setValue(L.HELP_REASONING_PASSTHROUGH, "모델의 생각이 다음 요청에서 모델에 다시 전달되는지 여부 (reasoning_content로). 도구 호출 사이: Gemma 4가 기대하는 대로 한 응답의 도구 호출이 이어지는 동안에만. 항상: 생각이 있는 모든 이전 응답과 함께. 대부분의 모델과 서버는 없음을 원합니다.");
         setValue(L.HELP_JOBS_ADMIN, "외부 AI와 통신하는 모든 작업(생성, 요약, 오디오북 챕터, 이미지)은 사용자, 시작과 종료, 모델이나 음성 또는 이미지 백엔드에 대한 각 호출과 함께 여기에 기록됩니다. 메타데이터만 보관하며 텍스트는 보관하지 않습니다. 자동으로 삭제되는 것은 없습니다: 필터를 설정하고 일치하는 작업을 삭제하세요.");
-        setValue(L.HELP_UPDATE, "서버에 로그인하지 않고 Git 체크아웃에서 Docker 설치를 업데이트합니다: 브랜치의 최신 버전을 가져와 플러그인과 함께 빌드하고 Marginalia를 다시 시작합니다.");
+        setValue(L.HELP_UPDATE, "서버에 로그인하지 않고 Git 체크아웃에서 Docker 설치를 업데이트합니다: 브랜치의 최신 버전을 가져와 플러그인과 함께 빌드하고 애플리케이션을 다시 시작합니다.");
         setValue(L.HELP_AI_CONNECTIONS, "이 모델로 동시에 진행될 수 있는 요청 수: 모든 사용자의 모든 종류의 요청(내 생성, 사이드 쿼리, 에이전트, 플러그인). 나머지는 들어온 순서대로 차례를 기다립니다. 슬롯이 하나인 서버(예: GPU 하나)는 1, 여러 요청에 동시에 응답하는 클라우드 모델은 더 크게 설정할 수 있습니다.");
         setValue(L.HELP_MULTIMODAL, "모델이 이미지를 받습니다: 요청에 속한 이미지가 텍스트와 함께 전송됩니다. 비전이 있는 모델에만 해당합니다: 비전이 없는 모델은 요청을 거부합니다.");
         setValue(L.HELP_IMAGE_PLACEMENT, "이미지가 들어갈 위치입니다. 시스템 메시지 안: 시스템 프롬프트의 이미지를 시스템 메시지 자체에 넣습니다. 거기에서 이미지를 받는 서버와 채팅 템플릿에만 해당합니다(대부분은 받지 않음). 본문 앞/뒤: 이미지가 속한 메시지의 본문 앞이나 뒤에 넣습니다. Gemma 4는 앞을 원합니다. 오디오와 파일은 항상 본문 뒤에 옵니다.");
@@ -559,7 +558,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_GPU_STEP_HEADERS, "한 줄에 헤더 하나, 이름: 값. 암호화되어 저장됩니다.");
         setValue(L.HELP_GPU_ACQUIRE_STEPS, "이 잠금의 첫 작업 전에 순서대로 실행됩니다. 첫 실패에서 멈춥니다.");
         setValue(L.HELP_GPU_RELEASE_STEPS, "다른 잠금의 작업이 GPU를 필요로 할 때나 '지금 해제'로 실행됩니다. 하나가 실패해도 모두 실행됩니다.");
-        setValue(L.HELP_GPU_USED_OUTSIDE, "다른 프로그램이나 사람도 이 GPU를 사용합니다. Marginalia는 무엇이 로드되어 있는지 알 수 없으므로 GPU의 잠금이 바뀔 때뿐 아니라 모든 작업 전에 잠금의 획득 단계를 실행합니다. 이때 각 잠금의 획득 단계는 스스로 자리를 비우고(다른 모델 해제) 반복해도 안전해야 합니다.");
+        setValue(L.HELP_GPU_USED_OUTSIDE, "다른 프로그램이나 사람도 이 GPU를 사용합니다. 애플리케이션은 무엇이 로드되어 있는지 알 수 없으므로 GPU의 잠금이 바뀔 때뿐 아니라 모든 작업 전에 잠금의 획득 단계를 실행합니다. 이때 각 잠금의 획득 단계는 스스로 자리를 비우고(다른 모델 해제) 반복해도 안전해야 합니다.");
         setValue(L.HELP_API_ACCESS, "자유롭게 조합할 수 있습니다. 버전은 모든 키로 읽을 수 있습니다. 쓰기에는 읽기가 포함됩니다. 업데이트와 확장 기능은 관리자 전용입니다.");
         setValue(L.HELP_EXPIRES_AFTER_DAYS, "비워 두면 키가 만료되지 않습니다.");
         setValue(L.HELP_GPU_ALWAYS_STEPS, "이 잠금의 모든 작업 전에 순서대로 실행됩니다. GPU가 이미 이 잠금을 가지고 있을 때도 실행되며, 그렇지 않을 때는 획득 단계 전에 실행됩니다. 첫 실패에서 작업이 멈춥니다. 다른 프로그램의 모델을 내 모델만 남기고 언로드하는 것처럼 매번 확인해야 하는 단계용입니다.");

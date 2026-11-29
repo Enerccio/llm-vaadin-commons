@@ -22,21 +22,21 @@ import com.vaadin.flow.shared.Registration;
 @Extendable
 public class TreantTree extends Div {
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "jsonConfig", type = String.class)})
     public void setTreeConfig(String jsonConfig) {
         JavascriptLibrary.renderTreant(getElement(), jsonConfig);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Registration.class),
             parameters = {@APIParameter(name = "listener", type = ComponentEventListener.class)})
     public Registration addNodeClickListener(ComponentEventListener<NodeClickEvent> listener) {
         return addListener(NodeClickEvent.class, listener);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Registration.class),
             parameters = {@APIParameter(name = "listener", type = ComponentEventListener.class)})
     public Registration addNodeGotoListener(ComponentEventListener<NodeGotoEvent> listener) {

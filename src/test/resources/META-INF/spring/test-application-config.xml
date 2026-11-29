@@ -3,10 +3,10 @@
   The platform on its own: the wiring of the platform's services, entities and tables, without any application. It is
   the context PlatformTestBase starts (classpath:META-INF/spring/test-application-config.xml) in the platform's own
   tests. It is left out of the test-jar: the tests of an application have a file of this name in their own test
-  resources with the application's wiring (Marginalia's imports its application-config.xml); in a reactor build,
+  resources with the application's wiring (an application imports its own application-config.xml); in a reactor build,
   where the platform's test classes folder is on their class path, their own file comes first. It is also the example of
   what an application on the platform writes for itself: the platform ships no
-  Spring XML, no persistence unit and no migrations (TODO.REFACTOR.md). Kept close to Marginalia's
+  Spring XML, no persistence unit and no migrations (TODO.REFACTOR.md). Kept close to an application's
   application-config.xml, datasources-config.xml, container-config.xml and the platform's part of services-config.xml.
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -41,7 +41,7 @@
 
     <!-- the folder is set by TestContextPostProcessor; the platform's own migrations and core tables -->
     <bean name="configuration" class="com.github.enerccio.llm.commons.Configuration">
-        <property name="defaultFolderName" value=".marginalia-platform-test" />
+        <property name="defaultFolderName" value=".llmc-platform-test" />
         <property name="databaseSchema">
             <bean class="com.github.enerccio.llm.commons.DatabaseCheck$Schema">
                 <constructor-arg index="0" value="classpath:platform-test-migration" />
@@ -118,7 +118,7 @@
         <qualifier value="common" />
     </bean>
 
-    <!-- ===== services (the platform's part of Marginalia's services-config.xml) ===== -->
+    <!-- ===== services (the platform's part of an application's services-config.xml) ===== -->
 
 
     <bean id="userRepository" class="com.github.enerccio.llm.commons.domain.security.repository.impl.JpaUserRepository">

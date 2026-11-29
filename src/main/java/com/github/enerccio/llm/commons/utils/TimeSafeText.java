@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * (The technique is the one described in "Preventing unbounded regular expression operations in Java" on exratione.com.)
  * A matcher is made for one use and then dropped, because the deadline is fixed when the text is wrapped. The patterns of
  * a user or a model go through this, the patterns the application writes itself do not need it. The
- * time is {@value #DEFAULT_TIMEOUT_MILLIS} ms unless the system property {@value #TIMEOUT_PROPERTY} says otherwise.
+ * time is {@value #DEFAULT_TIMEOUT_MILLIS} ms unless the system property {@code <id>.regexTimeoutMillis} ({@link #timeoutProperty()}) says otherwise.
  */
 public final class TimeSafeText implements CharSequence {
 
@@ -23,7 +23,10 @@ public final class TimeSafeText implements CharSequence {
     public static final long DEFAULT_TIMEOUT_MILLIS = 30_000;
 
     /** The system property that changes {@link #DEFAULT_TIMEOUT_MILLIS}, in milliseconds. */
-    public static final String TIMEOUT_PROPERTY = "marginalia.regexTimeoutMillis";
+    /** The system property of the timeout, {@code <id>.regexTimeoutMillis}. */
+    public static String timeoutProperty() {
+        return BuildInfo.current().setting("regexTimeoutMillis");
+    }
 
     private final String text;
     private final long deadline;
@@ -39,7 +42,7 @@ public final class TimeSafeText implements CharSequence {
 
     /** The time a regular expression may run for, see the class description. */
     public static long timeoutMillis() {
-        return Long.getLong(TIMEOUT_PROPERTY, DEFAULT_TIMEOUT_MILLIS);
+        return Long.getLong(timeoutProperty(), DEFAULT_TIMEOUT_MILLIS);
     }
 
     /** The nano time to give up at, to share by the texts of one call. */

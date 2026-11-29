@@ -79,7 +79,7 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 		add(vl);
 	}
 	
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "message", type = String.class)})
 	private String getMessage(String message) {

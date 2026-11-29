@@ -1,6 +1,6 @@
 package com.github.enerccio.llm.commons.domain.service;
 
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.vaadin.flow.component.Component;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
@@ -134,7 +134,7 @@ public interface OsgiService {
     record ExtensionReport(boolean valid, String text) {
     }
 
-    record LoadedExtension(Bundle bundle, MarginaliaExtension extension) {
+    record LoadedExtension(Bundle bundle, ApplicationExtension extension) {
     }
 
     /**
@@ -144,7 +144,7 @@ public interface OsgiService {
      *
      * @throws IllegalStateException when the extension is not loaded
      */
-    <T extends Component> T bindAttachableComponent(T component, Runnable callback, MarginaliaExtension extension) throws Exception;
+    <T extends Component> T bindAttachableComponent(T component, Runnable callback, ApplicationExtension extension) throws Exception;
 
     /**
      * Reports single extensions that are loaded or unloaded. The methods are called on the thread that loads or
@@ -157,14 +157,14 @@ public interface OsgiService {
         /**
          * The extension finished {@code onExtensionLoad}.
          */
-        void extensionLoaded(Bundle bundle, MarginaliaExtension extension);
+        void extensionLoaded(Bundle bundle, ApplicationExtension extension);
 
         /**
          * The extension was unloaded ({@code onExtensionUnload} was called), only for an extension that was reported
          * by {@link #extensionLoaded}. The extension is unloaded also when its bundle is replaced and when the
          * framework stops.
          */
-        void extensionUnloaded(Bundle bundle, MarginaliaExtension extension);
+        void extensionUnloaded(Bundle bundle, ApplicationExtension extension);
 
     }
 

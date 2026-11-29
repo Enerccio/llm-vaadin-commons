@@ -4,7 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionListener;
 import com.github.enerccio.llm.commons.domain.service.OsgiService.LoadedExtension;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.UI;
 import org.apache.commons.lang3.StringUtils;
@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 public class CssRegistry implements ExtensionListener {
     private static final Logger log = LoggerFactory.getLogger(CssRegistry.class);
 
-    private static final String STYLE_ID_PREFIX = "marginalia-extension-css-";
+    private static final String STYLE_ID_PREFIX = "llmc-extension-css-";
 
     private final ApplicationEntryPoint entryPoint;
     private final OsgiService osgiService;
@@ -61,18 +61,18 @@ public class CssRegistry implements ExtensionListener {
     }
 
     @Override
-    public void extensionLoaded(Bundle bundle, MarginaliaExtension extension) {
+    public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
         install(extension);
     }
 
     @Override
-    public void extensionUnloaded(Bundle bundle, MarginaliaExtension extension) {
+    public void extensionUnloaded(Bundle bundle, ApplicationExtension extension) {
         if (extension instanceof ExtensionHasCss) {
             remove(extension);
         }
     }
 
-    private void install(MarginaliaExtension extension) {
+    private void install(ApplicationExtension extension) {
         if (!(extension instanceof ExtensionHasCss hasCss)) {
             return;
         }
@@ -92,7 +92,7 @@ public class CssRegistry implements ExtensionListener {
         access(page -> JavascriptLibrary.setPageStyle(page.getPage(), id, css));
     }
 
-    private void remove(MarginaliaExtension extension) {
+    private void remove(ApplicationExtension extension) {
         String id = styleId(extension);
         access(page -> JavascriptLibrary.removePageStyle(page.getPage(), id));
     }
@@ -114,7 +114,7 @@ public class CssRegistry implements ExtensionListener {
         }
     }
 
-    static String styleId(MarginaliaExtension extension) {
+    static String styleId(ApplicationExtension extension) {
         return STYLE_ID_PREFIX + extension.getClass().getName();
     }
 }

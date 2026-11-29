@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.domain.service.agent;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,7 +33,7 @@ final class WorkspaceMount implements VirtualMount {
     /**
      * Start of the names of the files being written; such files are not listed and the model can't create them.
      */
-    static final String TEMP_PREFIX = ".marginalia-tmp-";
+    static final String TEMP_PREFIX = "." + BuildInfo.current().getId() + "-tmp-";
 
     private final Path root;
     private final Path realRoot;

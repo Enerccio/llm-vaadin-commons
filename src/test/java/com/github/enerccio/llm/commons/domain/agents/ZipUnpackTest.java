@@ -148,7 +148,7 @@ class ZipUnpackTest {
 
     private void assertNothingLeftBehind() throws IOException {
         try (Stream<Path> all = Files.walk(folder.workspace())) {
-            assertThat(all.map(p -> p.getFileName().toString()).filter(n -> n.startsWith(".marginalia-tmp-")).toList()).isEmpty();
+            assertThat(all.map(p -> p.getFileName().toString()).filter(n -> n.startsWith(".llmc-tmp-")).toList()).isEmpty();
         }
     }
 
@@ -408,7 +408,7 @@ class ZipUnpackTest {
     @Test
     void aFileTooDeepOrWithAReservedNameIsLeftOut() throws IOException {
         open();
-        store("/deep.zip", entries("ok.txt", "ok", "a/b/c/d/e/f/g/h/i/j/k/l/m.txt", "deep", ".marginalia-tmp-x", "t", "con.txt", "c"));
+        store("/deep.zip", entries("ok.txt", "ok", "a/b/c/d/e/f/g/h/i/j/k/l/m.txt", "deep", ".llmc-tmp-x", "t", "con.txt", "c"));
 
         String result = ok(a -> tools.unzipFile(a, "/deep.zip", null));
 

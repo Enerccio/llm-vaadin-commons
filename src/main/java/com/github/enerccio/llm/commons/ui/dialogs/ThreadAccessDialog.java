@@ -25,7 +25,7 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 		this.push = push;
 	}
 	
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "t", type = Thread.class)})
 	public void run() {
@@ -44,7 +44,7 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 
 	protected abstract void runInThread() throws Exception;
 	
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "r", type = Runnable.class)})
 	public void vaadinLocked(Runnable r) {
@@ -59,7 +59,7 @@ public abstract class ThreadAccessDialog extends Dialog implements LLMInteract {
 		});
 	}
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "r", type = Runnable.class)})
 	public void vaadinLockedSync(Runnable r) {

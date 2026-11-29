@@ -33,7 +33,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
     private boolean loading;
 
     // texts need the injected localization, which is there only after the constructor
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void build() {
         if (layout != null) {
@@ -46,7 +46,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         layout.setPadding(false);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void changed() {
         // not an edit while the model is put into the component
@@ -55,7 +55,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class))
     @Override
     public Component getComponent() {
@@ -63,7 +63,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         return layout;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)})
     @Override
@@ -78,7 +78,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)})
     @Override
@@ -88,7 +88,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         permission.setNotificationsAllowLocal(allowLocal.getValue() && permission.isGranted());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "granted", type = boolean.class)})
     @Override
@@ -97,7 +97,7 @@ public class NotificationsPermissionComponent implements PermissionUIComponent {
         allowLocal.setEnabled(granted);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "runnable", type = Runnable.class)})
     @Override

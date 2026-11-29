@@ -36,13 +36,13 @@ public class ErrorDialog {
         this.cause = cause;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void open() {
         open(true);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "showDetails", type = boolean.class)},
             locals = {@APILocals(name = "dialog", type = Dialog.class),

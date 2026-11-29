@@ -132,7 +132,6 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_ALL_TYPES, "Alle Typen");
         setValue(L.LABEL_EXTENDED_CONTENT, "Erweiterter Inhalt");
         setValue(L.LABEL_ERROR, "Fehler");
-        setValue(L.LABEL_APP_DESC, "Anwendung zum gemeinsamen Schreiben von Geschichten mit einem LLM");
         setValue(L.LABEL_LOG, "Protokoll");
         setValue(L.LABEL_CLEAR, "Leeren");
         setValue(L.LABEL_SHARED_WITH_ALL_USERS, "Mit allen Benutzern geteilt");
@@ -303,7 +302,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_UNLOAD_NOW, "Jetzt entladen");
         setValue(L.LABEL_TEST_STEP, "Testen");
         setValue(L.LABEL_REMOVE, "Entfernen");
-        setValue(L.LABEL_USED_OUTSIDE_MARGINALIA, "Auch außerhalb von Marginalia genutzt");
+        setValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION, "Auch außerhalb dieser Anwendung genutzt");
         setValue(L.LABEL_NEW_API_KEY, "Neuer API-Schlüssel");
         setValue(L.LABEL_CREATE_KEY, "Schlüssel erstellen");
         setValue(L.LABEL_ACCESS, "Zugriff");
@@ -486,15 +485,15 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_UPDATE_RUNNING_VERSION, "Laufende Version: %s");
         setValue(L.MSG_UPDATE_BRANCH, "Zweig %s, folgt %s. Neuester Commit: %s (geprüft %s).");
         setValue(L.MSG_UPDATE_NO_UPSTREAM, "Der Zweig %s folgt keinem Remote-Zweig, daher gibt es nichts, wovon aktualisiert werden könnte.");
-        setValue(L.MSG_UPDATE_NOT_SET_UP, "Der Update-Watcher läuft nicht auf dem Server, daher kann Marginalia von hier aus nicht aktualisiert werden. Er wird einmalig auf dem Computer eingerichtet, auf dem Docker läuft: siehe Administration, Updates im Handbuch.");
+        setValue(L.MSG_UPDATE_NOT_SET_UP, "Der Update-Watcher läuft nicht auf dem Server, daher kann die Anwendung von hier aus nicht aktualisiert werden. Er wird einmalig auf dem Computer eingerichtet, auf dem Docker läuft: siehe Administration, Updates im Handbuch.");
         setValue(L.MSG_UPDATE_AVAILABLE, "Eine neue Version ist verfügbar.");
-        setValue(L.MSG_UPDATE_UP_TO_DATE, "Marginalia ist auf dem neuesten Stand.");
-        setValue(L.MSG_UPDATE_IN_PROGRESS, "Das Update läuft: Die neue Version wird gebaut. Marginalia startet neu, wenn sie fertig ist.");
+        setValue(L.MSG_UPDATE_UP_TO_DATE, "Die Anwendung ist auf dem neuesten Stand.");
+        setValue(L.MSG_UPDATE_IN_PROGRESS, "Das Update läuft: Die neue Version wird gebaut. Die Anwendung startet neu, wenn sie fertig ist.");
         setValue(L.MSG_UPDATE_REQUESTED, "Das Update wurde angefordert und startet gleich.");
         setValue(L.MSG_UPDATE_FETCH_FAILED, "Der Server konnte beim letzten Check das Git-Repository nicht erreichen, der neueste Commit ist möglicherweise älter als der tatsächliche.");
         setValue(L.MSG_UPDATE_LAST_OK, "Letztes Update: %s, abgeschlossen.");
         setValue(L.MSG_UPDATE_LAST_FAILED, "Letztes Update: %s, fehlgeschlagen. Die Version von davor läuft weiter, das Protokoll nennt den Grund.");
-        setValue(L.MSG_CONFIRM_UPDATE, "Der Server holt die neueste Version seines Zweigs, baut sie (mehrere Minuten) und startet Marginalia neu. Der Neustart unterbricht alle, die gerade arbeiten, und stoppt alles, was gerade generiert wird. Es wird auch dann gebaut und neu gestartet, wenn es nichts Neues gibt. Jetzt aktualisieren?");
+        setValue(L.MSG_CONFIRM_UPDATE, "Der Server holt die neueste Version seines Zweigs, baut sie (mehrere Minuten) und startet die Anwendung neu. Der Neustart unterbricht alle, die gerade arbeiten, und stoppt alles, was gerade generiert wird. Es wird auch dann gebaut und neu gestartet, wenn es nichts Neues gibt. Jetzt aktualisieren?");
         setValue(L.MSG_CONFIRM_UPDATE_JOBS, "Derzeit laufende Jobs: %d. Der Neustart stoppt sie.");
         setValue(L.MSG_UPDATE_LOG_EMPTY, "Von hier aus wurde noch kein Update ausgeführt.");
         setValue(L.MSG_WAITING_FOR_MODEL_AHEAD, "Warte auf das Modell: %d Anfragen vor dieser.");
@@ -511,7 +510,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_GPU, "Die GPU „%s“ und ihre Sperren löschen?");
         setValue(L.MSG_DELETE_GPU_LOCK, "Die Sperre „%s“ löschen? KIs und Backends, die sie nutzen, laufen ohne Sperre.");
         setValue(L.MSG_DELETE_GPU_STEP, "Den Schritt „%s“ löschen? Er wird aus den Sperren entfernt, die ihn ausführen.");
-        setValue(L.MSG_API_KEYS_INFO, "Programme und Skripte nutzen Marginalia über die HTTP-API (/api/v1) in Ihrem Namen, mit einem Schlüssel im Header Authorization: Bearer <Schlüssel>.");
+        setValue(L.MSG_API_KEYS_INFO, "Programme und Skripte nutzen die Anwendung über die HTTP-API (/api/v1) in Ihrem Namen, mit einem Schlüssel im Header Authorization: Bearer <Schlüssel>.");
         setValue(L.MSG_API_NOT_ALLOWED, "Ein Administrator hat Ihnen die Nutzung der API nicht erlaubt.");
         setValue(L.MSG_API_KEY_CREATED, "Kopieren Sie den Schlüssel jetzt: Er wird nicht wieder angezeigt.");
         setValue(L.MSG_REVOKE_API_KEY, "Schlüssel %s widerrufen? Programme, die ihn nutzen, verlieren den Zugriff.");
@@ -545,7 +544,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_PROTOCOL_SHARED, "Andere Benutzer sehen dieses Protokoll unter „Von anderem Benutzer importieren“ und können eine Kopie davon importieren. Sie können deines nicht ändern.");
         setValue(L.HELP_REASONING_PASSTHROUGH, "Ob das Denken des Modells in der nächsten Anfrage an es zurückgeht (als reasoning_content). Zwischen Tool-Aufrufen: nur solange die Tool-Aufrufe einer Antwort andauern, wie es Gemma 4 erwartet. Immer: auch bei jeder früheren Antwort, die es hat. Die meisten Modelle und Server wollen „Keines“.");
         setValue(L.HELP_JOBS_ADMIN, "Jeder Job, der mit einer externen KI spricht (eine Generierung, eine Zusammenfassung, ein Hörbuchkapitel, ein Bild), wird hier mit dem Benutzer, seinem Start und Ende und jedem Aufruf, den er an ein Modell oder ein Sprach- oder Bild-Backend gemacht hat, protokolliert. Es werden nur Metadaten aufbewahrt, nie der Text. Nichts wird automatisch gelöscht: Setze den Filter und lösche die passenden Jobs.");
-        setValue(L.HELP_UPDATE, "Aktualisiert eine Docker-Installation aus ihrem Git-Checkout, ohne sich am Server anzumelden: Die neueste Version des Zweigs wird geholt und mit den Plugins gebaut, und Marginalia wird neu gestartet.");
+        setValue(L.HELP_UPDATE, "Aktualisiert eine Docker-Installation aus ihrem Git-Checkout, ohne sich am Server anzumelden: Die neueste Version des Zweigs wird geholt und mit den Plugins gebaut, und die Anwendung wird neu gestartet.");
         setValue(L.HELP_AI_CONNECTIONS, "Wie viele Anfragen gleichzeitig zu diesem Modell unterwegs sein dürfen: jede Anfrage, von jedem Benutzer und jeder Art (deine Generierung, eine Nebenabfrage, ein Agent, ein Plugin). Die anderen warten in der Reihenfolge, in der sie kamen, auf ihren Zug. 1 für einen Server mit einem Slot (zum Beispiel eine GPU); ein Cloud-Modell, das mehrere Anfragen gleichzeitig beantwortet, kann mehr haben.");
         setValue(L.HELP_MULTIMODAL, "Das Modell nimmt Bilder an: Bilder, die zu einer Anfrage gehören, werden mit dem Text gesendet. Nur für ein Modell mit Bildverständnis: ein Modell ohne lehnt die Anfrage ab.");
         setValue(L.HELP_IMAGE_PLACEMENT, "Wohin die Bilder kommen. In der Systemnachricht: Die Bilder des System-Prompts kommen in die Systemnachricht selbst, nur für Server und Chat-Templates, die dort Bilder annehmen (die meisten nicht). Vor oder nach dem Text: in ihrer Nachricht, vor oder nach deren Text; Gemma 4 will sie davor. Audio und Dateien folgen immer dem Text.");
@@ -555,7 +554,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_GPU_STEP_HEADERS, "Ein Header pro Zeile, Name: Wert. Verschlüsselt gespeichert.");
         setValue(L.HELP_GPU_ACQUIRE_STEPS, "Laufen der Reihe nach vor dem ersten Auftrag dieser Sperre; der erste Fehler stoppt sie.");
         setValue(L.HELP_GPU_RELEASE_STEPS, "Laufen, wenn ein Auftrag einer anderen Sperre die GPU braucht, oder mit „Jetzt entladen“; alle laufen, auch wenn einer fehlschlägt.");
-        setValue(L.HELP_GPU_USED_OUTSIDE, "Auch andere Programme oder Personen nutzen diese GPU: Marginalia führt dann die Belegungsschritte einer Sperre vor jedem Auftrag aus, nicht nur, wenn die GPU die Sperre wechselt, da es nicht wissen kann, was geladen ist. Die Belegungsschritte jeder Sperre müssen dann selbst Platz schaffen (die anderen Modelle entladen) und gefahrlos wiederholbar sein.");
+        setValue(L.HELP_GPU_USED_OUTSIDE, "Auch andere Programme oder Personen nutzen diese GPU: Die Anwendung führt dann die Belegungsschritte einer Sperre vor jedem Auftrag aus, nicht nur, wenn die GPU die Sperre wechselt, da sie nicht wissen kann, was geladen ist. Die Belegungsschritte jeder Sperre müssen dann selbst Platz schaffen (die anderen Modelle entladen) und gefahrlos wiederholbar sein.");
         setValue(L.HELP_API_ACCESS, "Beliebig kombinierbar. Die Version kann jeder Schlüssel lesen. Schreiben schließt Lesen ein. Update und Erweiterungen nur für Administratoren.");
         setValue(L.HELP_EXPIRES_AFTER_DAYS, "Leer: Der Schlüssel läuft nicht ab.");
         setValue(L.HELP_GPU_ALWAYS_STEPS, "Laufen der Reihe nach vor jedem Auftrag dieser Sperre, auch wenn die GPU sie schon hält, sonst vor den Schritten beim Belegen; der erste Fehler stoppt den Auftrag. Für einen Schritt, der jedes Mal sichergestellt werden muss, etwa die Modelle eines anderen Programms außer dem eigenen zu entladen.");

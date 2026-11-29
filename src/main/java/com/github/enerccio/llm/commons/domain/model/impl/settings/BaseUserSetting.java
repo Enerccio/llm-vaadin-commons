@@ -13,7 +13,7 @@ import jakarta.persistence.Transient;
 
 /**
  * The settings of a user that the platform reads: the languages, the theme, the keys, where the user left the UI and
- * the default AI and protocol. An application extends it with its own settings as an entity of its own (Marginalia's
+ * the default AI and protocol. An application extends it with its own settings as an entity of its own (for example
  * {@link UserSetting}) and tells {@code SettingService} which class that is ({@code getUserSetting()}). Every field is
  * an extended attribute, so moving one between this class and the application's needs no migration.
  */

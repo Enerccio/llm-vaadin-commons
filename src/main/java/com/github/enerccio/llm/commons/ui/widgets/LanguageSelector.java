@@ -57,7 +57,7 @@ public class LanguageSelector extends ComboBox<Language> {
         });
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "attachEvent", type = AttachEvent.class)})
     @Override
@@ -68,7 +68,7 @@ public class LanguageSelector extends ComboBox<Language> {
         setValue(loc.getCurrentLanguage());
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "language", type = Language.class)},
             locals = {@APILocals(name = "setting", type = BaseUserSetting.class),
@@ -88,7 +88,7 @@ public class LanguageSelector extends ComboBox<Language> {
     /**
      * Reloads every UI of the user: other sessions pick the language from the settings when their workspace opens.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "userId", type = Long.class),
                     @APILocals(name = "ui", type = UI.class)})

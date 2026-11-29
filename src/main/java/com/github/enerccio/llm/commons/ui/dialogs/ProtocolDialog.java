@@ -68,7 +68,7 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
         this.protocol = protocol;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
                     @APILocals(name = "formLayout", type = FormLayout.class),
@@ -132,7 +132,7 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
                 frequencyPenaltyField, presencePenaltyField);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createFields() {
         nameField = new TextField(loc.getValue(L.LABEL_NAME));
@@ -186,7 +186,7 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
         UIUtils.addTooltip(sharedCheckbox, loc.getValue(L.HELP_PROTOCOL_SHARED));
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void populateFields() {
         if (protocol == null) {
@@ -218,7 +218,7 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
         sharedCheckbox.setValue(protocol.isShared());
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "name", type = String.class),
                     @APILocals(name = "type", type = ProtocolType.class),
@@ -275,13 +275,13 @@ public class ProtocolDialog extends Dialog implements LLMInteract {
         return value != null && value > 0 ? value : null;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})
     public void setOnSave(Runnable onSave) {

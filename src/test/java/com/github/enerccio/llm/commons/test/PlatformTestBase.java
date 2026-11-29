@@ -37,7 +37,7 @@ import java.util.function.Consumer;
  * This is the platform's part: users, permissions, the login, AIs on the mock LLM; it is in the platform's test-jar. The
  * context is {@code classpath:META-INF/spring/test-application-config.xml}: in the platform's own tests the platform
  * alone (its test resources, left out of the test-jar), in an application's tests the application's wiring (a file of
- * that name in its test resources; Marginalia's tests extend {@code MarginaliaTestBase}).
+ * that name in its test resources; an application's tests extend its own base).
  */
 @SpringJUnitWebConfig(locations = "classpath:META-INF/spring/test-application-config.xml")
 public abstract class PlatformTestBase {

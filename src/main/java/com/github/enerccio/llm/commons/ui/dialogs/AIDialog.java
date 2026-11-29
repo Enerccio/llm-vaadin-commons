@@ -128,7 +128,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         this.ai = ai;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
                     @APILocals(name = "baseFormLayout", type = FormLayout.class),
@@ -239,7 +239,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * The required fields that are empty, as any form, and what the dialog checks across fields when it saves: the
      * numbers have to be positive and the response smaller than the context, the additional parameters a JSON object.
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             locals = {@APILocals(name = "problems", type = List.class),
                     @APILocals(name = "context", type = Integer.class),
@@ -277,7 +277,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         return problems;
     }
 
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "types", type = List.class)})
     private void createFields() {
@@ -461,7 +461,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         return combo;
     }
 
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = AIType.class)},
             locals = {@APILocals(name = "apiKeyLayout", type = HorizontalLayout.class),
@@ -508,7 +508,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * The form of the chosen provider under the provider selector; when an AI being edited belongs to an extension that
      * is not loaded, a notice instead (its settings are not touched).
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "factory", type = ExtensionAIFactory.class),
                     @APILocals(name = "formComponent", type = Component.class),
@@ -535,7 +535,7 @@ public class AIDialog extends Dialog implements LLMInteract {
     /**
      * Whether the AI being edited belongs to an extension that is not loaded now.
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "extensionAI", type = ExtensionAI.class)})
     private boolean isExtensionMissing() {
@@ -546,7 +546,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * The AI the form of the provider reads its settings from: the one being edited, a new one for the provider
      * otherwise.
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = ExtensionAI.class),
             parameters = {@APIParameter(name = "factory", type = ExtensionAIFactory.class)},
             locals = {@APILocals(name = "extensionAI", type = ExtensionAI.class),
@@ -561,7 +561,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         return newAI;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "compatible", type = OpenAICompatible.class),
                     @APILocals(name = "modelName", type = String.class),
@@ -630,7 +630,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Provider with the values currently in the dialog (not saved), null when they can't be used - the user was told
      * why.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = OpenAICompatible.class),
             parameters = {@APIParameter(name = "needsModel", type = boolean.class)},
             locals = {@APILocals(name = "compatible", type = OpenAICompatible.class),
@@ -681,7 +681,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         return copy;
     }
 
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "copy", type = OpenAICompatible.class),
                     @APILocals(name = "models", type = List.class),
@@ -736,7 +736,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Lists the models and asks the model for one token, with the values in the dialog. Not retried, so a wrong
      * setting shows up at once.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "copy", type = OpenAICompatible.class),
                     @APILocals(name = "models", type = List.class),
@@ -773,7 +773,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * The automatic choice and the tokenizers there are, with the one the AI is set to selected (it stays in the list, marked, when
      * the plugin it comes from is not loaded).
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "selectedId", type = String.class)},
             locals = {@APILocals(name = "choices", type = List.class),
@@ -796,7 +796,7 @@ public class AIDialog extends Dialog implements LLMInteract {
     /**
      * The id of the tokenizer the AI is set to, null for automatic.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             locals = {@APILocals(name = "choice", type = TokenizerChoice.class)})
     private String chosenTokenizer() {
@@ -808,7 +808,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Preselects the tokenizer of a plugin that accepts the endpoint and the model for an AI that is being created, until the user
      * chooses one.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "draft", type = OpenAICompatible.class),
                     @APILocals(name = "suggested", type = String.class)})
@@ -827,7 +827,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Counts a sample text with the tokenizers the AI with the values in the dialog (not saved) would try, and tells what each
      * answered.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "copy", type = OpenAICompatible.class),
                     @APILocals(name = "probes", type = List.class),
@@ -854,7 +854,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Like {@link #testConnection()} for the provider of an extension: the inference service of an AI with the values
      * in the dialog (not saved) is asked to test the connection.
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "copy", type = ExtensionAI.class),
                     @APILocals(name = "service", type = InferenceService.class),
@@ -889,7 +889,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      * AI of the extension with the values currently in the dialog (not saved), null when the form says they can't be
      * used - it told the user why.
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = ExtensionAI.class),
             locals = {@APILocals(name = "copy", type = ExtensionAI.class),
                     @APILocals(name = "extensionAI", type = ExtensionAI.class)})
@@ -913,7 +913,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         return copy;
     }
 
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "name", type = String.class),
                     @APILocals(name = "type", type = AIType.class),
@@ -1063,7 +1063,7 @@ public class AIDialog extends Dialog implements LLMInteract {
      *
      * @param ai the AI being edited, null for a new one
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)})
     protected List<Component> createApplicationFields(AI ai) {
@@ -1074,19 +1074,19 @@ public class AIDialog extends Dialog implements LLMInteract {
      * Copies the fields of {@link #createApplicationFields(AI)} onto the AI, right before it is saved (a new AI is
      * already of its type). Nothing by default.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)})
     protected void applyApplicationFields(AI ai) {
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})
     public void setOnSave(Runnable onSave) {

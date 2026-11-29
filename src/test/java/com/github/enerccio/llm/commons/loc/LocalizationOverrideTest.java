@@ -53,16 +53,17 @@ class LocalizationOverrideTest {
     @Test
     void replacementsApplyToEveryTextOfTheLanguage() {
         LocalizationOverride override = new LocalizationOverride()
-                .replace("*", "Marginalia", "Joi")
-                .replace("de", "außerhalb von", "außer");
+                .replace("*", "this application", "Joi")
+                .replace("de", "außerhalb dieser Anwendung", "außer Joi")
+                .replace("fr", "cette application", "Joi");
         localization.setOverrides(List.of(override));
 
-        assertThat(localization.getValue(Language.EN, L.LABEL_USED_OUTSIDE_MARGINALIA)).isEqualTo("Also used outside Joi");
-        assertThat(localization.getValue(DE, L.LABEL_USED_OUTSIDE_MARGINALIA)).isEqualTo("Auch außer Joi genutzt");
+        assertThat(localization.getValue(Language.EN, L.LABEL_USED_OUTSIDE_THIS_APPLICATION)).isEqualTo("Also used outside Joi");
+        assertThat(localization.getValue(DE, L.LABEL_USED_OUTSIDE_THIS_APPLICATION)).isEqualTo("Auch außer Joi genutzt");
         // a language added later is covered by the replacement for every language
         localization.registerBundle(new LocalizationBundleFR());
-        assertThat(localization.getValue(Language.of("fr"), L.LABEL_USED_OUTSIDE_MARGINALIA)).contains("Joi")
-                .doesNotContain("Marginalia");
+        assertThat(localization.getValue(Language.of("fr"), L.LABEL_USED_OUTSIDE_THIS_APPLICATION)).contains("Joi")
+                .doesNotContain("cette application");
     }
 
     @Test

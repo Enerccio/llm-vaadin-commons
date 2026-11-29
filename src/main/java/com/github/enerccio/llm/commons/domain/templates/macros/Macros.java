@@ -7,10 +7,10 @@ import com.github.enerccio.llm.commons.loc.L;
 import java.util.*;
 
 /**
- * Registry of SillyTavern compatible macros supported by Marginalia.
+ * Registry of SillyTavern compatible macros supported by the templates.
  * <p>
  * Macros that make sense for a story writing tool are implemented in {@link TemplateData}. Macros that only make sense
- * for SillyTavern chats (instruct sequences, swipes, author's notes, character card fields Marginalia does not have...)
+ * for SillyTavern chats (instruct sequences, swipes, author's notes, character card fields an application may not have...)
  * are registered as "ignored" - they render to an empty string, so lorebooks imported from SillyTavern do not leak raw
  * macros into the prompt.
  */
@@ -156,7 +156,7 @@ public final class Macros {
         HINTS.add(new MacroHint("{{.name}} {{.name = value}} {{.n++}} {{$name}}", L.DESC_MACRO_VARIABLE_SHORTHAND));
         HINTS.add(new MacroHint("{{// comment}}", L.DESC_MACRO_COMMENT));
 
-        // SillyTavern macros that have no meaning in Marginalia
+        // SillyTavern macros that have no meaning here
         ignored("", -1, "persona", "personality", "charPrompt", "charInstruction", "charJailbreak", "charDepthPrompt",
                 "charCreatorNotes", "creatorNotes", "charVersion", "version", "char_version", "mesExamples",
                 "mesExamplesRaw", "exampleSeparator", "charFirstMessage", "original", "firstIncludedMessageId",

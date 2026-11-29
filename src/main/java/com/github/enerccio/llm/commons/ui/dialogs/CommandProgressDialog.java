@@ -48,7 +48,7 @@ public class CommandProgressDialog extends Dialog {
         this.onStop = onStop;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "progress", type = ProgressBar.class),
                     @APILocals(name = "content", type = VerticalLayout.class)})
@@ -82,7 +82,7 @@ public class CommandProgressDialog extends Dialog {
     /**
      * Shows the main line of status, hides it when the text is null or blank. Call it with the UI lock.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "text", type = String.class)})
     public void setStatus(String text) {
@@ -92,7 +92,7 @@ public class CommandProgressDialog extends Dialog {
     /**
      * Shows the second line of status, hides it when the text is null or blank. Call it with the UI lock.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "text", type = String.class)})
     public void setSubStatus(String text) {
@@ -103,7 +103,7 @@ public class CommandProgressDialog extends Dialog {
      * Enables or disables the Stop button: the command can't be stopped while it does something it has to finish.
      * Once the user has pressed it stays disabled. Call it with the UI lock.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "enabled", type = boolean.class)})
     public void setStopEnabled(boolean enabled) {
@@ -114,7 +114,7 @@ public class CommandProgressDialog extends Dialog {
      * Binds the current thread to the window's run until the binding is closed: what is started on it (the command) reports to the run.
      * Call it after {@link #create}; null when there is no run.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runs.Binding.class))
     public Runs.Binding bind() {
         return floating == null ? null : floating.bind();
@@ -123,7 +123,7 @@ public class CommandProgressDialog extends Dialog {
     /**
      * The command is over: the window closes, also when it is folded in the panel of the runs. Call it with the UI lock.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void finished() {
         done = true;
@@ -135,7 +135,7 @@ public class CommandProgressDialog extends Dialog {
         floating.closeForGood();
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void requestStop() {
         if (done || stopRequested) {

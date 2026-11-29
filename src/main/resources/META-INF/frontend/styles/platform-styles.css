@@ -584,7 +584,7 @@ vaadin-markdown table {
 
 /* The selection of a text, remembered while its context menu is open (JavascriptLibrary.rememberSelectionOnContextMenu), which the menu
    takes away visually; painted with the CSS Custom Highlight API, so it is a name and not a class */
-::highlight(marginalia-remembered-selection) {
+::highlight(llmc-remembered-selection) {
     background-color: var(--lumo-primary-color-50pct);
     color: var(--lumo-body-text-color);
 }

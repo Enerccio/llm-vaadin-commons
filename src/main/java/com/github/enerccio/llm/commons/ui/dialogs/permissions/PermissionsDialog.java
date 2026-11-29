@@ -100,7 +100,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         this.user = user;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "toolbar", type = HorizontalLayout.class),
                     @APILocals(name = "content", type = VerticalLayout.class),
@@ -182,13 +182,13 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
     /**
      * Whether something was changed since the permissions were read.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isDirty() {
         return !deleted.isEmpty() || rows.stream().anyMatch(Row::isModified);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "permission", type = Permission.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -205,7 +205,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = PermissionsDialog.Row.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)},
             locals = {@APILocals(name = "component", type = PermissionUIComponent.class),
@@ -228,7 +228,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
      * Shows the rows again (details of the rows that have settings are open) and offers the permission types the user
      * has none of.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "available", type = List.class),
                     @APILocals(name = "selected", type = PermissionType.class)})
@@ -246,13 +246,13 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         updateState();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void updateState() {
         saveButton.setEnabled(isDirty());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "type", type = PermissionType.class),
                     @APILocals(name = "permission", type = Permission.class),
@@ -275,14 +275,14 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         refresh();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "row", type = PermissionsDialog.Row.class)})
     private boolean isExpanded(Row row) {
         return row.component != null && expanded.contains(row.permission.getPermissionType());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = PermissionsDialog.Row.class),
                     @APIParameter(name = "open", type = boolean.class)})
@@ -297,7 +297,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         grid.setDetailsVisible(row, isExpanded(row));
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = PermissionsDialog.Row.class),
                     @APIParameter(name = "granted", type = boolean.class)})
@@ -312,19 +312,19 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
     // what the grid does with a permission, by its type, for the tests: the components of the grid cells are only
     // created when the browser asks for them
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class))
     public List<PermissionType> getTypes() {
         return rows.stream().map(row -> row.permission.getPermissionType()).toList();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class))
     public List<PermissionType> getAvailableTypes() {
         return typeCombo.getListDataView().getItems().toList();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class),
                     @APIParameter(name = "granted", type = boolean.class)})
@@ -332,21 +332,21 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         setGranted(row(type), granted);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
     public void remove(PermissionType type) {
         remove(row(type));
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
     public boolean isExpanded(PermissionType type) {
         return isExpanded(row(type)) && grid.isDetailsVisible(row(type));
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class),
                     @APIParameter(name = "open", type = boolean.class)})
@@ -354,21 +354,21 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         setExpanded(row(type), open);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = PermissionUIComponent.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
     public PermissionUIComponent getSettings(PermissionType type) {
         return row(type).component;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = PermissionsDialog.Row.class),
             parameters = {@APIParameter(name = "type", type = PermissionType.class)})
     private Row row(PermissionType type) {
         return rows.stream().filter(row -> row.permission.getPermissionType() == type).findFirst().orElseThrow();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = PermissionsDialog.Row.class)})
     private void remove(Row row) {
@@ -379,7 +379,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         refresh();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "permission", type = Permission.class),
                     @APILocals(name = "row", type = PermissionsDialog.Row.class),
@@ -407,7 +407,7 @@ public class PermissionsDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void exit() {
         if (isDirty()) {

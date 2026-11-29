@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 
 /**
  * The resources a user may see although somebody else owns them, because they belong to something shared with them (a
- * published book, in Marginalia: the files of its parts). {@link ResourceService#findImageForReader} and
+ * published book, for example the files of its parts). {@link ResourceService#findImageForReader} and
  * {@link ResourceService#readForReader} ask the bean of this type; without one nothing of others is shown.
  */
 public interface SharedResources {

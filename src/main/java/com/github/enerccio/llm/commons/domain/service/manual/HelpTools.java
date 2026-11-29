@@ -10,7 +10,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  */
 public interface HelpTools extends ManualTools {
 
-    @LLMFunction(name = "get_ui_state", description = "Shows what the user currently sees in Marginalia: the section, tab "
+    @LLMFunction(name = "get_ui_state", description = "Shows what the user currently sees in the application: the section, tab "
             + "or dialog that is open and its state, as a tree of elements with logical paths. Call it when the question "
             + "is about what the user is looking at or doing right now. By default only what is on the screen is "
             + "expanded; the other tabs are just listed.")
@@ -23,7 +23,7 @@ public interface HelpTools extends ManualTools {
 
     @LLMFunction(name = "read_last_errors", description = "Reads what went wrong for the user lately, newest first: the "
             + "errors, the failed requests to the language model provider (wrong key, no such model, limit reached, "
-            + "timeout...), the warnings and the validation messages that Marginalia showed them, with what is known "
+            + "timeout...), the warnings and the validation messages that the application showed them, with what is known "
             + "about each. Call it when the user says something failed, an error appeared, or they cannot save or "
             + "generate. A form that is open right now lists its invalid and empty required fields under \"Problems "
             + "with the form\" in get_ui_state.")

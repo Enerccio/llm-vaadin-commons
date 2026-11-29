@@ -65,7 +65,7 @@ public class UserDialog extends Dialog implements LLMInteract {
         this.openedFromUser = openedFromUser;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "formLayout", type = FormLayout.class),
                     @APILocals(name = "saveButton", type = Button.class),
@@ -174,7 +174,7 @@ public class UserDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "login", type = String.class),
                     @APILocals(name = "fullName", type = String.class),
@@ -280,39 +280,39 @@ public class UserDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isFirstTime() {
         return firstTime;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "firstTime", type = boolean.class)})
     public void setFirstTime(boolean firstTime) {
         this.firstTime = firstTime;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isSelfEdit() {
         return selfEdit;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "selfEdit", type = boolean.class)})
     public void setSelfEdit(boolean selfEdit) {
         this.selfEdit = selfEdit;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Runnable.class))
     public Runnable getOnSave() {
         return onSave;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})
     public void setOnSave(Runnable onSave) {

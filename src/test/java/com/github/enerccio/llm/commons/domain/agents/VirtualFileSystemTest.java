@@ -176,7 +176,7 @@ class VirtualFileSystemTest {
         assertThatThrownBy(() -> fs.move(p("/a.md"), p("/B.md"))).hasMessageContaining("case");
         assertThatThrownBy(() -> fs.move(p("/a.md"), p("/checkpoints"))).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> fs.move(p("/a.md"), p("/Checkpoints"))).isInstanceOf(VirtualFileException.class);
-        assertThatThrownBy(() -> fs.move(p("/a.md"), p("/.marginalia-tmp-1"))).hasMessageContaining("reserved");
+        assertThatThrownBy(() -> fs.move(p("/a.md"), p("/.llmc-tmp-1"))).hasMessageContaining("reserved");
         assertThatThrownBy(() -> fs.move(p("/link"), p("/moved"))).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> fs.move(p("/a.md"), p("/link/a.md"))).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> fs.move(p("/a.md"), p("/checkpoints/a.json"))).hasMessageContaining("read only");
@@ -209,7 +209,7 @@ class VirtualFileSystemTest {
         assertThatThrownBy(() -> fs.createFolder(p("/DIR"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("case");
         assertThatThrownBy(() -> fs.createFolder(VirtualPath.ROOT)).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> fs.createFolder(p("/checkpoints"))).isInstanceOf(VirtualFileException.class);
-        assertThatThrownBy(() -> fs.createFolder(p("/dir/.marginalia-tmp-x"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> fs.createFolder(p("/dir/.llmc-tmp-x"))).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> fs.createFolder(VirtualPath.ROOT.resolve("bad:name"))).isInstanceOf(VirtualFileException.class);
     }
 
@@ -370,7 +370,7 @@ class VirtualFileSystemTest {
     void theMountPointAndTheTemporaryNamesAreReserved() {
         assertThatThrownBy(() -> write("/checkpoints", "x")).isInstanceOf(VirtualFileException.class);
         assertThatThrownBy(() -> write("/Checkpoints/x.md", "x")).isInstanceOf(VirtualFileException.class);
-        assertThatThrownBy(() -> write("/.marginalia-tmp-1", "x")).hasMessageContaining("reserved");
+        assertThatThrownBy(() -> write("/.llmc-tmp-1", "x")).hasMessageContaining("reserved");
         write("/notes/checkpoints/x.md", "fine below the root");
         assertThat(read("/notes/checkpoints/x.md")).isEqualTo("fine below the root");
     }
@@ -379,7 +379,7 @@ class VirtualFileSystemTest {
     void handMadeFilesTheModelCouldNotNameAreNotListed() throws IOException {
         Files.createDirectories(folder.workspace());
         Files.writeString(folder.workspace().resolve("bad:name"), "x");
-        Files.writeString(folder.workspace().resolve(".marginalia-tmp-left-over"), "x");
+        Files.writeString(folder.workspace().resolve(".llmc-tmp-left-over"), "x");
         Files.writeString(folder.workspace().resolve("good.md"), "x");
 
         assertThat(names("/")).containsExactly("/checkpoints", "/good.md");

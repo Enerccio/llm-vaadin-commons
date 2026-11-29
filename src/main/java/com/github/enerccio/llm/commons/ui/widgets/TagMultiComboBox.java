@@ -94,7 +94,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         });
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void setupSearchDataProvider() {
         setItems(query -> {
@@ -108,33 +108,33 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         });
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isNegative() {
         return negative;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "negative", type = boolean.class)})
     public void setNegative(boolean negative) {
         this.negative = negative;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refreshData() {
         getDataProvider().refreshAll();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entity", type = BaseEntity.class)})
     public void setForEntity(BaseEntity entity) {
         setForEntity(entity, negative);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entity", type = BaseEntity.class),
                     @APIParameter(name = "negative", type = boolean.class)})
@@ -146,7 +146,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "objectId", type = Long.class),
                     @APIParameter(name = "clazz", type = Class.class)})
@@ -154,7 +154,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         setForEntity(objectId, clazz, negative);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "objectId", type = Long.class),
                     @APIParameter(name = "clazz", type = Class.class),
@@ -186,7 +186,7 @@ public class TagMultiComboBox extends MultiSelectComboBox<Tag> {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "oldTags", type = Set.class),
                     @APIParameter(name = "newTags", type = Set.class)},

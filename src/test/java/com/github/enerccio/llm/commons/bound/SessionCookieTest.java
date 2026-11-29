@@ -16,7 +16,7 @@ class SessionCookieTest {
 
     @AfterEach
     void clearSetting() {
-        System.clearProperty(SessionCookie.SETTING);
+        System.clearProperty(SessionCookie.setting());
     }
 
     private ServletContext context() {
@@ -46,7 +46,7 @@ class SessionCookieTest {
 
     @Test
     void settingWinsOverTheDefault() {
-        System.setProperty(SessionCookie.SETTING, "MYSESSION");
+        System.setProperty(SessionCookie.setting(), "MYSESSION");
         assertThat(SessionCookie.configure(context(), "JOISESSIONID")).isEqualTo("MYSESSION");
         assertThat(name.get()).isEqualTo("MYSESSION");
     }

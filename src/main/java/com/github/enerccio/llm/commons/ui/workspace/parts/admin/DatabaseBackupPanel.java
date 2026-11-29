@@ -70,7 +70,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         this.phone = phone;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "toolbar", type = HorizontalLayout.class),
@@ -177,7 +177,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         return layout;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "saveButton", type = Button.class),
                     @APILocals(name = "fields", type = HorizontalLayout.class),
@@ -223,7 +223,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         return details;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "schedule", type = DatabaseBackupService.BackupSchedule.class)})
     private void loadSchedule() throws Exception {
@@ -239,7 +239,7 @@ public class DatabaseBackupPanel implements LLMInteract {
      * Validates the typed expression and shows when it would run. An empty expression is valid while the schedule is
      * off, a set one is always validated so it can be turned on later.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "schedule", type = CronSchedule.class),
                     @APILocals(name = "next", type = List.class),
@@ -266,7 +266,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "schedule", type = DatabaseBackupService.BackupSchedule.class)},
             locals = {@APILocals(name = "next", type = Date.class),
@@ -281,7 +281,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         scheduleStatus.setText(String.format(loc.getValue(L.MSG_BACKUP_SCHEDULE_STATUS), last, loc.getDateHourFormat().format(next)));
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "keep", type = Integer.class),
                     @APILocals(name = "e", type = SecurityException.class),
@@ -309,7 +309,7 @@ public class DatabaseBackupPanel implements LLMInteract {
     /**
      * A backup on a phone: its name, when it was made with the type and the size under it, and the buttons below.
      */
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "backup", type = DatabaseBackupService.DatabaseBackup.class)},
             locals = {@APILocals(name = "name", type = Span.class),
@@ -329,7 +329,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         return card;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "backup", type = DatabaseBackupService.DatabaseBackup.class)},
             locals = {@APILocals(name = "actions", type = HorizontalLayout.class),
@@ -382,7 +382,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         return actions;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void createBackup() {
@@ -395,7 +395,7 @@ public class DatabaseBackupPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     public void refresh() {

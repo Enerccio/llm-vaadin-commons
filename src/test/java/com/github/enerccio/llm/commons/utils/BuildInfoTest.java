@@ -19,7 +19,7 @@ class BuildInfoTest {
     @Test
     void versionAndCommit() {
         BuildInfo info = new BuildInfo(
-                props("marginalia-version", "1.4.0", "marginalia-build-timestamp", "2026-10-17T10:00:00Z"),
+                props("llmc-version", "1.4.0", "llmc-build-timestamp", "2026-10-17T10:00:00Z"),
                 props("git.commit.id.abbrev", "93ec118", "git.commit.id.full", "93ec118ac6fed4eed3ec9d565aef8a961a9724a1"));
 
         assertThat(info.getShortText()).isEqualTo("1.4.0 (93ec118)");
@@ -29,7 +29,7 @@ class BuildInfoTest {
     @Test
     void unfilteredPlaceholderIsNoVersion() {
         BuildInfo info = new BuildInfo(
-                props("marginalia-version", "${project.version}"),
+                props("llmc-version", "${project.version}"),
                 props("git.commit.id.abbrev", "93ec118"));
 
         assertThat(info.getVersion()).isEqualTo(BuildInfo.UNKNOWN_VERSION);
@@ -38,7 +38,7 @@ class BuildInfoTest {
 
     @Test
     void missingGitInformationShowsOnlyTheVersion() {
-        BuildInfo info = new BuildInfo(props("marginalia-version", "1.4.0"), new Properties());
+        BuildInfo info = new BuildInfo(props("llmc-version", "1.4.0"), new Properties());
 
         assertThat(info.getShortText()).isEqualTo("1.4.0");
         assertThat(info.getCommit()).isNull();
@@ -55,10 +55,23 @@ class BuildInfoTest {
     }
 
     @Test
-    void marginaliaIsTheDefaultName() {
-        BuildInfo info = new BuildInfo(props("marginalia-version", "1.4.0"), new Properties());
+    void neutralNameAndIdByDefault() {
+        BuildInfo info = new BuildInfo(props("llmc-version", "1.4.0"), new Properties());
 
-        assertThat(info.getNamedShortText()).isEqualTo("Marginalia 1.4.0");
+        assertThat(info.getNamedShortText()).isEqualTo("LLM Vaadin Commons 1.4.0");
+        assertThat(info.getId()).isEqualTo("llmc");
+        assertThat(info.setting("staleSaves")).isEqualTo("llmc.staleSaves");
+        assertThat(info.getManualSite()).isEmpty();
+    }
+
+    @Test
+    void theBuildNamesItsApplication() {
+        BuildInfo info = new BuildInfo(props("application-name", "Example", "application-id", "example",
+                "application-manual", "https://example.org/manual", "example-version", "1.9.1"), new Properties());
+
+        assertThat(info.getNamedShortText()).isEqualTo("Example 1.9.1");
+        assertThat(info.getId()).isEqualTo("example");
+        assertThat(info.getManualSite()).isEqualTo("https://example.org/manual/");
     }
 
     @Test

@@ -57,7 +57,7 @@ public class UsageDialog extends Dialog implements LLMInteract {
         getFooter().add(close);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createColumns() {
         grid.removeAllColumns();
@@ -82,7 +82,7 @@ public class UsageDialog extends Dialog implements LLMInteract {
                 .setFlexGrow(0).setWidth(UIConstants.DATE_COLUMN_SIZE);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "usages", type = List.class),
                     @APILocals(name = "e", type = Exception.class)})

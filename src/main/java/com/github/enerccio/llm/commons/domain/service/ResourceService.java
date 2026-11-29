@@ -182,7 +182,7 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
 
     /**
      * An image of the current user, or an image linked to a part of a book they may view: a published one, when its
-     * {@link com.github.enerccio.marginalia.domain.model.impl.Manuscript#isShowImagesToReaders() setting} lets readers see the images.
+     * setting of the application lets readers see the images.
      * The content of the returned resource can be read with {@link #getResourceData} either way.
      *
      * @return the image, null when it is none of these

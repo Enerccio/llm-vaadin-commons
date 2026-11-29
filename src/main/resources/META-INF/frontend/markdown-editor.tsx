@@ -326,4 +326,4 @@ class MarkdownEditorElement extends ReactAdapterElement {
     }
 }
 
-customElements.define('marginalia-markdown-editor', MarkdownEditorElement);
+customElements.define('llmc-markdown-editor', MarkdownEditorElement);

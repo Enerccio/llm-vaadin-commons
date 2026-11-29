@@ -70,7 +70,7 @@ public class ConfirmDialog extends Dialog implements LLMInteract {
 		this.noLabel = noLabel;
 	}
 	
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "hl", type = HorizontalLayout.class),
                     @APILocals(name = "yes", type = Button.class),
@@ -117,7 +117,7 @@ public class ConfirmDialog extends Dialog implements LLMInteract {
 		open();
 	}
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "message", type = String.class)})
 	private String getMessage(String message) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!-- The platform's entities, for the platform's own tests (platform-test-config.xml); an application lists them in its own
-     unit next to its entities, Marginalia's is src/main/webapp/config/persistence.xml. -->
+     unit next to its entities. -->
 <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence

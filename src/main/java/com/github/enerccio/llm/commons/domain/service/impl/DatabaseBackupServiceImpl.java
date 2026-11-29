@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.domain.service.impl;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.llm.commons.DatabaseCheck;
 import com.github.enerccio.llm.commons.domain.components.CronSchedule;
@@ -47,8 +49,8 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService, Applica
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseBackupServiceImpl.class);
 
-    private static final String MANUAL_PREFIX = "marginalia-";
-    private static final String SCHEDULED_PREFIX = "marginalia-scheduled-";
+    private static final String MANUAL_PREFIX = BuildInfo.current().getId() + "-";
+    private static final String SCHEDULED_PREFIX = BuildInfo.current().getId() + "-scheduled-";
     private static final String BACKUP_EXTENSION = ".sqlite";
 
     @Autowired

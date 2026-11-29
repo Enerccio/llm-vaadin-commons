@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.bound;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import jakarta.servlet.ServletContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,21 +20,24 @@ public final class SessionCookie {
 
     /**
      * The setting that overrides the name: a {@code -D} system property or the environment variable
-     * {@code MARGINALIA_SESSION_COOKIE}.
+     * {@code <ID>_SESSION_COOKIE}.
      */
-    public static final String SETTING = "marginalia.session-cookie";
+    /** The name of the setting, {@code <id>.session-cookie} ({@link BuildInfo#setting}). */
+    public static String setting() {
+        return BuildInfo.current().setting("session-cookie");
+    }
 
     private SessionCookie() {
     }
 
     /**
-     * Sets the name of the session cookie: the setting {@value #SETTING} when it is set, else {@code defaultName};
+     * Sets the name of the session cookie: the setting {@value #setting()} when it is set, else {@code defaultName};
      * when both are empty the container's default ({@code JSESSIONID}) stays.
      *
      * @return the name set, {@code null} when the default stays
      */
     public static String configure(ServletContext servletContext, String defaultName) {
-        String name = setting(SETTING);
+        String name = setting(setting());
         if (name == null) {
             name = blankToNull(defaultName);
         }

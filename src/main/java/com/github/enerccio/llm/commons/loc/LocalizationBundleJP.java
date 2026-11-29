@@ -132,7 +132,6 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_ALL_TYPES, "すべての種類");
         setValue(L.LABEL_EXTENDED_CONTENT, "拡張コンテンツ");
         setValue(L.LABEL_ERROR, "エラー");
-        setValue(L.LABEL_APP_DESC, "LLM と共同で物語を執筆するアプリ");
         setValue(L.LABEL_LOG, "ログ");
         setValue(L.LABEL_CLEAR, "クリア");
         setValue(L.LABEL_SHARED_WITH_ALL_USERS, "全ユーザーと共有");
@@ -303,7 +302,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_UNLOAD_NOW, "今すぐ解放");
         setValue(L.LABEL_TEST_STEP, "テスト");
         setValue(L.LABEL_REMOVE, "削除");
-        setValue(L.LABEL_USED_OUTSIDE_MARGINALIA, "Marginalia の外でも使用");
+        setValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION, "このアプリケーションの外でも使用");
         setValue(L.LABEL_NEW_API_KEY, "新しい API キー");
         setValue(L.LABEL_CREATE_KEY, "キーを作成");
         setValue(L.LABEL_ACCESS, "アクセス");
@@ -489,15 +488,15 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_UPDATE_RUNNING_VERSION, "実行中のバージョン: %s");
         setValue(L.MSG_UPDATE_BRANCH, "ブランチ %s（追跡先 %s）。最新のコミット: %s（確認日時 %s）。");
         setValue(L.MSG_UPDATE_NO_UPSTREAM, "ブランチ %s はリモートブランチを追跡していないため、アップデート元がありません。");
-        setValue(L.MSG_UPDATE_NOT_SET_UP, "サーバーでアップデート監視が動いていないため、ここから Marginalia をアップデートできません。Docker を実行しているコンピューターで一度だけ設定します。マニュアルの「管理」→「アップデート」を参照してください。");
+        setValue(L.MSG_UPDATE_NOT_SET_UP, "サーバーでアップデート監視が動いていないため、ここからアプリケーションをアップデートできません。Docker を実行しているコンピューターで一度だけ設定します。マニュアルの「管理」→「アップデート」を参照してください。");
         setValue(L.MSG_UPDATE_AVAILABLE, "新しいバージョンがあります。");
-        setValue(L.MSG_UPDATE_UP_TO_DATE, "Marginalia は最新です。");
-        setValue(L.MSG_UPDATE_IN_PROGRESS, "アップデートを実行中です。新しいバージョンをビルドしています。準備ができると Marginalia は再起動します。");
+        setValue(L.MSG_UPDATE_UP_TO_DATE, "アプリケーションは最新です。");
+        setValue(L.MSG_UPDATE_IN_PROGRESS, "アップデートを実行中です。新しいバージョンをビルドしています。準備ができるとアプリケーションは再起動します。");
         setValue(L.MSG_UPDATE_REQUESTED, "アップデートを依頼しました。まもなく開始します。");
         setValue(L.MSG_UPDATE_FETCH_FAILED, "前回の確認でサーバーは Git リポジトリに接続できませんでした。最新のコミットは実際より古い可能性があります。");
         setValue(L.MSG_UPDATE_LAST_OK, "前回のアップデート: %s、完了。");
         setValue(L.MSG_UPDATE_LAST_FAILED, "前回のアップデート: %s、失敗。それ以前のバージョンが引き続き動いています。理由はログにあります。");
-        setValue(L.MSG_CONFIRM_UPDATE, "サーバーがブランチの最新バージョンを取得してビルドし（数分かかります）、Marginalia を再起動します。再起動すると作業中の全員が中断され、生成中のものはすべて止まります。新しいものがなくてもビルドと再起動を行います。今すぐアップデートしますか？");
+        setValue(L.MSG_CONFIRM_UPDATE, "サーバーがブランチの最新バージョンを取得してビルドし（数分かかります）、アプリケーションを再起動します。再起動すると作業中の全員が中断され、生成中のものはすべて止まります。新しいものがなくてもビルドと再起動を行います。今すぐアップデートしますか？");
         setValue(L.MSG_CONFIRM_UPDATE_JOBS, "実行中のジョブ: %d。再起動するとこれらは止まります。");
         setValue(L.MSG_UPDATE_LOG_EMPTY, "ここからのアップデートはまだ実行されていません。");
         setValue(L.MSG_WAITING_FOR_MODEL_AHEAD, "モデルの順番待ちです（前に%d件のリクエストがあります）。");
@@ -514,7 +513,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_GPU, "GPU「%s」とそのロックを削除しますか？");
         setValue(L.MSG_DELETE_GPU_LOCK, "ロック「%s」を削除しますか？これを使う AI とバックエンドはロックなしで動きます。");
         setValue(L.MSG_DELETE_GPU_STEP, "ステップ「%s」を削除しますか？これを使うロックから外されます。");
-        setValue(L.MSG_API_KEYS_INFO, "プログラムやスクリプトは、ヘッダー Authorization: Bearer <キー> にキーを入れて、HTTP API（/api/v1）からあなたとして Marginalia を使います。");
+        setValue(L.MSG_API_KEYS_INFO, "プログラムやスクリプトは、ヘッダー Authorization: Bearer <キー> にキーを入れて、HTTP API（/api/v1）からあなたとしてアプリケーションを使います。");
         setValue(L.MSG_API_NOT_ALLOWED, "管理者が API の使用を許可していません。");
         setValue(L.MSG_API_KEY_CREATED, "今すぐキーをコピーしてください。二度と表示されません。");
         setValue(L.MSG_REVOKE_API_KEY, "キー %s を失効させますか？このキーを使うプログラムはアクセスできなくなります。");
@@ -549,7 +548,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_PROTOCOL_SHARED, "他のユーザーは、このプロトコルを「他のユーザーからインポート」で見て、コピーをインポートできます。あなたのものは変更できません。");
         setValue(L.HELP_REASONING_PASSTHROUGH, "モデルの思考を次のリクエストでモデルに返すかどうか(reasoning_content として)。ツール呼び出しの間: 1回の回答のツール呼び出しが続く間だけ(Gemma 4 が想定する動作)。常に: 思考のあるすべての過去の回答でも返します。ほとんどのモデルとサーバーは「なし」を想定しています。");
         setValue(L.HELP_JOBS_ADMIN, "外部 AI と通信するすべてのジョブ（生成、要約、オーディオブックの章、画像など）が、ユーザー、開始・終了時刻、モデルや音声・画像バックエンドへの各呼び出しとともにここに記録されます。保存されるのはメタデータのみで、本文は保存されません。自動的には削除されません。フィルターを設定して、一致するジョブを削除してください。");
-        setValue(L.HELP_UPDATE, "サーバーにログインせずに、Docker インストールを Git チェックアウトからアップデートします。ブランチの最新バージョンを取得してプラグインとともにビルドし、Marginalia を再起動します。");
+        setValue(L.HELP_UPDATE, "サーバーにログインせずに、Docker インストールを Git チェックアウトからアップデートします。ブランチの最新バージョンを取得してプラグインとともにビルドし、アプリケーションを再起動します。");
         setValue(L.HELP_AI_CONNECTIONS, "このモデルへ同時に送れるリクエストの数です。すべてのユーザー、すべての種類のリクエスト（あなたの生成、サイドクエリ、エージェント、プラグイン）が対象で、超えた分は来た順に順番待ちになります。スロットが1つのサーバー（例：GPU 1枚）では1、同時に複数のリクエストに答えられるクラウドのモデルではそれ以上にしてください。");
         setValue(L.HELP_MULTIMODAL, "モデルが画像を受け付けます。リクエストに属する画像がテキストと一緒に送られます。ビジョン対応モデル専用です。対応していないモデルはリクエストを拒否します。");
         setValue(L.HELP_IMAGE_PLACEMENT, "画像の入れ場所。システムメッセージ内：システムプロンプトの画像をシステムメッセージ自体に入れます。そこで画像を受け付けるサーバーとチャットテンプレート専用です（ほとんどは非対応）。本文の前／後：画像が属するメッセージの本文の前または後に入れます。Gemma 4 は前を求めます。音声とファイルは常に本文の後です。");
@@ -559,7 +558,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_GPU_STEP_HEADERS, "1 行に 1 ヘッダー、名前: 値。暗号化して保存されます。");
         setValue(L.HELP_GPU_ACQUIRE_STEPS, "このロックの最初のジョブの前に順番に実行されます。最初の失敗で止まります。");
         setValue(L.HELP_GPU_RELEASE_STEPS, "別のロックのジョブが GPU を必要とするとき、または「今すぐ解放」で実行されます。一つが失敗してもすべて実行されます。");
-        setValue(L.HELP_GPU_USED_OUTSIDE, "他のプログラムや人もこの GPU を使います。Marginalia は何が読み込まれているか分からないため、GPU のロックが切り替わるときだけでなく、すべてのジョブの前にロックの取得ステップを実行します。各ロックの取得ステップは自分で場所を空け (他のモデルを解放し)、繰り返しても安全である必要があります。");
+        setValue(L.HELP_GPU_USED_OUTSIDE, "他のプログラムや人もこの GPU を使います。アプリケーションは何が読み込まれているか分からないため、GPU のロックが切り替わるときだけでなく、すべてのジョブの前にロックの取得ステップを実行します。各ロックの取得ステップは自分で場所を空け (他のモデルを解放し)、繰り返しても安全である必要があります。");
         setValue(L.HELP_API_ACCESS, "自由に組み合わせられます。バージョンはどのキーでも読めます。書き込みには読み取りが含まれます。更新と拡張機能は管理者専用です。");
         setValue(L.HELP_EXPIRES_AFTER_DAYS, "空欄：キーは期限切れになりません。");
         setValue(L.HELP_GPU_ALWAYS_STEPS, "このロックのすべてのジョブの前に順番に実行されます。GPU がすでにこのロックを保持しているときも実行され、保持していないときは取得ステップの前に実行されます。最初の失敗でジョブは止まります。他のプログラムのモデルを自分のもの以外アンロードするなど、毎回確かめる必要があるステップ向けです。");

@@ -11,19 +11,18 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 /**
- * {@code /jobs}: the jobs that run now, and the runs that work on the books (which book, what they hold, Stop and End), for an
- * administrator who wants to see at a glance whether the server is busy. It logs in like the other pages and shows nothing to other
- * users; the history of the jobs is in the Admin page.
+ * The page of the jobs that run now and of the runs (what they work on, what they hold, Stop and End), for an administrator who
+ * wants to see at a glance whether the server is busy. It logs in like the other pages and shows nothing to other users; the
+ * history of the jobs is in the Admin page. An application gives it a route ({@code @Route("jobs")} on a subclass) and the
+ * texts of its login.
  */
-@Route("jobs")
 @Configurable(preConstruction = true)
-public class JobsView extends LoginCheckRoute {
+public abstract class JobsView extends LoginCheckRoute {
 
     @Autowired
     private User user;
@@ -38,15 +37,6 @@ public class JobsView extends LoginCheckRoute {
         showLogin();
     }
 
-    @Override
-    protected String getAppTitle() {
-        return "Marginalia";
-    }
-
-    @Override
-    protected String getAppDescription() {
-        return loc.getValue(L.LABEL_APP_DESC);
-    }
 
     @Override
     protected String authenticatedSessionUser() {

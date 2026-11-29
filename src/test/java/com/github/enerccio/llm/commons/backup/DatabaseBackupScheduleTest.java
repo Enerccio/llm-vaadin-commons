@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.backup;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.components.CronSchedule;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
 import com.github.enerccio.llm.commons.domain.service.DatabaseBackupService.BackupSchedule;
@@ -215,7 +217,7 @@ class DatabaseBackupScheduleTest extends PlatformTestBase {
 
         BackupSchedule schedule = backupService.getSchedule();
         assertThat(schedule.lastRun()).isNotNull().isCloseTo(new Date(), 10_000);
-        assertThat(scheduledBackups().getFirst().getName()).startsWith("marginalia-scheduled-");
+        assertThat(scheduledBackups().getFirst().getName()).startsWith(BuildInfo.current().getId() + "-scheduled-");
     }
 
     @Test

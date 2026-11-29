@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The files of a workspace as the user sees them: folders to enter, text to read, files to delete, uploads. The
- * workspace is a folder of the test over {@link WorkspaceBrowser.Source#of}, with small limits; Marginalia's agent
+ * workspace is a folder of the test over {@link WorkspaceBrowser.Source#of}, with small limits; an application's agent
  * workspace behind it is tested by {@code AgentWorkspaceSourceTest}.
  */
 class WorkspaceBrowserTest extends PlatformTestBase {

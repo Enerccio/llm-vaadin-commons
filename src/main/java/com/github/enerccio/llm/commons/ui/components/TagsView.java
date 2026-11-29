@@ -51,7 +51,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         });
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createColumns() {
         grid.removeAllColumns();
@@ -74,7 +74,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_HUGE);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     public void refresh() {
@@ -85,7 +85,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "tag", type = Tag.class)})
     private void rename(Tag tag) {
@@ -98,7 +98,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
                 .open();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "tag", type = Tag.class),
                     @APIParameter(name = "newValue", type = String.class)},
@@ -128,7 +128,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "tag", type = Tag.class),
                     @APIParameter(name = "into", type = Tag.class)},
@@ -142,7 +142,7 @@ public class TagsView extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "usage", type = TagService.TagUsage.class)},
             locals = {@APILocals(name = "message", type = String.class)})

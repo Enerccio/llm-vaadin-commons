@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 
 /**
  * The localized texts of a {@link Command} of the platform, {@link L} keys (see {@link CommandTextSource}). The
- * application's commands use {@code MarginaliaCommandTexts}.
+ * application's commands use an annotation of its own.
  */
 @Documented
 @CommandTextSource

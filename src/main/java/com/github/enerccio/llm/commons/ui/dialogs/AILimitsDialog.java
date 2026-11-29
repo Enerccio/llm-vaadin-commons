@@ -63,7 +63,7 @@ public class AILimitsDialog extends Dialog implements LLMInteract {
         getFooter().add(close, addButton);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void createColumns() {
         grid.removeAllColumns();
@@ -102,7 +102,7 @@ public class AILimitsDialog extends Dialog implements LLMInteract {
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_HUGE);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = AILimitService.Entry.class)},
             locals = {@APILocals(name = "dialog", type = AILimitEditDialog.class)})
@@ -112,7 +112,7 @@ public class AILimitsDialog extends Dialog implements LLMInteract {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "entries", type = List.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -131,7 +131,7 @@ public class AILimitsDialog extends Dialog implements LLMInteract {
         return limit.getStrategy() == LimitStrategy.TOKEN_LIMIT;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "limit", type = Long.class)})
     private String format(Long limit) {

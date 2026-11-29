@@ -33,8 +33,7 @@ public final class DatabaseCheck {
 
     /**
      * The database of an application: where its Flyway migrations are and the tables every database of it has (a
-     * file without them is not its database). Each application has its own (Marginalia's is
-     * {@code MarginaliaDatabase.SCHEMA}), set on the {@code configuration} bean ({@code databaseSchema}).
+     * file without them is not its database). Each application has its own, set on the {@code configuration} bean ({@code databaseSchema}).
      *
      * @param migrationLocation Flyway location of the migrations, {@code classpath:<folder>}
      * @param coreTables        tables every database of the application has

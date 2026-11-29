@@ -34,7 +34,7 @@ import java.util.*;
  */
 public class NotificationSettingsEditor extends VerticalLayout {
 
-    private static final String PERMISSION_EVENT = "marginalia-notification-permission";
+    private static final String PERMISSION_EVENT = "llmc-notification-permission";
 
     private final Localization loc;
     private final NotificationService service;

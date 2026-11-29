@@ -29,7 +29,7 @@ public class ChartJs extends Div {
      *
      * @param jsonConfig Chart.js configuration as JSON
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "jsonConfig", type = String.class)})
     public void setChartConfig(String jsonConfig) {

@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.instruct;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import net.bytebuddy.agent.ByteBuddyAgent;
 import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.matcher.ElementMatchers;
@@ -34,11 +36,14 @@ public class RuntimeInstrumentationInitializer implements InitializingBean {
      * System property that overrules the flag: {@code true} installs the agent in the packaged application too (an
      * extension that has {@code @Extendable} classes of its own needs it), {@code false} never installs it.
      */
-    public static final String AGENT_PROPERTY = "marginalia.extendable.agent";
+    /** The system property that forces the agent on or off, {@code <id>.extendable.agent}. */
+    public static String agentProperty() {
+        return BuildInfo.current().setting("extendable.agent");
+    }
 
     @Override
     public void afterPropertiesSet() {
-        String override = System.getProperty(AGENT_PROPERTY);
+        String override = System.getProperty(agentProperty());
         boolean packaged = getClass().getClassLoader().getResource(BUILD_TIME_FLAG) != null;
         List<String> unwoven = override == null && packaged ? unwovenApplicationClasses() : List.of();
         if (!agentWanted(override, packaged, !unwoven.isEmpty())) {
@@ -65,7 +70,7 @@ public class RuntimeInstrumentationInitializer implements InitializingBean {
      * time), and in a packaged application only when it has classes without hooks all the same - an exploded WAR
      * put together by the IDE can carry the flag over classes the IDE compiled.
      *
-     * @param override value of {@link #AGENT_PROPERTY}, {@code null} when it is not set
+     * @param override value of {@link #agentProperty()}, {@code null} when it is not set
      * @param packaged whether the application has {@link #BUILD_TIME_FLAG}
      * @param unwoven  whether an {@code @Extendable} class of the application has no hooks
      */

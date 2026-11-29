@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * AIs shared by an administrator, and the permission {@code CREATE_AI} users need to create their own (the test users
- * have it, see {@code MarginaliaTestBase#createUser}).
+ * have it, see the test base of the application).
  */
 class AISharingTest extends PlatformTestBase {
 

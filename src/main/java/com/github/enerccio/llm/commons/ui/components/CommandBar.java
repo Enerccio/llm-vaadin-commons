@@ -88,14 +88,14 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * Where the results of the commands go; null (the default) drops them.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "resultTarget", type = CommandResultTarget.class)})
     public void setResultTarget(CommandResultTarget resultTarget) {
         this.resultTarget = resultTarget;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = CommandResultTarget.class))
     public CommandResultTarget getResultTarget() {
         return resultTarget;
@@ -105,7 +105,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * Makes the bar offer, and show the help of, these commands instead of all the registered ones, for a place that
      * runs only some of them or has commands of its own (the console of an agent).
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "commands", type = Supplier.class)})
     public void setCommands(Supplier<List<CommandDefinition>> commands) {
@@ -117,7 +117,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * session: for a place that runs the commands somewhere else, or in another way. The line is the command with its
      * slash, a known one; the result and the progress are the runner's business, so the result target is not used.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "lineRunner", type = Consumer.class)})
     public void setLineRunner(Consumer<String> lineRunner) {
@@ -130,14 +130,14 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * streams in and the round button stops it. Another such command waits until that one is done. Null (the default): every
      * asynchronous command has the progress window.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "host", type = CommandBarHost.class)})
     public void setHost(CommandBarHost host) {
         this.host = host;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = CommandBarHost.class))
     public CommandBarHost getHost() {
         return host;
@@ -146,27 +146,27 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * Puts the cursor into the field of the bar.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void focusInput() {
         // the bar may have just been shown (its tab selected), the field takes the focus when it is rendered
         JavascriptLibrary.focusAfterRender(input.getElement());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class))
     private List<CommandDefinition> definitions() {
         return commands == null ? commandService.getCommands() : commands.get();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "name", type = String.class)})
     private List<CommandDefinition> definitions(String name) {
         return definitions().stream().filter(definition -> definition.commandName().equals(name)).toList();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = HorizontalLayout.class),
             locals = {@APILocals(name = "layout", type = HorizontalLayout.class),
                     @APILocals(name = "enter", type = ShortcutRegistration.class),
@@ -245,13 +245,13 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * Puts the cursor in the field.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void focus() {
         input.focus();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "item", type = String.class)},
             locals = {@APILocals(name = "name", type = String.class),
@@ -286,7 +286,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * The small label that tells whether the command changes or removes the data that exists, with the sentence that
      * explains it as its tooltip.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "severity", type = CommandDataSeverity.class)},
             locals = {@APILocals(name = "badge", type = Span.class)})
@@ -301,7 +301,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * The user typed in the field (the combo box asks for the matching items on every change).
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "filter", type = String.class)})
     private void typed(String filter) {
@@ -313,7 +313,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * The text of the field is another one: a result that is shown is out of date, the help is for the new text.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "newText", type = String.class)})
     private void changed(String newText) {
@@ -328,7 +328,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * Enter was pressed in the field.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void runTyped() {
         if (pickedByEnter) {
@@ -343,7 +343,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * The user picked an item of the list, or cleared the field.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "value", type = String.class)},
             locals = {@APILocals(name = "overloads", type = List.class)})
@@ -371,7 +371,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * typed the list of commands (with their descriptions) is the help, so the popover is for the arguments, for text
      * that is not a command and for a name nothing matches.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "line", type = CommandLine.class),
                     @APILocals(name = "info", type = CommandHelp.class),
@@ -455,7 +455,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
      * The command has started: empties the field, so the next one is typed from scratch. Commands that are not valid
      * never get here, the user keeps the text to correct it.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void clearInput() {
         text = "";
@@ -463,7 +463,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
         input.clear();
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "line", type = String.class)},
             locals = {@APILocals(name = "parsed", type = CommandLine.class),
@@ -623,7 +623,7 @@ public class CommandBar extends Composite<HorizontalLayout> implements HasEnable
     /**
      * The command is over: hands the result to the target, or tells the user what went wrong.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "commandName", type = String.class),
                     @APIParameter(name = "humanName", type = String.class),

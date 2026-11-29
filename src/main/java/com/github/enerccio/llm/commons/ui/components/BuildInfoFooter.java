@@ -6,7 +6,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.shared.Tooltip;
 
 /**
- * Tiny version text ({@code Marginalia 1.4.0 (93ec118)}, the name and version of {@link BuildInfo#current()}) fixed in the bottom left corner of the page, the details
+ * Tiny version text ({@code Name 1.4.0 (93ec118)}, the name and version of {@link BuildInfo#current()}) fixed in the bottom left corner of the page, the details
  * (full commit id, commit and build time) are in its tooltip. It does not take part in the layout.
  */
 public class BuildInfoFooter extends Span {

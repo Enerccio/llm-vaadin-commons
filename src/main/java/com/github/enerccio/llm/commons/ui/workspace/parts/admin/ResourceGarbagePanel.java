@@ -78,7 +78,7 @@ public class ResourceGarbagePanel implements LLMInteract {
      */
     private volatile List<StoredFile> checked = List.of();
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "description", type = Span.class),
@@ -154,7 +154,7 @@ public class ResourceGarbagePanel implements LLMInteract {
     /**
      * The ZIP of the checked files, made while it is streamed.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = DownloadHandler.class))
     private DownloadHandler zipHandler() {
         return event -> {
@@ -170,7 +170,7 @@ public class ResourceGarbagePanel implements LLMInteract {
         };
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "file", type = StoredFile.class)},
             locals = {@APILocals(name = "ioFile", type = File.class),
@@ -196,7 +196,7 @@ public class ResourceGarbagePanel implements LLMInteract {
     /**
      * Reads the folders of all users in a progress dialog, then asks which of the files nothing points to.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "folders", type = List.class),
                     @APILocals(name = "e", type = Exception.class),
@@ -250,7 +250,7 @@ public class ResourceGarbagePanel implements LLMInteract {
     /**
      * Puts the files into the table, all checked.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "files", type = List.class),
                     @APIParameter(name = "scanned", type = int.class)})
@@ -267,7 +267,7 @@ public class ResourceGarbagePanel implements LLMInteract {
         selectionChanged();
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "selected", type = Set.class)})
     private void selectionChanged() {
@@ -282,7 +282,7 @@ public class ResourceGarbagePanel implements LLMInteract {
                 checked.size(), FileUtils.byteCountToDisplaySize(sum(checked))) : found);
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "files", type = List.class)})
     private void deleteSelected() {
@@ -294,7 +294,7 @@ public class ResourceGarbagePanel implements LLMInteract {
                 files.size(), FileUtils.byteCountToDisplaySize(sum(files))), () -> doDelete(files));
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "files", type = List.class)},
             locals = {@APILocals(name = "result", type = DeleteResult.class),
@@ -324,7 +324,7 @@ public class ResourceGarbagePanel implements LLMInteract {
         return total;
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {
         // reading all the folders is expensive, it runs only on demand

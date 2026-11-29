@@ -6,7 +6,7 @@ import java.util.*;
 
 /**
  * The actions that can be bound to a key: the application's own (the ones of the menu items are added by the
- * {@link com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry} when the application starts) and the ones extensions register (and unregister in
+ * the application's menu registry when the application starts) and the ones extensions register (and unregister in
  * {@code onExtensionUnload}). The key bindings table of the user settings lists them in the order of registration.
  */
 public final class ShortcutRegistry {

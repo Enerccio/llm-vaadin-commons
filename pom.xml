@@ -398,8 +398,8 @@
           <!-- RuntimeInstrumentationTest installs the ByteBuddy agent into the test JVM -->
           <argLine>@{argLine} ${test.heap} -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true -Djava.awt.headless=true -Dapple.awt.UIElement=true</argLine>
           <systemPropertyVariables>
-            <marginalia.test.home>${project.build.directory}/test-home</marginalia.test.home>
-            <marginalia.staleSaves>${test.staleSaves}</marginalia.staleSaves>
+            <llmc.test.home>${project.build.directory}/test-home</llmc.test.home>
+            <llmc.staleSaves>${test.staleSaves}</llmc.staleSaves>
             <!-- not on the class path, see the file -->
             <logback.configurationFile>${project.basedir}/src/test/logback-platform-tests.xml</logback.configurationFile>
           </systemPropertyVariables>

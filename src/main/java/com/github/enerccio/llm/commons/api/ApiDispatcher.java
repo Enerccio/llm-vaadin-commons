@@ -137,7 +137,7 @@ public class ApiDispatcher {
         }
         if (principal == null) {
             return ApiResponse.error(401, "A valid API key is needed: Authorization: Bearer <key>")
-                    .withHeader("WWW-Authenticate", "Bearer realm=\"marginalia\"");
+                    .withHeader("WWW-Authenticate", "Bearer realm=\"" + BuildInfo.current().getId() + "\"");
         }
 
         ApiRequestAttributes attributes = new ApiRequestAttributes(principal.user(), targets().newSessionPoint());

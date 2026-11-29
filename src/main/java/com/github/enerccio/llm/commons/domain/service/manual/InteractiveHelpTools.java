@@ -12,7 +12,7 @@ import java.util.List;
  */
 public interface InteractiveHelpTools extends HelpTools {
 
-    @LLMFunction(name = "interact_with_ui", description = "Moves through the Marginalia interface for the user: opens a "
+    @LLMFunction(name = "interact_with_ui", description = "Moves through the interface of the application for the user: opens a "
             + "section or selects a tab, so that you can show them where something is. Only moves that the elements "
             + "list under \"Interactions\" in the result of get_ui_state are possible; nothing that changes, saves, "
             + "deletes or generates anything. Use it when the user asks you to show or take them somewhere, not "

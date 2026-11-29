@@ -12,7 +12,7 @@ import java.util.concurrent.locks.Lock;
 
 /**
  * The folders of an agent run for the tests of the virtual file system, laid out the way an application keeps them
- * (Marginalia's {@code RunFolder}): a workspace outside the folder of the run, and in the run folder a {@code base}
+ * (an application's run folder): a workspace outside the folder of the run, and in the run folder a {@code base}
  * folder the model must never reach and the {@code checkpoints}, which the file system mounts list-only at
  * {@code /checkpoints}.
  */

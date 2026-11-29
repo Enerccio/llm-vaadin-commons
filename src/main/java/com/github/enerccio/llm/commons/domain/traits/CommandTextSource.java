@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 /**
  * Marks an annotation that gives the localized texts of a {@link Command} method. An annotation element holds one type,
  * so each layer has its own annotation typed with its own enum of keys ({@link CommandTexts} with the platform's
- * {@code L}, {@code MarginaliaCommandTexts} with the application's {@code M_L}), and the command service finds it by this
+ * {@code L}, an annotation of the application with its own keys), and the command service finds it by this
  * mark and reads its elements by name:
  * <ul>
  *     <li>{@code humanName}, {@code description}, {@code llmDescription}, {@code returns}: arrays of keys (an enum that

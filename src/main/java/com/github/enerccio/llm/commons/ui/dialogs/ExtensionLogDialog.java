@@ -67,7 +67,7 @@ public class ExtensionLogDialog extends Dialog implements LLMInteract {
         getFooter().add(refresh, clear, close);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void load() {
@@ -80,7 +80,7 @@ public class ExtensionLogDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void clear() {

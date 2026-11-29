@@ -22,7 +22,7 @@ import java.util.Locale;
  * {@link #getValue(LocalizationKey)} gives the texts of all of them.
  * <p>
  * The labels of the application's own enums and the built-in prompts are in the application's subtype,
- * {@code MarginaliaLocalization}, which the bean of the application is.
+ * the application's own subtype, which its bean is.
  */
 public interface Localization {
 
@@ -92,7 +92,7 @@ public interface Localization {
     /**
      * The language of the built-in prompts for the current session: the user's setting {@code promptLanguage} (in an
      * agent run the language of the agent), English when it is not set, has no prompts or there is no session. Which
-     * languages have prompts is the application's (see {@code MarginaliaLocalization}); the platform alone has only English. Independent
+     * languages have prompts is the application's ; the platform alone has only English. Independent
      * of the language of the interface.
      */
     Language getPromptLanguage();

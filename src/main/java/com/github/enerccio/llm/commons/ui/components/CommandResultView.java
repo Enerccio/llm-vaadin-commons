@@ -38,7 +38,7 @@ public class CommandResultView implements CommandResultTarget {
      *
      * @param target the component the popover opens above, normally the command bar
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "target", type = Component.class)},
             locals = {@APILocals(name = "close", type = Button.class),
@@ -73,7 +73,7 @@ public class CommandResultView implements CommandResultTarget {
         popover.add(content);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "result", type = CommandResult.class)})
     @Override
@@ -83,7 +83,7 @@ public class CommandResultView implements CommandResultTarget {
         popover.open();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     @Override
     public void clearCommandResult() {

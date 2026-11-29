@@ -1,7 +1,7 @@
 package com.github.enerccio.llm.commons.domain.service;
 
 /**
- * Told of every request {@link UsageService#record} counts, after the usage of the AI is added. Marginalia counts the
+ * Told of every request {@link UsageService#record} counts, after the usage of the AI is added. An application can count the
  * tokens of a book in its writing statistics with it. Beans of this type are found by the usage service; one must not
  * throw (a failure is logged and the others still run).
  */

@@ -41,10 +41,10 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
     private static final Logger log = LoggerFactory.getLogger(LoginCheckRoute.class);
 
     private static final String ID = "UIRoot";
-    protected static final String PERSISTED_LOGIN_COOKIE_LOGIN = "_marginalia_rememberMe_login";
-    protected static final String PERSISTED_LOGIN_COOKIE_IDENTIFIER = "_marginalia_rememberMe_identifier";
-    protected static final String PERSISTED_LOGIN_COOKIE_SECRET = "_marginalia_rememberMe_secret";
-    protected static final String PERSISTED_LOGIN_COOKIE_WAS_SAVED = "_marginalia_rememberMe_wasSaved";
+    protected static final String PERSISTED_LOGIN_COOKIE_LOGIN = "_" + BuildInfo.current().getId() + "_rememberMe_login";
+    protected static final String PERSISTED_LOGIN_COOKIE_IDENTIFIER = "_" + BuildInfo.current().getId() + "_rememberMe_identifier";
+    protected static final String PERSISTED_LOGIN_COOKIE_SECRET = "_" + BuildInfo.current().getId() + "_rememberMe_secret";
+    protected static final String PERSISTED_LOGIN_COOKIE_WAS_SAVED = "_" + BuildInfo.current().getId() + "_rememberMe_wasSaved";
 
     @Autowired
     protected Localization loc;
@@ -63,7 +63,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
     /**
      * Address the current request came from, for throttling failed logins.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     protected String clientAddress() {
         return UIUtils.clientAddress(configuration);
@@ -94,7 +94,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         setId(ID);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "authUser", type = String.class),
                     @APILocals(name = "userDialog", type = UserDialog.class),
@@ -129,13 +129,13 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
     /**
      * Login of the user that is already logged in this session (the page was reloaded), {@code null} when nobody is.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     protected String authenticatedSessionUser() {
         return null;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             locals = {@APILocals(name = "cookieLogin", type = String.class),
                     @APILocals(name = "cookieIdentifier", type = String.class),
@@ -191,7 +191,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = User.class),
                     @APIParameter(name = "persistedLoginInfo", type = PersistedLoginInfo.class)},
@@ -219,7 +219,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "cookiePrefix", type = String.class),
                     @APILocals(name = "cookieLogin", type = Cookie.class),
@@ -242,7 +242,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
      * Start of the names of the saved login cookies: {@code <namespace>_<context>_<page class>}, only
      * {@code <context>_<page class>} without a namespace.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             locals = {@APILocals(name = "rawContext", type = String.class),
                     @APILocals(name = "context", type = String.class),
@@ -258,13 +258,13 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
      * The application's name in its cookie names, {@link Configuration#getCookieNamespace()} (the setting
      * {@code cookieNamespace} of the {@code configuration} bean); empty keeps the names without one.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     protected String getCookieNamespace() {
         return configuration.getCookieNamespace();
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "saveLoginCheckBox", type = Checkbox.class),
                     @APILocals(name = "wasSavedCookie", type = String.class)})
@@ -326,7 +326,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         loginOverlay.setOpened(true);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = String.class)})
     private void performLogin(String user) {
@@ -335,22 +335,19 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         onAttach(new AttachEvent(UI.getCurrent(), false));
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     protected boolean showForgetPassword() {
         return false;
     }
 
     /**
-     * The line under the login form: the name and version of the application ({@link BuildInfo#current()}).
+     * The line under the login form, supplied by the application (its name and version, for example
+     * {@link BuildInfo#getNamedShortText()}).
      */
-    @PublicAPI(from = "1.9.0",
-            returns = @APIReturn(type = String.class))
-    protected String getAppAdditionalInformation() {
-        return BuildInfo.current().getNamedShortText();
-    }
+    protected abstract String getAppAdditionalInformation();
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = LoginI18n.class),
             locals = {@APILocals(name = "i18n", type = LoginI18n.class)})
     private LoginI18n getLoginI18n() {
@@ -372,7 +369,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         return i18n;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "prefix", type = String.class),
                     @APILocals(name = "cookieSaved", type = Cookie.class)})
@@ -388,7 +385,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         logoutWithoutCookieClear();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "currentUi", type = UI.class),
                     @APILocals(name = "rawContext", type = String.class),
@@ -415,14 +412,14 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "userName", type = String.class)})
     protected boolean canEnterApp(String userName) throws Exception {
         return true;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "currentUi", type = UI.class),
                     @APILocals(name = "currentSession", type = VaadinSession.class)})

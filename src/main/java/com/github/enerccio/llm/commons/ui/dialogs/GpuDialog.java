@@ -18,7 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
-/** A GPU of the Admin page: its name, and whether it is used outside Marginalia too. */
+/** A GPU of the Admin page: its name, and whether it is used outside this application too. */
 @Configurable(preConstruction = true)
 public class GpuDialog extends Dialog {
 
@@ -35,7 +35,7 @@ public class GpuDialog extends Dialog {
         name.setWidthFull();
         name.setRequired(true);
         name.setValue(StringUtils.defaultString(gpu.getName()));
-        Checkbox usedOutside = new Checkbox(loc.getValue(L.LABEL_USED_OUTSIDE_MARGINALIA), gpu.isUsedOutside());
+        Checkbox usedOutside = new Checkbox(loc.getValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION), gpu.isUsedOutside());
         Span help = new Span(loc.getValue(L.HELP_GPU_USED_OUTSIDE));
         help.addClassName(CssStyles.HINT_TEXT);
         VerticalLayout content = new VerticalLayout(name, usedOutside, help);

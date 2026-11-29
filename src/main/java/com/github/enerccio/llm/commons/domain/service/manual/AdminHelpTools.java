@@ -11,7 +11,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  */
 public interface AdminHelpTools {
 
-    @LLMFunction(name = "get_admin_data", description = "Reads the state of the Marginalia installation, what the Admin "
+    @LLMFunction(name = "get_admin_data", description = "Reads the state of the installation, what the Admin "
             + "page shows: topic extensions (every installed extension with its version, whether it is running, "
             + "stopped or failed, and the result of its verification), users (how many, how many administrators or "
             + "locked; no names), backups (the database backups, the schedule, the size of the database), cleanup "

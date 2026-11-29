@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.test;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.security.service.impl.UserServiceImpl;
 import com.github.enerccio.llm.commons.domain.service.impl.OsgiServiceImpl;
 import com.github.enerccio.llm.commons.instruct.RuntimeInstrumentationInitializer;
@@ -24,7 +26,7 @@ import java.util.Set;
  *     <li>removes the OSGi framework and the {@code @Extendable} bytecode instrumentation</li>
  *     <li>hashes passwords cheaply, {@link TestUserService} is the user service</li>
  *     <li>points {@code Configuration} (and so the SQLite database, data and backup folders) to a fresh folder under
- *     {@code marginalia.test.home} (default {@code target/test-home}) instead of {@code ~/.marginalia}</li>
+ *     {@code <id>.test.home} (default {@code target/test-home}) instead of the application's folder in the home</li>
  * </ul>
  * Each Spring context gets its own folder, so a context dirtied with {@code @DirtiesContext} starts on an empty
  * database.
@@ -32,7 +34,7 @@ import java.util.Set;
 public class TestContextPostProcessor implements BeanDefinitionRegistryPostProcessor {
     private static final Logger log = LoggerFactory.getLogger(TestContextPostProcessor.class);
 
-    public static final String TEST_HOME_PROPERTY = "marginalia.test.home";
+    public static final String TEST_HOME_PROPERTY = BuildInfo.current().setting("test.home");
 
     private static final Set<String> EXCLUDED_CLASSES = Set.of(
             OsgiServiceImpl.class.getName(),
@@ -64,7 +66,7 @@ public class TestContextPostProcessor implements BeanDefinitionRegistryPostProce
      * When set, the context uses exactly this folder (created if missing) instead of a fresh one: a build that must continue on the
      * database of an earlier run, the dataset workset builder ({@code WorksetBuilder}), sets it.
      */
-    public static final String FIXED_HOME_PROPERTY = "marginalia.test.fixedHome";
+    public static final String FIXED_HOME_PROPERTY = BuildInfo.current().setting("test.fixedHome");
 
     private static File createTestFolder() {
         try {

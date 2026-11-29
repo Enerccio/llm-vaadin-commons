@@ -67,24 +67,24 @@ class TimeSafeTextTest {
     @Test
     void theTimeoutIsThirtySecondsUnlessThePropertySaysOtherwise() {
         assertThat(TimeSafeText.timeoutMillis()).isEqualTo(30_000);
-        System.setProperty(TimeSafeText.TIMEOUT_PROPERTY, "1500");
+        System.setProperty(TimeSafeText.timeoutProperty(), "1500");
         try {
             assertThat(TimeSafeText.timeoutMillis()).isEqualTo(1_500);
         } finally {
-            System.clearProperty(TimeSafeText.TIMEOUT_PROPERTY);
+            System.clearProperty(TimeSafeText.timeoutProperty());
         }
     }
 
     @Test
     void theViewGivesEveryTextItsOwnTime() {
-        System.setProperty(TimeSafeText.TIMEOUT_PROPERTY, "200");
+        System.setProperty(TimeSafeText.timeoutProperty(), "200");
         try {
             var view = TimeSafeText.view();
             assertThatThrownBy(() -> BACKTRACKS.matcher(view.apply(TEXT)).find()).isInstanceOf(RegexTimeoutException.class);
             // the next text starts with a new deadline
             assertThat(Pattern.compile("a+").matcher(view.apply("caab")).find()).isTrue();
         } finally {
-            System.clearProperty(TimeSafeText.TIMEOUT_PROPERTY);
+            System.clearProperty(TimeSafeText.timeoutProperty());
         }
     }
 }

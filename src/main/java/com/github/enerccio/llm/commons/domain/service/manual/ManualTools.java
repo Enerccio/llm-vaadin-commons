@@ -9,12 +9,12 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  */
 public interface ManualTools {
 
-    @LLMFunction(name = "search_manual", description = "Searches the Marginalia user manual and returns the best matching "
-            + "sections (page path, heading and text). Use it for every question about Marginalia before answering.")
+    @LLMFunction(name = "search_manual", description = "Searches the user manual of the application and returns the best matching "
+            + "sections (page path, heading and text). Use it for every question about the application before answering.")
     void searchManual(FunctionContinuation<String> done,
                       @LLMParam(description = "What to look for: a few keywords, English works best") String query);
 
-    @LLMFunction(name = "read_manual_page", description = "Reads a whole page of the Marginalia user manual by its path, "
+    @LLMFunction(name = "read_manual_page", description = "Reads a whole page of the user manual by its path, "
             + "e.g. books/story-editor.md. Paths are in the page index and in the results of search_manual.")
     void readManualPage(FunctionContinuation<String> done,
                         @LLMParam(description = "Path of the page, e.g. administration/users.md") String path);

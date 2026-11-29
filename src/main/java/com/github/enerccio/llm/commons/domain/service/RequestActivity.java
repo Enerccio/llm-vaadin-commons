@@ -3,7 +3,7 @@ package com.github.enerccio.llm.commons.domain.service;
 /**
  * Told when a request to a model is on the wire for a context (the id {@link UsageContext} has): the time from the
  * moment the request is sent to the moment the answer ends, is stopped or fails. The inference service takes a
- * registration and closes it when the request is over. Marginalia's {@link ActivityTracker} turns it into the
+ * registration and closes it when the request is over. An application's tracker turns it into the
  * generating time of a book; without a bean of this type nothing is told.
  */
 public interface RequestActivity {

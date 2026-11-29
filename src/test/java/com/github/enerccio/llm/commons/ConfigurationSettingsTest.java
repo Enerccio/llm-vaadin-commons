@@ -43,13 +43,13 @@ class ConfigurationSettingsTest {
             placeholders.setProperties(toProperties(file));
             context.addBeanFactoryPostProcessor(placeholders);
             context.registerBean("configuration", Configuration.class, NoFolders::new, definition -> {
-                definition.getPropertyValues().add("folder", "${marginalia.data:}");
+                definition.getPropertyValues().add("folder", "${llmc.data:}");
                 definition.getPropertyValues().add("allowPersistentLogin",
-                        "${marginalia.allow-persistent-login:${allowPersistentLogin:true}}");
+                        "${llmc.allow-persistent-login:${allowPersistentLogin:true}}");
                 definition.getPropertyValues().add("persistentLoginInfoTTL",
-                        "${marginalia.persistent-login-ttl:${persistentLoginTTL:2592000}}");
+                        "${llmc.persistent-login-ttl:${persistentLoginTTL:2592000}}");
                 definition.getPropertyValues().add("trustedProxies",
-                        "${marginalia.trusted-proxies:${trustedProxies:}}");
+                        "${llmc.trusted-proxies:${trustedProxies:}}");
             });
             context.refresh();
             return context.getBean(Configuration.class);
@@ -85,13 +85,13 @@ class ConfigurationSettingsTest {
     @Test
     void environmentVariablesOverrideTheFile() {
         Configuration configuration = configure(
-                Map.of("MARGINALIA_DATA", "/srv/marginalia",
-                        "MARGINALIA_ALLOW_PERSISTENT_LOGIN", "false",
-                        "MARGINALIA_PERSISTENT_LOGIN_TTL", "3600",
-                        "MARGINALIA_TRUSTED_PROXIES", "10.0.0.0/8"),
+                Map.of("LLMC_DATA", "/srv/llmc",
+                        "LLMC_ALLOW_PERSISTENT_LOGIN", "false",
+                        "LLMC_PERSISTENT_LOGIN_TTL", "3600",
+                        "LLMC_TRUSTED_PROXIES", "10.0.0.0/8"),
                 Map.of("allowPersistentLogin", "true", "persistentLoginTTL", "60", "trustedProxies", ""));
 
-        assertThat(configuration.getFolder()).isEqualTo(new File("/srv/marginalia"));
+        assertThat(configuration.getFolder()).isEqualTo(new File("/srv/llmc"));
         assertThat(configuration.isAllowPersistentLogin()).isFalse();
         assertThat(configuration.getPersistentLoginInfoTTL()).isEqualTo(3600L);
         assertThat(configuration.getClientAddressResolver().isTrusted("10.1.2.3")).isTrue();
@@ -100,7 +100,7 @@ class ConfigurationSettingsTest {
     @Test
     void emptyVariableKeepsTheDefault() {
         Configuration configuration = configure(
-                Map.of("MARGINALIA_DATA", "", "MARGINALIA_PERSISTENT_LOGIN_TTL", ""), Map.of());
+                Map.of("LLMC_DATA", "", "LLMC_PERSISTENT_LOGIN_TTL", ""), Map.of());
 
         assertThat(configuration.getFolder()).isNull();
         assertThat(configuration.getPersistentLoginInfoTTL()).isEqualTo(60 * 60 * 24 * 30L);

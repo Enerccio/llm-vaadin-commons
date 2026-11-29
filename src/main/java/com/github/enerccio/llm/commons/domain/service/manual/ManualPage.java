@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.domain.service.manual;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import java.util.List;
 
 /**
@@ -14,11 +16,15 @@ import java.util.List;
  */
 public record ManualPage(String path, String title, String description, String text, List<ManualSection> sections, String language) {
 
-    /** The published manual, the user guide on the GitHub pages of the project (built from {@code manual/}), the English site. */
-    public static final String WEB_BASE = "https://enerccio.github.io/Marginalia/user/";
+    /** The user guide of the published manual of the application, the English site ({@link BuildInfo#getManualSite()}). */
+    public static String webBase() {
+        return BuildInfo.current().getManualSite() + "user/";
+    }
 
-    /** The root of the sites of the other languages: {@code <SITE_BASE><language>/user/}. */
-    public static final String SITE_BASE = "https://enerccio.github.io/Marginalia/";
+    /** The root of the sites of all languages: {@code <siteBase><language>/user/} ({@link BuildInfo#getManualSite()}). */
+    public static String siteBase() {
+        return BuildInfo.current().getManualSite();
+    }
 
     public ManualPage {
         language = language == null || language.isBlank() ? ENGLISH : language;
@@ -55,7 +61,7 @@ public record ManualPage(String path, String title, String description, String t
         } else {
             address += "/";
         }
-        String base = language == null || language.equals(ENGLISH) ? WEB_BASE : SITE_BASE + language + "/user/";
+        String base = language == null || language.equals(ENGLISH) ? webBase() : siteBase() + language + "/user/";
         return base + address + (anchor == null || anchor.isEmpty() ? "" : "#" + anchor);
     }
 }

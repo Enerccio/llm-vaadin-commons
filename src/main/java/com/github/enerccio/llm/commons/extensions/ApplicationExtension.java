@@ -4,7 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import org.osgi.framework.Bundle;
 
-public interface MarginaliaExtension {
+public interface ApplicationExtension {
 
     void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService);
 

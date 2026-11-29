@@ -10,7 +10,7 @@ import java.util.Map;
  * Variable storage used by the {@code getvar}/{@code setvar} family of macros and by variable shorthands
  * ({@code {{.name}}}, {@code {{$name}}}).
  * <p>
- * Marginalia maps SillyTavern variable scopes to its own concepts:
+ * The templates map SillyTavern variable scopes to its own concepts:
  * <ul>
  *     <li><b>local</b> variables follow the story branch - they are stored on every generated message and loaded from
  *     the message the new one continues from, so swiping/regenerating does not apply changes twice,</li>

@@ -17,7 +17,7 @@ import java.util.Map;
  *     For a language the text of the language wins, then the one for every language, then the language's bundle, then
  *     the override of the default language and last the default language's bundle.</li>
  *     <li>{@link #setReplacements replacements}: per language code (or {@value #ALL_LANGUAGES}) a map of text to
- *     replace to its replacement, applied to every text of that language ({@code Marginalia} &rarr; {@code Joi}).
+ *     replace to its replacement, applied to every text of that language ({@code Application} &rarr; {@code Joi}).
  *     The ones of the language run first.</li>
  *     <li>{@link #setTransformers transformers}: code that changes any text last.</li>
  * </ul>

@@ -76,7 +76,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     /**
      * Selects the model and the protocol; null clears the choice.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "ai", type = AI.class),
                     @APIParameter(name = "protocol", type = Protocol.class)})
@@ -88,7 +88,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     /**
      * Sets the text both boxes show while nothing is chosen.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "placeholder", type = String.class)})
     public void setPlaceholder(String placeholder) {
@@ -99,7 +99,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     /**
      * The chosen model, null when there is none.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = AI.class))
     public AI getAi() {
         return aiCombo.getValue();
@@ -108,7 +108,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     /**
      * The chosen protocol, null for none.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Protocol.class))
     public Protocol getProtocol() {
         return protocolCombo.getValue();
@@ -117,7 +117,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
     /**
      * Calls {@code listener} when the model or the protocol is changed, by the user or by {@link #setSelection}.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "listener", type = Runnable.class)})
     public void addSelectionListener(Runnable listener) {
@@ -125,7 +125,7 @@ public class ModelProtocolPicker extends HorizontalLayout {
         protocolCombo.addValueChangeListener(_ -> listener.run());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "enabled", type = boolean.class)})
     @Override

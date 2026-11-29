@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * resource ({@code ![caption](resource:<uuid>)}) is shown in the preview when an {@linkplain #setImageSource image source} gives its
  * content.
  */
-@Tag("marginalia-markdown-editor")
+@Tag("llmc-markdown-editor")
 @JsModule("./markdown-editor.tsx")
 @NpmPackage(value = "@uiw/react-md-editor", version = "4.1.2")
 @NpmPackage(value = "rehype-sanitize", version = "6.0.0")

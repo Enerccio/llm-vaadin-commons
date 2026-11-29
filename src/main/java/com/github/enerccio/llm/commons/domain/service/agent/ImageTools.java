@@ -6,7 +6,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 
 /**
  * What an agent whose model can look at images does with the image files of its workspace. Only a profile that is
- * marked as seeing images gets it ({@link com.github.enerccio.marginalia.domain.model.AgentModelProfile#isImages()}),
+ * marked as seeing images gets it (a setting of the application),
  * the runner binds it next to the file tools (see {@link ImageToolsImpl}).
  */
 public interface ImageTools {

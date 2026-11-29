@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.api;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
 import com.github.enerccio.llm.commons.domain.service.command.CommandParameterDefinition;
@@ -132,7 +134,7 @@ public final class ApiDocs {
         JsonObject spec = new JsonObject();
         spec.addProperty("openapi", "3.1.0");
         JsonObject info = new JsonObject();
-        info.addProperty("title", "Marginalia API");
+        info.addProperty("title", BuildInfo.current().getName() + " API");
         info.addProperty("version", version + " (API " + ApiDispatcher.API_VERSION + ")");
         info.addProperty("description", "JSON over HTTP with a bearer key made in Settings → API keys. " + WARNING
                 + (commands == null ? "\n\nGive a key above to see a call for every command it may run." : ""));

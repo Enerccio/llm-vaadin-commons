@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Logging of the platform's own tests, as Marginalia's development logging (src/main/resources/logback.xml). Not on the
+<!-- Logging of the platform's own tests, as an application's development logging. Not on the
      class path (the surefire configuration names it with logback.configurationFile): in a reactor build the tests of an
      application see the platform's test classes folder, where a logback-test.xml would replace their logging. -->
 <configuration>

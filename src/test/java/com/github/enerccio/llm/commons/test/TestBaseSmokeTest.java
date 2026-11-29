@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.test;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
@@ -28,7 +30,7 @@ class TestBaseSmokeTest extends PlatformTestBase {
 
     @Test
     void usesIsolatedApplicationFolder() {
-        File home = new File(System.getProperty("user.home"), ".marginalia");
+        File home = new File(System.getProperty("user.home"), "." + BuildInfo.current().getId());
         assertThat(configuration.getFolder().getAbsoluteFile()).isNotEqualTo(home.getAbsoluteFile());
         assertThat(configuration.getDatabaseFile()).exists();
         assertThat(configuration.getDatabaseFile().toPath()).startsWith(configuration.getFolder().toPath());

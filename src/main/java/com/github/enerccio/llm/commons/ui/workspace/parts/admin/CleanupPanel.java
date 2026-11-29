@@ -58,7 +58,7 @@ public class CleanupPanel implements LLMInteract {
         this.phone = phone;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "description", type = Span.class),
@@ -170,7 +170,7 @@ public class CleanupPanel implements LLMInteract {
         return layout;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void analyze() {
@@ -181,7 +181,7 @@ public class CleanupPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "plan", type = CleanupService.CleanupPlan.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -210,7 +210,7 @@ public class CleanupPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "plan", type = CleanupService.CleanupPlan.class)},
             locals = {@APILocals(name = "stats", type = List.class)})
@@ -222,7 +222,7 @@ public class CleanupPanel implements LLMInteract {
         runButton.setEnabled(!plan.getPurge().isEmpty());
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "descriptors", type = List.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -236,7 +236,7 @@ public class CleanupPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {
         // analysis is expensive, it runs only on demand

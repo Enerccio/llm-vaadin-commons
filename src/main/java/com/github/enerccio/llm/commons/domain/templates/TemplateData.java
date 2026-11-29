@@ -128,7 +128,7 @@ public abstract class TemplateData {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * {{user}} - Marginalia has no persona, the protagonist is the POV character.
+     * {{user}} - the application may have no persona, the protagonist is the POV character.
      */
     public String user() {
         return Objects.toString(templateContext.getPovCharacter(), "");

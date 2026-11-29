@@ -211,7 +211,7 @@ public class TabDock extends Div implements Restorable {
         applyDockSide();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isDetachable() {
         return detachable;
@@ -220,7 +220,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Adds a tab whose id is its caption, see {@link #add(String, String, Component)}.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Tab.class),
             parameters = {@APIParameter(name = "caption", type = String.class),
                     @APIParameter(name = "content", type = Component.class)})
@@ -232,7 +232,7 @@ public class TabDock extends Div implements Restorable {
      * Adds a tab whose icon in the bar of the minimized tabs is made of the letters of its caption, see
      * {@link #add(String, String, String, Component)}.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Tab.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "caption", type = String.class),
@@ -251,7 +251,7 @@ public class TabDock extends Div implements Restorable {
      *                null for the initials of the caption
      * @param content what the tab shows
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Tab.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "caption", type = String.class),
@@ -266,7 +266,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @param icon a drawn glyph or letters, null for the initials of the caption
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Tab.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "caption", type = String.class),
@@ -308,7 +308,7 @@ public class TabDock extends Div implements Restorable {
      * {@code withId} when that tab is in the dock, else into a new column right of the column of {@code rightOfId} (at the end
      * without it). A tab the layout already places stays where it is.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "withId", type = String.class),
@@ -342,7 +342,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @return false when there is no tab with this id in the dock
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
@@ -370,7 +370,7 @@ public class TabDock extends Div implements Restorable {
      * @return the tab the user (or {@link #select}) showed last, null before any was shown that way or after it was minimized or
      * closed
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class))
     public String getCurrentId() {
         return currentId;
@@ -384,7 +384,7 @@ public class TabDock extends Div implements Restorable {
      * @param step 1 for the next tab, -1 for the previous one
      * @return false when there is no tab to show
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "step", type = int.class)},
             locals = {@APILocals(name = "order", type = List.class),
@@ -423,7 +423,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @param exceptId the tab that is always enabled, may be null
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "enabled", type = boolean.class),
                     @APIParameter(name = "exceptId", type = String.class)})
@@ -440,7 +440,7 @@ public class TabDock extends Div implements Restorable {
      * is only touched where that matters: disabled for a tab that is to be disabled (it can be the selected one), enabled again
      * when the tab is the selected one of its sheet.
      */
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)},
             locals = {@APILocals(name = "group", type = TabDock.Group.class)})
@@ -471,7 +471,7 @@ public class TabDock extends Div implements Restorable {
      * Removes the tab with this content, wherever the user has moved it to. Its place in the layout is kept for when it
      * is added again.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "content", type = Component.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
@@ -500,7 +500,7 @@ public class TabDock extends Div implements Restorable {
      * sheets too, where they come back to), {@code "dock":"right"} when the bar is not at the left and
      * {@code "barOrder":["id", ...]} when the user has reordered the icons of the bar
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = JsonObject.class),
             locals = {@APILocals(name = "layout", type = JsonObject.class)})
     public JsonObject getLayout() {
@@ -522,7 +522,7 @@ public class TabDock extends Div implements Restorable {
      * without sheets puts all tabs into one sheet. A layout with {@code groups} at the top is one column. Does not call the
      * {@linkplain #setOnLayoutChange layout listener}.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "layout", type = JsonObject.class)},
             locals = {@APILocals(name = "parsed", type = List.class),
@@ -651,7 +651,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Called after the user changed the layout by dragging a tab; {@link #getLayout()} is the new one.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onLayoutChange", type = Runnable.class)})
     public void setOnLayoutChange(Runnable onLayoutChange) {
@@ -661,7 +661,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Called after the user selected a tab or changed the layout, what {@link #storeState()} stores changed.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onStateChange", type = Runnable.class)})
     public void setOnStateChange(Runnable onStateChange) {
@@ -671,7 +671,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * The selected tab of every sheet.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = JsonObject.class),
             locals = {@APILocals(name = "state", type = JsonObject.class),
                     @APILocals(name = "selected", type = List.class),
@@ -700,7 +700,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Selects the tabs; a tab that is not in the dock yet (an extension adds it later) is selected when it comes.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "self", type = JsonObject.class)},
             locals = {@APILocals(name = "id", type = String.class),
@@ -727,7 +727,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @return false when the tab was not minimized
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
@@ -752,7 +752,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @return false when there is no such tab in the dock
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
@@ -775,7 +775,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * @return true when the tab is minimized, it is in the bar and not in a sheet
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class)})
@@ -784,14 +784,14 @@ public class TabDock extends Div implements Restorable {
         return entry != null && isMinimized(entry);
     }
 
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)})
     private boolean isMinimized(Entry entry) {
         return isMinimizable(entry) && minimized.contains(entry.id);
     }
 
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)})
     private boolean isMinimizable(Entry entry) {
@@ -803,7 +803,7 @@ public class TabDock extends Div implements Restorable {
      * still on the screen. A tab that is minimized when it becomes not minimizable comes back. Works for tabs that are not in the
      * dock yet.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "minimizable", type = boolean.class)},
@@ -824,7 +824,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * @return the side of the dock where the bar of the minimized tabs is
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = DockSide.class))
     public DockSide getDockSide() {
         return dockSide;
@@ -833,7 +833,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Moves the bar of the minimized tabs to another side of the dock; the layout is saved as for any other change.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "side", type = DockSide.class)},
             locals = {@APILocals(name = "layoutBefore", type = JsonObject.class)})
@@ -846,7 +846,7 @@ public class TabDock extends Div implements Restorable {
         layoutMoved(layoutBefore);
     }
 
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)},
             locals = {@APILocals(name = "button", type = Button.class)})
@@ -867,7 +867,7 @@ public class TabDock extends Div implements Restorable {
      * Gives the tab a close button instead of the minimize button, or takes it away. A closable tab is not minimizable; one that
      * is minimized when it becomes closable comes back. Works for tabs that are not in the dock yet.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "closable", type = boolean.class)},
@@ -888,7 +888,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * @return true when the tab has a close button
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)})
     public boolean isClosable(String id) {
@@ -902,7 +902,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @return false when there is no tab with this id in the dock
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
@@ -941,7 +941,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Called with the id of a tab after it was {@linkplain #close closed}.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onClose", type = Consumer.class)})
     public void setOnClose(Consumer<String> onClose) {
@@ -953,7 +953,7 @@ public class TabDock extends Div implements Restorable {
      *
      * @return false when there is no tab with this id in the dock
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "id", type = String.class),
                     @APIParameter(name = "caption", type = String.class)},
@@ -985,7 +985,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * The close button, made when the tab becomes closable (a tab that never is has none).
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)},
             locals = {@APILocals(name = "button", type = Button.class)})
@@ -1001,7 +1001,7 @@ public class TabDock extends Div implements Restorable {
         entry.tab.add(button);
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)})
     private void applyButtons(Entry entry) {
@@ -1021,7 +1021,7 @@ public class TabDock extends Div implements Restorable {
      * Puts the bar of the dock at its side and fills it with the icons of the minimized tabs (and the button that moves it);
      * the bar is only there while some tab is minimized. Built again only when what it shows changed.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "ids", type = List.class),
                     @APILocals(name = "id", type = String.class),
@@ -1077,7 +1077,7 @@ public class TabDock extends Div implements Restorable {
      * The ids in the order of the bar: the order the user gave the icons, the icons the user has not placed (all of them as long
      * as the user has not reordered) after them in the alphabetical order of the captions.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "ids", type = List.class)},
             locals = {@APILocals(name = "collator", type = Collator.class),
@@ -1103,7 +1103,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * An icon of the bar can be dragged onto another one, it takes the place of that one.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "icon", type = Button.class),
                     @APIParameter(name = "id", type = String.class)},
@@ -1124,7 +1124,7 @@ public class TabDock extends Div implements Restorable {
      * Puts the dragged icon at the place of the icon it was dropped on (the others make room) and keeps the new order. The
      * tabs that are not in the bar now keep their places in the stored order.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "targetId", type = String.class)},
             locals = {@APILocals(name = "moved", type = String.class),
@@ -1157,7 +1157,7 @@ public class TabDock extends Div implements Restorable {
         layoutMoved(layoutBefore);
     }
 
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "side", type = DockSide.class)})
     private void applyDockSide() {
@@ -1192,7 +1192,7 @@ public class TabDock extends Div implements Restorable {
         return layout;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             locals = {@APILocals(name = "all", type = List.class)})
     private List<Group> allGroups() {
@@ -1201,7 +1201,7 @@ public class TabDock extends Div implements Restorable {
         return all;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TabDock.Group.class),
             locals = {@APILocals(name = "column", type = TabDock.Column.class)})
     private Group firstGroup() {
@@ -1215,7 +1215,7 @@ public class TabDock extends Div implements Restorable {
         return column.groups.get(0);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TabDock.Group.class),
             parameters = {@APIParameter(name = "id", type = String.class)},
             locals = {@APILocals(name = "group", type = TabDock.Group.class)})
@@ -1228,7 +1228,7 @@ public class TabDock extends Div implements Restorable {
         return null;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TabDock.Column.class),
             parameters = {@APIParameter(name = "group", type = TabDock.Group.class)},
             locals = {@APILocals(name = "column", type = TabDock.Column.class)})
@@ -1241,7 +1241,7 @@ public class TabDock extends Div implements Restorable {
         return null;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TabDock.Entry.class),
             parameters = {@APIParameter(name = "tab", type = Tab.class)},
             locals = {@APILocals(name = "entry", type = TabDock.Entry.class)})
@@ -1254,7 +1254,7 @@ public class TabDock extends Div implements Restorable {
         return null;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "group", type = TabDock.Group.class)},
             locals = {@APILocals(name = "present", type = List.class),
@@ -1283,7 +1283,7 @@ public class TabDock extends Div implements Restorable {
      * Makes the sheets show what the model says: takes the tabs that moved out of their sheets, puts them into the new
      * ones, creates the sheets that are needed and drops those that have no tab, and selects the remembered tabs.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "live", type = List.class),
                     @APILocals(name = "all", type = List.class),
@@ -1363,7 +1363,7 @@ public class TabDock extends Div implements Restorable {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "group", type = TabDock.Group.class)},
             locals = {@APILocals(name = "sheet", type = TabSheet.class)})
@@ -1393,7 +1393,7 @@ public class TabDock extends Div implements Restorable {
      * other with splitters between them. The strips for a new column (at the sides of the columns) and for a new sheet (above
      * and under the sheets) are visible while dragging.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "visibleColumns", type = List.class)},
             locals = {@APILocals(name = "columnCells", type = List.class),
@@ -1458,7 +1458,7 @@ public class TabDock extends Div implements Restorable {
      * chain: the first cell and a split layout of the rest, and so on; the position of each splitter is the share of its cell in
      * what is left. When the user moves a splitter, the shares of all the cells are read again and handed to {@code onResize}.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "cells", type = List.class),
                     @APIParameter(name = "shares", type = double[].class),
@@ -1530,7 +1530,7 @@ public class TabDock extends Div implements Restorable {
         return shares;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "column", type = TabDock.Column.class),
                     @APIParameter(name = "before", type = TabDock.Group.class)},
@@ -1545,7 +1545,7 @@ public class TabDock extends Div implements Restorable {
         return zone;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "before", type = TabDock.Column.class)},
             locals = {@APILocals(name = "zone", type = Div.class),
@@ -1561,7 +1561,7 @@ public class TabDock extends Div implements Restorable {
 
     // ---- dragging
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)},
             locals = {@APILocals(name = "source", type = DragSource.class)})
@@ -1585,7 +1585,7 @@ public class TabDock extends Div implements Restorable {
         });
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)})
     private void startDrag(Entry entry) {
@@ -1597,7 +1597,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * The end of a drag; also run by the drop, because the tab that was dropped has moved and its end event may never come.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void finishDrag() {
         dragged = null;
@@ -1605,7 +1605,7 @@ public class TabDock extends Div implements Restorable {
         setDropsActive(false);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "active", type = boolean.class)},
             locals = {@APILocals(name = "group", type = TabDock.Group.class),
@@ -1626,7 +1626,7 @@ public class TabDock extends Div implements Restorable {
     /**
      * Takes the tab out of its sheet; a sheet left without tabs and a column left without sheets are dropped from the layout.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "moved", type = TabDock.Entry.class)},
             locals = {@APILocals(name = "from", type = TabDock.Group.class),
@@ -1654,7 +1654,7 @@ public class TabDock extends Div implements Restorable {
      * The drop of a tab on a tab or a sheet joins the sheet, before the tab it was dropped on. A drop reaches the tab and
      * then the sheet, the second one finds nothing dragged any more.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "target", type = TabDock.Group.class),
                     @APIParameter(name = "before", type = TabDock.Entry.class)},
@@ -1684,7 +1684,7 @@ public class TabDock extends Div implements Restorable {
         layoutMoved(layoutBefore);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "column", type = TabDock.Column.class),
                     @APIParameter(name = "before", type = TabDock.Group.class)},
@@ -1720,7 +1720,7 @@ public class TabDock extends Div implements Restorable {
         layoutMoved(layoutBefore);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "before", type = TabDock.Column.class)},
             locals = {@APILocals(name = "moved", type = TabDock.Entry.class),
@@ -1754,7 +1754,7 @@ public class TabDock extends Div implements Restorable {
         layoutMoved(layoutBefore);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "layoutBefore", type = JsonObject.class)})
     private void layoutMoved(JsonObject layoutBefore) {
@@ -1767,7 +1767,7 @@ public class TabDock extends Div implements Restorable {
         stateChanged();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void stateChanged() {
         if (onStateChange != null) {

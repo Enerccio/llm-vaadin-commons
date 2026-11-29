@@ -88,8 +88,8 @@ public class LocalizationImpl implements Localization, InitializingBean {
     }
 
     /**
-     * The default language by its code, from the setting {@code marginalia.default-language}
-     * ({@code MARGINALIA_DEFAULT_LANGUAGE}); empty keeps English. It has to be one of the bundles of the application,
+     * The default language by its code, from the setting {@code <id>.default-language}
+     * ({@code <ID>_DEFAULT_LANGUAGE}); empty keeps English. It has to be one of the bundles of the application,
      * the languages of extensions are not loaded yet at the start.
      */
     public void setDefaultLanguageCode(String code) {

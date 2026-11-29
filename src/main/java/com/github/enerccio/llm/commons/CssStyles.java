@@ -3,7 +3,7 @@ package com.github.enerccio.llm.commons;
 /**
  * Names of the CSS classes of the platform, defined in {@code platform-styles.css} (the platform JAR's
  * {@code META-INF/frontend/styles}), the look every application on the platform shares; an application's own classes
- * are in a class of its own (Marginalia's {@code MarginaliaCssStyles}). Style components with these instead of
+ * are in a class of its own. Style components with these instead of
  * {@code getStyle().set(...)}, so the look lives in the stylesheet.
  */
 public final class CssStyles {

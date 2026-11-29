@@ -23,7 +23,7 @@ import java.lang.annotation.Target;
  * them can break a plugin.</p>
  *
  * <p>When something changes in a way a plugin can notice, update the annotation, set {@link #from()} to the version
- * that contains the change and check the plugins in {@code marginalia/plugins}.</p>
+ * that contains the change and check the plugins of the application.</p>
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.FIELD})

@@ -29,7 +29,7 @@ public class WordDiffView extends Div {
     /**
      * Shows what turns {@code before} into {@code after}.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "before", type = String.class),
                     @APIParameter(name = "after", type = String.class)},

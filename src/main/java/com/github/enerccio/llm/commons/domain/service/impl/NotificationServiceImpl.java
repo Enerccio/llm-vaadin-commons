@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.domain.service.impl;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
@@ -16,8 +18,8 @@ import java.util.*;
 
 public class NotificationServiceImpl implements NotificationService, InitializingBean {
 
-    private static final String BUILT_IN = "marginalia";
-    private static final String TITLE = "Marginalia";
+    private static final String BUILT_IN = BuildInfo.current().getId();
+    private static final String TITLE = BuildInfo.current().getName();
 
     @Autowired
     private SettingService settingService;

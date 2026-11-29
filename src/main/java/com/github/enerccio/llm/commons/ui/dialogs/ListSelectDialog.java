@@ -52,7 +52,7 @@ public class ListSelectDialog<T> extends Dialog implements LLMInteract {
         this.showCancel = showCancel;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "hl", type = HorizontalLayout.class),
                     @APILocals(name = "cancel", type = Button.class),
@@ -103,7 +103,7 @@ public class ListSelectDialog<T> extends Dialog implements LLMInteract {
         add(vl);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "items", type = List.class)})
     public void setItems(List<T> items) {

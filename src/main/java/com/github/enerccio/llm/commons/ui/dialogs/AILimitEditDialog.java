@@ -98,7 +98,7 @@ public class AILimitEditDialog extends Dialog implements LLMInteract {
         });
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onSave", type = Runnable.class)})
     void setOnSave(Runnable onSave) {
@@ -113,7 +113,7 @@ public class AILimitEditDialog extends Dialog implements LLMInteract {
         return field;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "limited", type = Set.class),
                     @APILocals(name = "users", type = List.class),
@@ -167,7 +167,7 @@ public class AILimitEditDialog extends Dialog implements LLMInteract {
         updateVisibility();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     private void updateVisibility() {
         boolean tokens = strategyCombo.getValue() == LimitStrategy.TOKEN_LIMIT;
@@ -179,7 +179,7 @@ public class AILimitEditDialog extends Dialog implements LLMInteract {
         help.setVisible(tokens);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "user", type = User.class),
                     @APILocals(name = "limit", type = AILimit.class),

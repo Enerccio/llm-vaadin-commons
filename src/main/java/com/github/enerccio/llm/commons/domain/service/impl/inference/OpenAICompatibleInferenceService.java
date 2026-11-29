@@ -83,7 +83,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
     @Autowired
     private AILimitService limitService;
 
-    /** The generating time of a book (Marginalia's {@code ActivityTracker}); may be missing. */
+    /** The generating time of a book (the application's activity tracker); may be missing. */
     @Autowired(required = false)
     private RequestActivity activityTracker;
 

@@ -38,7 +38,7 @@ public class GraphView extends Div {
      *
      * @param jsonConfig the graph as JSON
      */
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "jsonConfig", type = String.class)})
     public void setGraph(String jsonConfig) {

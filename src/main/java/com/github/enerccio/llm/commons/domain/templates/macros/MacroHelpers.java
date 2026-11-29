@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
  */
 public final class MacroHelpers {
 
-    public static final String DATA_TEMPLATE_DATA = "marginalia.templateData";
-    public static final String DATA_LITERALS = "marginalia.literals";
-    public static final String DATA_TEMPLATE_KEY = "marginalia.templateKey";
+    public static final String DATA_TEMPLATE_DATA = "llmc.templateData";
+    public static final String DATA_LITERALS = "llmc.literals";
+    public static final String DATA_TEMPLATE_KEY = "llmc.templateKey";
 
     /**
      * What a name that is not defined renders as.

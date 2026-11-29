@@ -41,7 +41,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         this(enablePush, false);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
                     @APILocals(name = "cancel", type = Button.class)})
@@ -87,14 +87,14 @@ public class ProgressBarDialog extends ThreadAccessDialog {
     /**
      * The text of the button that cancels (stops) the action, to set before {@link #create()}; cancel by default.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "cancelLabel", type = L.class)})
     public void setCancelLabel(L cancelLabel) {
         this.cancelLabel = cancelLabel;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isCancelled() {
         return cancelled;
@@ -116,47 +116,47 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         return manualCancel;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "progressAction", type = ProgressBarDialog.ProgressAction.class)})
     public void setAction(ProgressAction progressAction) {
         this.progressAction = progressAction;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "afterAction", type = Runnable.class)})
     public void setAfterAction(Runnable afterAction) {
         this.afterAction = afterAction;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "title", type = String.class)})
     public void setTitle(String title) {
         super.setHeaderTitle(title);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "total", type = Long.class)})
     public void setTotal(Long total) {
         this.total = total;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     protected boolean isDefined() {
         return total != null;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void updateProgress() {
         updateProgressMultiple(1);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "delta", type = long.class)})
     public void updateProgressMultiple(long delta) {
@@ -175,7 +175,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     @Override
     public void open() {
@@ -183,7 +183,7 @@ public class ProgressBarDialog extends ThreadAccessDialog {
         run();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     @Override
     protected void runInThread() {

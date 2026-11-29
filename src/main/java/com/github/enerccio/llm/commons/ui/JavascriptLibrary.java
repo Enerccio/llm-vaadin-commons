@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.ui;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.vaadin.flow.component.page.Page;
 import com.vaadin.flow.component.page.PendingJavaScriptResult;
 import com.vaadin.flow.dom.Element;
@@ -28,10 +30,10 @@ public final class JavascriptLibrary {
     public static void warnOnLeave(Element element, boolean warn) {
         element.executeJs(
                 "if ($1) {"
-                        + " if (!window.__marginaliaLeave) { window.__marginaliaLeave = e => { e.preventDefault(); e.returnValue = ''; };"
-                        + " window.addEventListener('beforeunload', window.__marginaliaLeave); }"
-                        + "} else if (window.__marginaliaLeave) {"
-                        + " window.removeEventListener('beforeunload', window.__marginaliaLeave); window.__marginaliaLeave = null; }",
+                        + " if (!window.__llmcLeave) { window.__llmcLeave = e => { e.preventDefault(); e.returnValue = ''; };"
+                        + " window.addEventListener('beforeunload', window.__llmcLeave); }"
+                        + "} else if (window.__llmcLeave) {"
+                        + " window.removeEventListener('beforeunload', window.__llmcLeave); window.__llmcLeave = null; }",
                 element, warn);
     }
 
@@ -616,7 +618,7 @@ public final class JavascriptLibrary {
 
     // --- reader position ---
 
-    private static final String READER_POSITION_KEY = "marginalia.reader.position.";
+    private static final String READER_POSITION_KEY = BuildInfo.current().setting("reader.position.");
 
     /**
      * Keeps the id of the part the reader sees first in the {@code localStorage} of the browser, under the uuid of
@@ -665,7 +667,7 @@ public final class JavascriptLibrary {
                 """, READER_POSITION_KEY, manuscriptUuid);
     }
 
-    private static final String VIEWER_FOLDER_COOKIE = "marginalia_viewer_folder";
+    private static final String VIEWER_FOLDER_COOKIE = BuildInfo.current().getId() + "_viewer_folder";
 
     /**
      * Keeps where the list of the viewer was left (the uuid of the folder, or a marker for the favorites; empty is the top
@@ -794,7 +796,7 @@ public final class JavascriptLibrary {
      * does not exist they do nothing.
      */
     private static final String REMEMBERED_HIGHLIGHT = """
-            const HIGHLIGHT_NAME = 'marginalia-remembered-selection';
+            const HIGHLIGHT_NAME = 'llmc-remembered-selection';
             const clearRemembered = () => {
               if (window.CSS && CSS.highlights) {
                 CSS.highlights.delete(HIGHLIGHT_NAME);
@@ -1057,7 +1059,7 @@ public final class JavascriptLibrary {
                         var tag = path[i].tagName;
                         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || path[i].isContentEditable) { return; }
                     }
-                    var action = e.repeat ? null : el.__organiseActions[window.marginaliaKeyCombo(e)];
+                    var action = e.repeat ? null : el.__organiseActions[window.llmcKeyCombo(e)];
                     if (action) {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1108,7 +1110,7 @@ public final class JavascriptLibrary {
      * modifier alone and for a character typed with AltGr.
      */
     private static final String KEY_COMBO = """
-            window.marginaliaKeyCombo = window.marginaliaKeyCombo || function (e) {
+            window.llmcKeyCombo = window.llmcKeyCombo || function (e) {
                 var key = e.key;
                 if (!key || ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'Dead', 'Unidentified', 'CapsLock', 'OS'].indexOf(key) >= 0) { return null; }
                 if (e.getModifierState && e.getModifierState('AltGraph')) { return null; }
@@ -1142,8 +1144,8 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Makes the element fire {@code marginalia-shortcut} ({@code detail}: the id of the action) when the user presses the
-     * key of an action. The keys are the page wide map in {@code window.marginaliaKeys} ({@link #setShortcutKeys}), so
+     * Makes the element fire {@code llmc-shortcut} ({@code detail}: the id of the action) when the user presses the
+     * key of an action. The keys are the page wide map in {@code window.llmcKeys} ({@link #setShortcutKeys}), so
      * a change of the settings reaches the open story tabs. The shortcut fires only while the element is visible (the tab is
      * the open one) and nothing is open above it (a dialog over the book); a key without Ctrl, Alt or Meta fires only
      * when no input has the focus. On a Mac a combination with Cmd that no action has fires the action of the same combination with
@@ -1154,7 +1156,7 @@ public final class JavascriptLibrary {
     public static void fireShortcutEvents(Element element, String keys) {
         element.executeJs(KEY_COMBO + """
                 var el = $0;
-                window.marginaliaKeys = JSON.parse($1);
+                window.llmcKeys = JSON.parse($1);
                 if (el.__shortcutHandler) { return; }
                 var handler = function (e) {
                     if (!el.isConnected) {
@@ -1163,9 +1165,9 @@ public final class JavascriptLibrary {
                         return;
                     }
                     if (e.defaultPrevented || e.isComposing || e.repeat || el.getClientRects().length === 0) { return; }
-                    var combo = window.marginaliaKeyCombo(e);
+                    var combo = window.llmcKeyCombo(e);
                     if (!combo) { return; }
-                    var keys = window.marginaliaKeys || {};
+                    var keys = window.llmcKeys || {};
                     var find = function (c) { return Object.keys(keys).find(function (k) { return keys[k] === c; }); };
                     var id = find(combo);
                     if (!id && e.metaKey && !e.ctrlKey && /Mac/.test(navigator.platform || '')) {
@@ -1185,7 +1187,7 @@ public final class JavascriptLibrary {
                     if (field) { field.dispatchEvent(new Event('change', { bubbles: true })); }
                     e.preventDefault();
                     e.stopPropagation();
-                    el.dispatchEvent(new CustomEvent('marginalia-shortcut', { detail: id }));
+                    el.dispatchEvent(new CustomEvent('llmc-shortcut', { detail: id }));
                 };
                 el.__shortcutHandler = handler;
                 document.addEventListener('keydown', handler, true);
@@ -1281,7 +1283,7 @@ public final class JavascriptLibrary {
      * @param keys JSON object, action id to canonical key combination
      */
     public static void setShortcutKeys(Page page, String keys) {
-        page.executeJs("window.marginaliaKeys = JSON.parse($0);", keys);
+        page.executeJs("window.llmcKeys = JSON.parse($0);", keys);
     }
 
     /**
@@ -1302,7 +1304,7 @@ public final class JavascriptLibrary {
                 var onKey = function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    var combo = window.marginaliaKeyCombo(e);
+                    var combo = window.llmcKeyCombo(e);
                     if (combo) { finish(combo); }
                 };
                 var onMouse = function () { finish(null); };
@@ -1346,7 +1348,7 @@ public final class JavascriptLibrary {
     // --- activity (the time of the writing statistics) ---
 
     /**
-     * Tells the element, with the event {@code marginalia-visibility} (the detail is true or false), whether the page of the
+     * Tells the element, with the event {@code llmc-visibility} (the detail is true or false), whether the page of the
      * browser is visible: now, and on every change. A book left open in a hidden tab does not count as open. Calling it again
      * replaces the earlier watch.
      */
@@ -1355,7 +1357,7 @@ public final class JavascriptLibrary {
                 var el = $0;
                 if (el.__visibilityWatch) { el.__visibilityWatch(); }
                 var send = function () {
-                    el.dispatchEvent(new CustomEvent('marginalia-visibility', { detail: !document.hidden }));
+                    el.dispatchEvent(new CustomEvent('llmc-visibility', { detail: !document.hidden }));
                 };
                 document.addEventListener('visibilitychange', send);
                 el.__visibilityWatch = function () {
@@ -1374,7 +1376,7 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Tells the element, with the event {@code marginalia-typing} (the detail is true or false), whether the author is typing in
+     * Tells the element, with the event {@code llmc-typing} (the detail is true or false), whether the author is typing in
      * the text area: true on a key after an idle time, again at most once a minute while the keys go on (the server treats a
      * silence longer than the cut-off as idle, so a long run of typing must be heard now and then), false when the last key was
      * {@code cutoffMillis} ago. Only the keys of the text areas that were watched count; the mouse and the scrolling are reading.
@@ -1393,7 +1395,7 @@ public final class JavascriptLibrary {
                 var send = function (typing) {
                     state.typing = typing;
                     state.sent = Date.now();
-                    el.dispatchEvent(new CustomEvent('marginalia-typing', { detail: typing }));
+                    el.dispatchEvent(new CustomEvent('llmc-typing', { detail: typing }));
                 };
                 if (area.__typingHandler) { return; }
                 area.__typingHandler = function (e) {
@@ -1424,7 +1426,7 @@ public final class JavascriptLibrary {
                     state.timer = null;
                     if (state.typing) {
                         state.typing = false;
-                        el.dispatchEvent(new CustomEvent('marginalia-typing', { detail: false }));
+                        el.dispatchEvent(new CustomEvent('llmc-typing', { detail: false }));
                     }
                 }
                 """, element, textArea);
@@ -1433,7 +1435,7 @@ public final class JavascriptLibrary {
     // --- desktop notifications ---
 
     /**
-     * Tells the element, with the event {@code marginalia-notification-permission} (the detail is {@code {state, requested}}), what the
+     * Tells the element, with the event {@code llmc-notification-permission} (the detail is {@code {state, requested}}), what the
      * browser lets the page do with notifications: now, and when the element is clicked ({@code state}: {@code granted},
      * {@code denied}, {@code default} when the browser has not been asked, or {@code unsupported} when the browser has no
      * notifications or the page is not served over HTTPS or from localhost). A click on the element (a button) asks the browser for the
@@ -1449,7 +1451,7 @@ public final class JavascriptLibrary {
                     return Notification.permission;
                 };
                 var send = function (requested) {
-                    el.dispatchEvent(new CustomEvent('marginalia-notification-permission',
+                    el.dispatchEvent(new CustomEvent('llmc-notification-permission',
                         { detail: { state: state(), requested: requested } }));
                 };
                 var onClick = function () {
@@ -1507,7 +1509,7 @@ public final class JavascriptLibrary {
     // --- help assistant ---
 
     /** The sessionStorage key of the problems the browser keeps for the help assistant. */
-    private static final String PROBLEMS_KEY = "marginalia.problems";
+    private static final String PROBLEMS_KEY = BuildInfo.current().setting("problems");
 
     /**
      * Adds a problem (a JSON object) to the ones the browser tab keeps in its sessionStorage, the last {@code keep} of

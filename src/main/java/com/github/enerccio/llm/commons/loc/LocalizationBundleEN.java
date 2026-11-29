@@ -132,7 +132,6 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_ALL_TYPES, "All types");
         setValue(L.LABEL_EXTENDED_CONTENT, "Extended Content");
         setValue(L.LABEL_ERROR, "Error");
-        setValue(L.LABEL_APP_DESC, "Collaborative story writing app with LLM");
         setValue(L.LABEL_LOG, "Log");
         setValue(L.LABEL_CLEAR, "Clear");
         setValue(L.LABEL_SHARED_WITH_ALL_USERS, "Shared with all users");
@@ -303,7 +302,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_UNLOAD_NOW, "Unload now");
         setValue(L.LABEL_TEST_STEP, "Test");
         setValue(L.LABEL_REMOVE, "Remove");
-        setValue(L.LABEL_USED_OUTSIDE_MARGINALIA, "Also used outside Marginalia");
+        setValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION, "Also used outside this application");
         setValue(L.LABEL_NEW_API_KEY, "New API key");
         setValue(L.LABEL_CREATE_KEY, "Create key");
         setValue(L.LABEL_ACCESS, "Access");
@@ -489,15 +488,15 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_UPDATE_RUNNING_VERSION, "Running version: %s");
         setValue(L.MSG_UPDATE_BRANCH, "Branch %s, following %s. Newest commit: %s (checked %s).");
         setValue(L.MSG_UPDATE_NO_UPSTREAM, "Branch %s follows no remote branch, so there is nothing to update from.");
-        setValue(L.MSG_UPDATE_NOT_SET_UP, "The update watcher does not run on the server, so Marginalia cannot be updated from here. It is set up once on the computer that runs Docker: see Administration, Updates in the manual.");
+        setValue(L.MSG_UPDATE_NOT_SET_UP, "The update watcher does not run on the server, so the application cannot be updated from here. It is set up once on the computer that runs Docker: see Administration, Updates in the manual.");
         setValue(L.MSG_UPDATE_AVAILABLE, "A new version is available.");
-        setValue(L.MSG_UPDATE_UP_TO_DATE, "Marginalia is up to date.");
-        setValue(L.MSG_UPDATE_IN_PROGRESS, "The update is running: the new version is being built. Marginalia restarts when it is ready.");
+        setValue(L.MSG_UPDATE_UP_TO_DATE, "The application is up to date.");
+        setValue(L.MSG_UPDATE_IN_PROGRESS, "The update is running: the new version is being built. The application restarts when it is ready.");
         setValue(L.MSG_UPDATE_REQUESTED, "The update was requested and starts in a moment.");
         setValue(L.MSG_UPDATE_FETCH_FAILED, "The server could not reach the Git repository at the last check, the newest commit may be older than the real one.");
         setValue(L.MSG_UPDATE_LAST_OK, "Last update: %s, finished.");
         setValue(L.MSG_UPDATE_LAST_FAILED, "Last update: %s, failed. The version from before it keeps running, the log says why.");
-        setValue(L.MSG_CONFIRM_UPDATE, "The server pulls the newest version of its branch, builds it (several minutes) and restarts Marginalia. The restart interrupts everybody who is working and stops whatever is being generated. It is built and restarted also when there is nothing new. Update now?");
+        setValue(L.MSG_CONFIRM_UPDATE, "The server pulls the newest version of its branch, builds it (several minutes) and restarts the application. The restart interrupts everybody who is working and stops whatever is being generated. It is built and restarted also when there is nothing new. Update now?");
         setValue(L.MSG_CONFIRM_UPDATE_JOBS, "Jobs running now: %d. The restart stops them.");
         setValue(L.MSG_UPDATE_LOG_EMPTY, "No update has been run from here yet.");
         setValue(L.MSG_WAITING_FOR_MODEL_AHEAD, "Waiting for the model: %d requests before this one.");
@@ -514,7 +513,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_GPU, "Delete the GPU \"%s\" and its locks?");
         setValue(L.MSG_DELETE_GPU_LOCK, "Delete the lock \"%s\"? The AIs and backends that use it run without a lock.");
         setValue(L.MSG_DELETE_GPU_STEP, "Delete the step \"%s\"? It is taken out of the locks that run it.");
-        setValue(L.MSG_API_KEYS_INFO, "Programs and scripts use Marginalia through the HTTP API (/api/v1) as you, with a key in the header Authorization: Bearer <key>.");
+        setValue(L.MSG_API_KEYS_INFO, "Programs and scripts use the application through the HTTP API (/api/v1) as you, with a key in the header Authorization: Bearer <key>.");
         setValue(L.MSG_API_NOT_ALLOWED, "An administrator has not allowed you to use the API.");
         setValue(L.MSG_API_KEY_CREATED, "Copy the key now: it is not shown again.");
         setValue(L.MSG_REVOKE_API_KEY, "Revoke the key %s? The programs that use it lose access.");
@@ -549,7 +548,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_PROTOCOL_SHARED, "Other users see this protocol in \"Import from other user\" and can import a copy of it. They cannot change yours.");
         setValue(L.HELP_REASONING_PASSTHROUGH, "Whether the thinking of the model goes back to it in the next request (as reasoning_content). Between tool calls: only while the tool calls of one answer go on, as Gemma 4 expects. Always: with every earlier answer that has it too. Most models and servers want None.");
         setValue(L.HELP_JOBS_ADMIN, "Every job that talks to an external AI (a generation, a summary, an audiobook chapter, an image) is logged here with the user, its start and end and each call it made to a model or a speech or image backend. Only metadata is kept, never the text. Nothing is deleted automatically: set the filter and delete the matching jobs.");
-        setValue(L.HELP_UPDATE, "Updates a Docker installation from its Git checkout without logging in to the server: the newest version of the branch is pulled and built, with the plugins, and Marginalia is restarted.");
+        setValue(L.HELP_UPDATE, "Updates a Docker installation from its Git checkout without logging in to the server: the newest version of the branch is pulled and built, with the plugins, and the application is restarted.");
         setValue(L.HELP_AI_CONNECTIONS, "How many requests may be on the way to this model at once: every request, of every user and of every kind (your generation, a side query, an agent, a plugin). The others wait their turn, in the order they came. 1 for a server with one slot (for example one GPU); a cloud model that answers several requests at once can have more.");
         setValue(L.HELP_MULTIMODAL, "The model accepts images: the images that belong to a request are sent along with the text. Only for a model with vision: a model without it refuses the request.");
         setValue(L.HELP_IMAGE_PLACEMENT, "Where the images go. In the system message: the images of the system prompt go into the system message itself, only for a server and chat template that take images there (most do not). Before or after the text: in their message, before or after its text; Gemma 4 wants them before. Audio and files always follow the text.");
@@ -559,7 +558,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_GPU_STEP_HEADERS, "One header per line, Name: value. Stored encrypted.");
         setValue(L.HELP_GPU_ACQUIRE_STEPS, "Run in order before the first job of this lock; the first failure stops them.");
         setValue(L.HELP_GPU_RELEASE_STEPS, "Run when a job of another lock needs the GPU, or with Unload now; all of them run, also when one fails.");
-        setValue(L.HELP_GPU_USED_OUTSIDE, "Other programs or people use this GPU too: Marginalia then runs the acquire steps of a lock before every job, not only when the GPU changes locks, as it can't know what is loaded. The acquire steps of each lock must then make room by themselves (unload the other models) and be safe to repeat.");
+        setValue(L.HELP_GPU_USED_OUTSIDE, "Other programs or people use this GPU too: the application then runs the acquire steps of a lock before every job, not only when the GPU changes locks, as it can't know what is loaded. The acquire steps of each lock must then make room by themselves (unload the other models) and be safe to repeat.");
         setValue(L.HELP_API_ACCESS, "Any combination. The version can be read with every key. Write includes read. Updating and the extensions are for administrators only.");
         setValue(L.HELP_EXPIRES_AFTER_DAYS, "Empty: the key does not expire.");
         setValue(L.HELP_GPU_ALWAYS_STEPS, "Run in order before every job of this lock, also when the GPU already holds it, before the acquire steps when it does not; the first failure stops the job. For a step that must always be made sure of, for example unloading the models of another program except your own.");

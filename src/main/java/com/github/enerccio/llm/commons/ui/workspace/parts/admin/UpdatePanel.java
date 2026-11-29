@@ -49,7 +49,7 @@ public class UpdatePanel implements LLMInteract {
     private Button update;
     private Button showLog;
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "description", type = Span.class),
@@ -77,7 +77,7 @@ public class UpdatePanel implements LLMInteract {
     /**
      * Reads the status again: the watcher writes it on the server, nothing tells the page.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "status", type = UpdateStatus.class),
                     @APILocals(name = "when", type = String.class)})
@@ -124,7 +124,7 @@ public class UpdatePanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void refreshOrReport() {
@@ -135,7 +135,7 @@ public class UpdatePanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "message", type = String.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -152,7 +152,7 @@ public class UpdatePanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void requestUpdate() {
@@ -167,7 +167,7 @@ public class UpdatePanel implements LLMInteract {
         refreshOrReport();
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "dialog", type = Dialog.class),
                     @APILocals(name = "text", type = TextArea.class),
@@ -194,7 +194,7 @@ public class UpdatePanel implements LLMInteract {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "text", type = TextArea.class)},
             locals = {@APILocals(name = "e", type = Exception.class)})

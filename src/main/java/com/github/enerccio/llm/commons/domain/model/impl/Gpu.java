@@ -16,7 +16,7 @@ public class Gpu extends BaseEntity {
     @Column(nullable = false)
     private String name = "";
 
-    /** Programs or people outside Marginalia use it too: what is loaded is never known, the acquire steps run before every job. */
+    /** Programs or people outside this application use it too: what is loaded is never known, the acquire steps run before every job. */
     @Column(name = "used_outside", nullable = false)
     private boolean usedOutside;
 

@@ -6,7 +6,7 @@ import org.hibernate.proxy.HibernateProxy;
 
 /**
  * What {@link Runs} needs to know of the objects of the application, which it can't name: which object is the
- * container its holds are grouped by (a book in Marginalia), the container another object is in, and which objects are
+ * container its holds are grouped by (a book, for example), the container another object is in, and which objects are
  * the parts (what a generation writes and the cards show as busy). The application sets it once with
  * {@link Runs#setScope}; until then nothing is a part and nothing has a container.
  */

@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.ui.components;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -102,7 +104,7 @@ public class RunCorner extends Div {
         ElementUtil.setIgnoreParentInert(getElement(), true);
         JavascriptLibrary.keepOnTopOfDialogs(getElement());
         if (!UIUtils.isPhone()) {
-            JavascriptLibrary.makeDraggable(panel.getElement(), grip.getElement(), "marginalia.runCorner");
+            JavascriptLibrary.makeDraggable(panel.getElement(), grip.getElement(), BuildInfo.current().setting("runCorner"));
         }
     }
 

@@ -10,7 +10,7 @@ public interface SettingService extends ExtendableService<Setting, SettingReposi
     <T extends Setting> T getOrCreate(Class<T> clazz) throws Exception;
 
     /**
-     * The class of the user settings of the application, a subclass of {@link BaseUserSetting} (Marginalia's
+     * The class of the user settings of the application, a subclass of {@link BaseUserSetting} (for example
      * {@code UserSetting}), set in the Spring configuration. Code of the platform reads the settings it needs through
      * {@link #getUserSetting()} without naming it.
      */

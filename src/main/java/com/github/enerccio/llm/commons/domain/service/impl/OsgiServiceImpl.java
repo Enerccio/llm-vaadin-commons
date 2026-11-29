@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
 import com.github.enerccio.llm.commons.extensions.ExtensionRegistrations;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerification;
 import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerifier;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -82,10 +82,10 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
     private Framework f;
     private BundleContext context;
 
-    private final Map<ServiceReference<?>, MarginaliaExtension> activeExtensions = new ConcurrentHashMap<>();
-    private final Map<MarginaliaExtension, Set<ComponentBinding>> componentCallbacks = new ConcurrentHashMap<>();
+    private final Map<ServiceReference<?>, ApplicationExtension> activeExtensions = new ConcurrentHashMap<>();
+    private final Map<ApplicationExtension, Set<ComponentBinding>> componentCallbacks = new ConcurrentHashMap<>();
     private final Map<ServiceReference<?>, LoadedExtension> loadedExtensions = new ConcurrentHashMap<>();
-    private final Map<MarginaliaExtension, List<TextBundle<?>>> localizationBundles = new ConcurrentHashMap<>();
+    private final Map<ApplicationExtension, List<TextBundle<?>>> localizationBundles = new ConcurrentHashMap<>();
     private final Set<WeakReference<ExtensionObserver>> observers = new HashSet<>();
     private final List<WeakReference<ExtensionListener>> extensionListeners = new CopyOnWriteArrayList<>();
     private final Map<String, String> sha256Cache = new ConcurrentHashMap<>();
@@ -197,7 +197,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
             try {
                 startBundle(b);
             } catch (ExtensionVerificationException e) {
-                log.error("Extension {} is not started, it does not fit this version of Marginalia:\n{}", e.getExtension(), e.getReport());
+                log.error("Extension {} is not started, it does not fit this version of the application:\n{}", e.getExtension(), e.getReport());
             } catch (Exception | LinkageError e) {
                 log.error("Failed to start extension {} ({}): {}", b.getSymbolicName(), locationFile(b).getName(), e.getMessage(), e);
             }
@@ -523,7 +523,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
      */
     private ExtensionVerificationException linkError(Bundle b, LinkageError e) {
         File jar = locationFile(b);
-        String error = "the extension was built for another version of Marginalia and uses something this version doesn't have: "
+        String error = "the extension was built for another version of the application and uses something this version doesn't have: "
                 + e.getClass().getSimpleName() + ": " + e.getMessage();
         String report = "Extension: " + jar.getName() + "\n"
                 + "Bundle: " + b.getSymbolicName() + " " + b.getVersion() + "\n"
@@ -659,11 +659,11 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
     }
 
     private void startBundleInternal(Bundle b) throws Exception {
-        for (ServiceReference<?> sr : getServices(b, MarginaliaExtension.class)) {
+        for (ServiceReference<?> sr : getServices(b, ApplicationExtension.class)) {
             if (activeExtensions.containsKey(sr)) {
                 continue;
             }
-            MarginaliaExtension extension = (MarginaliaExtension) getContext().getService(sr);
+            ApplicationExtension extension = (ApplicationExtension) getContext().getService(sr);
             if (extension != null) {
                 componentCallbacks.put(extension, ConcurrentHashMap.newKeySet());
                 activeExtensions.put(sr, extension);
@@ -688,15 +688,15 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
     }
 
     private void stopBundleInternal(Bundle b) throws Exception {
-        for (ServiceReference<?> sr : getServices(b, MarginaliaExtension.class)) {
-            MarginaliaExtension extension = activeExtensions.remove(sr);
+        for (ServiceReference<?> sr : getServices(b, ApplicationExtension.class)) {
+            ApplicationExtension extension = activeExtensions.remove(sr);
             if (extension != null) {
                 unloadExtension(b, sr, extension);
             }
         }
     }
 
-    private void unloadExtension(Bundle b, ServiceReference<?> sr, MarginaliaExtension extension) {
+    private void unloadExtension(Bundle b, ServiceReference<?> sr, ApplicationExtension extension) {
         Set<ComponentBinding> bindings = componentCallbacks.remove(extension);
         if (bindings != null) {
             for (ComponentBinding binding : bindings) {
@@ -728,7 +728,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
      * extension. A {@link LinkageError} (a bundle that names a key this version
      * doesn't have) is passed on: it fails the extension, and what was registered until then is undone with it.
      */
-    private void registerLocalizationBundles(MarginaliaExtension extension) {
+    private void registerLocalizationBundles(ApplicationExtension extension) {
         if (!(extension instanceof ExtensionHasLocalization hasLocalization)) {
             return;
         }
@@ -755,7 +755,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
         }
     }
 
-    private void unregisterLocalizationBundles(MarginaliaExtension extension) {
+    private void unregisterLocalizationBundles(ApplicationExtension extension) {
         List<TextBundle<?>> registered = localizationBundles.remove(extension);
         if (registered != null) {
             for (TextBundle<?> bundle : registered.reversed()) {
@@ -784,7 +784,7 @@ public class OsgiServiceImpl implements OsgiService, ApplicationListener<Context
     }
 
     @Override
-    public <T extends Component> T bindAttachableComponent(T component, Runnable callback, MarginaliaExtension extension) throws Exception {
+    public <T extends Component> T bindAttachableComponent(T component, Runnable callback, ApplicationExtension extension) throws Exception {
         Set<ComponentBinding> bindings = componentCallbacks.get(extension);
         if (bindings == null) {
             throw new IllegalStateException("Extension " + extension.getClass().getName() + " is not loaded");

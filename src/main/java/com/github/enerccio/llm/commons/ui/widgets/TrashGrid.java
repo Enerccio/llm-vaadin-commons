@@ -71,7 +71,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         this.allUsers = allUsers;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TrashGrid.class),
             locals = {@APILocals(name = "toolbar", type = Component.class),
                     @APILocals(name = "selection", type = GridMultiSelectionModel.class),
@@ -121,7 +121,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
     /**
      * Text above the table, null for none.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "description", type = Span.class)})
     protected Component createDescription() {
@@ -134,7 +134,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
      * Filters and buttons above the table, creates {@link #userFilter} (for administrators), {@link #typeFilter} and
      * {@link #restoreButton} and {@link #deleteButton}.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "toolbar", type = HorizontalLayout.class),
                     @APILocals(name = "refreshButton", type = Button.class),
@@ -176,7 +176,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
     /**
      * Button that deletes the selected objects for good, enabled while only deletable objects are selected.
      */
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class),
             locals = {@APILocals(name = "button", type = Button.class)})
     protected Button createDeleteButton() {
@@ -190,7 +190,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
     /**
      * Columns of the table.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     protected void addColumns() {
         grid.addColumn(item -> loc.localizeDomainObject(item.key().type()))
@@ -210,20 +210,20 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
     /**
      * Called after objects were restored, so the rest of the UI can show them again.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "listener", type = Runnable.class)})
     public void addRestoreListener(Runnable listener) {
         restoreListeners.add(listener);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     public void refresh() {
         refreshGrid();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     protected void refreshGrid() {
         if (grid != null) {
@@ -232,7 +232,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TrashService.TrashFilter.class),
             locals = {@APILocals(name = "user", type = User.class)})
     private TrashFilter filter() {
@@ -240,7 +240,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         return new TrashFilter(user != null ? user.getId() : null, typeFilter.getValue());
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Stream.class),
             parameters = {@APIParameter(name = "query", type = com.vaadin.flow.data.provider.Query.class)},
             locals = {@APILocals(name = "e", type = Exception.class)})
@@ -253,7 +253,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = int.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private int count() {
@@ -265,7 +265,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "item", type = TrashService.TrashItem.class)},
             locals = {@APILocals(name = "link", type = Button.class)})
@@ -278,7 +278,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         return link;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "item", type = TrashService.TrashItem.class)},
             locals = {@APILocals(name = "json", type = String.class),
@@ -311,7 +311,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "keys", type = List.class)})
     protected void restoreSelected() {
@@ -322,7 +322,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_RESTORE), keys.size()), () -> restore(keys));
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "keys", type = List.class)},
             locals = {@APILocals(name = "result", type = TrashService.RestoreResult.class),
@@ -342,7 +342,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "keys", type = List.class)})
     protected void deleteSelected() {
@@ -353,7 +353,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         ConfirmDialog.show(String.format(loc.getValue(L.MSG_CONFIRM_DELETE_PERMANENTLY), keys.size()), () -> deletePermanently(keys));
     }
 
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "keys", type = List.class)},
             locals = {@APILocals(name = "result", type = TrashService.DeleteResult.class),
@@ -372,7 +372,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "result", type = TrashService.DeleteResult.class)},
             locals = {@APILocals(name = "dialog", type = Dialog.class),
@@ -400,7 +400,7 @@ public class TrashGrid extends VerticalLayout implements LLMInteract {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "result", type = TrashService.RestoreResult.class)},
             locals = {@APILocals(name = "dialog", type = Dialog.class),

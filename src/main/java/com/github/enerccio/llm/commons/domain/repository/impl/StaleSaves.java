@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import org.hibernate.proxy.HibernateProxy;
 import org.slf4j.Logger;
@@ -10,6 +12,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -26,7 +29,7 @@ import java.util.WeakHashMap;
  * a touch is not stale. A row not saved since the start is not checked.
  * <p>
  * It only reports, it repairs nothing: in production it logs a warning with the caller ({@link Mode#LOG}, the default), in the tests it
- * fails the save ({@link Mode#FAIL}, the system property {@value #PROPERTY} set by the build), so a new stale save does not get in
+ * fails the save ({@link Mode#FAIL}, the system property {@code <id>.staleSaves} ({@link #property()}) set by the build), so a new stale save does not get in
  * unnoticed. {@link Mode#OFF} switches it off.
  */
 public final class StaleSaves {
@@ -34,7 +37,10 @@ public final class StaleSaves {
     private static final Logger log = LoggerFactory.getLogger(StaleSaves.class);
 
     /** The system property that chooses the {@link Mode} (case does not matter). */
-    public static final String PROPERTY = "marginalia.staleSaves";
+    /** The system property that sets what a stale save does, {@code <id>.staleSaves}. */
+    public static String property() {
+        return BuildInfo.current().setting("staleSaves");
+    }
 
     /** How many rows are remembered for each persistence unit; the oldest saves are forgotten first. */
     private static final int REMEMBERED = 20_000;
@@ -53,7 +59,7 @@ public final class StaleSaves {
     }
 
     private static Mode readMode() {
-        String value = System.getProperty(PROPERTY);
+        String value = System.getProperty(property());
         if (value == null || value.isBlank()) {
             return Mode.LOG;
         }
@@ -185,10 +191,18 @@ public final class StaleSaves {
         return last == null ? null : new Date(last);
     }
 
-    /** The first frame of the application that is not the base of the services and repositories, nor a proxy. */
+    /** Packages of the JDK and the frameworks: their frames never name who saved. */
+    private static final List<String> INFRASTRUCTURE = List.of("java.", "javax.", "jakarta.", "jdk.", "sun.", "com.sun.",
+            "org.springframework.", "org.hibernate.", "org.aspectj.", "org.junit.", "org.apache.", "org.eclipse.",
+            "com.vaadin.", "net.bytebuddy.", "org.sqlite.", "org.flywaydb.");
+
+    /**
+     * The first frame of the application (or the platform) that is not the base of the services and repositories, nor a
+     * proxy, nor the JDK or a framework.
+     */
     private static String caller() {
         return StackWalker.getInstance().walk(frames -> frames
-                .filter(f -> f.getClassName().startsWith("com.github.enerccio.llm.commons."))
+                .filter(f -> INFRASTRUCTURE.stream().noneMatch(f.getClassName()::startsWith))
                 .filter(f -> !f.getClassName().contains("$$"))
                 .filter(f -> !f.getClassName().equals(StaleSaves.class.getName()))
                 .filter(f -> !f.getClassName().startsWith("com.github.enerccio.llm.commons.domain.repository."))

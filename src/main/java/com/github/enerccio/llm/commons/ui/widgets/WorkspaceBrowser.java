@@ -133,7 +133,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         this.busy = busy;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "refreshButton", type = Button.class),
                     @APILocals(name = "button", type = Button.class),
@@ -214,7 +214,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         refresh();
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)})
     private String sizeText(VirtualEntry entry) {
@@ -224,7 +224,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     /**
      * Whether to make the browser of a phone: the default is the screen of the user, set it before {@link #create()}.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "phone", type = boolean.class)})
     public void setPhone(boolean phone) {
@@ -232,7 +232,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     }
 
     // package visible for the tests
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)},
             locals = {@APILocals(name = "name", type = Span.class),
@@ -252,7 +252,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         return cell;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)},
             locals = {@APILocals(name = "deleteButton", type = Button.class),
@@ -275,7 +275,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         return actions;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Anchor.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class),
                     @APIParameter(name = "button", type = Button.class)},
@@ -298,7 +298,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     /**
      * A folder is entered, a text file is shown.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)},
             locals = {@APILocals(name = "content", type = byte[].class),
@@ -328,7 +328,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)},
             locals = {@APILocals(name = "e", type = VirtualFileException.class)})
@@ -345,7 +345,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     /**
      * Creates a folder in the open one; the name follows the rules of the virtual paths.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "name", type = String.class)},
             locals = {@APILocals(name = "e", type = VirtualFileException.class)})
@@ -365,7 +365,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
      * Puts an uploaded file in the open folder. It is text (what the agent reads), an image (what it can be shown) or a
      * zip file (which the agent unpacks), within the limits of the workspace, and a file of that name is not replaced.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "fileName", type = String.class),
                     @APIParameter(name = "content", type = byte[].class)},
@@ -406,7 +406,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = boolean.class))
     private boolean isBusy() {
         if (busy.getAsBoolean()) {
@@ -417,7 +417,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         return false;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = RuntimeException.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -437,7 +437,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     /**
      * Reads the folder again, and the buttons that depend on whether the agent works.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "entries", type = List.class),
                     @APILocals(name = "e", type = VirtualFileException.class),
@@ -484,49 +484,49 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
 
     // for the tests of the browser
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Grid.class))
     Grid<VirtualEntry> getGrid() {
         return grid;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TextArea.class))
     TextArea getViewer() {
         return viewer;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Span.class))
     Span getUsageLabel() {
         return usageLabel;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class))
     Button getClearButton() {
         return clearButton;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class))
     Button getNewFolderButton() {
         return newFolderButton;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Upload.class))
     Upload getUpload() {
         return upload;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Button.class))
     Button getUpButton() {
         return upButton;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = VirtualPath.class))
     VirtualPath getFolder() {
         return folder;

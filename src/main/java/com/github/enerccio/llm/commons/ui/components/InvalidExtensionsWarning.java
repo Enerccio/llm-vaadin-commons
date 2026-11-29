@@ -60,7 +60,7 @@ public class InvalidExtensionsWarning extends HorizontalLayout {
     /**
      * Builds the bar; the injected services are there only after the constructor.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = InvalidExtensionsWarning.class))
     public InvalidExtensionsWarning create() {
         setWidthFull();
@@ -80,7 +80,7 @@ public class InvalidExtensionsWarning extends HorizontalLayout {
     /**
      * Looks which extensions are invalid now and shows or hides the bar.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "invalid", type = List.class),
                     @APILocals(name = "text", type = Span.class),

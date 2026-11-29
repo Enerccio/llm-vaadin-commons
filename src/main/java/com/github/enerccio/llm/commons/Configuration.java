@@ -1,5 +1,7 @@
 package com.github.enerccio.llm.commons;
 
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.utils.ClientAddressResolver;
 import org.flywaydb.core.Flyway;
@@ -56,7 +58,8 @@ public class Configuration implements InitializingBean {
     private boolean allowPersistentLogin = true;
     private ClientAddressResolver clientAddressResolver = new ClientAddressResolver(null);
     private File folder;
-    private String defaultFolderName = ".marginalia";
+    private String defaultFolderName = "." + BuildInfo.current().getId();
+    private String secretLabel;
     private DatabaseCheck.Schema databaseSchema = DatabaseCheck.Schema.PLATFORM;
     private File dataFolder;
     private File databaseBackupFolder;
@@ -95,7 +98,7 @@ public class Configuration implements InitializingBean {
     /**
      * The name of the application in the names of its cookies (the saved login), so that two applications on the
      * platform on one host (cookies are scoped to the host, not to the port) do not read or delete each other's.
-     * Empty (Marginalia's default): no namespace in the names.
+     * Empty (the default): no namespace in the names.
      */
     public String getCookieNamespace() {
         return cookieNamespace;
@@ -114,8 +117,7 @@ public class Configuration implements InitializingBean {
     }
 
     /**
-     * Overrides the application folder (default {@code ~/.marginalia}): the setting {@code marginalia.data}
-     * ({@code MARGINALIA_DATA}), and tests keep data in a temp folder with it. {@code null} (an empty setting) keeps
+     * Overrides the application folder (default {@code ~/.<id>}): a setting of the application (in its Spring XML), and tests keep data in a temp folder with it. {@code null} (an empty setting) keeps
      * the default.
      */
     public void setFolder(File folder) {
@@ -123,11 +125,24 @@ public class Configuration implements InitializingBean {
     }
 
     /**
-     * The name of the application folder in the user's home when no folder is set (default {@code .marginalia}):
+     * The name of the application folder in the user's home when no folder is set (default {@code .<id>}, {@link BuildInfo#getId()}):
      * each application on the platform has its own.
      */
     public void setDefaultFolderName(String defaultFolderName) {
         this.defaultFolderName = defaultFolderName;
+    }
+
+    /**
+     * The label the keys of {@link #hmac} are derived under ({@code <label>:<purpose>}); default the application's id
+     * ({@link BuildInfo#getId()}). An application that moves to a new id and wants to keep its identifiers sets the
+     * old one.
+     */
+    public String getSecretLabel() {
+        return secretLabel == null || secretLabel.isBlank() ? BuildInfo.current().getId() : secretLabel;
+    }
+
+    public void setSecretLabel(String secretLabel) {
+        this.secretLabel = secretLabel;
     }
 
     /**
@@ -276,7 +291,7 @@ public class Configuration implements InitializingBean {
         try {
             Mac mac = Mac.getInstance(HMAC);
             mac.init(new SecretKeySpec(secretKey.getEncoded(), HMAC));
-            byte[] subkey = mac.doFinal(("marginalia:" + purpose).getBytes(StandardCharsets.UTF_8));
+            byte[] subkey = mac.doFinal((getSecretLabel() + ":" + purpose).getBytes(StandardCharsets.UTF_8));
             mac.init(new SecretKeySpec(subkey, HMAC));
             return HexFormat.of().formatHex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)), 0, HMAC_BYTES);
         } catch (GeneralSecurityException e) {
@@ -356,7 +371,7 @@ public class Configuration implements InitializingBean {
      * datasource is created. Current database (with its WAL files) is kept in backup folder.
      * <p>
      * The staged file is checked first ({@link DatabaseCheck}) and migrated right after the swap. When it is not a
-     * usable Marginalia database or the migration fails, the previous database is put back, so the application still
+     * usable database of the application or the migration fails, the previous database is put back, so the application still
      * starts, and the rejected file is kept in the backup folder as {@code rejected-restore-*}.
      */
     private void applyPendingRestore(File db) throws IOException {

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 /**
  * Session scoped state of the user's session: the languages, the workspace, the help chat, the problems, data of extensions. The
- * bean is the application's {@link MarginaliaSessionPoint}, which adds the open book.
+ * bean is the application's subclass, which adds what it keeps per session.
  */
 public class SessionPoint {
 

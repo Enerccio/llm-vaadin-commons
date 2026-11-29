@@ -18,7 +18,7 @@ import java.util.concurrent.locks.Lock;
  * <pre>
  * model's text -> VirtualPath.parse -> mount (the cage: names checked on the disk) -> real path (never returned)
  * </pre>
- * Created per run (or per look of the user at the workspace) by the application (in Marginalia the
+ * Created per run (or per look of the user at the workspace) by the application (for example the
  * {@code AgentVirtualFileSystemService}); cheap, and the instances of one workspace share its lock.
  */
 public final class VirtualFileSystem {

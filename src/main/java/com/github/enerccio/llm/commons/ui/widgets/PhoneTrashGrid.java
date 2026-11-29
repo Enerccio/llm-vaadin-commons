@@ -28,7 +28,7 @@ public class PhoneTrashGrid extends TrashGrid {
         super(allUsers);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = TrashGrid.class))
     @Override
     public TrashGrid create() throws Exception {
@@ -41,14 +41,14 @@ public class PhoneTrashGrid extends TrashGrid {
     /**
      * The description is too long for the small screen, it is behind the info button of the toolbar instead.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class))
     @Override
     protected Component createDescription() {
         return null;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "toolbar", type = VerticalLayout.class),
                     @APILocals(name = "refreshButton", type = Button.class),
@@ -104,14 +104,14 @@ public class PhoneTrashGrid extends TrashGrid {
         return toolbar;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class))
     @Override
     protected void addColumns() {
         grid.addComponentColumn(this::createContent).setHeader("").setFlexGrow(1);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "item", type = com.github.enerccio.llm.commons.domain.service.TrashService.TrashItem.class)},
             locals = {@APILocals(name = "content", type = VerticalLayout.class),
@@ -141,7 +141,7 @@ public class PhoneTrashGrid extends TrashGrid {
         return content;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "label", type = L.class),
                     @APIParameter(name = "value", type = String.class)},

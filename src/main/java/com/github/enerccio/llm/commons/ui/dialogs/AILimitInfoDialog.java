@@ -62,7 +62,7 @@ public class AILimitInfoDialog extends Dialog implements LLMInteract {
         getFooter().add(close);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "status", type = LimitStatus.class),
                     @APILocals(name = "limit", type = AILimit.class),
