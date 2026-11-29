@@ -564,26 +564,18 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Prima dell'invio, i messaggi consecutivi dello stesso ruolo (utente, utente, utente) diventano uno solo. Aiuta la cache dei prompt di llama.cpp quando dei blocchi sono inseriti come messaggi utente prima dell'ultimo; le chiamate di funzione e i loro risultati restano separati.");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "Punto di vista (POV) della narrazione.");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "Tempo verbale usato per la narrazione.");
-        setValue(L.DESC_TEMPLATE_STYLE, "Linee guida di stile e tono.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "Personaggio del punto di vista per la scena.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "Luogo attuale e ambientazione della scena.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Personaggi attualmente presenti nella scena.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Specifiche della trama e istruzioni per la continuazione.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Nome del libro.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Descrizione del libro.");
-        setValue(L.DESC_MACRO_USER, "Protagonista della scena (il personaggio POV). Il nome del persona di SillyTavern.");
-        setValue(L.DESC_MACRO_CHAR, "Nome del personaggio: il personaggio POV.");
-        setValue(L.DESC_MACRO_GROUP, "Personaggi presenti nella scena (il personaggio POV se non impostato).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "Personaggi presenti, tranne il personaggio POV.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "Descrizione del manoscritto.");
-        setValue(L.DESC_MACRO_SCENARIO, "Ambientazione attuale della scena.");
-        setValue(L.DESC_MACRO_INPUT, "Istruzioni scritte per la continuazione attuale.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "Ultima parte della storia del ramo attuale.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Indice dell'ultima parte della storia del ramo attuale.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Istruzioni usate per l'ultima parte della storia.");
-        setValue(L.DESC_MACRO_SUMMARY, "Ultimo riassunto del ramo attuale.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Le istruzioni di questo turno.");
+        setValue(L.DESC_MACRO_USER, "Il nome dell'utente (il nome della persona di SillyTavern).");
+        setValue(L.DESC_MACRO_CHAR, "Il nome del personaggio.");
+        setValue(L.DESC_MACRO_GROUP, "I personaggi che partecipano (il personaggio se non indicati).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "I personaggi che partecipano, tranne il personaggio.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "La descrizione di ciò che si scrive.");
+        setValue(L.DESC_MACRO_SCENARIO, "Lo scenario.");
+        setValue(L.DESC_MACRO_INPUT, "Le istruzioni scritte per questo turno.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "L'ultimo messaggio.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "L'indice dell'ultimo messaggio.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Le istruzioni usate per l'ultimo messaggio.");
+        setValue(L.DESC_MACRO_SUMMARY, "Il riassunto più recente.");
         setValue(L.DESC_MACRO_TIME, "Ora attuale, facoltativamente con scostamento UTC.");
         setValue(L.DESC_MACRO_DATE, "Data attuale.");
         setValue(L.DESC_MACRO_WEEKDAY, "Giorno della settimana attuale.");
@@ -623,11 +615,11 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "Abbreviazioni delle variabili: . per le locali, $ per le globali. Operatori: = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "Commento, rimosso dall'output.");
         setValue(L.DESC_MACRO_COMMAND, "Esegue un comando che legge soltanto e inserisce la sua risposta. Si possono usare solo i comandi contrassegnati per le macro, la risposta viene conservata finché la parte non viene rigenerata o sostituita con uno swipe.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "La parte della storia più vicina a quella che viene scritta; con un numero l'n-esima più vicina (1 è l'ultima parte). Vuoto quando non c'è una parte simile.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "Il messaggio più vicino a quello che si scrive; con un numero l'n-esimo più vicino (1 è l'ultimo). Vuoto se non esiste.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "Il riassunto più vicino a quello che viene scritto; con un numero l'n-esimo più vicino (1 è il più recente). Vuoto quando non c'è un riassunto simile.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Il testo della parte che Rigenera o uno swipe sostituisce. Vuoto per una nuova parte.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Il testo del messaggio che una rigenerazione o uno swipe sostituisce. Vuoto per uno nuovo.");
         setValue(L.DESC_MACRO_JOIN, "Unisce i testi dopo il primo argomento usando il primo argomento come separatore. I testi vuoti vengono esclusi. Usa {{space}} o {{newline}} per un separatore con spazi.");
-        setValue(L.DESC_MACRO_EVAL, "true o false per un'espressione: confronti (== != < <= > >= ~= contains has) uniti con and, or, not e parentesi. Un testo si scrive tra virgolette, un nome è un valore del template (povCharacter, presentCharacters, una macro senza argomenti), .name è una variabile locale e $name una globale. Un nome sconosciuto o un errore di sintassi dà Error. == confronta esattamente (i numeri per valore), ~= ignora le maiuscole e minuscole, contains cerca un testo in un testo, has cerca un elemento in un elenco separato da virgole.");
+        setValue(L.DESC_MACRO_EVAL, "true o false per un'espressione: confronti (== != < <= > >= ~= contains has) uniti con and, or, not e parentesi. Un testo si scrive tra virgolette, un nome è un valore del template (instructions, una macro senza argomenti), .name è una variabile locale e $name una globale. Un nome sconosciuto o un errore di sintassi dà Error. == confronta esattamente (i numeri per valore), ~= ignora le maiuscole e minuscole, contains cerca un testo in un testo, has cerca un elemento in un elenco separato da virgole.");
 
     }
 

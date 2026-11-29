@@ -559,26 +559,18 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Dónde va la regla. Gemma 4 la sigue mejor en el último mensaje del usuario que en el mensaje del sistema.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Antes del envío, los mensajes consecutivos del mismo rol (usuario, usuario, usuario) se unen en uno. Ayuda a la caché de prompts de llama.cpp cuando se insertan bloques como mensajes de usuario antes del último; las llamadas a funciones y sus resultados quedan separados.");
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "Punto de vista (POV) de la narración.");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "Tiempo verbal usado en la narración.");
-        setValue(L.DESC_TEMPLATE_STYLE, "Pautas de estilo y tono.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "Personaje del punto de vista de la escena.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "Lugar actual y ambientación de la escena.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Personajes presentes ahora en la escena.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Especificaciones de la trama e instrucciones para la continuación.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Nombre del libro.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Descripción del libro.");
-        setValue(L.DESC_MACRO_USER, "Protagonista de la escena (el personaje del punto de vista). Nombre del personaje (persona) de SillyTavern.");
-        setValue(L.DESC_MACRO_CHAR, "Nombre del personaje: el personaje del punto de vista.");
-        setValue(L.DESC_MACRO_GROUP, "Personajes presentes en la escena (el personaje del punto de vista si no se ha definido).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "Personajes presentes salvo el personaje del punto de vista.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "Descripción del manuscrito.");
-        setValue(L.DESC_MACRO_SCENARIO, "Ambientación actual de la escena.");
-        setValue(L.DESC_MACRO_INPUT, "Instrucciones escritas para la continuación actual.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "Última parte de la historia de la rama actual.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Índice de la última parte de la historia de la rama actual.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Instrucciones usadas para la última parte de la historia.");
-        setValue(L.DESC_MACRO_SUMMARY, "Último resumen de la rama actual.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Las instrucciones de este turno.");
+        setValue(L.DESC_MACRO_USER, "El nombre del usuario (el nombre de persona de SillyTavern).");
+        setValue(L.DESC_MACRO_CHAR, "El nombre del personaje.");
+        setValue(L.DESC_MACRO_GROUP, "Los personajes que participan (el personaje si no se indica).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "Los personajes que participan, salvo el personaje.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "La descripción de lo que se escribe.");
+        setValue(L.DESC_MACRO_SCENARIO, "El escenario.");
+        setValue(L.DESC_MACRO_INPUT, "Las instrucciones escritas para este turno.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "El último mensaje.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "El índice del último mensaje.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Las instrucciones usadas para el último mensaje.");
+        setValue(L.DESC_MACRO_SUMMARY, "El resumen más reciente.");
         setValue(L.DESC_MACRO_TIME, "Hora actual, opcionalmente con desfase UTC.");
         setValue(L.DESC_MACRO_DATE, "Fecha actual.");
         setValue(L.DESC_MACRO_WEEKDAY, "Día actual de la semana.");
@@ -618,11 +610,11 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "Abreviaturas de variables: . para local, $ para global. Operadores: = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "Comentario, se elimina de la salida.");
         setValue(L.DESC_MACRO_COMMAND, "Ejecuta un comando que solo lee e inserta su respuesta. Solo se pueden usar comandos marcados para macros; la respuesta se conserva hasta que se regenera la parte o se pide una variante.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "La parte de la historia más cercana a la que se está escribiendo; con un número, la n-ésima más cercana (1 es la última parte). Vacío cuando no existe tal parte.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "El mensaje más cercano al que se escribe; con un número, el n-ésimo más cercano (1 es el último). Vacío si no existe.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "El resumen más cercano al que se está escribiendo; con un número, el n-ésimo más cercano (1 es el más reciente). Vacío cuando no existe tal resumen.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "El texto de la parte que Regenerar o una variante reemplaza. Vacío para una parte nueva.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "El texto del mensaje que sustituye una regeneración o un swipe. Vacío para uno nuevo.");
         setValue(L.DESC_MACRO_JOIN, "Une los textos posteriores al primer argumento usando el primer argumento como separador. Los textos vacíos se omiten. Usa {{space}} o {{newline}} para un separador con espacios.");
-        setValue(L.DESC_MACRO_EVAL, "true o false para una expresión: comparaciones (== != < <= > >= ~= contains has) unidas con and, or, not y paréntesis. Un texto se escribe entre comillas, un nombre es un valor de la plantilla (povCharacter, presentCharacters, una macro sin argumentos), .name es una variable local y $name una global. Un nombre desconocido o un error de sintaxis da Error. == compara exactamente (los números por valor), ~= ignora las mayúsculas y minúsculas, contains busca un texto dentro de un texto, has busca un elemento en una lista separada por comas.");
+        setValue(L.DESC_MACRO_EVAL, "true o false para una expresión: comparaciones (== != < <= > >= ~= contains has) unidas con and, or, not y paréntesis. Un texto se escribe entre comillas, un nombre es un valor de la plantilla (instructions, una macro sin argumentos), .name es una variable local y $name una global. Un nombre desconocido o un error de sintaxis da Error. == compara exactamente (los números por valor), ~= ignora las mayúsculas y minúsculas, contains busca un texto dentro de un texto, has busca un elemento en una lista separada por comas.");
     }
 
     @Override

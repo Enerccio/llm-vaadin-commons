@@ -38,6 +38,16 @@ All notable changes to this library are documented in this file. The format is b
   registered by default); the notification sources and constants `GENERATION`, `ANNOTATE`, `REDRAFT`, `IMPERSONATE`;
   the texts `LABEL_BOOK`, `LABEL_TAG_BOOKS`, `LABEL_SEARCH_THIS_BRANCH`, `LABEL_STORY_GENERATION`,
   `LABEL_OPEN_NEW_TURN_FORM`, `LABEL_GENERATE_FROM_NEW_TURN_FORM`, `LABEL_SAVE_EDITED_PART`.
+- **Breaking:** the templates know no story. `TemplateContext` lost the point of view character, the present characters,
+  the scene, the narrative settings, the book, the latest summary and `summaryLookup` (an application keeps them in its
+  subclass), `getStoryMessages` / `setStoryMessages` are `getMessages` / `setMessages`, and `fork()` is final (a subclass
+  overrides `newInstance()` and `copyTo(copy)`). `TemplateData.user()`, `character()`, `notCharacter()`, `description()`,
+  `scenario()`, `summary()` and `closestSummary(n)` render empty unless the data class overrides them (`group()` falls back to
+  `character()`); `position(n)` is protected. New: `TemplateData.newContext()`, `TemplateContext.describedProperties()` (the
+  hints of a field read them instead of a fixed list), `Macros.describe(signature, key)`; `MacroDefinition` and
+  `MacroHint` take a `LocalizationKey`. The texts `DESC_TEMPLATE_NARRATIVE_POV`, `NARRATIVE_TENSE`, `STYLE`,
+  `POV_CHARACTER`, `SCENE_SETTING`, `PRESENT_CHARACTERS`, `MANUSCRIPT_NAME` and `MANUSCRIPT_DESCRIPTION` are gone, the
+  descriptions of the macros and of `instructions` speak of a user, a character and messages.
 - `LABEL_RUNS_ON_BOOKS` is `LABEL_RUNS` (*Runs*); `MSG_RUNS_NONE`, `ENUM_API_SCOPE_READ`, `MSG_DELETE_PERMANENTLY_HINT`
   and `MSG_CONFIRM_DELETE_PERMANENTLY` speak of objects and data, in every language.
 - The Javadoc, the comments and the developer manual name no application: the examples use neutral names (an item,

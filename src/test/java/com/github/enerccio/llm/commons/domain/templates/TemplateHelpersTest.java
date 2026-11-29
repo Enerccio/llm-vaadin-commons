@@ -1,6 +1,8 @@
 package com.github.enerccio.llm.commons.domain.templates;
 
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables.Scope;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -14,6 +16,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -184,16 +187,106 @@ class TemplateHelpersTest {
     @Test
     void contextForkCopiesEverything() {
         TemplateContext context = new TemplateContext();
-        context.setPovCharacter("Alice");
-        context.setStoryMessages(new java.util.ArrayList<>(List.of("one")));
+        context.setInstructions("Go on");
+        context.setMessages(new java.util.ArrayList<>(List.of("one")));
         context.getVariables().set(Scope.LOCAL, "x", "1");
 
         TemplateContext fork = context.fork();
-        fork.getStoryMessages().add("two");
+        fork.getMessages().add("two");
         fork.getVariables().set(Scope.LOCAL, "x", "2");
 
-        assertThat(fork.getPovCharacter()).isEqualTo("Alice");
-        assertThat(context.getStoryMessages()).containsExactly("one");
+        assertThat(fork.getInstructions()).isEqualTo("Go on");
+        assertThat(context.getMessages()).containsExactly("one");
         assertThat(context.getVariables().get(Scope.LOCAL, "x")).isEqualTo("1");
+    }
+
+    /** A context of an application: a property of its own, copied by a fork. */
+    static class SceneContext extends TemplateContext {
+        String scene;
+
+        @Override
+        protected TemplateContext newInstance() {
+            return new SceneContext();
+        }
+
+        @Override
+        protected void copyTo(TemplateContext copy) {
+            super.copyTo(copy);
+            ((SceneContext) copy).scene = scene;
+        }
+
+        @Override
+        public PropertyValue property(String name) {
+            return "scene".equals(name) ? new PropertyValue(scene) : super.property(name);
+        }
+
+        @Override
+        public Map<String, LocalizationKey> describedProperties() {
+            var properties = super.describedProperties();
+            properties.put("scene", L.LABEL_TARGET);
+            return properties;
+        }
+    }
+
+    /** The data of an application, whose objects give {{char}} and {{scenario}} their meaning. */
+    public static class SceneData extends TemplateData {
+        @Override
+        protected TemplateContext newContext() {
+            return new SceneContext();
+        }
+
+        @Override
+        public String character() {
+            return "Alice";
+        }
+
+        @Override
+        public String scenario() {
+            return ((SceneContext) templateContext()).scene;
+        }
+    }
+
+    /** Plain data: no application, the names of a story are empty. */
+    public static class PlainData extends TemplateData {
+    }
+
+    @Test
+    void aSubclassOfTheContextKeepsItsClassAndItsFieldsInAFork() {
+        SceneContext context = new SceneContext();
+        context.scene = "The harbour";
+        context.setInstructions("Go on");
+
+        TemplateContext fork = context.fork();
+
+        assertThat(fork).isInstanceOf(SceneContext.class);
+        assertThat(((SceneContext) fork).scene).isEqualTo("The harbour");
+        assertThat(fork.getInstructions()).isEqualTo("Go on");
+        assertThat(fork.property("scene").value()).isEqualTo("The harbour");
+        assertThat(fork.property("instructions").value()).isEqualTo("Go on");
+        assertThat(fork.describedProperties()).containsOnlyKeys("instructions", "scene");
+    }
+
+    @Test
+    void theDataOfAnApplicationGetsItsContextAndGivesTheNames() {
+        SceneData data = new SceneData();
+        ((SceneContext) data.templateContext()).scene = "The harbour";
+
+        assertThat(data.templateContext()).isInstanceOf(SceneContext.class);
+        assertThat(data.character()).isEqualTo("Alice");
+        assertThat(data.group()).isEqualTo("Alice");
+        assertThat(data.scenario()).isEqualTo("The harbour");
+        assertThat(data.hasProperty("scene")).isTrue();
+        data.setTemplateContext(null);
+        assertThat(data.templateContext()).isInstanceOf(SceneContext.class);
+
+        PlainData plain = new PlainData();
+        assertThat(plain.user()).isEmpty();
+        assertThat(plain.character()).isEmpty();
+        assertThat(plain.group()).isEmpty();
+        assertThat(plain.notCharacter()).isEmpty();
+        assertThat(plain.scenario()).isEmpty();
+        assertThat(plain.summary()).isEmpty();
+        assertThat(plain.closestSummary("2")).isEmpty();
+        assertThat(plain.hasProperty("povCharacter")).isFalse();
     }
 }

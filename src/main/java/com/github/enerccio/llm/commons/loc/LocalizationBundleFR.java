@@ -564,26 +564,18 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Avant l'envoi, les messages consécutifs du même rôle (utilisateur, utilisateur, utilisateur) sont réunis en un seul. Aide le cache de prompt de llama.cpp quand des blocs sont insérés comme messages utilisateur avant le dernier ; les appels de fonctions et leurs résultats restent séparés.");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "Point de vue (POV) du récit.");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "Temps utilisé pour le récit.");
-        setValue(L.DESC_TEMPLATE_STYLE, "Consignes de style et de ton.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "Personnage du point de vue de la scène.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "Lieu actuel et cadre de la scène.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Personnages actuellement présents dans la scène.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Indications d'intrigue et instructions pour la suite.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Nom du livre.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Description du livre.");
-        setValue(L.DESC_MACRO_USER, "Protagoniste de la scène (le personnage du point de vue). Le nom de persona de SillyTavern.");
-        setValue(L.DESC_MACRO_CHAR, "Nom du personnage - le personnage du point de vue.");
-        setValue(L.DESC_MACRO_GROUP, "Personnages présents dans la scène (le personnage du point de vue s'il n'y en a pas).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "Personnages présents sauf le personnage du point de vue.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "Description du manuscrit.");
-        setValue(L.DESC_MACRO_SCENARIO, "Cadre actuel de la scène.");
-        setValue(L.DESC_MACRO_INPUT, "Instructions écrites pour la suite en cours.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "Dernière partie de l'histoire dans la branche actuelle.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Indice de la dernière partie de l'histoire dans la branche actuelle.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Instructions utilisées pour la dernière partie de l'histoire.");
-        setValue(L.DESC_MACRO_SUMMARY, "Résumé le plus récent de la branche actuelle.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Les instructions de ce tour.");
+        setValue(L.DESC_MACRO_USER, "Le nom de l'utilisateur (le nom de persona de SillyTavern).");
+        setValue(L.DESC_MACRO_CHAR, "Le nom du personnage.");
+        setValue(L.DESC_MACRO_GROUP, "Les personnages qui participent (le personnage s'il n'y en a pas).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "Les personnages qui participent, sauf le personnage.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "La description de ce qui est écrit.");
+        setValue(L.DESC_MACRO_SCENARIO, "Le scénario.");
+        setValue(L.DESC_MACRO_INPUT, "Les instructions écrites pour ce tour.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "Le dernier message.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "L'indice du dernier message.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Les instructions utilisées pour le dernier message.");
+        setValue(L.DESC_MACRO_SUMMARY, "Le dernier résumé.");
         setValue(L.DESC_MACRO_TIME, "Heure actuelle, éventuellement avec un décalage UTC.");
         setValue(L.DESC_MACRO_DATE, "Date actuelle.");
         setValue(L.DESC_MACRO_WEEKDAY, "Jour actuel de la semaine.");
@@ -623,11 +615,11 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "Raccourcis de variables : . pour locale, $ pour globale. Opérateurs : = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "Commentaire, retiré de la sortie.");
         setValue(L.DESC_MACRO_COMMAND, "Exécute une commande en lecture seule et insère sa réponse. Seules les commandes marquées pour les macros peuvent être utilisées, la réponse est gardée jusqu'à ce que la partie soit régénérée ou qu'une variante soit créée.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "La partie de l'histoire la plus proche de celle en cours d'écriture ; avec un nombre, la n-ième plus proche (1 est la dernière partie). Vide s'il n'y a pas de telle partie.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "Le message le plus proche de celui qui s'écrit ; avec un nombre, le n-ième plus proche (1 est le dernier). Vide s'il n'y en a pas.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "Le résumé le plus proche de celui en cours d'écriture ; avec un nombre, le n-ième plus proche (1 est le plus récent). Vide s'il n'y a pas de tel résumé.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Le texte de la partie que Régénérer ou une variante remplace. Vide pour une nouvelle partie.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Le texte du message qu'une régénération ou un swipe remplace. Vide pour un nouveau.");
         setValue(L.DESC_MACRO_JOIN, "Joint les textes qui suivent le premier argument avec le premier argument comme séparateur. Les textes vides sont omis. Utilisez {{space}} ou {{newline}} pour un séparateur avec des espaces.");
-        setValue(L.DESC_MACRO_EVAL, "true ou false pour une expression : comparaisons (== != < <= > >= ~= contains has) jointes par and, or, not et des parenthèses. Un texte s'écrit entre guillemets, un nom est une valeur du modèle (povCharacter, presentCharacters, une macro sans arguments), .nom est une variable locale et $nom une globale. Un nom inconnu ou une erreur de syntaxe donne Error. == compare exactement (les nombres par valeur), ~= ignore la casse, contains cherche un texte dans un texte, has cherche un élément dans une liste séparée par des virgules.");
+        setValue(L.DESC_MACRO_EVAL, "true ou false pour une expression : comparaisons (== != < <= > >= ~= contains has) jointes par and, or, not et des parenthèses. Un texte s'écrit entre guillemets, un nom est une valeur du modèle (instructions, une macro sans arguments), .nom est une variable locale et $nom une globale. Un nom inconnu ou une erreur de syntaxe donne Error. == compare exactement (les nombres par valeur), ~= ignore la casse, contains cherche un texte dans un texte, has cherche un élément dans une liste séparée par des virgules.");
 
     }
 

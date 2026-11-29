@@ -3,6 +3,7 @@ package com.github.enerccio.llm.commons.domain.templates.macros;
 import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables.Scope;
 import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 
 import java.util.*;
 
@@ -53,7 +54,7 @@ public final class Macros {
      * @param maxArgs     maximal number of arguments, -1 for unlimited
      * @param description localized description, {@code null} for aliases/ignored macros not shown in the UI
      */
-    public record MacroDefinition(String name, String signature, int minArgs, int maxArgs, L description,
+    public record MacroDefinition(String name, String signature, int minArgs, int maxArgs, LocalizationKey description,
                                   MacroFunction function) {
 
         /** Whether the macro takes arguments. */
@@ -65,7 +66,7 @@ public final class Macros {
     /**
      * Entry for the UI hint list.
      */
-    public record MacroHint(String signature, L description) {
+    public record MacroHint(String signature, LocalizationKey description) {
     }
 
     private static final Map<String, MacroDefinition> MACROS = new LinkedHashMap<>();
@@ -151,7 +152,7 @@ public final class Macros {
         define("{{noop}}", 0, 0, L.DESC_MACRO_NOOP, (d, _) -> d.noop(), "noop");
         define("{{trim}}", 0, 0, L.DESC_MACRO_TRIM, (d, _) -> d.trim(), "trim");
         define("{{command::name::argument}}", 1, -1, L.DESC_MACRO_COMMAND, (d, c) -> d.command(c.args()), "command");
-        define("{{eval::povCharacter == \"Fiora\" and not .met}}", 1, 1, L.DESC_MACRO_EVAL, (d, c) -> d.eval(c.argOrEmpty(0)), "eval");
+        define("{{eval::name == \"Fiora\" and not .met}}", 1, 1, L.DESC_MACRO_EVAL, (d, c) -> d.eval(c.argOrEmpty(0)), "eval");
         define("{{join::, ::a::b::c}}", 1, -1, L.DESC_MACRO_JOIN, (d, c) -> d.join(c.args()), "join");
         define("{{reverse::text}}", 1, 1, L.DESC_MACRO_REVERSE, (d, c) -> d.reverse(c.arg(0)), "reverse");
 
@@ -194,8 +195,23 @@ public final class Macros {
     }
 
     /** The hints of the macros shown in the UI. */
-    public static List<MacroHint> hints() {
-        return Collections.unmodifiableList(HINTS);
+    public static synchronized List<MacroHint> hints() {
+        return List.copyOf(HINTS);
+    }
+
+    /**
+     * Replaces the description of a macro in the hints, for an application whose objects give the macro its meaning (what
+     * {{char}} is for it). The signature is the one the hints show ({@code "{{char}}"}); an unknown one changes nothing.
+     */
+    public static synchronized void describe(String signature, LocalizationKey description) {
+        for (int i = 0; i < HINTS.size(); i++) {
+            if (HINTS.get(i).signature().equals(signature)) {
+                HINTS.set(i, new MacroHint(signature, description));
+            }
+        }
+        MACROS.replaceAll((name, definition) -> definition.signature().equals(signature) && definition.description() != null
+                ? new MacroDefinition(definition.name(), signature, definition.minArgs(), definition.maxArgs(), description, definition.function())
+                : definition);
     }
 
     /**

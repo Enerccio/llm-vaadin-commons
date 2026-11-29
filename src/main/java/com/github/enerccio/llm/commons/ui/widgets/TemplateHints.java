@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.ui.widgets;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.TemplateService;
+import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import com.github.enerccio.llm.commons.domain.templates.macros.Macros;
 import com.github.enerccio.llm.commons.domain.traits.LocalizedAnnotations;
@@ -29,23 +30,6 @@ import java.util.Set;
  * Content of template hint popovers: "fill default" button, template variables and supported macros.
  */
 public final class TemplateHints {
-
-    /**
-     * Properties of the shared template context, available in every template (see TemplateContext.property()).
-     */
-    private static final Map<String, L> CONTEXT_VARIABLES = new LinkedHashMap<>();
-
-    static {
-        CONTEXT_VARIABLES.put("povCharacter", L.DESC_TEMPLATE_POV_CHARACTER);
-        CONTEXT_VARIABLES.put("sceneSetting", L.DESC_TEMPLATE_SCENE_SETTING);
-        CONTEXT_VARIABLES.put("presentCharacters", L.DESC_TEMPLATE_PRESENT_CHARACTERS);
-        CONTEXT_VARIABLES.put("instructions", L.DESC_TEMPLATE_INSTRUCTIONS);
-        CONTEXT_VARIABLES.put("narrativePov", L.DESC_TEMPLATE_NARRATIVE_POV);
-        CONTEXT_VARIABLES.put("narrativeTense", L.DESC_TEMPLATE_NARRATIVE_TENSE);
-        CONTEXT_VARIABLES.put("style", L.DESC_TEMPLATE_STYLE);
-        CONTEXT_VARIABLES.put("manuscriptName", L.DESC_TEMPLATE_MANUSCRIPT_NAME);
-        CONTEXT_VARIABLES.put("manuscriptDescription", L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION);
-    }
 
     private TemplateHints() {
     }
@@ -95,7 +79,7 @@ public final class TemplateHints {
                 declared.add(f.getName());
             }
 
-            for (Map.Entry<String, L> variable : CONTEXT_VARIABLES.entrySet()) {
+            for (Map.Entry<String, LocalizationKey> variable : sampleContext(clazz).describedProperties().entrySet()) {
                 if (!declared.contains(variable.getKey())) {
                     layout.add(createItem("{{" + variable.getKey() + "}}", loc.getValue(variable.getValue())));
                 }
@@ -134,6 +118,15 @@ public final class TemplateHints {
         details.setWidthFull();
         details.setOpened(false);
         return details;
+    }
+
+    // the context a data object of the class gets: the properties the application's context adds are its own
+    private static TemplateContext sampleContext(Class<? extends TemplateData> clazz) {
+        try {
+            return clazz.getDeclaredConstructor().newInstance().templateContext();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return new TemplateContext();
+        }
     }
 
     private static Component createItem(String signature, String description) {

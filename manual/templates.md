@@ -41,8 +41,25 @@ public class ExampleData extends TemplateData {
 ```
 
 `TemplateData` itself implements the macros on top of a **`TemplateContext`**: the environment the macros are evaluated
-against (the user, the character, the model, variables). Templates that share a context share their variables, so the
-templates of one request (a system prompt and the pieces it includes) are given one context; `fork()` makes a copy.
+against (the model and its limits, the messages so far, the instructions of the turn, variables, the clock). Templates that
+share a context share their variables, so the templates of one request (a system prompt and the pieces it includes) are
+given one context; `fork()` makes a copy.
+
+The library knows no characters, scenes or summaries. The macros that need them ({%{`{{user}}`}%}, {%{`{{char}}`}%},
+{%{`{{group}}`}%}, {%{`{{notChar}}`}%}, {%{`{{description}}`}%}, {%{`{{scenario}}`}%}, {%{`{{summary}}`}%},
+{%{`{{closest-summary}}`}%}) are methods of `TemplateData` that render empty ({%{`{{group}}`}%} falls back to
+{%{`{{char}}`}%}); the application's data class overrides them. When its templates know more, the application subclasses the
+context too:
+
+- `TemplateData.newContext()` returns the application's context for every new data object (and for
+  `setTemplateContext(null)`);
+- the context's `newInstance()` and `copyTo(copy)` keep its class and its fields in a `fork()`;
+- `property(name)` gives its values as fallbacks of every template ({%{`{{instructions}}`}%} is the library's own),
+  `describedProperties()` their descriptions for the hints of a field (`TemplateHints` reads them from a sample of the
+  data class).
+
+`Macros.describe(signature, key)` replaces the description of a macro in the hints with the application's, for a macro
+its objects give a meaning to (what {%{`{{char}}`}%} is for it).
 
 ## SillyTavern macros
 

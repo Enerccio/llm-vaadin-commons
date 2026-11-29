@@ -564,26 +564,18 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "보내기 전에 같은 역할의 연속된 메시지(사용자, 사용자, 사용자)를 하나로 합칩니다. 최신 메시지 앞에 사용자 메시지로 블록이 삽입될 때 llama.cpp의 프롬프트 캐시에 도움이 됩니다. 함수 호출과 그 결과는 따로 유지됩니다.");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "서술의 시점(POV).");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "서술에 사용하는 시제.");
-        setValue(L.DESC_TEMPLATE_STYLE, "문체와 어조 지침.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "장면의 시점 인물.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "현재 장소와 장면 배경.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "현재 장면에 등장하는 인물.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이어 쓰기를 위한 줄거리 명세와 지시문.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "책의 이름.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "책의 설명.");
-        setValue(L.DESC_MACRO_USER, "장면의 주인공(시점 인물). SillyTavern의 페르소나 이름.");
-        setValue(L.DESC_MACRO_CHAR, "인물 이름 - 시점 인물.");
-        setValue(L.DESC_MACRO_GROUP, "장면에 등장하는 인물 (설정하지 않으면 시점 인물).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "시점 인물을 제외한 등장인물.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "원고 설명.");
-        setValue(L.DESC_MACRO_SCENARIO, "현재 장면 배경.");
-        setValue(L.DESC_MACRO_INPUT, "현재 이어 쓰기를 위해 작성된 지시문.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "현재 분기의 마지막 이야기 파트.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "현재 분기의 마지막 이야기 파트의 인덱스.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "마지막 이야기 파트에 사용된 지시문.");
-        setValue(L.DESC_MACRO_SUMMARY, "현재 분기의 최신 요약.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
+        setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");
+        setValue(L.DESC_MACRO_CHAR, "캐릭터의 이름.");
+        setValue(L.DESC_MACRO_GROUP, "참여하는 캐릭터들(설정되지 않으면 해당 캐릭터).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "해당 캐릭터를 제외한 참여 캐릭터들.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "작성 중인 것의 설명.");
+        setValue(L.DESC_MACRO_SCENARIO, "시나리오.");
+        setValue(L.DESC_MACRO_INPUT, "이번 턴을 위해 작성한 지시.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "마지막 메시지.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "마지막 메시지의 인덱스.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "마지막 메시지에 사용된 지시.");
+        setValue(L.DESC_MACRO_SUMMARY, "최신 요약.");
         setValue(L.DESC_MACRO_TIME, "현재 시각, 선택적으로 UTC 오프셋 포함.");
         setValue(L.DESC_MACRO_DATE, "현재 날짜.");
         setValue(L.DESC_MACRO_WEEKDAY, "현재 요일.");
@@ -623,11 +615,11 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "변수 축약형: .은 로컬, $는 전역. 연산자: = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "주석, 출력에서 제거됩니다.");
         setValue(L.DESC_MACRO_COMMAND, "읽기만 하는 명령을 실행하고 그 응답을 삽입합니다. 매크로용으로 표시된 명령만 사용할 수 있으며, 응답은 파트가 재생성되거나 스와이프될 때까지 유지됩니다.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "지금 쓰고 있는 파트에 가장 가까운 이야기의 파트. 숫자를 주면 n번째로 가까운 것 (1은 마지막 파트). 해당 파트가 없으면 비어 있음.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "작성 중인 것에 가장 가까운 메시지. 숫자를 주면 n번째로 가까운 것(1이 마지막). 없으면 비어 있습니다.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "지금 쓰고 있는 것에 가장 가까운 요약. 숫자를 주면 n번째로 가까운 것 (1은 가장 새로운 것). 해당 요약이 없으면 비어 있음.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "다시 생성이나 스와이프가 교체하는 파트의 텍스트. 새 파트면 비어 있음.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "재생성이나 스와이프가 바꾸는 메시지의 텍스트. 새 메시지면 비어 있습니다.");
         setValue(L.DESC_MACRO_JOIN, "첫 번째 인수 뒤의 텍스트를 첫 번째 인수를 구분자로 하여 이어 붙입니다. 빈 텍스트는 제외됩니다. 공백이 있는 구분자에는 {{space}}나 {{newline}}을 사용하세요.");
-        setValue(L.DESC_MACRO_EVAL, "식에 대한 true 또는 false: 비교(== != < <= > >= ~= contains has)를 and, or, not, 괄호로 연결합니다. 텍스트는 따옴표로 쓰고, 이름은 템플릿의 값(povCharacter, presentCharacters, 인수 없는 매크로)이며, .name은 로컬 변수, $name은 전역 변수입니다. 알 수 없는 이름이나 구문 오류는 Error를 반환합니다. ==는 정확히 비교하고 (숫자는 값으로), ~=는 대소문자를 무시하며, contains는 텍스트 안에서 텍스트를 찾고, has는 쉼표로 구분한 목록에서 항목을 찾습니다.");
+        setValue(L.DESC_MACRO_EVAL, "식에 대한 true 또는 false: 비교(== != < <= > >= ~= contains has)를 and, or, not, 괄호로 연결합니다. 텍스트는 따옴표로 쓰고, 이름은 템플릿의 값(instructions, 인수 없는 매크로)이며, .name은 로컬 변수, $name은 전역 변수입니다. 알 수 없는 이름이나 구문 오류는 Error를 반환합니다. ==는 정확히 비교하고 (숫자는 값으로), ~=는 대소문자를 무시하며, contains는 텍스트 안에서 텍스트를 찾고, has는 쉼표로 구분한 목록에서 항목을 찾습니다.");
 
     }
 

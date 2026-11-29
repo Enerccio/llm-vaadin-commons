@@ -45,7 +45,7 @@ public abstract class TemplateData {
     private static final Pattern DICE = Pattern.compile("^(\\d*)\\s*d\\s*(\\d+)\\s*(?:([+-])\\s*(\\d+))?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUMBER_ONLY = Pattern.compile("^\\d+$");
 
-    private TemplateContext templateContext = new TemplateContext();
+    private TemplateContext templateContext = newContext();
 
     /**
      * The context the macros are evaluated against. Not a bean getter on purpose, so templates can't access the context as
@@ -57,7 +57,15 @@ public abstract class TemplateData {
 
     /** Sets the context; {@code null} sets a new one. */
     public void setTemplateContext(TemplateContext templateContext) {
-        this.templateContext = templateContext == null ? new TemplateContext() : templateContext;
+        this.templateContext = templateContext == null ? newContext() : templateContext;
+    }
+
+    /**
+     * The context of a new data object (and of {@code setTemplateContext(null)}); an application whose templates know more
+     * returns its subclass of {@link TemplateContext}. Called from the constructor: it must not read the fields of the subclass.
+     */
+    protected TemplateContext newContext() {
+        return new TemplateContext();
     }
 
     /** The variables of the context. */
@@ -135,57 +143,41 @@ public abstract class TemplateData {
     // ------------------------------------------------------------------------------------------------------------
 
     /**
-     * {{user}} - the application may have no persona, the protagonist is the POV character.
+     * {{user}} - the name of the user (SillyTavern's persona); empty unless the application's data class says it.
      */
     public String user() {
-        return Objects.toString(templateContext.getPovCharacter(), "");
+        return "";
     }
 
     /**
-     * {{char}} - the POV character.
+     * {{char}} - the name of the character; empty unless the application's data class says it.
      */
     public String character() {
-        return Objects.toString(templateContext.getPovCharacter(), "");
+        return "";
     }
 
     /**
-     * {{group}} - characters present in the scene (falls back to the POV character).
+     * {{group}} - the characters taking part (falls back to {@link #character()}).
      */
     public String group() {
-        String present = templateContext.getPresentCharacters();
-        if (present == null || present.isBlank()) {
-            return character();
-        }
-        return present;
+        return character();
     }
 
     /**
-     * {{notChar}} - present characters except the POV character.
+     * {{notChar}} - the characters taking part except the character; empty unless the application's data class says it.
      */
     public String notCharacter() {
-        String present = templateContext.getPresentCharacters();
-        if (present == null || present.isBlank()) {
-            return "";
-        }
-        String pov = character().trim();
-        List<String> result = new ArrayList<>();
-        for (String name : present.split("[,\\n]")) {
-            String trimmed = name.trim();
-            if (!trimmed.isEmpty() && !trimmed.equalsIgnoreCase(pov)) {
-                result.add(trimmed);
-            }
-        }
-        return String.join(", ", result);
+        return "";
     }
 
-    /** {{description}} - the description of the work being written. */
+    /** {{description}} - the description of what is written; empty unless the application's data class says it. */
     public String description() {
-        return Objects.toString(templateContext.getManuscriptDescription(), "");
+        return "";
     }
 
-    /** {{scenario}} - the setting of the scene. */
+    /** {{scenario}} - the scenario; empty unless the application's data class says it. */
     public String scenario() {
-        return Objects.toString(templateContext.getSceneSetting(), "");
+        return "";
     }
 
     /**
@@ -199,15 +191,15 @@ public abstract class TemplateData {
     // History of the conversation
     // ------------------------------------------------------------------------------------------------------------
 
-    /** {{lastMessage}} - the last message of the branch. */
+    /** {{lastMessage}} - the last message. */
     public String lastMessage() {
-        List<String> messages = templateContext.getStoryMessages();
+        List<String> messages = templateContext.getMessages();
         return messages.isEmpty() ? "" : Objects.toString(messages.getLast(), "");
     }
 
-    /** {{lastMessageId}} - the index of the last message of the branch. */
+    /** {{lastMessageId}} - the index of the last message. */
     public String lastMessageId() {
-        List<String> messages = templateContext.getStoryMessages();
+        List<String> messages = templateContext.getMessages();
         return messages.isEmpty() ? "" : String.valueOf(messages.size() - 1);
     }
 
@@ -218,9 +210,9 @@ public abstract class TemplateData {
         return Objects.toString(templateContext.getLastInstructions(), "");
     }
 
-    /** {{summary}} - the closest summary of the branch. */
+    /** {{summary}} - the latest summary; empty unless the application's data class says it. */
     public String summary() {
-        return Objects.toString(templateContext.getLatestSummary(), "");
+        return "";
     }
 
     /**
@@ -228,20 +220,17 @@ public abstract class TemplateData {
      * default) is the last one. Empty when there are not that many messages or n is not a position.
      */
     public String closestMessage(String n) {
-        List<String> messages = templateContext.getStoryMessages();
+        List<String> messages = templateContext.getMessages();
         int position = position(n);
         return position < 1 || position > messages.size() ? "" : Objects.toString(messages.get(messages.size() - position), "");
     }
 
     /**
-     * {{closest-summary}}, {{closest-summary::n}} - the n-th closest summary of the branch, 1 (the default) is the newest.
+     * {{closest-summary}}, {{closest-summary::n}} - the n-th closest summary, 1 (the default) is the newest; empty unless
+     * the application's data class says it.
      */
     public String closestSummary(String n) {
-        int position = position(n);
-        if (position < 1 || templateContext.getSummaryLookup() == null) {
-            return "";
-        }
-        return Objects.toString(templateContext.getSummaryLookup().apply(position), "");
+        return "";
     }
 
     /**
@@ -254,7 +243,7 @@ public abstract class TemplateData {
     /**
      * @return the position given as a macro argument, 1 when there is none, 0 when it is not a number
      */
-    private static int position(String n) {
+    protected static int position(String n) {
         if (n == null || n.isBlank()) {
             return 1;
         }

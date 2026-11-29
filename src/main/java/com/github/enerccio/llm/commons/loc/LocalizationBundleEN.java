@@ -564,26 +564,18 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Before sending, consecutive messages of the same role (user, user, user) are joined into one. Helps the prompt cache of llama.cpp when blocks are inserted as user messages before the latest one; function calls and their results stay apart.");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "Point of view (POV) for the narrative.");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "Tense used for the narrative.");
-        setValue(L.DESC_TEMPLATE_STYLE, "Style and tone guidelines.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "Point of view character for the scene.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "Current location and scene setting.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Characters currently present in the scene.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Plot specifications and instructions for continuation.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Name of the book.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Description of the book.");
-        setValue(L.DESC_MACRO_USER, "Protagonist of the scene (the POV character). SillyTavern's persona name.");
-        setValue(L.DESC_MACRO_CHAR, "Character name - the POV character.");
-        setValue(L.DESC_MACRO_GROUP, "Characters present in the scene (POV character if not set).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "Present characters except the POV character.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "Manuscript description.");
-        setValue(L.DESC_MACRO_SCENARIO, "Current scene setting.");
-        setValue(L.DESC_MACRO_INPUT, "Instructions written for the current continuation.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "Last story part of the current branch.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Index of the last story part of the current branch.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Instructions used for the last story part.");
-        setValue(L.DESC_MACRO_SUMMARY, "Latest summary of the current branch.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
+        setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");
+        setValue(L.DESC_MACRO_CHAR, "The name of the character.");
+        setValue(L.DESC_MACRO_GROUP, "The characters taking part (the character when not set).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "The characters taking part, except the character.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "The description of what is written.");
+        setValue(L.DESC_MACRO_SCENARIO, "The scenario.");
+        setValue(L.DESC_MACRO_INPUT, "The instructions written for this turn.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "The last message.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "The index of the last message.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "The instructions used for the last message.");
+        setValue(L.DESC_MACRO_SUMMARY, "The latest summary.");
         setValue(L.DESC_MACRO_TIME, "Current time, optionally with UTC offset.");
         setValue(L.DESC_MACRO_DATE, "Current date.");
         setValue(L.DESC_MACRO_WEEKDAY, "Current day of the week.");
@@ -623,11 +615,11 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "Variable shorthands: . for local, $ for global. Operators: = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "Comment, removed from the output.");
         setValue(L.DESC_MACRO_COMMAND, "Runs a command that only reads and inserts its answer. Only commands marked for macros can be used, the answer is kept until the part is regenerated or swiped.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "The part of the story closest to the one being written; with a number the n-th closest (1 is the last part). Empty when there is no such part.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "The message closest to the one being written; with a number the n-th closest (1 is the last one). Empty when there is no such message.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "The summary closest to the one being written; with a number the n-th closest (1 is the newest). Empty when there is no such summary.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "The text of the part that Regenerate or a swipe replaces. Empty for a new part.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "The text of the message that a regenerate or a swipe replaces. Empty for a new one.");
         setValue(L.DESC_MACRO_JOIN, "Joins the texts after the first argument with the first argument as the separator. Empty texts are left out. Use {{space}} or {{newline}} for a separator with spaces.");
-        setValue(L.DESC_MACRO_EVAL, "true or false for an expression: comparisons (== != < <= > >= ~= contains has) joined with and, or, not and parentheses. A text is written in quotes, a name is a value of the template (povCharacter, presentCharacters, a macro without arguments), .name is a local variable and $name a global one. An unknown name or a syntax error gives Error. == compares exactly (numbers by value), ~= ignores case, contains looks for a text in a text, has looks for an item in a list separated by commas.");
+        setValue(L.DESC_MACRO_EVAL, "true or false for an expression: comparisons (== != < <= > >= ~= contains has) joined with and, or, not and parentheses. A text is written in quotes, a name is a value of the template (instructions, a macro without arguments), .name is a local variable and $name a global one. An unknown name or a syntax error gives Error. == compares exactly (numbers by value), ~= ignores case, contains looks for a text in a text, has looks for an item in a list separated by commas.");
 
     }
 

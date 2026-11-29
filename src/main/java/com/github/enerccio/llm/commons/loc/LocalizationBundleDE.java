@@ -559,26 +559,18 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Wohin die Regel kommt. Gemma 4 befolgt sie in der letzten Benutzernachricht besser als in der Systemnachricht.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Vor dem Senden werden aufeinanderfolgende Nachrichten derselben Rolle (Benutzer, Benutzer, Benutzer) zu einer zusammengefasst. Hilft dem Prompt-Cache von llama.cpp, wenn Blöcke als Benutzernachrichten vor der letzten eingefügt werden; Funktionsaufrufe und ihre Ergebnisse bleiben getrennt.");
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "Erzählperspektive (POV) der Erzählung.");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "In der Erzählung verwendete Zeitform.");
-        setValue(L.DESC_TEMPLATE_STYLE, "Richtlinien für Stil und Ton.");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "Perspektivfigur der Szene.");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "Aktueller Ort und Schauplatz der Szene.");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Figuren, die derzeit in der Szene anwesend sind.");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Handlungsvorgaben und Anweisungen für die Fortsetzung.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Name des Buchs.");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Beschreibung des Buchs.");
-        setValue(L.DESC_MACRO_USER, "Protagonist der Szene (die POV-Figur). Der Persona-Name von SillyTavern.");
-        setValue(L.DESC_MACRO_CHAR, "Name der Figur – die POV-Figur.");
-        setValue(L.DESC_MACRO_GROUP, "In der Szene anwesende Figuren (die POV-Figur, wenn nicht gesetzt).");
-        setValue(L.DESC_MACRO_NOT_CHAR, "Anwesende Figuren außer der POV-Figur.");
-        setValue(L.DESC_MACRO_DESCRIPTION, "Beschreibung des Manuskripts.");
-        setValue(L.DESC_MACRO_SCENARIO, "Aktueller Schauplatz der Szene.");
-        setValue(L.DESC_MACRO_INPUT, "Für die aktuelle Fortsetzung geschriebene Anweisungen.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "Letzter Abschnitt der Geschichte im aktuellen Zweig.");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Index des letzten Abschnitts der Geschichte im aktuellen Zweig.");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Für den letzten Abschnitt der Geschichte verwendete Anweisungen.");
-        setValue(L.DESC_MACRO_SUMMARY, "Neueste Zusammenfassung des aktuellen Zweigs.");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
+        setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");
+        setValue(L.DESC_MACRO_CHAR, "Der Name der Figur.");
+        setValue(L.DESC_MACRO_GROUP, "Die beteiligten Figuren (sonst die Figur).");
+        setValue(L.DESC_MACRO_NOT_CHAR, "Die beteiligten Figuren außer der Figur.");
+        setValue(L.DESC_MACRO_DESCRIPTION, "Die Beschreibung dessen, was geschrieben wird.");
+        setValue(L.DESC_MACRO_SCENARIO, "Das Szenario.");
+        setValue(L.DESC_MACRO_INPUT, "Die für diesen Zug geschriebenen Anweisungen.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "Die letzte Nachricht.");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "Der Index der letzten Nachricht.");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "Die Anweisungen der letzten Nachricht.");
+        setValue(L.DESC_MACRO_SUMMARY, "Die neueste Zusammenfassung.");
         setValue(L.DESC_MACRO_TIME, "Aktuelle Uhrzeit, optional mit UTC-Offset.");
         setValue(L.DESC_MACRO_DATE, "Aktuelles Datum.");
         setValue(L.DESC_MACRO_WEEKDAY, "Aktueller Wochentag.");
@@ -618,11 +610,11 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "Kurzschreibweisen für Variablen: . für lokal, $ für global. Operatoren: = ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "Kommentar, wird aus der Ausgabe entfernt.");
         setValue(L.DESC_MACRO_COMMAND, "Führt einen Befehl aus, der nur liest, und fügt seine Antwort ein. Nur für Makros markierte Befehle können verwendet werden, die Antwort bleibt erhalten, bis der Abschnitt neu generiert oder per Variante ersetzt wird.");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "Der Abschnitt der Geschichte, der dem gerade geschriebenen am nächsten liegt; mit einer Zahl der n-t nächste (1 ist der letzte Abschnitt). Leer, wenn es keinen solchen Abschnitt gibt.");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "Die Nachricht, die der entstehenden am nächsten ist; mit einer Zahl die n-nächste (1 ist die letzte). Leer, wenn es sie nicht gibt.");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "Die Zusammenfassung, die der gerade geschriebenen am nächsten liegt; mit einer Zahl die n-t nächste (1 ist die neueste). Leer, wenn es keine solche Zusammenfassung gibt.");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Der Text des Abschnitts, den „Neu generieren“ oder eine Variante ersetzt. Leer bei einem neuen Abschnitt.");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "Der Text der Nachricht, die eine Neugenerierung oder ein Swipe ersetzt. Leer bei einer neuen.");
         setValue(L.DESC_MACRO_JOIN, "Verbindet die Texte nach dem ersten Argument mit dem ersten Argument als Trennzeichen. Leere Texte werden weggelassen. Verwende {{space}} oder {{newline}} für ein Trennzeichen mit Leerzeichen.");
-        setValue(L.DESC_MACRO_EVAL, "true oder false für einen Ausdruck: Vergleiche (== != < <= > >= ~= contains has), verbunden mit and, or, not und Klammern. Ein Text wird in Anführungszeichen geschrieben, ein Name ist ein Wert der Vorlage (povCharacter, presentCharacters, ein Makro ohne Argumente), .name ist eine lokale Variable und $name eine globale. Ein unbekannter Name oder ein Syntaxfehler ergibt Error. == vergleicht exakt (Zahlen nach Wert), ~= ignoriert die Groß-/Kleinschreibung, contains sucht einen Text in einem Text, has sucht ein Element in einer durch Kommas getrennten Liste.");
+        setValue(L.DESC_MACRO_EVAL, "true oder false für einen Ausdruck: Vergleiche (== != < <= > >= ~= contains has), verbunden mit and, or, not und Klammern. Ein Text wird in Anführungszeichen geschrieben, ein Name ist ein Wert der Vorlage (instructions, ein Makro ohne Argumente), .name ist eine lokale Variable und $name eine globale. Ein unbekannter Name oder ein Syntaxfehler ergibt Error. == vergleicht exakt (Zahlen nach Wert), ~= ignoriert die Groß-/Kleinschreibung, contains sucht einen Text in einem Text, has sucht ein Element in einer durch Kommas getrennten Liste.");
     }
 
     @Override

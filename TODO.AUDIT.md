@@ -36,7 +36,7 @@ own code, the `@PublicAPI` annotations and the developer docs changed with it.
       `MSG_DELETE_PERMANENTLY_HINT` and `MSG_CONFIRM_DELETE_PERMANENTLY` (story parts, lorebook entries),
       `LABEL_OPEN_NEW_TURN_FORM`, `LABEL_GENERATE_FROM_NEW_TURN_FORM`, `LABEL_SAVE_EDITED_PART`. Move to `M_L` or
       reword, in every bundle (EN, JP, FR, ES, DE, KO, IT, and ZH in the extensions repository).
-- [ ] **Templates (lower).** `domain.templates.TemplateContext` and `TemplateData` carry scene, branch, summary,
+- [x] **Templates (lower).** `domain.templates.TemplateContext` and `TemplateData` carry scene, branch, summary,
       group and scenario. It is the SillyTavern macro model; decide whether it stays in the platform as it is.
 
 ## 2. Public API before it freezes

@@ -564,26 +564,18 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "送信前に、同じロールの連続したメッセージ（ユーザー、ユーザー、ユーザー）を1つにまとめます。最新のメッセージの前にユーザーメッセージとしてブロックが挿入される場合、llama.cpp のプロンプトキャッシュに役立ちます。関数の呼び出しとその結果は別のままです。");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "語りの視点（POV）。");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "語りに使う時制。");
-        setValue(L.DESC_TEMPLATE_STYLE, "文体とトーンのガイドライン。");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "場面の視点人物。");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "現在の場所と場面設定。");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "現在、場面にいる登場人物。");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "続きのためのプロット指定と指示。");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "本の名前。");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "本の説明。");
-        setValue(L.DESC_MACRO_USER, "場面の主人公（視点人物）。SillyTavern のペルソナ名。");
-        setValue(L.DESC_MACRO_CHAR, "キャラクター名 - 視点人物。");
-        setValue(L.DESC_MACRO_GROUP, "場面にいる登場人物（未設定の場合は視点人物）。");
-        setValue(L.DESC_MACRO_NOT_CHAR, "視点人物を除く登場人物。");
-        setValue(L.DESC_MACRO_DESCRIPTION, "原稿の説明。");
-        setValue(L.DESC_MACRO_SCENARIO, "現在の場面設定。");
-        setValue(L.DESC_MACRO_INPUT, "今回の続きのために書かれた指示。");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "現在のブランチの最後のストーリー部分。");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "現在のブランチの最後のストーリー部分のインデックス。");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "最後のストーリー部分に使われた指示。");
-        setValue(L.DESC_MACRO_SUMMARY, "現在のブランチの最新の要約。");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
+        setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");
+        setValue(L.DESC_MACRO_CHAR, "キャラクターの名前。");
+        setValue(L.DESC_MACRO_GROUP, "参加しているキャラクター（未設定ならそのキャラクター）。");
+        setValue(L.DESC_MACRO_NOT_CHAR, "そのキャラクター以外の参加キャラクター。");
+        setValue(L.DESC_MACRO_DESCRIPTION, "書かれているものの説明。");
+        setValue(L.DESC_MACRO_SCENARIO, "シナリオ。");
+        setValue(L.DESC_MACRO_INPUT, "このターンのために書かれた指示。");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "最後のメッセージ。");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "最後のメッセージの番号。");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "最後のメッセージに使われた指示。");
+        setValue(L.DESC_MACRO_SUMMARY, "最新の要約。");
         setValue(L.DESC_MACRO_TIME, "現在の時刻（UTC オフセットを指定可能）。");
         setValue(L.DESC_MACRO_DATE, "現在の日付。");
         setValue(L.DESC_MACRO_WEEKDAY, "現在の曜日。");
@@ -623,11 +615,11 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "変数の省略記法：. はローカル、$ はグローバル。演算子：= ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "コメント。出力からは取り除かれます。");
         setValue(L.DESC_MACRO_COMMAND, "読み取り専用のコマンドを実行し、その結果を挿入します。マクロ用に指定されたコマンドのみ使用でき、結果はパートを再生成またはスワイプするまで保持されます。");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "執筆中のパートに最も近いパート。数値を指定するとn番目に近いパート（1が最後のパート）。該当がなければ空です。");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "書いているものに最も近いメッセージ。数を付けると n 番目に近いもの（1 が最後）。該当するメッセージがなければ空です。");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "執筆中のパートに最も近い要約。数値を指定するとn番目に近い要約（1が最新）。該当がなければ空です。");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "再生成またはスワイプで置き換えられるパートのテキスト。新しいパートでは空です。");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "再生成またはスワイプが置き換えるメッセージのテキスト。新しいものでは空です。");
         setValue(L.DESC_MACRO_JOIN, "最初の引数を区切りとして、2番目以降のテキストを連結します。空のテキストは除外されます。空白を含む区切りには {{space}} や {{newline}} を使用してください。");
-        setValue(L.DESC_MACRO_EVAL, "式の結果を true または false で返します。比較（== != < <= > >= ~= contains has）を and、or、not、括弧で組み合わせられます。テキストは引用符で囲み、名前はテンプレートの値（povCharacter、presentCharacters、引数のないマクロ）、.name はローカル変数、$name はグローバル変数です。不明な名前や構文エラーは Error になります。== は完全一致（数値は値で比較）、~= は大文字小文字を無視、contains はテキスト内の検索、has はカンマ区切りのリストの項目を検索します。");
+        setValue(L.DESC_MACRO_EVAL, "式の結果を true または false で返します。比較（== != < <= > >= ~= contains has）を and、or、not、括弧で組み合わせられます。テキストは引用符で囲み、名前はテンプレートの値（instructions、引数のないマクロ）、.name はローカル変数、$name はグローバル変数です。不明な名前や構文エラーは Error になります。== は完全一致（数値は値で比較）、~= は大文字小文字を無視、contains はテキスト内の検索、has はカンマ区切りのリストの項目を検索します。");
     }
 
     @Override
