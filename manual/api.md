@@ -12,7 +12,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/security/model/ApiKey.java
   - src/main/java/com/github/enerccio/llm/commons/domain/security/model/ApiScope.java
   - src/main/java/com/github/enerccio/llm/commons/ui/components/ApiKeysView.java
-verified: cb95c4d
+verified: acc3c40
 ---
 
 # HTTP API

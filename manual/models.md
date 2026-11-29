@@ -22,7 +22,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/function
   - src/main/java/com/github/enerccio/llm/commons/domain/service/structured
   - src/main/java/com/github/enerccio/llm/commons/domain/service/tool
-verified: e292d81
+verified: acc3c40
 ---
 
 # Models and inference

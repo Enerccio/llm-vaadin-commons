@@ -13,7 +13,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandTexts.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandTextSource.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandDataSeverity.java
-verified: e292d81
+verified: acc3c40
 ---
 
 # Commands

@@ -6,7 +6,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui
   - src/main/java/com/github/enerccio/llm/commons/CssStyles.java
   - src/main/resources/META-INF/frontend
-verified: db8922b
+verified: acc3c40
 ---
 
 # User interface

@@ -8,7 +8,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/TemplateServiceImpl.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/LocalizedTemplateDescription.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/TemplateDescriptionSource.java
-verified: e292d81
+verified: acc3c40
 ---
 
 # Templates
