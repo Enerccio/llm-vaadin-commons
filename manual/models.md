@@ -23,7 +23,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/structured
   - src/main/java/com/github/enerccio/llm/commons/domain/service/tool
   - tools/ClaudeProxy.java
-verified: d5d5269
+verified: 728e05c
 ---
 
 # Models and inference

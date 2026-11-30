@@ -11,7 +11,7 @@ covers:
   - src/test/resources/META-INF/spring/test-application-config.xml
   - src/test/resources/platform-test-migration
   - src/test/resources/platform-test/persistence.xml
-verified: d5d5269
+verified: 728e05c
 ---
 
 # Testing

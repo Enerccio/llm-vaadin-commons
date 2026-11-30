@@ -7,7 +7,7 @@ covers:
   - retype.yml
   - tools
   - .github/workflows
-verified: d5d5269
+verified: 728e05c
 ---
 
 # Building and contributing
