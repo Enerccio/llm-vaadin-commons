@@ -78,10 +78,10 @@ cleanup see the group as one.
 
 **Restore points.** A soft delete marks the row with the restore point of its transaction (`ExtendableEntity.deletedIn`,
 an extended attribute; `RestorePoints.mark`, done by `JpaBaseRepository.delete`): a delete and the deletes of what it
-owns share it. A restore leaves the owned rows that another restore point marks in the trash, so an entry the user
-deleted on its own before stays there when its lorebook comes back (it can then be restored by itself). A row that is
+owns share it. A restore leaves the owned rows that another restore point marks in the trash, so a row the user
+deleted on its own before stays there when the row that owns it comes back (it can then be restored by itself). A row that is
 already deleted keeps its mark. A row without one comes back with its owner, as before: deleted before there were
-restore points, or by a bulk update of its owner (`softDeleteByManuscript`), which marks nothing. Code that deletes a
+restore points, or by a bulk update of an application's repository (an `UPDATE ... SET deleted`), which marks nothing. Code that deletes a
 single row by setting `deleted` itself calls `RestorePoints.mark` too, so a row deleted on its own is always marked.
 
 `TrashPolicy.beforePermanentDelete` runs before the checks of a delete for good (what it moves no longer blocks it) and

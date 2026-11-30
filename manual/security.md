@@ -112,6 +112,6 @@ is the usual case, so the permission to create AIs is also the permission to rea
 - **The job log** is written only by `JobService` itself, from its writer thread (the sink of `Jobs`); `persist` from
   another thread needs an administrator. `DatabaseBackupService.createScheduledBackup` is for administrators too (the
   scheduled job goes around it).
-- **Templates** reach nested values (`{{item.name}}`) through `GuardedValueResolver`: the getters of beans and maps,
-  methods without arguments only on the JDK's types (`{{list.size}}`), never a `User`, an `AI`, the `Configuration`,
+- **Templates** reach nested values ({%{`{{item.name}}`}%}) through `GuardedValueResolver`: the getters of beans and maps,
+  methods without arguments only on the JDK's types ({%{`{{list.size}}`}%}), never a `User`, an `AI`, the `Configuration`,
   the security classes, the framework or reflection.
