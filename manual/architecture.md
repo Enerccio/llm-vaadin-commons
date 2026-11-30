@@ -12,7 +12,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/WriteTransaction.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
-verified: d5d5269
+verified: 543b830
 ---
 
 # Architecture
