@@ -41,7 +41,7 @@ applications can be built on it.
 | Commands (a command bar, the API, tools of agents) | `domain.service.command` | [Commands](commands.md) |
 | HTTP API | `api` | [HTTP API](api.md) |
 | Widgets, dialogs, menus, shortcuts, notifications, JavaScript, styles | `ui.*` | [User interface](ui.md), [Custom components](custom-components.md) |
-| Texts in seven languages (Chinese from an extension) | `loc` | [Localization](localization.md) |
+| Texts in ten languages (Chinese from an extension) | `loc` | [Localization](localization.md) |
 | Folder, settings, the database, backups, version | `Configuration`, `DatabaseCheck`, `utils.BuildInfo` | [Configuration](configuration.md) |
 | Test base, mock model server, CRUD contracts | test-jar | [Testing](testing.md) |
 
