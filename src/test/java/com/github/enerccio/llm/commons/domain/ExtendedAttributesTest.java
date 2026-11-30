@@ -21,6 +21,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ExtendedAttributesTest extends PlatformTestBase {
 
+    /**
+     * The ids stored in {@code linkedCard}: no card has them. The cards stay in the database the tests of the fork share, and
+     * {@code linkedCard} is a strong reference of the cleanup, so a real id would keep another test's deleted card from its purge.
+     */
+    private static final long NO_CARD = 1_000_000_000L;
+
     @Autowired
     private TestCardService cards;
 
@@ -45,7 +51,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
     void aFieldAndTheDataOfAnExtensionTravelInTheExtendedContent() throws Exception {
         TestCard card = new TestCard();
         card.setName("card");
-        card.setLinkedCard(42L);
+        card.setLinkedCard(NO_CARD + 42);
         JsonObject mine = new JsonObject();
         mine.addProperty("colour", "teal");
         card.getAttributes().add("myplugin", mine);
@@ -53,7 +59,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
 
         TestCard read = reread(card);
 
-        assertThat(read.getLinkedCard()).isEqualTo(42L);
+        assertThat(read.getLinkedCard()).isEqualTo(NO_CARD + 42);
         assertThat(read.getAttributes().getAsJsonObject("myplugin").get("colour").getAsString()).isEqualTo("teal");
         assertThat(jdbc.queryForObject("SELECT extendedContent IS NOT NULL FROM test_cards WHERE id = ?", Boolean.class, card.getId()))
                 .isTrue();
@@ -63,7 +69,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
     void theStoredJsonNamesTheFieldsAndTheAttributes() throws Exception {
         TestCard card = new TestCard();
         card.setName("card");
-        card.setLinkedCard(7L);
+        card.setLinkedCard(NO_CARD + 7);
         JsonObject mine = new JsonObject();
         mine.addProperty("n", 1);
         card.getAttributes().add("myplugin", mine);
@@ -73,7 +79,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
         JsonObject json = JsonParser.parseString(trashService.getExtendedContent(new EntityKey(TestCard.class, card.getId())))
                 .getAsJsonObject();
 
-        assertThat(json.get("linkedCard").getAsLong()).isEqualTo(7L);
+        assertThat(json.get("linkedCard").getAsLong()).isEqualTo(NO_CARD + 7);
         assertThat(json.has("attributes_myplugin")).as("an extension's key is prefixed").isTrue();
         assertThat(json.has("deletedIn")).as("the restore point of the delete").isTrue();
     }
@@ -82,7 +88,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
     void aSaveThatChangesOnlyAColumnKeepsTheAttributes() throws Exception {
         TestCard card = new TestCard();
         card.setName("card");
-        card.setLinkedCard(9L);
+        card.setLinkedCard(NO_CARD + 9);
         card = cards.save(card);
 
         TestCard read = reread(card);
@@ -91,7 +97,7 @@ class ExtendedAttributesTest extends PlatformTestBase {
 
         TestCard again = reread(card);
         assertThat(again.getName()).isEqualTo("renamed");
-        assertThat(again.getLinkedCard()).isEqualTo(9L);
+        assertThat(again.getLinkedCard()).isEqualTo(NO_CARD + 9);
     }
 
     @Test
@@ -101,9 +107,9 @@ class ExtendedAttributesTest extends PlatformTestBase {
         card = cards.save(card);
 
         TestCard read = reread(card);
-        read.setLinkedCard(11L);
+        read.setLinkedCard(NO_CARD + 11);
         cards.save(read);
 
-        assertThat(reread(card).getLinkedCard()).isEqualTo(11L);
+        assertThat(reread(card).getLinkedCard()).isEqualTo(NO_CARD + 11);
     }
 }
