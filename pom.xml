@@ -236,7 +236,7 @@
     <dependency>
       <groupId>com.flowingcode.addons</groupId>
       <artifactId>font-awesome-iron-iconset</artifactId>
-      <version>6.0.1</version>
+      <version>6.0.2</version>
     </dependency>
 
     <!-- the page of the HTTP API (ApiDocs serves a few of its files; no CDN, the application may be offline) -->
@@ -282,13 +282,13 @@
     <dependency>
       <groupId>com.github.librepdf</groupId>
       <artifactId>openpdf</artifactId>
-      <version>3.0.5</version>
+      <version>3.0.6</version>
     </dependency>
 
     <dependency>
       <groupId>com.github.librepdf</groupId>
       <artifactId>openpdf-fonts-extra</artifactId>
-      <version>3.0.5</version>
+      <version>3.0.6</version>
     </dependency>
 
     <dependency>
