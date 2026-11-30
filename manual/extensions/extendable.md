@@ -8,7 +8,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/Extendable.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/PublicAPI.java
   - src/test/java/com/github/enerccio/llm/commons/instruct
-verified: 8e4b4ba
+verified: d5d5269
 ---
 
 # @Extendable hooks

@@ -5,7 +5,7 @@ order: 1000
 covers:
   - pom.xml
   - src/main/java/com/github/enerccio/llm/commons
-verified: 8e4b4ba
+verified: d5d5269
 ---
 
 # LLM Vaadin Commons

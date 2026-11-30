@@ -11,7 +11,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
-verified: 8e4b4ba
+verified: d5d5269
 ---
 
 # Architecture

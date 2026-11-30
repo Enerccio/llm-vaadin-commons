@@ -7,7 +7,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/main/LoginCheckRoute.java
   - src/main/java/com/github/enerccio/llm/commons/bound/SessionCookie.java
   - src/main/java/com/github/enerccio/llm/commons/Configuration.java
-verified: 8e4b4ba
+verified: d5d5269
 ---
 
 # Security
