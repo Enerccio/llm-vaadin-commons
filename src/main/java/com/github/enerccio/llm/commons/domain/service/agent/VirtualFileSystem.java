@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.locks.Lock;
+import java.util.function.Predicate;
 
 /**
  * The files an agent sees: one tree of {@link VirtualPath}s over a few {@link VirtualMount}s. The workspace of the
@@ -20,6 +21,11 @@ import java.util.concurrent.locks.Lock;
  * </pre>
  * Created per run (or per look of the user at the workspace) by the application (for example the
  * {@code AgentVirtualFileSystemService}); cheap, and the instances of one workspace share its lock.
+ * <p>
+ * A view can hide paths ({@link #hiding}): for it they are not there (not listed, not walked, not read), nothing can be
+ * written over them, and a folder with something hidden in it is not deleted, moved or copied whole. An application keeps
+ * some files from some models this way. A {@link Listener} ({@link #listening}) is told of every change made through the
+ * view, under the lock of the workspace, so what the application keeps about the paths follows them.
  */
 public final class VirtualFileSystem {
 
@@ -28,15 +34,63 @@ public final class VirtualFileSystem {
     private final WorkspaceLimits limits;
     // when not null, the only folder that can be changed (the rest reads as usual)
     private final VirtualPath writeScope;
+    // the paths this view does not show (with what is below them), null for none
+    private final Predicate<VirtualPath> hidden;
+    // told of every change made through this view, null for none
+    private final Listener listener;
+    // the lock of the workspace, held around a change and its listener
+    private final Lock lock;
 
-    private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits) {
-        this(workspace, limits, null);
+    /**
+     * Told of the changes made through a file system ({@link #listening}), after each one succeeded and while the lock of
+     * the workspace is held: what the application keeps about paths (a mark on a file) changes with them. The paths are
+     * as they were given, in their case. A listener must not change the files itself.
+     */
+    public interface Listener {
+
+        /** A file was written whole, appended to, or created (text, image or zip file). */
+        default void written(VirtualPath file) {
+        }
+
+        /** A folder was created, by {@link #createFolder} or as the target of {@link #unzip}. */
+        default void created(VirtualPath folder) {
+        }
+
+        /** A file or folder was moved, with what is below it. */
+        default void moved(VirtualPath from, VirtualPath to) {
+        }
+
+        /** A file or folder was copied, with what is below it. */
+        default void copied(VirtualPath from, VirtualPath to) {
+        }
+
+        /** A file or folder was deleted, with what was below it. */
+        default void deleted(VirtualPath path) {
+        }
+
+        /** Everything in the workspace was deleted or replaced ({@link #clearWorkspace()}, {@link #restoreWorkspace}, {@link #copyWorkspaceFrom}). */
+        default void cleared() {
+        }
     }
 
-    private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits, VirtualPath writeScope) {
+    private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits, Lock lock) {
+        this(workspace, limits, null, null, null, lock);
+    }
+
+    private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits, VirtualPath writeScope, Predicate<VirtualPath> hidden,
+                              Listener listener, Lock lock) {
         this.workspace = workspace;
         this.limits = limits;
         this.writeScope = writeScope;
+        this.hidden = hidden;
+        this.listener = listener;
+        this.lock = lock;
+    }
+
+    private VirtualFileSystem copyWith(VirtualPath writeScope, Predicate<VirtualPath> hidden, Listener listener) {
+        VirtualFileSystem copy = new VirtualFileSystem(workspace, limits, writeScope, hidden, listener, lock);
+        copy.mounts.putAll(mounts);
+        return copy;
     }
 
     /**
@@ -44,9 +98,137 @@ public final class VirtualFileSystem {
      * read only. For a sub-agent, which writes in a folder of its own.
      */
     public VirtualFileSystem scopedTo(VirtualPath folder) {
-        VirtualFileSystem scoped = new VirtualFileSystem(workspace, limits, folder);
-        scoped.mounts.putAll(mounts);
-        return scoped;
+        return copyWith(folder, hidden, listener);
+    }
+
+    /**
+     * The same files without the paths the predicate names, and what is below them: for this view they are not there. They
+     * are not listed or walked, {@link #stat} gives null and reading them fails as for a missing file; a file can't be
+     * written, created or unpacked over them, and a folder that has something hidden in it is not deleted, moved or copied
+     * whole (its other files are, one by one). The whole workspace can't be cleared, replaced or archived through the view.
+     * Hiding more than once hides what each predicate names.
+     *
+     * @param hide whether the path itself is hidden; asked for the path and each folder above it
+     */
+    public VirtualFileSystem hiding(Predicate<VirtualPath> hide) {
+        return copyWith(writeScope, hidden == null ? hide : hidden.or(hide), listener);
+    }
+
+    /**
+     * The same files, and the listener is told of every change made through this view (and through the views made from it).
+     * Listening more than once tells each listener, the first one first.
+     */
+    public VirtualFileSystem listening(Listener next) {
+        return copyWith(writeScope, hidden, listener == null ? next : chain(listener, next));
+    }
+
+    private static Listener chain(Listener first, Listener second) {
+        return new Listener() {
+            @Override
+            public void written(VirtualPath file) {
+                first.written(file);
+                second.written(file);
+            }
+
+            @Override
+            public void created(VirtualPath folder) {
+                first.created(folder);
+                second.created(folder);
+            }
+
+            @Override
+            public void moved(VirtualPath from, VirtualPath to) {
+                first.moved(from, to);
+                second.moved(from, to);
+            }
+
+            @Override
+            public void copied(VirtualPath from, VirtualPath to) {
+                first.copied(from, to);
+                second.copied(from, to);
+            }
+
+            @Override
+            public void deleted(VirtualPath path) {
+                first.deleted(path);
+                second.deleted(path);
+            }
+
+            @Override
+            public void cleared() {
+                first.cleared();
+                second.cleared();
+            }
+        };
+    }
+
+    /**
+     * Whether this view hides the path: the predicates of {@link #hiding} name it or a folder above it.
+     */
+    public boolean isHidden(VirtualPath path) {
+        if (hidden == null) {
+            return false;
+        }
+        for (VirtualPath at = path; at != null && !at.isRoot(); at = at.getParent()) {
+            if (hidden.test(at)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the folder has something hidden below it (the folder itself not counted). */
+    private boolean hidesInside(VirtualPath path) {
+        if (hidden == null) {
+            return false;
+        }
+        VirtualEntry entry = mountFor(path).stat(path);
+        if (entry == null || !entry.directory()) {
+            return false;
+        }
+        List<VirtualEntry> found = new ArrayList<>();
+        walk(mountFor(path), path, Integer.MAX_VALUE, found, false);
+        return found.stream().anyMatch(inside -> isHidden(inside.path()));
+    }
+
+    /** Refuses a path this view hides: as missing when it is to be read or deleted, as not usable when it is to be written. */
+    private void refuseHidden(VirtualPath path, boolean write) {
+        if (isHidden(path)) {
+            throw new VirtualFileException(write ? path + " can't be used, choose another name" : "There is nothing at " + path);
+        }
+    }
+
+    private void refuseHiddenInside(VirtualPath folder, String what) {
+        if (hidesInside(folder)) {
+            throw new VirtualFileException("The folder " + folder + " can't be " + what + " whole; do it with its files one by one");
+        }
+    }
+
+    private void refuseWhenHiding() {
+        if (hidden != null) {
+            throw new VirtualFileException("The whole workspace can't be changed from here");
+        }
+    }
+
+    /** Runs the change and tells the listener, both under the lock of the workspace. */
+    private <T> T change(java.util.function.Supplier<T> action, java.util.function.Consumer<Listener> tell) {
+        lock.lock();
+        try {
+            T result = action.get();
+            if (listener != null) {
+                tell.accept(listener);
+            }
+            return result;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void change(Runnable action, java.util.function.Consumer<Listener> tell) {
+        change(() -> {
+            action.run();
+            return null;
+        }, tell);
     }
 
     /**
@@ -76,7 +258,7 @@ public final class VirtualFileSystem {
      * @param reserved names that can't be created at the root of the workspace
      */
     public static VirtualFileSystem ofWorkspace(Path folder, WorkspaceLimits limits, Lock lock, Set<String> reserved) {
-        return new VirtualFileSystem(new WorkspaceMount(folder, limits, lock, reserved), limits);
+        return new VirtualFileSystem(new WorkspaceMount(folder, limits, lock, reserved), limits, lock);
     }
 
     /**
@@ -126,11 +308,12 @@ public final class VirtualFileSystem {
     }
 
     /**
-     * Whether the file can be written: not in a read only mount and inside the write scope.
+     * Whether the file can be written: not in a read only mount, inside the write scope, and not hidden.
      *
      * @throws VirtualFileException when it can't, the message says why
      */
     public void checkWritable(VirtualPath file) {
+        refuseHidden(file, true);
         writableMountFor(file);
     }
 
@@ -141,6 +324,9 @@ public final class VirtualFileSystem {
         if (path.isRoot()) {
             return new VirtualEntry(path, true, 0, null);
         }
+        if (isHidden(path)) {
+            return null;
+        }
         return mountFor(path).stat(path);
     }
 
@@ -148,7 +334,11 @@ public final class VirtualFileSystem {
      * The entries of a folder, folders first then by name; the root lists the other mounts as well.
      */
     public List<VirtualEntry> list(VirtualPath folder) {
+        if (isHidden(folder)) {
+            throw new VirtualFileException("There is no folder " + folder);
+        }
         List<VirtualEntry> entries = new ArrayList<>(mountFor(folder).list(folder));
+        entries.removeIf(entry -> isHidden(entry.path()));
         if (folder.isRoot()) {
             // a file of the workspace the name of a mount is hidden by it
             entries.removeIf(entry -> mounts.keySet().stream().anyMatch(point -> point.getName().equalsIgnoreCase(entry.path().getName())));
@@ -173,7 +363,11 @@ public final class VirtualFileSystem {
      */
     public List<VirtualEntry> mountEntries() {
         List<VirtualEntry> entries = new ArrayList<>();
-        mounts.forEach((point, mount) -> entries.add(mount.stat(point)));
+        mounts.forEach((point, mount) -> {
+            if (!isHidden(point)) {
+                entries.add(mount.stat(point));
+            }
+        });
         return entries;
     }
 
@@ -182,19 +376,25 @@ public final class VirtualFileSystem {
      * needed to know whether there is more. Other mounts are not entered from the root.
      */
     public List<VirtualEntry> walk(VirtualPath folder, int limit) {
+        if (isHidden(folder)) {
+            throw new VirtualFileException("There is no folder " + folder);
+        }
         List<VirtualEntry> found = new ArrayList<>();
-        walk(mountFor(folder), folder, limit, found);
+        walk(mountFor(folder), folder, limit, found, true);
         return found;
     }
 
-    private void walk(VirtualMount mount, VirtualPath folder, int limit, List<VirtualEntry> found) {
+    private void walk(VirtualMount mount, VirtualPath folder, int limit, List<VirtualEntry> found, boolean hide) {
         for (VirtualEntry entry : mount.list(folder)) {
             if (found.size() >= limit) {
                 return;
             }
+            if (hide && isHidden(entry.path())) {
+                continue;
+            }
             found.add(entry);
             if (entry.directory()) {
-                walk(mount, entry.path(), limit, found);
+                walk(mount, entry.path(), limit, found, hide);
             }
         }
     }
@@ -204,6 +404,9 @@ public final class VirtualFileSystem {
      * {@link WorkspaceLimits#maxImageBytes()}, a zip file of at most {@link WorkspaceLimits#maxArchiveBytes()}.
      */
     public byte[] read(VirtualPath file) {
+        if (isHidden(file)) {
+            throw new VirtualFileException("There is no file " + file);
+        }
         byte[] bytes = mountFor(file).read(file);
         if (bytes.length > limits.maxFileBytes() && !ImageFiles.isImage(bytes) && !ArchiveFiles.isZip(bytes)) {
             throw new VirtualFileException("The file " + file + " is larger than the limit of " + limits.maxFileBytes() + " bytes");
@@ -277,7 +480,9 @@ public final class VirtualFileSystem {
         if (text.indexOf('\0') >= 0) {
             throw new VirtualFileException("Only text can be written, the content has a NUL character");
         }
-        writableMountFor(file).write(file, text.getBytes(StandardCharsets.UTF_8), append);
+        refuseHidden(file, true);
+        VirtualMount mount = writableMountFor(file);
+        change(() -> mount.write(file, text.getBytes(StandardCharsets.UTF_8), append), l -> l.written(file));
     }
 
     /**
@@ -288,7 +493,9 @@ public final class VirtualFileSystem {
      */
     public void writeImage(VirtualPath file, byte[] content) {
         ImageFiles.check(content, file);
-        writableMountFor(file).writeImage(file, content);
+        refuseHidden(file, true);
+        VirtualMount mount = writableMountFor(file);
+        change(() -> mount.writeImage(file, content), l -> l.written(file));
     }
 
     /**
@@ -301,7 +508,9 @@ public final class VirtualFileSystem {
         if (!ArchiveFiles.isZip(content)) {
             throw new VirtualFileException(file + " is not a zip file");
         }
-        writableMountFor(file).writeArchive(file, content);
+        refuseHidden(file, true);
+        VirtualMount mount = writableMountFor(file);
+        change(() -> mount.writeArchive(file, content), l -> l.written(file));
     }
 
     /**
@@ -313,12 +522,14 @@ public final class VirtualFileSystem {
      *                              paths are not on the same mount that can be changed
      */
     public UnzipResult unzip(VirtualPath archive, VirtualPath target) {
+        refuseHidden(archive, false);
+        refuseHidden(target, true);
         VirtualMount source = mountFor(archive);
         VirtualMount destination = writableMountFor(target);
         if (source != destination) {
             throw new VirtualFileException("A zip file can't be unpacked between " + archive + " and " + target);
         }
-        return destination.unzip(archive, target);
+        return change(() -> destination.unzip(archive, target), l -> l.created(target));
     }
 
     /**
@@ -327,12 +538,19 @@ public final class VirtualFileSystem {
      * @throws VirtualFileException when the name is taken or not allowed, or the path is on a mount that can't be changed
      */
     public void createFolder(VirtualPath folder) {
-        writableMountFor(folder).createFolder(folder);
+        refuseHidden(folder, true);
+        VirtualMount mount = writableMountFor(folder);
+        change(() -> mount.createFolder(folder), l -> l.created(folder));
     }
 
     /** Deletes the file or the folder; a folder that is not empty only when {@code recursive}. */
     public void delete(VirtualPath path, boolean recursive) {
-        writableMountFor(path).delete(path, recursive);
+        refuseHidden(path, false);
+        VirtualMount mount = writableMountFor(path);
+        change(() -> {
+            refuseHiddenInside(path, "deleted");
+            mount.delete(path, recursive);
+        }, l -> l.deleted(path));
     }
 
     /**
@@ -342,11 +560,16 @@ public final class VirtualFileSystem {
      *                              path is on a mount that can't be changed (the two must be on the same mount)
      */
     public void move(VirtualPath from, VirtualPath to) {
+        refuseHidden(from, false);
+        refuseHidden(to, true);
         VirtualMount source = writableMountFor(from);
         if (writableMountFor(to) != source) {
             throw new VirtualFileException("A file can't be moved between " + from + " and " + to);
         }
-        source.move(from, to);
+        change(() -> {
+            refuseHiddenInside(from, "moved");
+            source.move(from, to);
+        }, l -> l.moved(from, to));
     }
 
     /**
@@ -357,12 +580,17 @@ public final class VirtualFileSystem {
      *                              copy does not fit the limits, or the paths are not on the same mount that can be changed
      */
     public WorkspaceUsage copy(VirtualPath from, VirtualPath to) {
+        refuseHidden(from, false);
+        refuseHidden(to, true);
         VirtualMount source = mountFor(from);
         VirtualMount target = writableMountFor(to);
         if (source != target) {
             throw new VirtualFileException("A file can't be copied between " + from + " and " + to);
         }
-        return target.copy(from, to);
+        return change(() -> {
+            refuseHiddenInside(from, "copied");
+            return target.copy(from, to);
+        }, l -> l.copied(from, to));
     }
 
     /**
@@ -397,7 +625,8 @@ public final class VirtualFileSystem {
      */
     public void clearWorkspace() {
         refuseWhenScoped();
-        workspace.clear();
+        refuseWhenHiding();
+        change(workspace::clear, Listener::cleared);
     }
 
     /**
@@ -410,6 +639,7 @@ public final class VirtualFileSystem {
      */
     public Cleared clearWorkspace(List<String> keep) {
         refuseWhenScoped();
+        refuseWhenHiding();
         List<VirtualPath> kept = new ArrayList<>();
         List<VirtualEntry> everything = null;
         for (String item : keep) {
@@ -439,7 +669,13 @@ public final class VirtualFileSystem {
             kept.add(path);
         }
         int[] counts = new int[2];
-        clear(VirtualPath.ROOT, kept, counts);
+        // the listener is told of each file or folder deleted, under the lock
+        lock.lock();
+        try {
+            clear(VirtualPath.ROOT, kept, counts);
+        } finally {
+            lock.unlock();
+        }
         return new Cleared(counts[0], counts[1], List.copyOf(kept));
     }
 
@@ -462,6 +698,9 @@ public final class VirtualFileSystem {
                 counts[0]++;
             }
             workspace.delete(path, true);
+            if (listener != null) {
+                listener.deleted(path);
+            }
         }
     }
 
@@ -477,6 +716,7 @@ public final class VirtualFileSystem {
      * Writes the workspace into the archive as entries below {@code prefix} (ending with a slash), for a checkpoint.
      */
     public WorkspaceUsage snapshotWorkspace(java.util.zip.ZipOutputStream zip, String prefix) {
+        refuseWhenHiding();
         return workspace.snapshotTo(zip, prefix);
     }
 
@@ -488,7 +728,8 @@ public final class VirtualFileSystem {
      */
     public List<String> restoreWorkspace(java.util.zip.ZipFile zip, String prefix, long maxBytes) {
         refuseWhenScoped();
-        return workspace.replaceFrom(zip, prefix, maxBytes);
+        refuseWhenHiding();
+        return change(() -> workspace.replaceFrom(zip, prefix, maxBytes), Listener::cleared);
     }
 
     /**
@@ -496,7 +737,9 @@ public final class VirtualFileSystem {
      */
     public void copyWorkspaceFrom(VirtualFileSystem other) {
         refuseWhenScoped();
-        workspace.copyFrom(other.workspace);
+        refuseWhenHiding();
+        other.refuseWhenHiding();
+        change(() -> workspace.copyFrom(other.workspace), Listener::cleared);
     }
 
     private void refuseWhenScoped() {

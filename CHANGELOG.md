@@ -8,6 +8,14 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- `VirtualFileSystem.hiding(predicate)`: a view of the same files without the paths the predicate names (and what is
+  below them): not listed, walked or read, nothing written, moved or copied over them, a folder with something hidden
+  in it not deleted, moved or copied whole, the whole workspace not cleared, replaced or archived; `isHidden(path)`.
+  `VirtualFileSystem.listening(listener)` and `VirtualFileSystem.Listener`: told of every change made through the view
+  (written, created, moved, copied, deleted, cleared), after it succeeded and under the lock of the workspace.
+  `checkWritable` refuses a hidden path.
+- `WorkspaceBrowser.Source.actions(entry, refresh)`: the application's own buttons in the row of a file or folder,
+  before its download and delete (none by default).
 - `AILimitService.hold(ai, promptTokens, reservedTokens)` and `AILimitService.Hold`; `LimitStatus.plus`.
 - `ExtendableEntity.getDeletedIn()` / `setDeletedIn` and `RestorePoints.mark(entity, wasDeleted)` (code that sets
   `deleted` itself calls it); `TrashPolicy.afterPermanentDelete(deleted)`, after the commit of a delete for good, for

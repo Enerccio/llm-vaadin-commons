@@ -27,6 +27,9 @@ and the scripts of `JavascriptLibrary`.
 | `ui.menu`, `ui.shortcuts` | Menus filled from a registry ([Menus](#menus): `MenuRegistry`, `MenuItemDefinition`, `MenuGroup`, `MenuPath`, `MenuPosition`, `BuiltMenu`), key bindings (`ShortcutRegistry`, `KeyBindingsEditor`) |
 | `ui.notifications` | The settings of the desktop notifications ([Notifications](extensions/notifications.md)) |
 
+`WorkspaceBrowser` shows the files of a `VirtualFileSystem` (an agent's workspace); its `Source` opens them for each
+look, and may add its own buttons to each row (`actions`), for a mark the application keeps on a file.
+
 Most of them are `@Configurable` (created with `new`, services injected) and many are `@Extendable`, so plugins can
 decorate them ([Extendable hooks](extensions/extendable.md)).
 

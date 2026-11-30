@@ -733,4 +733,104 @@ class VirtualFileSystemTest {
         assertThatThrownBy(() -> scoped.writeText(p("/tmp/sub1/../sub2/x.md"), "x", false)).isInstanceOf(VirtualFileException.class);
     }
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // a view that hides paths, and a listener of the changes
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Test
+    void aHidingViewDoesNotShowWhatItHides() {
+        write("/notes/public.md", "public words");
+        write("/notes/secret.md", "the secret");
+        write("/diary/day1.md", "dear diary, the secret");
+        VirtualFileSystem view = fs.hiding(path -> path.toString().equalsIgnoreCase("/notes/secret.md") || path.toString().equals("/diary"));
+
+        assertThat(view.list(p("/notes")).stream().map(e -> e.path().toString())).containsExactly("/notes/public.md");
+        assertThat(view.list(p("/")).stream().map(e -> e.path().toString())).contains("/notes").doesNotContain("/diary");
+        assertThat(view.walk(p("/"), 100).stream().map(e -> e.path().toString())).containsExactly("/notes", "/notes/public.md");
+        assertThat(view.stat(p("/notes/secret.md"))).isNull();
+        assertThat(view.stat(p("/diary/day1.md"))).as("below a hidden folder").isNull();
+        assertThat(view.isHidden(p("/NOTES/Secret.md"))).as("as the predicate says").isTrue();
+        assertThatThrownBy(() -> view.readText(p("/notes/secret.md"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("no file");
+        assertThatThrownBy(() -> view.readText(p("/diary/day1.md"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.list(p("/diary"))).isInstanceOf(VirtualFileException.class);
+        assertThat(view.readText(p("/notes/public.md"))).isEqualTo("public words");
+        assertThat(names("/notes")).as("the whole view").containsExactly("/notes/public.md", "/notes/secret.md");
+    }
+
+    @Test
+    void aHidingViewChangesNothingThatItHides() {
+        write("/notes/public.md", "public words");
+        write("/notes/secret.md", "the secret");
+        VirtualFileSystem view = fs.hiding(path -> path.toString().equals("/notes/secret.md"));
+
+        assertThatThrownBy(() -> view.writeText(p("/notes/secret.md"), "overwritten", false)).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.checkWritable(p("/notes/secret.md"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.delete(p("/notes/secret.md"), false)).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.move(p("/notes/secret.md"), p("/out.md"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.copy(p("/notes/secret.md"), p("/out.md"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.move(p("/notes/public.md"), p("/notes/secret.md"))).isInstanceOf(VirtualFileException.class);
+        // the folder holds a hidden file: not as a whole
+        assertThatThrownBy(() -> view.delete(p("/notes"), true)).isInstanceOf(VirtualFileException.class).hasMessageContaining("one by one");
+        assertThatThrownBy(() -> view.move(p("/notes"), p("/moved"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.copy(p("/notes"), p("/copied"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(view::clearWorkspace).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.clearWorkspace(List.of())).isInstanceOf(VirtualFileException.class);
+        assertThat(read("/notes/secret.md")).isEqualTo("the secret");
+        assertThat(fs.stat(p("/copied"))).isNull();
+
+        view.delete(p("/notes/public.md"), false);
+        assertThat(names("/notes")).containsExactly("/notes/secret.md");
+    }
+
+    @Test
+    void aListenerIsToldOfEveryChange() {
+        List<String> told = new ArrayList<>();
+        VirtualFileSystem view = fs.listening(new VirtualFileSystem.Listener() {
+            @Override
+            public void written(VirtualPath file) {
+                told.add("written " + file);
+            }
+
+            @Override
+            public void created(VirtualPath folder) {
+                told.add("created " + folder);
+            }
+
+            @Override
+            public void moved(VirtualPath from, VirtualPath to) {
+                told.add("moved " + from + " " + to);
+            }
+
+            @Override
+            public void copied(VirtualPath from, VirtualPath to) {
+                told.add("copied " + from + " " + to);
+            }
+
+            @Override
+            public void deleted(VirtualPath path) {
+                told.add("deleted " + path);
+            }
+
+            @Override
+            public void cleared() {
+                told.add("cleared");
+            }
+        });
+
+        view.writeText(p("/a.md"), "a", false);
+        view.writeText(p("/a.md"), "b", true);
+        view.createFolder(p("/dir"));
+        view.move(p("/a.md"), p("/dir/a.md"));
+        view.copy(p("/dir"), p("/dir2"));
+        view.delete(p("/dir2"), true);
+        assertThatThrownBy(() -> view.readText(p("/gone.md"))).isInstanceOf(VirtualFileException.class);
+        assertThatThrownBy(() -> view.delete(p("/gone.md"), false)).as("a failed change is not told").isInstanceOf(VirtualFileException.class);
+        view.hiding(path -> false).writeText(p("/b.md"), "b", false);
+        view.clearWorkspace(List.of("/b.md"));
+        view.clearWorkspace();
+
+        assertThat(told).containsExactly("written /a.md", "written /a.md", "created /dir", "moved /a.md /dir/a.md", "copied /dir /dir2",
+                "deleted /dir2", "written /b.md", "deleted /dir", "cleared");
+    }
+
 }

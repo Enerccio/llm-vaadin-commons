@@ -86,6 +86,42 @@ class WorkspaceBrowserTest extends PlatformTestBase {
     }
 
     @Test
+    void theSourceAddsItsOwnButtonsToARow() {
+        write("/notes.txt", "hello");
+        write("/reports/a.md", "a");
+        WorkspaceBrowser.Source plain = WorkspaceBrowser.Source.of(files);
+        WorkspaceBrowser browser = new WorkspaceBrowser(new WorkspaceBrowser.Source() {
+            @Override
+            public VirtualFileSystem open() throws Exception {
+                return plain.open();
+            }
+
+            @Override
+            public void clear() throws Exception {
+                plain.clear();
+            }
+
+            @Override
+            public WorkspaceLimits limits() {
+                return plain.limits();
+            }
+
+            @Override
+            public List<com.vaadin.flow.component.Component> actions(VirtualEntry entry, Runnable refresh) {
+                return List.of(new com.vaadin.flow.component.button.Button("mark " + entry.path().getName()));
+            }
+        }, busy::get);
+        browser.create();
+
+        for (String name : List.of("notes.txt", "reports")) {
+            assertThat(com.github.enerccio.llm.commons.test.ComponentTree.all(browser.actions(entry(browser, name)),
+                    com.vaadin.flow.component.button.Button.class).map(com.vaadin.flow.component.button.Button::getText).toList())
+                    .as("its button first, then download (a file) and delete").startsWith("mark " + name)
+                    .hasSize(name.equals("reports") ? 2 : 3);
+        }
+    }
+
+    @Test
     void anEmptyWorkspaceSaysSo() {
         WorkspaceBrowser browser = browser();
 

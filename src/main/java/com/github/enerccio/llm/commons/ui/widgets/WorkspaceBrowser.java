@@ -74,6 +74,16 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         WorkspaceLimits limits();
 
         /**
+         * More buttons in the row of a file or folder, before its download and delete: the application's own actions on it
+         * (a mark it keeps on the file, for example). Asked for each row at every refresh; none by default.
+         *
+         * @param refresh reads the folder again, for an action that changes what the rows show
+         */
+        default List<Component> actions(VirtualEntry entry, Runnable refresh) {
+            return List.of();
+        }
+
+        /**
          * A source over one file system that is always there.
          */
         static Source of(VirtualFileSystem files) {
@@ -257,22 +267,29 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = VirtualEntry.class)},
             locals = {@APILocals(name = "deleteButton", type = Button.class),
-                    @APILocals(name = "downloadButton", type = Button.class),
-                    @APILocals(name = "actions", type = HorizontalLayout.class)})
-    private Component actions(VirtualEntry entry) {
+                    @APILocals(name = "actions", type = HorizontalLayout.class),
+                    @APILocals(name = "extra", type = List.class),
+                    @APILocals(name = "downloadButton", type = Button.class)})
+    // package visible for the tests
+    Component actions(VirtualEntry entry) {
         Button deleteButton = new Button(Solid.TRASH.create(), event ->
                 ConfirmDialog.open(loc.getValue(L.MSG_CONFIRM_DELETE), () -> delete(entry), () -> {}));
         deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
         deleteButton.setTooltipText(loc.getValue(busy.getAsBoolean() ? L.MSG_AGENT_WORKSPACE_BUSY : L.LABEL_DELETE));
         deleteButton.setEnabled(!busy.getAsBoolean());
-        if (entry.directory()) {
-            return deleteButton;
-        }
-        Button downloadButton = new Button(Solid.DOWNLOAD.create());
-        downloadButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        downloadButton.setTooltipText(loc.getValue(L.LABEL_DOWNLOAD));
-        HorizontalLayout actions = new HorizontalLayout(downloadAnchor(entry, downloadButton), deleteButton);
+        HorizontalLayout actions = new HorizontalLayout();
         actions.setSpacing(false);
+        List<Component> extra = source.actions(entry, this::refresh);
+        if (extra != null) {
+            extra.forEach(actions::add);
+        }
+        if (!entry.directory()) {
+            Button downloadButton = new Button(Solid.DOWNLOAD.create());
+            downloadButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            downloadButton.setTooltipText(loc.getValue(L.LABEL_DOWNLOAD));
+            actions.add(downloadAnchor(entry, downloadButton));
+        }
+        actions.add(deleteButton);
         return actions;
     }
 
