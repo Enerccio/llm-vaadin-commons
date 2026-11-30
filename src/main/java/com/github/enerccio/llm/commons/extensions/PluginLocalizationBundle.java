@@ -32,6 +32,8 @@ public abstract class PluginLocalizationBundle {
     public static final Language DE = Language.of("de");
     public static final Language IT = Language.of("it");
     public static final Language KO = Language.of("ko");
+    public static final Language CS = Language.of("cs");
+    public static final Language SK = Language.of("sk");
 
     @Autowired
     private Localization loc;
@@ -84,6 +86,16 @@ public abstract class PluginLocalizationBundle {
     /** Adds the Italian translation of the English text. */
     protected void it(String message, String translation) {
         add(IT, message, translation);
+    }
+
+    /** Adds the Czech translation of the English text. */
+    protected void cs(String message, String translation) {
+        add(CS, message, translation);
+    }
+
+    /** Adds the Slovak translation of the English text. */
+    protected void sk(String message, String translation) {
+        add(SK, message, translation);
     }
 
     /**

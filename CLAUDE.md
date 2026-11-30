@@ -24,7 +24,7 @@ Boot, Hibernate + SQLite + Flyway, OSGi (Felix) extensions. Packages `com.github
 - Weaving: `@Configurable` via AspectJ compile-time weaving, `@Extendable` via `BuildTimeWeaver` in `process-classes`.
   Keep `-parameters` and `preserveAllLocals`. Always run tests with `clean`.
 - Localization: the keys are `L` (`loc/L.java`), the texts the `LocalizationBundle*` classes (EN complete; JP, FR, ES,
-  DE, KO, IT checked by `BundleCompletenessTest` to have every key, with the placeholders of the English text; Chinese
+  DE, KO, IT, CZ, SK checked by `BundleCompletenessTest` to have every key, with the placeholders of the English text; Chinese
   is `LocalizationBundleZH` of the extension `chinese-localization` in llm-vaadin-commons-extensions). Add a key at the
   end of its prefix group in the enum and every bundle (the Chinese one too); reuse a key with the same English text
   first.
@@ -52,6 +52,9 @@ tools/docs_build.sh                 # manual (retype 4.6.0) into docs/ and the J
 tools/docs_build.sh --no-javadoc    # the manual only; `retype start` for live reload
 python3 tools/check_dev_docs.py -v  # pages whose covered code changed since their verified commit
 ```
+
+`java tools/ClaudeProxy.java` is an OpenAI-compatible server over the `claude` command line tool, for dev runs of an
+application on Claude (see `manual/models.md#claude-in-development`); JDK only, never part of the library's JAR.
 
 The tests boot `src/test/resources/META-INF/spring/test-application-config.xml` on SQLite in `target/test-home`, with
 `PlatformTestBase` and `MockLLMServer` (no network). The test-jar carries them for the applications' tests.

@@ -22,6 +22,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/function
   - src/main/java/com/github/enerccio/llm/commons/domain/service/structured
   - src/main/java/com/github/enerccio/llm/commons/domain/service/tool
+  - tools/ClaudeProxy.java
 verified: d5d5269
 ---
 
@@ -113,3 +114,22 @@ turns it into functions with `resolve`. The providers of a bundle go away when i
 ## GPU locks
 
 An AI and a plugin backend that share one GPU take a GPU lock per job. See [GPU locks](gpu-locks.md).
+
+## Claude in development
+
+`tools/ClaudeProxy.java` (one file, JDK only, no build) is an OpenAI-compatible server on `http://127.0.0.1:8099/v1` whose
+answers come from the `claude` command line tool, logged in as you: one `claude -p` per request, in an empty folder, with
+no tools, MCP servers, settings or session. A dev run of an application uses it as an ordinary OpenAI-compatible AI with
+that base URI, any API key and one of the models it lists.
+
+```sh
+java tools/ClaudeProxy.java                                   # models haiku, sonnet, opus; default haiku
+java tools/ClaudeProxy.java --port 8099 --model sonnet --models haiku,sonnet --timeout-minutes 10 --claude /path/to/claude
+```
+
+The conversation is flattened into one user message (the tool takes no earlier assistant turns; a last assistant
+message asks for its continuation). Streaming, `response_format` and `reasoning_effort` (`--effort`) work. Function
+calls are **emulated**: the functions are described in the system prompt and the model answers with a `<tool_calls>`
+block that comes back as OpenAI `tool_calls`; such requests are not streamed. Sampling settings (temperature, stop,
+max tokens...) have no equivalent and are ignored. One request at a time. A development tool only: never part of a
+release, and what an application sends through it goes to Anthropic.

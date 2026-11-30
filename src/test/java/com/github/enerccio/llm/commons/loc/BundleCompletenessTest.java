@@ -31,7 +31,9 @@ class BundleCompletenessTest {
                 Arguments.of("es", new LocalizationBundleES()),
                 Arguments.of("de", new LocalizationBundleDE()),
                 Arguments.of("ko", new LocalizationBundleKO()),
-                Arguments.of("it", new LocalizationBundleIT()));
+                Arguments.of("it", new LocalizationBundleIT()),
+                Arguments.of("cs", new LocalizationBundleCZ()),
+                Arguments.of("sk", new LocalizationBundleSK()));
     }
 
     @ParameterizedTest(name = "{0}")

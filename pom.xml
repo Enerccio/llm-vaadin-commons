@@ -9,7 +9,7 @@
        application never weaves them again. No parent POM: it is built on its own or as a module of an application. -->
   <groupId>io.github.enerccio</groupId>
   <artifactId>llm-vaadin-commons</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
   <name>llm-vaadin-commons</name>
 

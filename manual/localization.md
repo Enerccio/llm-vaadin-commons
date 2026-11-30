@@ -13,8 +13,8 @@ verified: d5d5269
 # Localization
 
 Every text of the UI is a key of an enum of keys, a `LocalizationKey`, looked up in the language of the session. The
-library's keys are **`L`** (`loc/L.java`), with texts in eight languages: the `LocalizationBundle*` classes for English
-(`EN`, the default, complete), Japanese, French, Spanish, German, Korean and Italian (plus Chinese from the extension `chinese-localization` of llm-vaadin-commons-extensions).
+library's keys are **`L`** (`loc/L.java`), with texts in ten languages: the `LocalizationBundle*` classes for English
+(`EN`, the default, complete), Japanese, French, Spanish, German, Korean, Italian, Czech and Slovak (plus Chinese from the extension `chinese-localization` of llm-vaadin-commons-extensions).
 A `LocalizationBundle` also gives the language's formats (dates, numbers).
 
 ```java
@@ -87,7 +87,7 @@ public class MyLocalization extends PluginLocalizationBundle {
     protected void loadKeys() {
         ja(EXPORT_INSTRUCTIONS, "指示をエクスポート");
         de(EXPORT_INSTRUCTIONS, "Anweisungen exportieren");
-        // zh, fr, es, ko, it
+        // zh, fr, es, ko, it, cs, sk
     }
 }
 

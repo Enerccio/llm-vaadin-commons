@@ -6,6 +6,13 @@ All notable changes to this library are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- Czech and Slovak texts of `L`: `LocalizationBundleCZ` (`cs`) and `LocalizationBundleSK` (`sk`), registered by an
+  application like the other bundles; `PluginLocalizationBundle.CS`/`SK` with `cs(...)`/`sk(...)` for plugins.
+- `tools/ClaudeProxy.java`: an OpenAI-compatible server over the `claude` command line tool, for running an application
+  on Claude in development (flattened history, streaming, structured output, emulated function calls).
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
