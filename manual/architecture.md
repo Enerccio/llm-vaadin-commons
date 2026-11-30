@@ -9,6 +9,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/NoTx.java
   - src/main/java/com/github/enerccio/llm/commons/bound
   - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
+  - src/main/java/com/github/enerccio/llm/commons/WriteTransaction.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
 verified: d5d5269
@@ -82,7 +83,17 @@ three annotations of `domain.traits`:
   own transactional method from a callback injects itself (`@Autowired private FooService self`).
 - **Keep transactions short.** SQLite has one writer at a time: `ReadWriteRoutingDataSource` gives a read-write
   transaction a connection that starts with the write lock (`IMMEDIATE`), so writers queue, while read-only
-  transactions never wait. Never call a model, wait for a user or sleep inside a transaction.
+  transactions never wait. Never call a model, wait for a user or sleep inside a transaction. A transaction the code
+  works on an entity manager outside a service (a data migration in batches) uses a `WriteTransaction`
+  (`WriteTransaction.begin(transactionManager, entityManagerFactory)`, `entityManager()`, `commit()`; `close()` rolls
+  back what was not committed), never `createEntityManager()` with `getTransaction().begin()`: that transaction is not
+  Spring's, so it reads from the read-only pool (its first write fails with `SQLITE_BUSY_SNAPSHOT` when another writer
+  commits in between) and Hibernate allocates the ids of its new rows on another connection.
+- **Close every cursor before the commit.** The SQLite driver begins the next transaction (`BEGIN IMMEDIATE`) right
+  after a commit, and a connection with a statement still open does not wait for the lock: when another writer holds
+  it, the commit fails with `SQLITE_BUSY` although the data is saved. `getResultStream()` leaves its result set open
+  until the session closes (`findFirst()` does not close it): use `setMaxResults(1).getResultList()`, or close the
+  stream.
 - Entities returned to the UI are **detached**: lazy associations can't be navigated afterwards; reload through the
   service.
 

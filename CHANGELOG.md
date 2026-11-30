@@ -16,6 +16,10 @@ All notable changes to this library are documented in this file. The format is b
   `checkWritable` refuses a hidden path.
 - `WorkspaceBrowser.Source.actions(entry, refresh)`: the application's own buttons in the row of a file or folder,
   before its download and delete (none by default).
+- `WriteTransaction`: a read-write transaction of the transaction manager with its own entity manager, for code that
+  works on an entity manager outside a service (a data migration in batches): it holds the write lock from its start,
+  so its first write after a read does not fail with `SQLITE_BUSY_SNAPSHOT` when another writer commits in between, and
+  Hibernate allocates the ids of its new rows on its own connection.
 - `AILimitService.hold(ai, promptTokens, reservedTokens)` and `AILimitService.Hold`; `LimitStatus.plus`.
 - `ExtendableEntity.getDeletedIn()` / `setDeletedIn` and `RestorePoints.mark(entity, wasDeleted)` (code that sets
   `deleted` itself calls it); `TrashPolicy.afterPermanentDelete(deleted)`, after the commit of a delete for good, for

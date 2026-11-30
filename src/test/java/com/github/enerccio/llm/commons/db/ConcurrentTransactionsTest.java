@@ -1,6 +1,10 @@
 package com.github.enerccio.llm.commons.db;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
+import com.github.enerccio.llm.commons.test.entities.TestNote;
 import com.github.enerccio.llm.commons.test.PlatformTestBase;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +34,9 @@ class ConcurrentTransactionsTest extends PlatformTestBase {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @BeforeEach
     void table() {
@@ -101,5 +108,50 @@ class ConcurrentTransactionsTest extends PlatformTestBase {
             release.countDown();
             pool.shutdownNow();
         }
+    }
+
+    /**
+     * Code that works on an entity manager outside a service (the batches of a data migration) begins a
+     * {@link WriteTransaction}: it holds the write lock from its start, so another writer waits for it and its read
+     * followed by a write does not fail with SQLITE_BUSY_SNAPSHOT, and the ids of its new rows are allocated on its own
+     * connection (on another one, the allocation would wait for the lock this transaction holds).
+     */
+    @Test
+    void aWriteTransactionHoldsTheLockFromItsStartAndAllocatesIdsOnItsOwnConnection() throws Exception {
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            em.createNativeQuery("SELECT count(*) FROM concurrent_tx_test").getSingleResult();
+
+            Future<?> other = pool.submit(() -> jdbc.update("INSERT INTO concurrent_tx_test (writer) VALUES (2)"));
+            Thread.sleep(300);
+            assertThat(other).as("the other writer waits for the lock").isNotDone();
+
+            em.createNativeQuery("INSERT INTO concurrent_tx_test (writer) VALUES (1)").executeUpdate();
+            // more rows than one block of ids: the generator allocates at least once
+            for (int i = 0; i < 120; i++) {
+                TestNote note = new TestNote();
+                note.setUuid(java.util.UUID.randomUUID().toString());
+                note.setName("write transaction " + i);
+                em.persist(note);
+            }
+            tx.commit();
+            other.get(10, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(jdbc.queryForList("SELECT writer FROM concurrent_tx_test ORDER BY id", Integer.class)).containsExactly(1, 2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM test_notes WHERE name LIKE 'write transaction %'", Integer.class))
+                .isGreaterThanOrEqualTo(120);
+    }
+
+    @Test
+    void aWriteTransactionThatIsNotCommittedIsRolledBack() {
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            tx.entityManager().createNativeQuery("INSERT INTO concurrent_tx_test (writer) VALUES (3)").executeUpdate();
+        }
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test", Integer.class)).isZero();
     }
 }
