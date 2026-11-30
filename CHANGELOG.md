@@ -6,8 +6,35 @@ All notable changes to this library are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
 ### Added
 
+- The platform layer of Marginalia 1.9 as a library of its own: packages `com.github.enerccio.llm.commons.*` (were
+  `com.github.enerccio.marginalia.*`), artifact `io.github.enerccio:llm-vaadin-commons` (was
+  `com.github.enerccio:marginalia-platform`), no parent POM. The history before this version is Marginalia's.
+- The application names itself through `BuildInfo` (`application-name`, `application-id`, `application-manual`); the
+  id prefixes the settings, cookies, browser storage, backups and the data folder (default `llmc`).
+- `Configuration.secretLabel`: the label of the derived secrets, the id by default.
+- `application-api-key-prefix` in the build info: the start of the API keys (`ApiKeyService.tokenStart()`, was the
+  constant `TOKEN_START = "mrg_"`); the id by default.
+- `PublicAPISignatureContract` and `PublicAPISignatures` in the test-jar: an application checks the `@PublicAPI`
+  annotations of its own class roots; the library checks its own (`PublicAPISignatureTest`), and its bundles of `L`
+  (`BundleCompletenessTest`).
+- The HTTP API names no application: `ApiTargets.collection()` / `item()` name the targets in the paths
+  (`GET /<collection>`, `POST /<collection>/{<item>}/commands/{name}`; none by default) with the texts of their calls,
+  `list(ApiRequest)` replaces `list(boolean all)`, and `folders` left `ApiTargets`. The application and extensions add
+  calls with `ApiRoute` (a bean, or `ApiDispatcher.registerRoute`), listed in the OpenAPI description;
+  `ApiRequest.flag(name)` reads a true/false query parameter.
+- Places in the UI for plugins that name no application class: `UserExtensionContainer` (panels of the user's
+  settings, shown by `UserExtensionAccordion`) and `InferenceScopeActions` (buttons next to a run of a kind of
+  inference, shown by `InferenceScopeActionBar`), both on `KeyedExtensionRegistry` (an `ExtensionRegistrations`, an
+  application adds its own registries on it). The application declares the two beans.
+- `PromptViewerDialog` and `PromptDescriptor` (`ui.dialogs`): a read-only dialog of prompts and requests, described by its
+  columns and sections, for a history or a single prompt.
+- The developer documentation: a Retype manual (`manual/`) and the Javadoc, published to GitHub Pages
+  (https://enerccio.github.io/llm-vaadin-commons/) by the Docs workflow, built locally with `tools/docs_build.sh`;
+  `tools/check_dev_docs.py` lists the pages whose covered code changed.
 - `VirtualFileSystem.hiding(predicate)`: a view of the same files without the paths the predicate names (and what is
   below them): not listed, walked or read, nothing written, moved or copied over them, a folder with something hidden
   in it not deleted, moved or copied whole, the whole workspace not cleared, replaced or archived; `isHidden(path)`.
@@ -46,6 +73,13 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Changed
 
+- `MarginaliaExtension` is `ApplicationExtension`; the browser events, JS globals, custom elements and Handlebars
+  data keys use the prefix `llmc` instead of `marginalia`.
+- `LoginCheckRoute.getAppAdditionalInformation()` and `JobsView` are abstract; the application supplies its texts.
+- No text names an application: `LABEL_USED_OUTSIDE_MARGINALIA` is `LABEL_USED_OUTSIDE_THIS_APPLICATION`,
+  `LABEL_APP_DESC` left the library.
+- `ProgressBarDialog.endWithoutResult()` and `isEndingWithoutResult()` are public, as are the menu, API and
+  extension-log members applications used from the same package.
 - **Breaking:** `JobService.log(FinishedJob)` is gone from the interface: the service is the sink of `Jobs` itself.
 - **Breaking:** `UIPushGuard` moved from `ui.dialogs` to `ui`, `ExtensionService` from `domain.service` to
   `extensions` (next to the rest of the extension API): extensions are rebuilt with the new imports.
@@ -144,46 +178,6 @@ All notable changes to this library are documented in this file. The format is b
   a wrong current password in the user's own dialog, or a login of the user while an administrator edits them. The
   dialog now writes the form onto the user as stored.
 - The hint of the macro `join` showed `{{join::, ::a::b}}`, whose separator is trimmed to `,`; it shows `{{join::,::a::b::c}}`.
-
-## [1.0.0] - 2026-11-29
-
-### Added
-
-- The platform layer of Marginalia 1.9 as a library of its own: packages `com.github.enerccio.llm.commons.*` (were
-  `com.github.enerccio.marginalia.*`), artifact `io.github.enerccio:llm-vaadin-commons` (was
-  `com.github.enerccio:marginalia-platform`), no parent POM. The history before this version is Marginalia's.
-- The application names itself through `BuildInfo` (`application-name`, `application-id`, `application-manual`); the
-  id prefixes the settings, cookies, browser storage, backups and the data folder (default `llmc`).
-- `Configuration.secretLabel`: the label of the derived secrets, the id by default.
-- `application-api-key-prefix` in the build info: the start of the API keys (`ApiKeyService.tokenStart()`, was the
-  constant `TOKEN_START = "mrg_"`); the id by default.
-- `PublicAPISignatureContract` and `PublicAPISignatures` in the test-jar: an application checks the `@PublicAPI`
-  annotations of its own class roots; the library checks its own (`PublicAPISignatureTest`), and its bundles of `L`
-  (`BundleCompletenessTest`).
-- The HTTP API names no application: `ApiTargets.collection()` / `item()` name the targets in the paths
-  (`GET /<collection>`, `POST /<collection>/{<item>}/commands/{name}`; none by default) with the texts of their calls,
-  `list(ApiRequest)` replaces `list(boolean all)`, and `folders` left `ApiTargets`. The application and extensions add
-  calls with `ApiRoute` (a bean, or `ApiDispatcher.registerRoute`), listed in the OpenAPI description;
-  `ApiRequest.flag(name)` reads a true/false query parameter.
-- Places in the UI for plugins that name no application class: `UserExtensionContainer` (panels of the user's
-  settings, shown by `UserExtensionAccordion`) and `InferenceScopeActions` (buttons next to a run of a kind of
-  inference, shown by `InferenceScopeActionBar`), both on `KeyedExtensionRegistry` (an `ExtensionRegistrations`, an
-  application adds its own registries on it). The application declares the two beans.
-- `PromptViewerDialog` and `PromptDescriptor` (`ui.dialogs`): a read-only dialog of prompts and requests, described by its
-  columns and sections, for a history or a single prompt.
-- The developer documentation: a Retype manual (`manual/`) and the Javadoc, published to GitHub Pages
-  (https://enerccio.github.io/llm-vaadin-commons/) by the Docs workflow, built locally with `tools/docs_build.sh`;
-  `tools/check_dev_docs.py` lists the pages whose covered code changed.
-
-### Changed
-
-- `MarginaliaExtension` is `ApplicationExtension`; the browser events, JS globals, custom elements and Handlebars
-  data keys use the prefix `llmc` instead of `marginalia`.
-- `LoginCheckRoute.getAppAdditionalInformation()` and `JobsView` are abstract; the application supplies its texts.
-- No text names an application: `LABEL_USED_OUTSIDE_MARGINALIA` is `LABEL_USED_OUTSIDE_THIS_APPLICATION`,
-  `LABEL_APP_DESC` left the library.
-- `ProgressBarDialog.endWithoutResult()` and `isEndingWithoutResult()` are public, as are the menu, API and
-  extension-log members applications used from the same package.
 
 [Unreleased]: https://github.com/enerccio/llm-vaadin-commons/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/enerccio/llm-vaadin-commons/releases/tag/v1.0.0
