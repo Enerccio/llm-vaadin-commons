@@ -25,7 +25,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/DeviceApprovalDialog.java
   - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/PairDeviceDialog.java
   - protocol/src/main/java/com/github/enerccio/llm/commons/protocol/auth
-verified: d5d5269
+verified: 702a116
 ---
 
 # HTTP API
