@@ -24,6 +24,11 @@ All notable changes to this library are documented in this file. The format is b
   New texts of `L`: `LABEL_CARD_ARBITER`, `LABEL_CARD_ARBITER_TOKEN`, `LABEL_CARD_MODELS`, `LABEL_CARD_CONTAINERS`,
   `LABEL_WAITING_FOR_CARD`, `HELP_GPU_CARD_ARBITER`, `HELP_GPU_LOCK_CARD_NEED`.
 
+### Fixed
+
+- `TextInputDialog` hands its text over once: Enter pressed twice (or held) clicked Yes twice before the dialog closed
+  and ran the action twice. The dialog now closes before it runs the action.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

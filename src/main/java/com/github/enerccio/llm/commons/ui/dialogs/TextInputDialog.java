@@ -33,6 +33,9 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 
 	private TextField inputMessage;
 
+	/** Set once the text was handed over: a second Enter (double press, key repeat) queued before the close does nothing. */
+	private boolean answered;
+
 	private TextInputDialog(String message, MessageAction yes, boolean showCancel,
                             String inputMessageLabel, boolean messageRequired, String initialValue) {
 		setCloseOnEsc(true);
@@ -43,13 +46,17 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 		hl.setWidthFull();
 
 		Button yesButton = new Button(loc.getValue(L.LABEL_YES), event -> {
+			if (answered) {
+				return;
+			}
 			if (messageRequired && StringUtils.isBlank(inputMessage.getValue())) {
 				inputMessage.setInvalid(true);
 				return;
 			}
 
-			yes.run(inputMessage.getValue());
+			answered = true;
 			close();
+			yes.run(inputMessage.getValue());
 		});
 
 		hl.add(yesButton);
@@ -72,7 +79,6 @@ public class TextInputDialog extends Dialog implements LLMInteract {
 		DialogShortcuts.submitWith(yesButton, inputMessage);
 		if (initialValue != null)
 			inputMessage.setValue(initialValue);
-		vl.add(inputMessage);
 
 		vl.add(msg, inputMessage, hl);
 		vl.setHorizontalComponentAlignment(FlexComponent.Alignment.CENTER, msg, inputMessage, hl);
