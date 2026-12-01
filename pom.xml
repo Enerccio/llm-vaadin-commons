@@ -17,7 +17,7 @@
     <java.version>25</java.version>
     <maven.compiler.source>25</maven.compiler.source>
     <maven.compiler.target>25</maven.compiler.target>
-    <vaadin.version>25.2.3</vaadin.version>
+    <vaadin.version>25.3.6</vaadin.version>
     <spring.version>7.0.8</spring.version>
     <!-- the platform's tests, as in the application's POM: the forks, the heap of each, stale saves fail the test -->
     <test.forks>2</test.forks>
