@@ -37,13 +37,24 @@ public final class GpuArbiter {
      * @param acquireEachJob the GPU is used outside the application too: what it holds is never trusted, the acquire steps run before every job of
      *                       the lock, also when the GPU is loaded with it
      * @param always         run before every job of the lock, whether the GPU is loaded with it or not (before the acquire steps of a switch)
+     * @param card           the card arbiter of the GPU, null without one: with one, a switch to the lock takes the card's lease (asks for
+     *                       {@code need}, waits until it is granted) before the acquire steps, and a switch away gives it back after the
+     *                       release steps
+     * @param need           what the lock needs the card to hold, filled with the variables of the job (null: nothing)
      */
     public record LockDef(String uuid, String name, String gpuUuid, int maxConcurrent, List<Step> acquire, List<Step> release, boolean acquireEachJob,
-                          List<Step> always) {
+                          List<Step> always, CardArbiterEndpoint card, CardNeed need) {
 
-        /** A lock; {@code null} always steps are none. */
+        /** A lock; {@code null} always steps are none, a {@code null} need is nothing. */
         public LockDef {
             always = always == null ? List.of() : always;
+            need = need == null ? CardNeed.NONE : need;
+        }
+
+        /** A lock without a card arbiter. */
+        public LockDef(String uuid, String name, String gpuUuid, int maxConcurrent, List<Step> acquire, List<Step> release, boolean acquireEachJob,
+                       List<Step> always) {
+            this(uuid, name, gpuUuid, maxConcurrent, acquire, release, acquireEachJob, always, null, null);
         }
 
         /** A lock without always steps. */
@@ -115,6 +126,14 @@ public final class GpuArbiter {
     private static final class State {
         final String gpuUuid;
         LockDef loaded;
+        /** The connection to the card arbiter, null when none is open. */
+        CardLeaseClient.Connection connection;
+        /** What the card was granted for the loaded lock (a lock with a card arbiter only). */
+        CardNeed loadedNeed;
+        /** The card arbiter asked for the card back, or the connection closed: the loaded lock admits no new job and lets go. */
+        boolean releaseRequested;
+        /** The program that holds the card while this GPU waits for it, as the arbiter said. */
+        String cardHolder;
         /** The variables of the last job of the loaded lock: its release steps are filled with them. */
         Map<String, String> loadedVariables = Map.of();
         /** {@link #LAST_TEXT_MODEL} per lock uuid. */
@@ -131,6 +150,7 @@ public final class GpuArbiter {
     private final Function<String, LockDef> resolver;
     private final StepRunner runner;
     private final Executor executor;
+    private final CardLeaseClient cardClient;
     private final Map<String, State> states = new HashMap<>();
 
     /**
@@ -142,9 +162,20 @@ public final class GpuArbiter {
 
     /** An arbiter whose steps run on the executor. */
     public GpuArbiter(Function<String, LockDef> resolver, StepRunner runner, Executor executor) {
+        this(resolver, runner, executor, new WebSocketCardLeaseClient());
+    }
+
+    /** An arbiter whose steps run on the executor and that reaches card arbiters with the client. */
+    public GpuArbiter(Function<String, LockDef> resolver, StepRunner runner, Executor executor, CardLeaseClient cardClient) {
         this.resolver = resolver;
         this.runner = runner;
         this.executor = executor;
+        this.cardClient = cardClient;
+    }
+
+    /** An arbiter that reaches card arbiters with the client (steps on threads of their own). */
+    public GpuArbiter(Function<String, LockDef> resolver, StepRunner runner, CardLeaseClient cardClient) {
+        this(resolver, runner, Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("gpu-switch-", 0).factory()), cardClient);
     }
 
     /** See {@code GpuService#acquireAsync}. */
@@ -223,7 +254,8 @@ public final class GpuArbiter {
         State state = state(gpuUuid);
         synchronized (state) {
             state.queue.removeIf(w -> w.future().isDone());
-            return new GpuStatus(gpuUuid, state.loaded == null ? null : state.loaded.name(), state.active, state.queue.size(), state.switching);
+            return new GpuStatus(gpuUuid, state.loaded == null ? null : state.loaded.name(), state.active, state.queue.size(), state.switching,
+                    state.switching ? state.cardHolder : null);
         }
     }
 
@@ -278,13 +310,14 @@ public final class GpuArbiter {
         while (!state.switching) {
             Waiter head = state.queue.peekFirst();
             if (head == null) {
+                letGoIfAsked(state, after);
                 return;
             }
             if (head.future().isDone()) {
                 state.queue.pollFirst();
                 continue;
             }
-            if (head.lock() != null && state.loaded != null && head.lock().uuid().equals(state.loaded.uuid())) {
+            if (head.lock() != null && state.loaded != null && head.lock().uuid().equals(state.loaded.uuid()) && holdsCard(state, head)) {
                 int max = head.lock().maxConcurrent();
                 if (max > 0 && state.active >= max) {
                     return;
@@ -318,18 +351,62 @@ public final class GpuArbiter {
     }
 
     /**
+     * Whether the card holds what the job needs, for a job of the loaded lock: always without a card arbiter; with one, the lease is held
+     * (open, not asked back), for the same arbiter, and was granted for the need of the job. Called with the monitor of the state.
+     */
+    private static boolean holdsCard(State state, Waiter head) {
+        LockDef lock = head.lock();
+        if (!Objects.equals(lock.card(), state.loaded.card())) {
+            // the administrator added, changed or removed the arbiter of the GPU: switch (gives back a lease that is held)
+            return false;
+        }
+        if (lock.card() == null) {
+            return true;
+        }
+        return !state.releaseRequested && state.connection != null && state.connection.isOpen()
+                && lock.card().equals(state.connection.endpoint())
+                && lock.need().with(variablesOf(state, head)).equals(state.loadedNeed);
+    }
+
+    /**
+     * Gives the card back when the arbiter asked for it (or its connection closed) and the GPU is idle: the release steps of the loaded lock
+     * run, as in an unload. Called with the monitor of the state, with an empty queue.
+     */
+    private void letGoIfAsked(State state, List<Runnable> after) {
+        if (!state.releaseRequested || state.active > 0) {
+            return;
+        }
+        if (state.loaded == null || state.loaded.card() == null) {
+            state.releaseRequested = false;
+            return;
+        }
+        state.switching = true;
+        LockDef from = state.loaded;
+        Map<String, String> fromVariables = state.loadedVariables;
+        Waiter letGo = new Waiter(null, Map.of(), null, new CompletableFuture<>(), null);
+        log.info("GPU {}: giving the card back (\"{}\" is idle)", state.gpuUuid, from.name());
+        after.add(() -> executor.execute(() -> switchTo(state, from, fromVariables, letGo, Map.of())));
+    }
+
+    /**
      * The variables of a job that is taken: a text job's model becomes the lock's {@link #LAST_TEXT_MODEL} first, so its own steps see it too;
      * every job gets the remembered one. Called with the monitor of the state.
      */
     private static Map<String, String> take(State state, Waiter waiter) {
-        String uuid = waiter.lock().uuid();
         String text = waiter.variables().get(TEXT_MODEL);
         if (text != null && !text.isBlank()) {
-            state.lastTextModel.put(uuid, text);
+            state.lastTextModel.put(waiter.lock().uuid(), text);
         }
+        return variablesOf(state, waiter);
+    }
+
+    /** The variables the job would get if it were taken now ({@link #take} without remembering anything). Called with the monitor. */
+    private static Map<String, String> variablesOf(State state, Waiter waiter) {
+        String uuid = waiter.lock().uuid();
         Map<String, String> all = new HashMap<>(waiter.variables());
         all.remove(LAST_TEXT_MODEL);
-        String last = state.lastTextModel.get(uuid);
+        String text = waiter.variables().get(TEXT_MODEL);
+        String last = text != null && !text.isBlank() ? text : state.lastTextModel.get(uuid);
         if (last != null) {
             all.put(LAST_TEXT_MODEL, last);
         }
@@ -379,7 +456,8 @@ public final class GpuArbiter {
             log.error("GPU {}: the switch failed: {}", state.gpuUuid, e.toString(), e);
             if (!finished[0]) {
                 finished[0] = true;
-            finish(state, null, Map.of(), null);
+                releaseCard(state);
+                finish(state, null, Map.of(), null, null);
                 fail(waiter, e);
             }
             if (e instanceof Error error) {
@@ -397,11 +475,20 @@ public final class GpuArbiter {
             List<Step> release = (current != null ? current : from).release();
             log.info("GPU {}: releasing \"{}\" for {}", state.gpuUuid, from.name(), waiter.lock() == null ? "an unload" : "\"" + waiter.lock().name() + "\"");
             releaseError = safeRelease(fill(release, fromVariables));
+            if (from.card() != null) {
+                // the card arbiter frees the card itself: the lease goes back whatever the steps answered, so the other programs are not
+                // blocked by a step of this one
+                releaseCard(state);
+                if (releaseError != null) {
+                    log.warn("GPU {}: a release step of \"{}\" failed, the card was given back anyway: {}", state.gpuUuid, from.name(), releaseError);
+                    releaseError = waiter.lock() == null ? releaseError : null;
+                }
+            }
         }
         if (waiter.lock() == null) {
             // the administrator asked: the GPU is taken as free whatever the steps answered (a dead server must not block it for ever)
             finished[0] = true;
-            finish(state, null, Map.of(), null);
+            finish(state, null, Map.of(), null, null);
             waiter.unload().complete(releaseError);
             return;
         }
@@ -409,9 +496,24 @@ public final class GpuArbiter {
             // the GPU may still be full: nothing is loaded on it, it stays with the lock it had (the next switch tries to free it again)
             log.warn("GPU {}: freeing it of \"{}\" failed, \"{}\" is not loaded: {}", state.gpuUuid, from.name(), waiter.lock().name(), releaseError);
             finished[0] = true;
-            finish(state, from, fromVariables, null);
+            finish(state, from, fromVariables, null, null);
             waiter.lease().completeExceptionally(new GpuException("Freeing the GPU of \"" + from.name() + "\" failed: " + releaseError));
             return;
+        }
+        CardNeed granted = null;
+        if (waiter.lock().card() != null) {
+            granted = waiter.lock().need().with(variables);
+            try {
+                takeCard(state, waiter, granted);
+            } catch (GpuException | RuntimeException e) {
+                if (!(e instanceof GpuException gpu && gpu.isCancelled())) {
+                    log.warn("GPU {}: the card arbiter did not give the card to \"{}\": {}", state.gpuUuid, waiter.lock().name(), e.getMessage());
+                }
+                finished[0] = true;
+                finish(state, null, Map.of(), null, null);
+                waiter.lease().completeExceptionally(e instanceof GpuException ? e : new GpuException(e.getMessage(), e));
+                return;
+            }
         }
         try {
             log.info("GPU {}: acquiring \"{}\"", state.gpuUuid, waiter.lock().name());
@@ -419,14 +521,119 @@ public final class GpuArbiter {
         } catch (GpuException | RuntimeException e) {
             log.warn("GPU {}: the acquire steps of \"{}\" failed: {}", state.gpuUuid, waiter.lock().name(), e.getMessage());
             finished[0] = true;
-            finish(state, null, Map.of(), null);
+            releaseCard(state);
+            finish(state, null, Map.of(), null, null);
             waiter.lease().completeExceptionally(e instanceof GpuException ? e : new GpuException(e.getMessage(), e));
             return;
         }
         Held held = new Held(state, waiter.lock(), variables);
         finished[0] = true;
-        finish(state, waiter.lock(), variables, held);
+        finish(state, waiter.lock(), variables, held, granted);
         grant(waiter, held);
+    }
+
+    /**
+     * Takes the card's lease for the waiter: connects to the arbiter when no connection to it is open, asks with the need and waits until it
+     * is granted (or the job is cancelled). Runs on the thread of the switch.
+     */
+    private void takeCard(State state, Waiter waiter, CardNeed need) throws GpuException {
+        CardArbiterEndpoint endpoint = waiter.lock().card();
+        CardLeaseClient.Connection connection;
+        CardLeaseClient.Connection stale = null;
+        synchronized (state) {
+            connection = state.connection;
+            state.releaseRequested = false;
+            state.cardHolder = null;
+            if (connection != null && (!connection.isOpen() || !endpoint.equals(connection.endpoint()))) {
+                stale = connection;
+                connection = null;
+                state.connection = null;
+            }
+        }
+        if (stale != null) {
+            stale.close();
+        }
+        if (connection == null) {
+            connection = cardClient.connect(endpoint, new CardListener(state));
+            synchronized (state) {
+                state.connection = connection;
+            }
+        }
+        log.info("GPU {}: asking the card arbiter for \"{}\" (models {}, containers {})", state.gpuUuid, waiter.lock().name(), need.models(),
+                need.containers());
+        try {
+            connection.acquire(waiter.lock().name(), need, () -> waiter.future().isDone());
+        } finally {
+            synchronized (state) {
+                state.cardHolder = null;
+            }
+        }
+    }
+
+    /** Gives the card's lease back, if a connection is open; the connection stays for the next switch. */
+    private static void releaseCard(State state) {
+        CardLeaseClient.Connection connection;
+        synchronized (state) {
+            connection = state.connection;
+            state.releaseRequested = false;
+        }
+        if (connection != null && connection.isOpen()) {
+            connection.release();
+        }
+    }
+
+    /** What the card arbiter of a GPU says on its own. */
+    private final class CardListener implements CardLeaseClient.Listener {
+
+        private final State state;
+
+        CardListener(State state) {
+            this.state = state;
+        }
+
+        @Override
+        public void waiting(CardLeaseClient.Connection connection, int position, String holder) {
+            synchronized (state) {
+                if (state.connection == connection) {
+                    state.cardHolder = holder;
+                }
+            }
+        }
+
+        @Override
+        public void releaseRequested(CardLeaseClient.Connection connection, String by) {
+            List<Runnable> after = new ArrayList<>();
+            synchronized (state) {
+                if (state.connection != connection) {
+                    return;
+                }
+                log.info("GPU {}: {} waits for the card, \"{}\" lets go once its jobs are done", state.gpuUuid, by == null ? "another program" : by,
+                        state.loaded == null ? "nothing" : state.loaded.name());
+                state.releaseRequested = true;
+                admit(state, after);
+                positions(state, after);
+            }
+            run(after);
+        }
+
+        @Override
+        public void closed(CardLeaseClient.Connection connection) {
+            List<Runnable> after = new ArrayList<>();
+            synchronized (state) {
+                if (state.connection != connection) {
+                    return;
+                }
+                state.connection = null;
+                if (state.loaded != null && state.loaded.card() != null) {
+                    // the lease is gone: the next job takes it again, the release steps run once the GPU is idle
+                    log.warn("GPU {}: the connection to the card arbiter closed, the card is no longer held", state.gpuUuid);
+                    state.releaseRequested = true;
+                }
+                admit(state, after);
+                positions(state, after);
+            }
+            run(after);
+        }
     }
 
     /**
@@ -453,7 +660,12 @@ public final class GpuArbiter {
     private void unloadIfLoaded(State state, Waiter waiter) {
         synchronized (state) {
             if (state.loaded != null && state.loaded.uuid().equals(waiter.lock().uuid())) {
-                state.loaded = null;
+                if (state.loaded.card() != null) {
+                    // jobs of the lock may still run on the card: no new one, and the card goes back (with the release steps) once they end
+                    state.releaseRequested = true;
+                } else {
+                    state.loaded = null;
+                }
             }
         }
     }
@@ -511,11 +723,16 @@ public final class GpuArbiter {
         }
     }
 
-    /** The end of a switch: the GPU is loaded with {@code loaded} (null: unknown), the holder of {@code held} counts, the queue goes on. */
-    private void finish(State state, LockDef loaded, Map<String, String> variables, Held held) {
+    /**
+     * The end of a switch: the GPU is loaded with {@code loaded} (null: unknown) and the card was granted for {@code need} (null: no card),
+     * the holder of {@code held} counts, the queue goes on.
+     */
+    private void finish(State state, LockDef loaded, Map<String, String> variables, Held held, CardNeed need) {
         List<Runnable> after = new ArrayList<>();
         synchronized (state) {
             state.loaded = loaded;
+            state.loadedNeed = loaded == null ? null : need;
+            state.cardHolder = null;
             state.loadedVariables = loaded == null ? Map.of() : variables;
             state.switching = false;
             if (held != null) {

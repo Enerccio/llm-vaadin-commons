@@ -311,6 +311,11 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "Nahrať súbor");
         setValue(L.LABEL_FOLDER_NAME, "Názov priečinka");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "Zlúčiť po sebe idúce roly");
+        setValue(L.LABEL_CARD_ARBITER, "Rozhodca karty (gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "Token rozhodcu karty");
+        setValue(L.LABEL_CARD_MODELS, "Modely na karte");
+        setValue(L.LABEL_CARD_CONTAINERS, "Kontajnery na karte");
+        setValue(L.LABEL_WAITING_FOR_CARD, "Čaká na kartu (drží ju %s)");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
@@ -562,6 +567,8 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "Pridá sa ku každej požiadavke, ktorá ponúka funkcie, napríklad: You act only through function calls. Never write a call as text in your reply; to use a function, call it. Pomáha modelom, ktoré volanie napíšu ako text namiesto jeho vykonania (Gemma 4). Prázdne: žiadne.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Kam pravidlo patrí. Gemma 4 ho dodržiava lepšie v najnovšej používateľskej správe ako v systémovej správe.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Pred odoslaním sa po sebe idúce správy rovnakej roly (user, user, user) spoja do jednej. Pomáha cache promptu llama.cpp, keď sa bloky vkladajú ako používateľské správy pred poslednú; volania funkcií a ich výsledky zostanú oddelené.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "Programy, ktoré zdieľajú túto kartu, sa striedajú cez prenájom gpu-control: adresa jeho /gpu/lease (wss://host:8000/gpu/lease alebo koreň gpu-control) a jeho token. gpu-control potom kartu sám prepne na to, čo zámok potrebuje, a aplikácia kartu drží aj medzi svojimi úlohami, kým na ňu nečaká iný program. Prázdne: len kroky.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "Na GPU s rozhodcom karty: čo musí karta pre tento zámok držať, oddelené čiarkami. Modely sú id routera llama-server (premenné povolené, {{model | strip:openai/}}), kontajnery mená, ktoré pozná gpu-control. Všetko ostatné sa pri prepnutí karty na tento zámok uvoľní alebo zastaví.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Pokyny pre tento ťah.");

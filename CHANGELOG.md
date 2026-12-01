@@ -12,6 +12,17 @@ All notable changes to this library are documented in this file. The format is b
   application like the other bundles; `PluginLocalizationBundle.CS`/`SK` with `cs(...)`/`sk(...)` for plugins.
 - `tools/ClaudeProxy.java`: an OpenAI-compatible server over the `claude` command line tool, for running an application
   on Claude in development (flattened history, streaming, structured output, emulated function calls).
+- **Card arbiter of a GPU**: a GPU can take turns with other programs through gpu-control's `/gpu/lease` (a WebSocket;
+  the open connection is the lease, one holder at a time, the switch done by gpu-control). `Gpu.arbiterUrl` /
+  `arbiterToken` and `GpuLock.cardModels` / `cardContainers` (what the card must hold for the lock, variables allowed);
+  the GPU and lock dialogs show them. The arbiter takes the lease on a switch, keeps it between jobs, lets go when
+  another program asks (running jobs finish, no new one starts) and when its connection closes. New in
+  `domain.service.gpu`: `CardArbiterEndpoint`, `CardNeed`, `CardLeaseClient`, `WebSocketCardLeaseClient`;
+  `GpuArbiter.LockDef` has the components `card` and `need`, `GpuStatus` the component `cardHolder` (the old
+  constructors stay). **An application needs a migration** that adds `gpus.arbiter_url varchar(2000)`,
+  `gpus.arbiter_token clob`, `gpu_locks.card_models varchar(2000)` and `gpu_locks.card_containers varchar(2000)`.
+  New texts of `L`: `LABEL_CARD_ARBITER`, `LABEL_CARD_ARBITER_TOKEN`, `LABEL_CARD_MODELS`, `LABEL_CARD_CONTAINERS`,
+  `LABEL_WAITING_FOR_CARD`, `HELP_GPU_CARD_ARBITER`, `HELP_GPU_LOCK_CARD_NEED`.
 
 ## [1.0.0] - 2026-11-30
 

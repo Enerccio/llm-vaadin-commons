@@ -311,6 +311,11 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "Subir archivo");
         setValue(L.LABEL_FOLDER_NAME, "Nombre de la carpeta");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "Combinar roles consecutivos");
+        setValue(L.LABEL_CARD_ARBITER, "Árbitro de la tarjeta (gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "Token del árbitro de la tarjeta");
+        setValue(L.LABEL_CARD_MODELS, "Modelos en la tarjeta");
+        setValue(L.LABEL_CARD_CONTAINERS, "Contenedores en la tarjeta");
+        setValue(L.LABEL_WAITING_FOR_CARD, "Esperando la tarjeta (la tiene %s)");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -558,6 +563,8 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "Se añade a cada petición que ofrece funciones, por ejemplo: Actúas solo mediante llamadas a funciones. Nunca escribas una llamada como texto en tu respuesta; para usar una función, llámala. Ayuda a los modelos que escriben la llamada como texto en lugar de hacerla (Gemma 4). Vacío: ninguna.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Dónde va la regla. Gemma 4 la sigue mejor en el último mensaje del usuario que en el mensaje del sistema.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Antes del envío, los mensajes consecutivos del mismo rol (usuario, usuario, usuario) se unen en uno. Ayuda a la caché de prompts de llama.cpp cuando se insertan bloques como mensajes de usuario antes del último; las llamadas a funciones y sus resultados quedan separados.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "Los programas que comparten esta tarjeta se turnan mediante la concesión de gpu-control: la dirección de su /gpu/lease (wss://host:8000/gpu/lease, o la raíz de gpu-control) y su token. gpu-control cambia entonces la tarjeta por sí mismo a lo que necesita un bloqueo, y la aplicación conserva la tarjeta entre sus trabajos hasta que otro programa la espera. Vacío: solo los pasos.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "En una GPU con árbitro de tarjeta: lo que la tarjeta debe tener para este bloqueo, separado por comas. Los modelos son los id del router de llama-server (se admiten variables, {{model | strip:openai/}}), los contenedores los nombres que conoce gpu-control. Todo lo demás se descarga o se detiene cuando la tarjeta pasa a este bloqueo.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Las instrucciones de este turno.");
         setValue(L.DESC_MACRO_USER, "El nombre del usuario (el nombre de persona de SillyTavern).");

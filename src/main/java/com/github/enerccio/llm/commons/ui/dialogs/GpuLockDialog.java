@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A GPU lock of the Admin page: its name, its GPU, how many of its jobs run at once, and the three ordered lists of steps (the steps are
- * shared: the list takes them from the steps of the installation).
+ * A GPU lock of the Admin page: its name, its GPU, how many of its jobs run at once, what the card must hold for it on a GPU with a card
+ * arbiter, and the three ordered lists of steps (the steps are shared: the list takes them from the steps of the installation).
  */
 @Configurable(preConstruction = true)
 public class GpuLockDialog extends Dialog {
@@ -69,8 +69,17 @@ public class GpuLockDialog extends Dialog {
         StepList release = new StepList(loc.getValue(L.LABEL_RELEASE_STEPS), loc.getValue(L.HELP_GPU_RELEASE_STEPS), steps, lock.getReleaseSteps());
         StepList always = new StepList(loc.getValue(L.LABEL_ALWAYS_STEPS), loc.getValue(L.HELP_GPU_ALWAYS_STEPS), steps, lock.getAlwaysSteps());
 
+        TextField cardModels = new TextField(loc.getValue(L.LABEL_CARD_MODELS));
+        cardModels.setValue(StringUtils.defaultString(lock.getCardModels()));
+        cardModels.setPlaceholder("{{model | strip:openai/}}");
+        TextField cardContainers = new TextField(loc.getValue(L.LABEL_CARD_CONTAINERS));
+        cardContainers.setValue(StringUtils.defaultString(lock.getCardContainers()));
+        Span cardHelp = new Span(loc.getValue(L.HELP_GPU_LOCK_CARD_NEED));
+        cardHelp.addClassName(CssStyles.TEXT_SECONDARY);
+
         FormLayout form = new FormLayout(name, gpu, maxConcurrent);
-        add(form, always, acquire, release);
+        FormLayout card = new FormLayout(cardModels, cardContainers);
+        add(form, card, cardHelp, always, acquire, release);
 
         Button save = new Button(loc.getValue(L.LABEL_SAVE), _ -> {
             name.setInvalid(StringUtils.isBlank(name.getValue()));
@@ -82,6 +91,8 @@ public class GpuLockDialog extends Dialog {
                 lock.setName(name.getValue().strip());
                 lock.setGpu(gpu.getValue());
                 lock.setMaxConcurrent(Objects.requireNonNullElse(maxConcurrent.getValue(), 0));
+                lock.setCardModels(StringUtils.trimToNull(cardModels.getValue()));
+                lock.setCardContainers(StringUtils.trimToNull(cardContainers.getValue()));
                 lock.setAcquireSteps(new ArrayList<>(acquire.chosen));
                 lock.setReleaseSteps(new ArrayList<>(release.chosen));
                 lock.setAlwaysSteps(new ArrayList<>(always.chosen));
@@ -95,7 +106,7 @@ public class GpuLockDialog extends Dialog {
         save.setThemeName("primary");
         getFooter().add(new Button(loc.getValue(L.LABEL_CANCEL), _ -> close()), save);
         DialogFocus.onOpen(this, name);
-        DialogShortcuts.submitWith(save, name, maxConcurrent);
+        DialogShortcuts.submitWith(save, name, maxConcurrent, cardModels, cardContainers);
     }
 
     /** An ordered list of steps: add one from the steps of the installation, move it, remove it. */

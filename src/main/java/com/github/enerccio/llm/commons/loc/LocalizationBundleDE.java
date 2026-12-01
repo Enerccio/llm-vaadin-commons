@@ -311,6 +311,11 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "Datei hochladen");
         setValue(L.LABEL_FOLDER_NAME, "Ordnername");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "Aufeinanderfolgende Rollen zusammenführen");
+        setValue(L.LABEL_CARD_ARBITER, "Schiedsstelle der Karte (gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "Token der Schiedsstelle der Karte");
+        setValue(L.LABEL_CARD_MODELS, "Modelle auf der Karte");
+        setValue(L.LABEL_CARD_CONTAINERS, "Container auf der Karte");
+        setValue(L.LABEL_WAITING_FOR_CARD, "Wartet auf die Karte (%s hält sie)");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -558,6 +563,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "Wird jeder Anfrage hinzugefügt, die Funktionen anbietet, zum Beispiel: Du handelst nur durch Funktionsaufrufe. Schreib nie einen Aufruf als Text in deine Antwort; um eine Funktion zu nutzen, ruf sie auf. Hilft Modellen, die den Aufruf als Text schreiben, statt ihn auszuführen (Gemma 4). Leer: keine.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Wohin die Regel kommt. Gemma 4 befolgt sie in der letzten Benutzernachricht besser als in der Systemnachricht.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Vor dem Senden werden aufeinanderfolgende Nachrichten derselben Rolle (Benutzer, Benutzer, Benutzer) zu einer zusammengefasst. Hilft dem Prompt-Cache von llama.cpp, wenn Blöcke als Benutzernachrichten vor der letzten eingefügt werden; Funktionsaufrufe und ihre Ergebnisse bleiben getrennt.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "Programme, die sich diese Karte teilen, wechseln sich über die Lease von gpu-control ab: die Adresse seines /gpu/lease (wss://host:8000/gpu/lease oder die Wurzel von gpu-control) und sein Token. gpu-control stellt die Karte dann selbst auf das um, was eine Sperre braucht, und die Anwendung hält die Karte zwischen ihren Aufträgen, bis ein anderes Programm darauf wartet. Leer: nur die Schritte.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "Auf einer GPU mit Schiedsstelle: was die Karte für diese Sperre halten muss, durch Kommas getrennt. Modelle sind die IDs des llama-server-Routers (Variablen erlaubt, {{model | strip:openai/}}), Container die Namen, die gpu-control kennt. Alles andere wird entladen oder gestoppt, wenn die Karte zu dieser Sperre wechselt.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

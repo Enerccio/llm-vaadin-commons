@@ -66,6 +66,9 @@ public class GpuPanel implements LLMInteract {
         gpuGrid.addColumn(Gpu::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(2);
         gpuGrid.addColumn(gpu -> {
             GpuStatus status = statuses.get(gpu.getUuid());
+            if (status != null && status.cardHolder() != null) {
+                return loc.getValue(L.LABEL_WAITING_FOR_CARD).formatted(status.cardHolder());
+            }
             return status == null || status.loadedLock() == null ? loc.getValue(L.LABEL_NOTHING_LOADED) : status.loadedLock();
         }).setHeader(loc.getValue(L.LABEL_LOADED_LOCK)).setFlexGrow(2);
         gpuGrid.addColumn(gpu -> {

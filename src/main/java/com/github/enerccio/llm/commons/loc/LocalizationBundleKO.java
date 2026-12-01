@@ -311,6 +311,11 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "파일 업로드");
         setValue(L.LABEL_FOLDER_NAME, "폴더 이름");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "연속된 역할 병합");
+        setValue(L.LABEL_CARD_ARBITER, "카드 중재자(gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "카드 중재자의 토큰");
+        setValue(L.LABEL_CARD_MODELS, "카드의 모델");
+        setValue(L.LABEL_CARD_CONTAINERS, "카드의 컨테이너");
+        setValue(L.LABEL_WAITING_FOR_CARD, "카드를 기다리는 중(%s 사용 중)");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
@@ -562,6 +567,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "함수를 제공하는 모든 요청에 추가됩니다. 예: 너는 함수 호출로만 행동한다. 답변에 호출을 텍스트로 쓰지 말고, 함수를 쓰려면 호출하라. 호출하는 대신 텍스트로 쓰는 모델(Gemma 4)에 도움이 됩니다. 비워 두면 없음.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "규칙이 들어갈 위치입니다. Gemma 4는 시스템 메시지보다 최신 사용자 메시지에 있을 때 더 잘 따릅니다.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "보내기 전에 같은 역할의 연속된 메시지(사용자, 사용자, 사용자)를 하나로 합칩니다. 최신 메시지 앞에 사용자 메시지로 블록이 삽입될 때 llama.cpp의 프롬프트 캐시에 도움이 됩니다. 함수 호출과 그 결과는 따로 유지됩니다.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "이 카드를 공유하는 프로그램은 gpu-control의 임대를 통해 차례로 사용합니다. /gpu/lease 주소(wss://host:8000/gpu/lease 또는 gpu-control의 루트)와 토큰을 입력합니다. gpu-control이 잠금에 필요한 것으로 카드를 직접 전환하고, 애플리케이션은 다른 프로그램이 기다릴 때까지 작업 사이에도 카드를 유지합니다. 비어 있으면 단계만 사용합니다.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "카드 중재자가 있는 GPU에서 이 잠금을 위해 카드가 가지고 있어야 할 것을 쉼표로 구분해 적습니다. 모델은 llama-server 라우터의 ID(변수 사용 가능, {{model | strip:openai/}}), 컨테이너는 gpu-control이 아는 이름입니다. 카드가 이 잠금으로 전환되면 나머지는 모두 언로드되거나 중지됩니다.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");

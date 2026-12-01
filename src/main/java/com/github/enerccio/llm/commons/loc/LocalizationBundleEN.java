@@ -311,6 +311,11 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "Upload file");
         setValue(L.LABEL_FOLDER_NAME, "Folder name");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "Merge subsequent roles");
+        setValue(L.LABEL_CARD_ARBITER, "Card arbiter (gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "Token of the card arbiter");
+        setValue(L.LABEL_CARD_MODELS, "Models on the card");
+        setValue(L.LABEL_CARD_CONTAINERS, "Containers on the card");
+        setValue(L.LABEL_WAITING_FOR_CARD, "Waiting for the card (%s holds it)");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
@@ -562,6 +567,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "Added to every request that offers functions, for example: You act only through function calls. Never write a call as text in your reply; to use a function, call it. Helps models that write the call as text instead of making it (Gemma 4). Empty: none.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Where the rule goes. Gemma 4 follows it better in the latest user message than in the system message.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Before sending, consecutive messages of the same role (user, user, user) are joined into one. Helps the prompt cache of llama.cpp when blocks are inserted as user messages before the latest one; function calls and their results stay apart.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "Programs that share this card take turns through the lease of gpu-control: the address of its /gpu/lease (wss://host:8000/gpu/lease, or the root of gpu-control) and its token. gpu-control then switches the card itself to what a lock needs, and the application holds the card between its jobs until another program waits for it. Empty: only the steps.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "On a GPU with a card arbiter: what the card must hold for this lock, separated by commas. Models are the ids of the llama-server router (variables allowed, {{model | strip:openai/}}), containers the names gpu-control knows. Everything else is unloaded or stopped when the card switches to the lock.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");

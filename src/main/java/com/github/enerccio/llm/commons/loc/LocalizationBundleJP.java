@@ -311,6 +311,11 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "ファイルをアップロード");
         setValue(L.LABEL_FOLDER_NAME, "フォルダ名");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "連続するロールを結合");
+        setValue(L.LABEL_CARD_ARBITER, "カードの調停役（gpu-control）");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "カードの調停役のトークン");
+        setValue(L.LABEL_CARD_MODELS, "カード上のモデル");
+        setValue(L.LABEL_CARD_CONTAINERS, "カード上のコンテナ");
+        setValue(L.LABEL_WAITING_FOR_CARD, "カードを待っています（%s が使用中）");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
@@ -562,6 +567,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "関数を提供するすべてのリクエストに追加されます。例：あなたは関数呼び出しによってのみ行動します。返答に呼び出しをテキストとして書かず、関数を使うときは呼び出してください。呼び出す代わりにテキストとして書いてしまうモデル（Gemma 4）に役立ちます。空欄：なし。");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "ルールの入れ場所。Gemma 4 はシステムメッセージより最新のユーザーメッセージにある方がよく従います。");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "送信前に、同じロールの連続したメッセージ（ユーザー、ユーザー、ユーザー）を1つにまとめます。最新のメッセージの前にユーザーメッセージとしてブロックが挿入される場合、llama.cpp のプロンプトキャッシュに役立ちます。関数の呼び出しとその結果は別のままです。");
+        setValue(L.HELP_GPU_CARD_ARBITER, "このカードを共有するプログラムは、gpu-control のリースを通じて順番に使います。その /gpu/lease のアドレス（wss://host:8000/gpu/lease、または gpu-control のルート）とトークンを入力します。gpu-control がロックの必要とするものにカードを自分で切り替え、アプリケーションは別のプログラムが待つまでジョブの間もカードを保持します。空の場合はステップのみです。");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "カードの調停役がある GPU で、このロックのためにカードが保持すべきものをカンマ区切りで指定します。モデルは llama-server ルーターの ID（変数可、{{model | strip:openai/}}）、コンテナは gpu-control が知っている名前です。カードがこのロックに切り替わるとき、それ以外はアンロードまたは停止されます。");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");

@@ -28,11 +28,15 @@ Three entities of the installation (`BaseEntity`, not owned by a user), changed 
 
 | Entity | Table | |
 |---|---|---|
-| `Gpu` | `gpus` | A name and `usedOutside`. What it is loaded with is known only in memory. |
+| `Gpu` | `gpus` | A name, `usedOutside`, and the card arbiter: `arbiterUrl` (blank: none) and `arbiterToken` (`EncryptedStringConverter`). What it is loaded with is known only in memory. |
 | `GpuStep` | `gpu_steps` | An HTTP request: `url`, `method`, `headers` (`EncryptedStringConverter`), `body`, `timeoutSeconds` (0: 60, at most 600), `waitSeconds` (at most 300). Shared by locks. |
-| `GpuLock` | `gpu_locks` | `name`, `gpu`, `maxConcurrent` (0: no limit) and the ordered `acquireSteps` / `releaseSteps` / `alwaysSteps` (`@ManyToMany` + `@OrderColumn`, tables `gpu_lock_acquire_steps`, `gpu_lock_release_steps` and `gpu_lock_always_steps`). |
+| `GpuLock` | `gpu_locks` | `name`, `gpu`, `maxConcurrent` (0: no limit), `cardModels` / `cardContainers` (what the card must hold on a GPU with a card arbiter, names separated by commas or lines, variables allowed) and the ordered `acquireSteps` / `releaseSteps` / `alwaysSteps` (`@ManyToMany` + `@OrderColumn`, tables `gpu_lock_acquire_steps`, `gpu_lock_release_steps` and `gpu_lock_always_steps`). |
 
 Deletes are hard: a GPU takes its locks with it, a step is taken out of the locks first. A uuid that names no lock any more means *no lock*.
+
+An application creates the columns of the card arbiter with a migration (Marginalia's `V34__gpu_card_arbiter.sql`, the test schema's
+`V5__gpu_card_arbiter.sql`): `gpus.arbiter_url varchar(2000)`, `gpus.arbiter_token clob`, `gpu_locks.card_models varchar(2000)` and
+`gpu_locks.card_containers varchar(2000)`, all nullable.
 
 ## The turns
 
@@ -55,6 +59,33 @@ and fail the job.
 - The queue is fair: once a job waits for a switch, jobs of the loaded lock queue behind it.
 - `unload(gpu)` queues like a job, runs the release steps and leaves the GPU unknown whatever they answered.
 - `GpuLease.reload()` runs the release, the always and the acquire steps of the held lock again (a server that died in the middle of a long job).
+
+## Sharing the card with other programs: the card arbiter
+
+The turns above order the jobs of one application. Two applications (or an application and a script) that share a card each keep their own
+state, so one's unload can hit the other's running job. A GPU with a **card arbiter** (`Gpu.arbiterUrl`) hands the decision to
+`tools/gpu-control`'s `/gpu/lease` (in Marginalia's repository; its README has the protocol): a WebSocket on which the open connection is
+the lease, one holder at a time, FIFO, and gpu-control switches the card itself.
+
+- `GpuServiceImpl` puts a `CardArbiterEndpoint` (address, token, owner = `BuildInfo.getId()`) and a `CardNeed` (`CardNeed.parse(cardModels,
+  cardContainers)`) into every `LockDef` of such a GPU, and `acquireEachJob` is off (the lease says what the card holds; `usedOutside` is not needed).
+- A **switch** to a lock with a card (`switchSteps`): the release steps of the old lock, then the old lease goes back (`release`, whatever the
+  steps answered: the arbiter frees the card itself), then `takeCard`: connect when no connection to that arbiter is open
+  (`CardLeaseClient.connect`, one connection per GPU, kept between switches), ask with the need filled with the job's variables
+  (`CardNeed.with`) and wait for `granted` (the job's cancel gives the place up), then the always and acquire steps as before. A failed grant
+  or an unreachable arbiter fails the job and leaves the GPU unknown; failed acquire steps give the card back.
+- A job of the **loaded lock** joins only while the card is held for it (`holdsCard`): the connection is open, to the same arbiter, not asked
+  back, and the job's filled need equals the granted one (`State.loadedNeed`); otherwise it is a switch (to the same lock: release, ask again).
+- `release_requested` (`CardLeaseClient.Listener.releaseRequested`): no new job of the loaded lock is admitted; when the last one ends and
+  nothing of this GPU waits, `letGoIfAsked` runs the release steps and gives the card back (an unload on its own), else the next job's switch
+  does. A closed connection (`closed`) is the same, plus the connection is dropped; the next switch connects again.
+- `queued` names the holder: `GpuStatus.cardHolder` while the GPU waits (shown in the GPU panel).
+- `unload(gpu)` gives the card back too. A failure of the always steps of a job of a card lock does not unload it at once (other jobs may run on
+  the card): it is asked back, so it lets go when idle.
+
+`WebSocketCardLeaseClient` is the client (`java.net.http.WebSocket`, `X-Control-Token`, JSON text messages; `http(s)://` becomes `ws(s)://`
+and an address without a path gets `/gpu/lease`). It answers gpu-control's pings by itself and takes a connection that heard nothing for 90
+seconds as lost. `CardLeaseArbiterTest` drives the arbiter with a fake client.
 
 ## Variables
 

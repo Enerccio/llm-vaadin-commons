@@ -30,6 +30,17 @@ public class GpuLock extends BaseEntity {
     /** How many jobs of the lock run at once, 0 for no limit (a server that makes one image at a time: 1). */
     private int maxConcurrent;
 
+    /**
+     * On a GPU with a card arbiter: the models of the llama-server routers the card must hold for the lock, separated by commas or lines,
+     * with variables ({@code {{model | strip:openai/}}}).
+     */
+    @Column(name = "card_models", length = 2000)
+    private String cardModels;
+
+    /** On a GPU with a card arbiter: the containers (of gpu-control) the card must run for the lock, separated by commas or lines. */
+    @Column(name = "card_containers", length = 2000)
+    private String cardContainers;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "gpu_lock_acquire_steps",
             joinColumns = @JoinColumn(name = "lock_id"),
@@ -112,5 +123,25 @@ public class GpuLock extends BaseEntity {
     /** Sets the steps that run before every job of the lock; {@code null} is none. */
     public void setAlwaysSteps(List<GpuStep> alwaysSteps) {
         this.alwaysSteps = alwaysSteps == null ? new ArrayList<>() : alwaysSteps;
+    }
+
+    /** The models the card must hold for the lock (GPU with a card arbiter), separated by commas or lines. */
+    public String getCardModels() {
+        return cardModels;
+    }
+
+    /** Sets the models the card must hold for the lock. */
+    public void setCardModels(String cardModels) {
+        this.cardModels = cardModels;
+    }
+
+    /** The containers the card must run for the lock (GPU with a card arbiter), separated by commas or lines. */
+    public String getCardContainers() {
+        return cardContainers;
+    }
+
+    /** Sets the containers the card must run for the lock. */
+    public void setCardContainers(String cardContainers) {
+        this.cardContainers = cardContainers;
     }
 }

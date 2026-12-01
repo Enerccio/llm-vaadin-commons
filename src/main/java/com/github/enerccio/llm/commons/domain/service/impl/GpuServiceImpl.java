@@ -14,6 +14,7 @@ import com.github.enerccio.llm.commons.domain.service.gpu.GpuStepRunner.Step;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
+import com.github.enerccio.llm.commons.utils.BuildInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -127,9 +128,14 @@ public class GpuServiceImpl implements GpuService {
                         if (lock.getGpu() == null || lock.getGpu().isDeleted()) {
                             continue;
                         }
-                        defs.put(lock.getUuid(), new LockDef(lock.getUuid(), lock.getName(), lock.getGpu().getUuid(), lock.getMaxConcurrent(),
-                                steps(lock.getAcquireSteps()), steps(lock.getReleaseSteps()), lock.getGpu().isUsedOutside(),
-                                steps(lock.getAlwaysSteps())));
+                        Gpu gpu = lock.getGpu();
+                        CardArbiterEndpoint card = gpu.hasArbiter()
+                                ? new CardArbiterEndpoint(gpu.getArbiterUrl().strip(), gpu.getArbiterToken(), BuildInfo.current().getId())
+                                : null;
+                        // with a card arbiter the lease says what the card holds: the acquire steps need not run before every job
+                        defs.put(lock.getUuid(), new LockDef(lock.getUuid(), lock.getName(), gpu.getUuid(), lock.getMaxConcurrent(),
+                                steps(lock.getAcquireSteps()), steps(lock.getReleaseSteps()), gpu.isUsedOutside() && card == null,
+                                steps(lock.getAlwaysSteps()), card, CardNeed.parse(lock.getCardModels(), lock.getCardContainers())));
                         found.put(lock.getUuid(), new GpuLockChoice(lock.getUuid(), lock.getName(), lock.getGpu().getName()));
                     }
                 } catch (Exception e) {
@@ -199,6 +205,10 @@ public class GpuServiceImpl implements GpuService {
     public Gpu saveGpu(Gpu gpu) throws Exception {
         adminGuard.requireAdmin();
         requireName(gpu.getName());
+        if (gpu.hasArbiter()) {
+            // refused here rather than at the first job
+            new CardArbiterEndpoint(gpu.getArbiterUrl(), null, null).leaseUri();
+        }
         Gpu saved = gpuRepository.save(gpu);
         changed();
         return saved;

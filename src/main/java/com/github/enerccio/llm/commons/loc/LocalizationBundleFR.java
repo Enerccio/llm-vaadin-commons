@@ -311,6 +311,11 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "Téléverser un fichier");
         setValue(L.LABEL_FOLDER_NAME, "Nom du dossier");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "Fusionner les rôles consécutifs");
+        setValue(L.LABEL_CARD_ARBITER, "Arbitre de la carte (gpu-control)");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "Jeton de l'arbitre de la carte");
+        setValue(L.LABEL_CARD_MODELS, "Modèles sur la carte");
+        setValue(L.LABEL_CARD_CONTAINERS, "Conteneurs sur la carte");
+        setValue(L.LABEL_WAITING_FOR_CARD, "En attente de la carte (%s la tient)");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible OpenAI");
@@ -562,6 +567,8 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "Ajoutée à chaque requête qui offre des fonctions, par exemple : Tu agis uniquement par des appels de fonction. N'écris jamais un appel comme texte dans ta réponse ; pour utiliser une fonction, appelle-la. Aide les modèles qui écrivent l'appel comme texte au lieu de le faire (Gemma 4). Vide : aucune.");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "Où va la règle. Gemma 4 la suit mieux dans le dernier message de l'utilisateur que dans le message système.");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Avant l'envoi, les messages consécutifs du même rôle (utilisateur, utilisateur, utilisateur) sont réunis en un seul. Aide le cache de prompt de llama.cpp quand des blocs sont insérés comme messages utilisateur avant le dernier ; les appels de fonctions et leurs résultats restent séparés.");
+        setValue(L.HELP_GPU_CARD_ARBITER, "Les programmes qui partagent cette carte se relaient par le bail de gpu-control : l'adresse de son /gpu/lease (wss://hôte:8000/gpu/lease, ou la racine de gpu-control) et son jeton. gpu-control bascule alors lui-même la carte vers ce dont un verrou a besoin, et l'application garde la carte entre ses tâches jusqu'à ce qu'un autre programme l'attende. Vide : seulement les étapes.");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "Sur un GPU avec un arbitre de carte : ce que la carte doit contenir pour ce verrou, séparé par des virgules. Les modèles sont les identifiants du routeur llama-server (variables permises, {{model | strip:openai/}}), les conteneurs les noms que gpu-control connaît. Tout le reste est déchargé ou arrêté quand la carte passe à ce verrou.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Les instructions de ce tour.");
