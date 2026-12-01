@@ -202,7 +202,7 @@
     <dependency>
       <groupId>org.ow2.asm</groupId>
       <artifactId>asm-tree</artifactId>
-      <version>9.8</version>
+      <version>9.11.1</version>
     </dependency>
 
     <!-- the extension verifier follows values through the bytecode of extensions -->
