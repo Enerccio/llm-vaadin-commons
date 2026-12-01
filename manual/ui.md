@@ -45,7 +45,8 @@ only for markup the code wrote itself, never for text a user, a model or a serve
 
 ```java
 DialogFocus.onOpen(dialog, nameField);
-DialogShortcuts.submitWith(saveButton, nameField, descriptionArea);   // Enter in a field, Ctrl/Cmd+Enter in a text area
+DialogShortcuts.submitWith(saveButton, nameField, descriptionArea);   // Enter in a field, Ctrl/Cmd+Enter in a text area; nothing once the dialog is closed
+DialogShortcuts.submitWith(generateButton, () -> running, promptArea); // a button that turns into Stop: the key does nothing while it runs
 ```
 
 The button is the one that does what the dialog is for (Save, Generate, Send), never a destructive one. A dialog that

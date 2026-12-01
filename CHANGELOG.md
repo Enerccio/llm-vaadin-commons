@@ -23,11 +23,14 @@ All notable changes to this library are documented in this file. The format is b
   `gpus.arbiter_token clob`, `gpu_locks.card_models varchar(2000)` and `gpu_locks.card_containers varchar(2000)`.
   New texts of `L`: `LABEL_CARD_ARBITER`, `LABEL_CARD_ARBITER_TOKEN`, `LABEL_CARD_MODELS`, `LABEL_CARD_CONTAINERS`,
   `LABEL_WAITING_FOR_CARD`, `HELP_GPU_CARD_ARBITER`, `HELP_GPU_LOCK_CARD_NEED`.
+- `DialogShortcuts.submitWith(button, busy, fields...)`: the keys do nothing while `busy` says the button's work runs, for
+  a button that turns into Stop while it works (a second Enter no longer stops what the first one started).
 
 ### Fixed
 
-- `TextInputDialog` hands its text over once: Enter pressed twice (or held) clicked Yes twice before the dialog closed
-  and ran the action twice. The dialog now closes before it runs the action.
+- Enter pressed twice (or held) in a dialog clicked its button twice before the closed dialog left the browser: a Save
+  saved twice. The keys of `DialogShortcuts.submitWith` now do nothing once the dialog of the button is closed, and
+  `TextInputDialog` hands its text over once and closes before it runs the action.
 
 ## [1.0.0] - 2026-11-30
 
