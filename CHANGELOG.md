@@ -8,6 +8,32 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Login of clients** (from an application's own copy, now in the platform): the OAuth device login (RFC 8628) with
+  refresh tokens, pairing a device by a QR code, and the token of a client on the server's own machine over a Unix
+  socket. `ApiKey` has a kind (`ApiKeyKind`: `KEY`, `OAUTH`, `REFRESH`, `LOCAL`; extended attributes, no migration),
+  `ApiKeyService.issueDevice` / `issueLocal` / `refresh` / `findClientsForUser` / `authenticateHeader` and
+  `tokenStart(kind)` (`<prefix>_`, `<prefix>a_`, `<prefix>r_`, `<prefix>l_`); `Principal` has the `method`
+  (`AuthMethod`) and a null `key` for a call without credentials. New: `DeviceAuthorizationService`,
+  `ApiAccessService` with `ApiAccess` (keys, device login, the API for everyone, token lifetimes; Administration →
+  API access, `ApiAccessView`), `ApiConfiguration` (no auth, public URL, local socket), `OAuthEndpoint` and
+  `OAuthServlet` (`/oauth/*`, `/.well-known/oauth-authorization-server`), `DeviceApprovalDialog` (with
+  `openIfAsked` for `/?device=<code>`) and `PairDeviceDialog`; `ApiKeysView` lists the clients and connects devices.
+  **An application** declares the beans `apiAccessService` and `deviceAuthorizationService` (and optionally
+  `apiConfiguration`), maps `OAuthServlet` and lists the module `protocol` before the platform.
+- **`protocol/`**: the module `io.github.enerccio:llm-vaadin-commons-protocol` (plain Java and Gson), the wire format
+  of the login of clients: `AuthProtocol` (paths, grants), the records `DeviceAuthorization`, `TokenResponse`,
+  `LocalToken`, `OAuthError`, `OAuthMetadata`, `AuthInfo`, `OAuthEndpoints`, the enum `AuthMethod`, `PairingLink`,
+  and their JSON Schemas (`llm-commons-protocol/schemas`). The platform depends on it.
+- **Scopes of an application**: `ApiScope` is an interface; the platform's scopes are the enum `PlatformScope` (the
+  constants `ApiScope.READ`... stay), an application or an extension registers its own with `ApiScopes.register`;
+  `ApiScopes.deviceScopes()` are the scopes of clients. `ApiKey.getScopeNames()`. New texts of `L`:
+  `LABEL_PAIR_DEVICE`, `LABEL_CONNECT_DEVICE`, `LABEL_DEVICE_CODE`, `LABEL_APPROVE`, `LABEL_DENY`, `LABEL_DEVICE_SERVER`,
+  `LABEL_PAIRING_LINK`, `LABEL_API_KEYS`, `LABEL_ALLOW_DEVICE_LOGIN`, `LABEL_API_FOR_EVERYONE`,
+  `LABEL_ACCESS_TOKEN_MINUTES`, `LABEL_REFRESH_TOKEN_DAYS`, `LABEL_FIRST_ADMINISTRATOR`, `ENUM_API_KEY_KIND_KEY`,
+  `ENUM_API_KEY_KIND_OAUTH`, `ENUM_API_KEY_KIND_LOCAL`, `MSG_DEVICE_APPROVED`, `MSG_DEVICE_UNKNOWN`,
+  `MSG_DEVICE_WANTS`, `MSG_DEVICE_CONNECTED`, `MSG_DEVICE_WAITING`, `MSG_API_KEYS_OFF`, `HELP_DEVICE_CODE`,
+  `HELP_PAIR_DEVICE`, `HELP_DEVICE_SERVER`, `HELP_DEVICE_SERVER_LOCAL`, `HELP_API_LOGIN_METHODS`, `HELP_NO_AUTH`;
+  the style `CssStyles.PAIR_QR`.
 - Czech and Slovak texts of `L`: `LocalizationBundleCZ` (`cs`) and `LocalizationBundleSK` (`sk`), registered by an
   application like the other bundles; `PluginLocalizationBundle.CS`/`SK` with `cs(...)`/`sk(...)` for plugins.
 - `tools/ClaudeProxy.java`: an OpenAI-compatible server over the `claude` command line tool, for running an application
@@ -25,6 +51,13 @@ All notable changes to this library are documented in this file. The format is b
   `LABEL_WAITING_FOR_CARD`, `HELP_GPU_CARD_ARBITER`, `HELP_GPU_LOCK_CARD_NEED`.
 - `DialogShortcuts.submitWith(button, busy, fields...)`: the keys do nothing while `busy` says the button's work runs, for
   a button that turns into Stop while it works (a second Enter no longer stops what the first one started).
+
+### Changed
+
+- `ApiScope` is an interface, not an enum (`PlatformScope` is the enum): code that used `EnumSet`, `switch` or
+  `ordinal()` on it, or `ApiScope.values()` as an array, needs a change (`values()` is a `Collection`); plugins are
+  rebuilt. `ApiKeyService.create` / `update` take `Collection<? extends ApiScope>`; `/api/v1/me` also says the
+  `method` and the key's `kind`.
 
 ### Fixed
 

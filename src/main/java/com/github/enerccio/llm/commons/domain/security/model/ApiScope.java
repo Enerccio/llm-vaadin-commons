@@ -1,55 +1,70 @@
 package com.github.enerccio.llm.commons.domain.security.model;
 
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+
 import java.util.Collection;
-import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * What an {@link ApiKey} may do through the HTTP API; a key has any set of them. Every key may ask for the version and for itself
- * ({@code /version}, {@code /me}). The administration scopes ({@link #isAdministration()}) can be given only by an administrator and
- * work only while the owner of the key is one. Never rename a constant: the keys store them by name.
+ * What a credential of the HTTP API ({@link ApiKey}) may do; a key has any set of them. The platform's scopes are
+ * {@link PlatformScope} (the constants here name them); an application or an extension adds its own by implementing this
+ * interface (usually with an enum) and registering them with {@link ApiScopes#register}. Every key may ask for the version and for
+ * itself. The administration scopes ({@link #isAdministration()}) can be given only by an administrator and work only while the
+ * owner of the key is one.
+ * <p>
+ * A key stores its scopes by {@link #name()}, so a name must never change, and the names of all registered scopes must differ. A
+ * stored name that no registered scope has (an extension that is not loaded) grants nothing.
  */
-public enum ApiScope {
+public interface ApiScope {
 
-    /**
-     * The targets of the user ({@code ApiTargets}) and the commands that only read ({@code readOnly}), the runs of the key's user.
-     */
-    READ(false),
+    /** {@link PlatformScope#READ}. */
+    ApiScope READ = PlatformScope.READ;
 
-    /**
-     * Every command, also those that change or delete data; includes {@link #READ}.
-     */
-    WRITE(false),
+    /** {@link PlatformScope#WRITE}. */
+    ApiScope WRITE = PlatformScope.WRITE;
 
-    /**
-     * The update of the installation: its status and log, and asking for an update ({@code /admin/update}).
-     */
-    UPDATE(true),
+    /** {@link PlatformScope#UPDATE}. */
+    ApiScope UPDATE = PlatformScope.UPDATE;
 
-    /**
-     * The extensions: list, install or replace, stop, start, remove, read their logs ({@code /admin/extensions}).
-     */
-    EXTENSIONS(true);
+    /** {@link PlatformScope#EXTENSIONS}. */
+    ApiScope EXTENSIONS = PlatformScope.EXTENSIONS;
 
-    private final boolean administration;
-
-    ApiScope(boolean administration) {
-        this.administration = administration;
-    }
+    /** The stored name of the scope; never changes. */
+    String name();
 
     /** Whether the scope is one of the administration ones, which only administrators may give and use. */
-    public boolean isAdministration() {
-        return administration;
+    boolean isAdministration();
+
+    /** The text of the scope in the dialog of a key. */
+    LocalizationKey label();
+
+    /**
+     * The scopes that come with this one (WRITE brings READ), usually none. Not a default method on purpose: an interface with one
+     * is initialized before the enum that implements it, and the constants above would then read the enum's constants while they
+     * are still null.
+     */
+    Set<ApiScope> implies();
+
+    /** The registered scopes, in the order they were registered (the platform's first). */
+    static Collection<ApiScope> values() {
+        return ApiScopes.all();
     }
 
     /**
-     * The scopes, with {@link #READ} added where {@link #WRITE} is.
+     * The registered scope of the name.
+     *
+     * @throws IllegalArgumentException when no registered scope has the name
      */
-    public static Set<ApiScope> normalized(Collection<ApiScope> scopes) {
-        EnumSet<ApiScope> set = scopes == null || scopes.isEmpty() ? EnumSet.noneOf(ApiScope.class) : EnumSet.copyOf(scopes);
-        if (set.contains(WRITE)) {
-            set.add(READ);
+    static ApiScope valueOf(String name) {
+        ApiScope scope = ApiScopes.find(name);
+        if (scope == null) {
+            throw new IllegalArgumentException("No scope " + name);
         }
-        return set;
+        return scope;
+    }
+
+    /** The scopes with those they imply ({@link #implies()}), in the order of {@link #values()}. */
+    static Set<ApiScope> normalized(Collection<? extends ApiScope> scopes) {
+        return ApiScopes.normalized(scopes);
     }
 }

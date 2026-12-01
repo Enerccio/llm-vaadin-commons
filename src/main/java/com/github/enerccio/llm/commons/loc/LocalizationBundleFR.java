@@ -317,6 +317,19 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "Conteneurs sur la carte");
         setValue(L.LABEL_WAITING_FOR_CARD, "En attente de la carte (%s la tient)");
 
+        setValue(L.LABEL_PAIR_DEVICE, "Associer un appareil");
+        setValue(L.LABEL_CONNECT_DEVICE, "Connecter un appareil");
+        setValue(L.LABEL_DEVICE_CODE, "Code");
+        setValue(L.LABEL_APPROVE, "Approuver");
+        setValue(L.LABEL_DENY, "Refuser");
+        setValue(L.LABEL_DEVICE_SERVER, "Adresse de ce serveur pour l'appareil");
+        setValue(L.LABEL_PAIRING_LINK, "Le lien du code");
+        setValue(L.LABEL_API_KEYS, "Clés d'API");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Connexion des appareils (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "Tous les utilisateurs peuvent utiliser l'API");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Durée de vie du jeton d'accès (minutes)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Durée de vie du jeton d'actualisation (jours)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "le premier administrateur");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -367,6 +380,9 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Avant le texte du message de l'utilisateur");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "Après le texte du message de l'utilisateur");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "Clé d'API");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Appareil");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "Cet ordinateur");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Erreur interne du serveur");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Le fournisseur indique : %s");
@@ -526,6 +542,12 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "Le fichier %s n'est pas un fichier texte. L'agent travaille avec du texte, seuls les fichiers texte (UTF-8), les images (PNG, JPEG, GIF, WebP) et les fichiers zip peuvent donc être téléversés.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "Ce nom d'utilisateur ne peut pas être utilisé : il ne doit pas contenir / \\ : * ? \" < > |, commencer ou finir par un point, ni finir par -deleted.");
 
+        setValue(L.MSG_DEVICE_APPROVED, "L'appareil est connecté.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "Aucun appareil n'attend ce code : il a peut-être expiré.");
+        setValue(L.MSG_DEVICE_WANTS, "%s veut utiliser %s en votre nom.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s est connecté.");
+        setValue(L.MSG_DEVICE_WAITING, "En attente que l'appareil scanne le code…");
+        setValue(L.MSG_API_KEYS_OFF, "L'administrateur a désactivé les clés d'API.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute heure jour-du-mois mois jour-de-la-semaine - p. ex. \"0 3 * * *\" tous les jours à 3 h 00, \"0 */6 * * *\" toutes les 6 heures, \"30 2 * * 1\" le lundi à 2 h 30. @daily, @weekly et @monthly fonctionnent aussi.");
         setValue(L.HELP_BACKUP_KEEP, "Les sauvegardes planifiées plus anciennes sont supprimées, 0 les garde toutes. Les sauvegardes manuelles ne sont jamais supprimées.");
@@ -570,6 +592,12 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "Les programmes qui partagent cette carte se relaient par le bail de gpu-control : l'adresse de son /gpu/lease (wss://hôte:8000/gpu/lease, ou la racine de gpu-control) et son jeton. gpu-control bascule alors lui-même la carte vers ce dont un verrou a besoin, et l'application garde la carte entre ses tâches jusqu'à ce qu'un autre programme l'attende. Vide : seulement les étapes.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "Sur un GPU avec un arbitre de carte : ce que la carte doit contenir pour ce verrou, séparé par des virgules. Les modèles sont les identifiants du routeur llama-server (variables permises, {{model | strip:openai/}}), les conteneurs les noms que gpu-control connaît. Tout le reste est déchargé ou arrêté quand la carte passe à ce verrou.");
 
+        setValue(L.HELP_DEVICE_CODE, "Le code affiché par l'appareil, comme WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Scannez le code avec l'appareil photo de l'appareil : il ouvre l'application %s et la connecte à votre compte, sans code à saisir. Gardez cette fenêtre ouverte jusqu'à ce que l'appareil soit connecté.");
+        setValue(L.HELP_DEVICE_SERVER, "L'adresse à laquelle l'appareil joint ce serveur : sur votre réseau ou depuis l'extérieur.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "L'appareil ne peut pas joindre %s : utilisez l'adresse de cet ordinateur sur le réseau (comme http://192.168.1.5:8080) ou l'adresse publique du serveur.");
+        setValue(L.HELP_API_LOGIN_METHODS, "Comment les clients peuvent se connecter à l'API HTTP. Désactiver une méthode arrête aussitôt ses clés et ses appareils ; la réactiver les rétablit. Un client sur la machine de ce serveur fonctionne toujours.");
+        setValue(L.HELP_NO_AUTH, "L'absence d'authentification est activée dans la configuration : un appel sans identifiants agit en tant que %s. Uniquement pour le développement et les installations locales.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Les instructions de ce tour.");
         setValue(L.DESC_MACRO_USER, "Le nom de l'utilisateur (le nom de persona de SillyTavern).");

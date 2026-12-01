@@ -1,0 +1,101 @@
+package com.github.enerccio.llm.commons.ui.main;
+
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.api.OAuthEndpoint;
+import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
+import com.github.enerccio.llm.commons.protocol.auth.AuthProtocol;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * The OAuth endpoints of the login of clients ({@link AuthProtocol}): reads the call (a small form) and hands it to
+ * {@link OAuthEndpoint}. It never creates a session of the container. Registered by the application's web initializer with
+ * {@link #PATHS} (before the {@code /*} of the Vaadin servlet); needs the beans of {@link ApiKeyService}, {@link ApiAccessService}
+ * and {@link DeviceAuthorizationService}.
+ */
+public class OAuthServlet extends HttpServlet {
+
+    /** The mappings of the servlet. */
+    public static final String[] PATHS = {AuthProtocol.OAUTH + "/*", AuthProtocol.OAUTH_METADATA};
+
+    /** The most bytes of a form. */
+    static final int MAX_BODY_BYTES = 64 * 1024;
+
+    private transient volatile OAuthEndpoint endpoint;
+
+    @Override
+    protected void service(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        response.setHeader("Cache-Control", "no-store");
+        WebApplicationContext context = WebApplicationContextUtils.getWebApplicationContext(getServletContext());
+        if (context == null) {
+            write(response, ApiResponse.error(503, "The application is starting"));
+            return;
+        }
+        if (request.getContentLengthLong() > MAX_BODY_BYTES) {
+            write(response, ApiResponse.error(413, "The body is larger than " + MAX_BODY_BYTES + " bytes"));
+            return;
+        }
+        byte[] body = read(request.getInputStream());
+        if (body == null) {
+            write(response, ApiResponse.error(413, "The body is larger than " + MAX_BODY_BYTES + " bytes"));
+            return;
+        }
+        ApiAccessService access = context.getBean(ApiAccessService.class);
+        boolean local = access.configuration().isLocalSocket(request.getLocalAddr(), request.getLocalPort());
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        write(response, endpoint(context).handle(request.getMethod(), path, body, baseUrl(request), local));
+    }
+
+    private OAuthEndpoint endpoint(WebApplicationContext context) {
+        if (endpoint == null) {
+            endpoint = new OAuthEndpoint(context.getBean(ApiKeyService.class), context.getBean(ApiAccessService.class),
+                    context.getBean(DeviceAuthorizationService.class));
+        }
+        return endpoint;
+    }
+
+    /** The URL of the server as the client reached it (the Host it sent), without a slash at the end. */
+    public static String baseUrl(HttpServletRequest request) {
+        String host = request.getHeader("Host");
+        if (host == null || host.isBlank()) {
+            int port = request.getServerPort();
+            boolean standard = ("http".equals(request.getScheme()) && port == 80) || ("https".equals(request.getScheme()) && port == 443);
+            host = request.getServerName() + (standard ? "" : ":" + port);
+        }
+        return request.getScheme() + "://" + host + request.getContextPath();
+    }
+
+    private static byte[] read(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[16 * 1024];
+        int total = 0;
+        int n;
+        while ((n = in.read(buffer)) > 0) {
+            total += n;
+            if (total > MAX_BODY_BYTES) {
+                return null;
+            }
+            out.write(buffer, 0, n);
+        }
+        return out.toByteArray();
+    }
+
+    private static void write(HttpServletResponse response, ApiResponse answer) throws IOException {
+        response.setStatus(answer.status());
+        response.setContentType(answer.contentType());
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        answer.headers().forEach(response::setHeader);
+        response.setContentLength(answer.body().length);
+        response.getOutputStream().write(answer.body());
+    }
+}

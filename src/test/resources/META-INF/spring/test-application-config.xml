@@ -148,6 +148,10 @@
     <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiKeyServiceImpl">
         <property name="repository" ref="apiKeyRepository" />
     </bean>
+    <!-- the login of clients: the administrator's choices, the device login, the configuration (tests change it) -->
+    <bean name="apiConfiguration" class="com.github.enerccio.llm.commons.api.ApiConfiguration" />
+    <bean name="apiAccessService" class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiAccessServiceImpl" />
+    <bean name="deviceAuthorizationService" class="com.github.enerccio.llm.commons.domain.security.service.impl.DeviceAuthorizationServiceImpl" />
 
     <bean class="com.github.enerccio.llm.commons.api.ApiDispatcher" />
 

@@ -9,14 +9,17 @@ import jakarta.persistence.Transient;
 
 import java.util.Collection;
 import java.util.Date;
-import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * A bearer key of the HTTP API ({@code Authorization: Bearer <start>_<prefix>_<secret>}, see {@code ApiKeyService.tokenStart()}). The {@link #getOwner() owner} is the user the
- * key acts as. The key itself is shown once when it is created; only the {@link #getKeyPrefix() prefix} (to find it) and a SHA-256
- * hash of the whole key are stored. A revoked key is deleted.
+ * A bearer credential of the HTTP API ({@code Authorization: Bearer <start><prefix>_<secret>}, see {@code ApiKeyService.tokenStart(kind)}):
+ * a key the user made, or what a client got ({@link #getKind()}): the access token and the refresh token of a device approved with
+ * the OAuth device login (two rows, each the {@link #getPartner() partner} of the other), the access token of a client on the
+ * server's own machine. The {@link #getOwner() owner} is the user the credential acts as. Its text is given out once; only the
+ * {@link #getKeyPrefix() prefix} (to find it) and a SHA-256 hash of the whole text are stored. A revoked credential is deleted.
+ * The kind, the client and the partner are extended attributes: the table is the same for every kind.
  */
 @Entity
 @Table(name = "api_keys")
@@ -52,6 +55,21 @@ public class ApiKey extends ExtendableEntity {
     @ExtendedAttribute
     private Date lastUsed;
 
+    /** What the credential is; null (a key stored before there were kinds) is {@link ApiKeyKind#KEY}. */
+    @Transient
+    @ExtendedAttribute
+    private ApiKeyKind kind;
+
+    /** The {@code client_id} the client sent, null for a key. */
+    @Transient
+    @ExtendedAttribute
+    private String clientId;
+
+    /** The uuid of the other row of a device: the refresh token of an access token and the other way round; null for none. */
+    @Transient
+    @ExtendedAttribute
+    private String partner;
+
     /** The name the user gave the key. */
     public String getName() {
         return name;
@@ -86,22 +104,35 @@ public class ApiKey extends ExtendableEntity {
      * What the key was given (names that are no scope any more are left out).
      */
     public Set<ApiScope> getScopes() {
-        EnumSet<ApiScope> set = EnumSet.noneOf(ApiScope.class);
+        Set<ApiScope> set = new LinkedHashSet<>();
         if (scopes != null) {
             for (String name : scopes.split(",")) {
-                try {
-                    set.add(ApiScope.valueOf(name.trim()));
-                } catch (IllegalArgumentException e) {
-                    // a scope of another version
+                // a scope of another version or of an extension that is not loaded grants nothing
+                ApiScope scope = ApiScopes.find(name.trim());
+                if (scope != null) {
+                    set.add(scope);
                 }
             }
         }
         return set;
     }
 
+    /** The stored names of the scopes, also those no registered scope has now. */
+    public Set<String> getScopeNames() {
+        Set<String> names = new LinkedHashSet<>();
+        if (scopes != null) {
+            for (String name : scopes.split(",")) {
+                if (!name.isBlank()) {
+                    names.add(name.trim());
+                }
+            }
+        }
+        return names;
+    }
+
     /** Sets the value of {@link #getScopes()}. */
-    public void setScopes(Collection<ApiScope> scopes) {
-        this.scopes = ApiScope.normalized(scopes).stream().map(Enum::name).collect(Collectors.joining(","));
+    public void setScopes(Collection<? extends ApiScope> scopes) {
+        this.scopes = ApiScope.normalized(scopes).stream().map(ApiScope::name).collect(Collectors.joining(","));
     }
 
     /** When the key stops working, {@code null} for never. */
@@ -127,5 +158,35 @@ public class ApiKey extends ExtendableEntity {
     /** Whether the key has expired at the time {@code now} (milliseconds). */
     public boolean isExpired(long now) {
         return expires != null && expires.getTime() <= now;
+    }
+
+    /** What the credential is, {@link ApiKeyKind#KEY} for one stored before there were kinds. */
+    public ApiKeyKind getKind() {
+        return kind == null ? ApiKeyKind.KEY : kind;
+    }
+
+    /** Sets what the credential is. */
+    public void setKind(ApiKeyKind kind) {
+        this.kind = kind;
+    }
+
+    /** The {@code client_id} the client sent, null for a key. */
+    public String getClientId() {
+        return clientId;
+    }
+
+    /** Sets the {@code client_id} of the client. */
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
+    }
+
+    /** The uuid of the other row of an OAuth device, null for none. */
+    public String getPartner() {
+        return partner;
+    }
+
+    /** Sets the uuid of the other row of an OAuth device. */
+    public void setPartner(String partner) {
+        this.partner = partner;
     }
 }

@@ -134,7 +134,7 @@ public class ApiDispatcher {
         // nobody yet: a session bean asked for meanwhile must not open a session of the container
         try (ApiRequestAttributes anonymous = new ApiRequestAttributes(new User(), targets().newSessionPoint());
              InRequestScope _ = new InRequestScope(anonymous)) {
-            return apiKeyService.authenticate(bearer(authorization));
+            return apiKeyService.authenticateHeader(authorization);
         }
     }
 
@@ -340,13 +340,17 @@ public class ApiDispatcher {
         json.addProperty("login", principal.user().getLogin());
         json.addProperty("fullName", principal.user().getFullName());
         json.addProperty("admin", principal.user().isAdmin());
+        json.addProperty("method", principal.method().name().toLowerCase(java.util.Locale.ROOT));
         JsonObject key = new JsonObject();
-        key.addProperty("uuid", principal.key().getUuid());
-        key.addProperty("name", principal.key().getName());
+        if (principal.key() != null) {
+            key.addProperty("uuid", principal.key().getUuid());
+            key.addProperty("name", principal.key().getName());
+            key.addProperty("kind", principal.key().getKind().name());
+        }
         JsonArray scopes = new JsonArray();
-        principal.scopes().stream().sorted().forEach(scope -> scopes.add(scope.name()));
+        principal.scopes().forEach(scope -> scopes.add(scope.name()));
         key.add("scopes", scopes);
-        key.addProperty("expires", iso(principal.key().getExpires()));
+        key.addProperty("expires", principal.key() == null ? null : iso(principal.key().getExpires()));
         json.add("key", key);
         return json;
     }

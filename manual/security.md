@@ -73,10 +73,14 @@ The administrators' *Permissions* dialog (`ui.dialogs.permissions`) edits them.
 
 ## API keys
 
-`ApiKeyService` manages the bearer keys of the [HTTP API](api.md). A key is shown to the user once, when it is
-created; only its prefix and a SHA-256 hash are stored. Each key has a set of `ApiScope`s (`READ`, `WRITE`, and the
+`ApiKeyService` manages the bearer credentials of the [HTTP API](api.md): the keys users make and the tokens of
+clients (devices approved with the OAuth device login, clients on the server's own machine). A text is given out once;
+only its prefix and a SHA-256 hash are stored. Each key has a set of `ApiScope`s (`READ`, `WRITE`, and the
 administration scopes `UPDATE`, `EXTENSIONS`, ..., which only an administrator can give and which work only while the
-owner is one). A key of a user who loses the `API` permission stops working.
+owner is one; applications add their own); a client gets the device scopes, never administration. A credential of a
+user who loses the `API` permission stops working (unless the administrator opened the API to everyone), as does one of
+a kind the administrator turned off. A device is approved by the logged-in user in the UI, never by the device's own
+request; a local token needs the server's Unix socket, which only the user who may read the data folder reaches.
 
 ## Secrets
 

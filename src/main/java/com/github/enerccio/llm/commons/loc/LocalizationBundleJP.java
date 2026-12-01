@@ -317,6 +317,19 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "カード上のコンテナ");
         setValue(L.LABEL_WAITING_FOR_CARD, "カードを待っています（%s が使用中）");
 
+        setValue(L.LABEL_PAIR_DEVICE, "デバイスをペアリング");
+        setValue(L.LABEL_CONNECT_DEVICE, "デバイスを接続");
+        setValue(L.LABEL_DEVICE_CODE, "コード");
+        setValue(L.LABEL_APPROVE, "承認");
+        setValue(L.LABEL_DENY, "拒否");
+        setValue(L.LABEL_DEVICE_SERVER, "デバイスから見たこのサーバーのアドレス");
+        setValue(L.LABEL_PAIRING_LINK, "コードのリンク");
+        setValue(L.LABEL_API_KEYS, "API キー");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "デバイスログイン (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "すべてのユーザーが API を使用できる");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "アクセストークンの有効期間 (分)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "リフレッシュトークンの有効期間 (日)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "最初の管理者");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -367,6 +380,9 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "ユーザーメッセージの本文の前");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "ユーザーメッセージの本文の後");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "API キー");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "デバイス");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "このコンピューター");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部サーバーエラー");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s プロバイダーからの応答：%s");
@@ -526,6 +542,12 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "ファイル %s はテキストファイルではありません。エージェントはテキストを扱うため、アップロードできるのはテキストファイル（UTF-8）、画像（PNG、JPEG、GIF、WebP）、zipファイルだけです。");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "このユーザー名は使えません。/ \\ : * ? \" < > | を含めること、ドットで始めるまたは終えること、-deleted で終えることはできません。");
 
+        setValue(L.MSG_DEVICE_APPROVED, "デバイスが接続されました。");
+        setValue(L.MSG_DEVICE_UNKNOWN, "このコードを待っているデバイスはありません。期限切れの可能性があります。");
+        setValue(L.MSG_DEVICE_WANTS, "%s が、あなたとして %s を使用しようとしています。");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s が接続されました。");
+        setValue(L.MSG_DEVICE_WAITING, "デバイスがコードをスキャンするのを待っています…");
+        setValue(L.MSG_API_KEYS_OFF, "管理者が API キーを無効にしています。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");
@@ -570,6 +592,12 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "このカードを共有するプログラムは、gpu-control のリースを通じて順番に使います。その /gpu/lease のアドレス（wss://host:8000/gpu/lease、または gpu-control のルート）とトークンを入力します。gpu-control がロックの必要とするものにカードを自分で切り替え、アプリケーションは別のプログラムが待つまでジョブの間もカードを保持します。空の場合はステップのみです。");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "カードの調停役がある GPU で、このロックのためにカードが保持すべきものをカンマ区切りで指定します。モデルは llama-server ルーターの ID（変数可、{{model | strip:openai/}}）、コンテナは gpu-control が知っている名前です。カードがこのロックに切り替わるとき、それ以外はアンロードまたは停止されます。");
 
+        setValue(L.HELP_DEVICE_CODE, "デバイスに表示されるコード (例: WDJB-MJHT)。");
+        setValue(L.HELP_PAIR_DEVICE, "デバイスのカメラでコードをスキャンしてください。%s アプリが開き、コードを入力せずにあなたのアカウントに接続されます。接続されるまでこのウィンドウを開いたままにしてください。");
+        setValue(L.HELP_DEVICE_SERVER, "デバイスがこのサーバーに接続するアドレス (ネットワーク内または外部から)。");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "デバイスは %s に接続できません。ネットワーク上のこのコンピューターのアドレス (例: http://192.168.1.5:8080) か、サーバーの公開アドレスを使用してください。");
+        setValue(L.HELP_API_LOGIN_METHODS, "クライアントが HTTP API にサインインできる方法。方法を無効にすると、そのキーとデバイスはすぐに使えなくなり、再び有効にすると元に戻ります。このサーバーと同じマシン上のクライアントは常に使用できます。");
+        setValue(L.HELP_NO_AUTH, "設定で認証なしが有効になっています。認証情報のない呼び出しは %s として動作します。開発およびローカルホスト環境専用です。");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
         setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");

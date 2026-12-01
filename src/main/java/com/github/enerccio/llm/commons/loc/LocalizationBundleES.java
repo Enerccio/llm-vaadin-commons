@@ -316,6 +316,19 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_MODELS, "Modelos en la tarjeta");
         setValue(L.LABEL_CARD_CONTAINERS, "Contenedores en la tarjeta");
         setValue(L.LABEL_WAITING_FOR_CARD, "Esperando la tarjeta (la tiene %s)");
+        setValue(L.LABEL_PAIR_DEVICE, "Emparejar un dispositivo");
+        setValue(L.LABEL_CONNECT_DEVICE, "Conectar un dispositivo");
+        setValue(L.LABEL_DEVICE_CODE, "Código");
+        setValue(L.LABEL_APPROVE, "Aprobar");
+        setValue(L.LABEL_DENY, "Denegar");
+        setValue(L.LABEL_DEVICE_SERVER, "Dirección de este servidor para el dispositivo");
+        setValue(L.LABEL_PAIRING_LINK, "El enlace del código");
+        setValue(L.LABEL_API_KEYS, "Claves de API");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Inicio de sesión de dispositivos (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "Todos los usuarios pueden usar la API");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Duración del token de acceso (minutos)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Duración del token de actualización (días)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "el primer administrador");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -365,6 +378,9 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_SYSTEM, "En el mensaje del sistema");
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Antes del texto del mensaje del usuario");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "Después del texto del mensaje del usuario");
+        setValue(L.ENUM_API_KEY_KIND_KEY, "Clave de API");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Dispositivo");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "Este equipo");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Error interno del servidor");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s El proveedor dice: %s");
@@ -522,6 +538,12 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "El agente está trabajando. Páusalo para cambiar sus archivos.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "El archivo %s no es un archivo de texto. El agente trabaja con texto, así que solo se pueden subir archivos de texto (UTF-8), imágenes (PNG, JPEG, GIF, WebP) y archivos zip.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "Este nombre de usuario no se puede usar: no debe contener / \\ : * ? \" < > |, empezar o terminar con un punto, ni terminar en -deleted.");
+        setValue(L.MSG_DEVICE_APPROVED, "El dispositivo está conectado.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "Ningún dispositivo espera este código: puede haber caducado.");
+        setValue(L.MSG_DEVICE_WANTS, "%s quiere usar %s en tu nombre.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s está conectado.");
+        setValue(L.MSG_DEVICE_WAITING, "Esperando a que el dispositivo escanee el código…");
+        setValue(L.MSG_API_KEYS_OFF, "El administrador ha desactivado las claves de API.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto hora día-del-mes mes día-de-la-semana - p. ej. \"0 3 * * *\" todos los días a las 3:00, \"0 */6 * * *\" cada 6 horas, \"30 2 * * 1\" los lunes a las 2:30. También funcionan @daily, @weekly y @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Las copias programadas más antiguas se eliminan; 0 las conserva todas. Las copias manuales nunca se eliminan.");
@@ -565,6 +587,12 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Antes del envío, los mensajes consecutivos del mismo rol (usuario, usuario, usuario) se unen en uno. Ayuda a la caché de prompts de llama.cpp cuando se insertan bloques como mensajes de usuario antes del último; las llamadas a funciones y sus resultados quedan separados.");
         setValue(L.HELP_GPU_CARD_ARBITER, "Los programas que comparten esta tarjeta se turnan mediante la concesión de gpu-control: la dirección de su /gpu/lease (wss://host:8000/gpu/lease, o la raíz de gpu-control) y su token. gpu-control cambia entonces la tarjeta por sí mismo a lo que necesita un bloqueo, y la aplicación conserva la tarjeta entre sus trabajos hasta que otro programa la espera. Vacío: solo los pasos.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "En una GPU con árbitro de tarjeta: lo que la tarjeta debe tener para este bloqueo, separado por comas. Los modelos son los id del router de llama-server (se admiten variables, {{model | strip:openai/}}), los contenedores los nombres que conoce gpu-control. Todo lo demás se descarga o se detiene cuando la tarjeta pasa a este bloqueo.");
+        setValue(L.HELP_DEVICE_CODE, "El código que muestra el dispositivo, como WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Escanea el código con la cámara del dispositivo: abre la aplicación %s y la conecta a tu cuenta, sin escribir ningún código. Mantén esta ventana abierta hasta que el dispositivo esté conectado.");
+        setValue(L.HELP_DEVICE_SERVER, "La dirección con la que el dispositivo llega a este servidor: en tu red o desde fuera.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "El dispositivo no puede llegar a %s: usa la dirección de este equipo en la red (como http://192.168.1.5:8080) o la dirección pública del servidor.");
+        setValue(L.HELP_API_LOGIN_METHODS, "Cómo pueden iniciar sesión los clientes en la API HTTP. Desactivar un método detiene al instante sus claves y dispositivos; activarlo de nuevo los recupera. Un cliente en la propia máquina de este servidor siempre funciona.");
+        setValue(L.HELP_NO_AUTH, "La configuración tiene activado el acceso sin autenticación: una llamada sin credenciales actúa como %s. Solo para desarrollo e instalaciones locales.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Las instrucciones de este turno.");
         setValue(L.DESC_MACRO_USER, "El nombre del usuario (el nombre de persona de SillyTavern).");

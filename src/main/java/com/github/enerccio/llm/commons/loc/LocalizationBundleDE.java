@@ -316,6 +316,19 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_MODELS, "Modelle auf der Karte");
         setValue(L.LABEL_CARD_CONTAINERS, "Container auf der Karte");
         setValue(L.LABEL_WAITING_FOR_CARD, "Wartet auf die Karte (%s hält sie)");
+        setValue(L.LABEL_PAIR_DEVICE, "Gerät koppeln");
+        setValue(L.LABEL_CONNECT_DEVICE, "Gerät verbinden");
+        setValue(L.LABEL_DEVICE_CODE, "Code");
+        setValue(L.LABEL_APPROVE, "Genehmigen");
+        setValue(L.LABEL_DENY, "Ablehnen");
+        setValue(L.LABEL_DEVICE_SERVER, "Adresse dieses Servers für das Gerät");
+        setValue(L.LABEL_PAIRING_LINK, "Der Link des Codes");
+        setValue(L.LABEL_API_KEYS, "API-Schlüssel");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Geräteanmeldung (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "Alle Benutzer dürfen die API verwenden");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Gültigkeit des Zugriffstokens (Minuten)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Gültigkeit des Aktualisierungstokens (Tage)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "der erste Administrator");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -365,6 +378,9 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_SYSTEM, "In der Systemnachricht");
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Vor dem Text der Benutzernachricht");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "Nach dem Text der Benutzernachricht");
+        setValue(L.ENUM_API_KEY_KIND_KEY, "API-Schlüssel");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Gerät");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "Dieser Computer");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interner Serverfehler");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Der Anbieter meldet: %s");
@@ -522,6 +538,12 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "Der Agent arbeitet. Pausiere ihn, um seine Dateien zu ändern.");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "Die Datei %s ist keine Textdatei. Der Agent arbeitet mit Text, daher können nur Textdateien (UTF-8), Bilder (PNG, JPEG, GIF, WebP) und ZIP-Dateien hochgeladen werden.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "Dieser Benutzername kann nicht verwendet werden: Er darf / \\ : * ? \" < > | nicht enthalten, nicht mit einem Punkt beginnen oder enden und nicht auf -deleted enden.");
+        setValue(L.MSG_DEVICE_APPROVED, "Das Gerät ist verbunden.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "Kein Gerät wartet auf diesen Code: Er ist vielleicht abgelaufen.");
+        setValue(L.MSG_DEVICE_WANTS, "%s möchte %s in Ihrem Namen verwenden.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s ist verbunden.");
+        setValue(L.MSG_DEVICE_WAITING, "Warte darauf, dass das Gerät den Code scannt …");
+        setValue(L.MSG_API_KEYS_OFF, "Der Administrator hat API-Schlüssel abgeschaltet.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "Minute Stunde Tag-des-Monats Monat Wochentag – z. B. „0 3 * * *“ jeden Tag um 3:00, „0 */6 * * *“ alle 6 Stunden, „30 2 * * 1“ montags um 2:30. @daily, @weekly und @monthly funktionieren ebenfalls.");
         setValue(L.HELP_BACKUP_KEEP, "Ältere geplante Sicherungen werden gelöscht, 0 behält alle. Manuelle Sicherungen werden nie gelöscht.");
@@ -565,6 +587,12 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "Vor dem Senden werden aufeinanderfolgende Nachrichten derselben Rolle (Benutzer, Benutzer, Benutzer) zu einer zusammengefasst. Hilft dem Prompt-Cache von llama.cpp, wenn Blöcke als Benutzernachrichten vor der letzten eingefügt werden; Funktionsaufrufe und ihre Ergebnisse bleiben getrennt.");
         setValue(L.HELP_GPU_CARD_ARBITER, "Programme, die sich diese Karte teilen, wechseln sich über die Lease von gpu-control ab: die Adresse seines /gpu/lease (wss://host:8000/gpu/lease oder die Wurzel von gpu-control) und sein Token. gpu-control stellt die Karte dann selbst auf das um, was eine Sperre braucht, und die Anwendung hält die Karte zwischen ihren Aufträgen, bis ein anderes Programm darauf wartet. Leer: nur die Schritte.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "Auf einer GPU mit Schiedsstelle: was die Karte für diese Sperre halten muss, durch Kommas getrennt. Modelle sind die IDs des llama-server-Routers (Variablen erlaubt, {{model | strip:openai/}}), Container die Namen, die gpu-control kennt. Alles andere wird entladen oder gestoppt, wenn die Karte zu dieser Sperre wechselt.");
+        setValue(L.HELP_DEVICE_CODE, "Der Code, den das Gerät anzeigt, etwa WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Scannen Sie den Code mit der Kamera des Geräts: Er öffnet die App %s und verbindet sie mit Ihrem Konto, ohne dass ein Code eingegeben werden muss. Lassen Sie dieses Fenster offen, bis das Gerät verbunden ist.");
+        setValue(L.HELP_DEVICE_SERVER, "Die Adresse, unter der das Gerät diesen Server erreicht: in Ihrem Netzwerk oder von außen.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "Das Gerät kann %s nicht erreichen: Verwenden Sie die Adresse dieses Computers im Netzwerk (etwa http://192.168.1.5:8080) oder die öffentliche Adresse des Servers.");
+        setValue(L.HELP_API_LOGIN_METHODS, "Wie sich Clients bei der HTTP-API anmelden dürfen. Wird ein Weg abgeschaltet, funktionieren seine Schlüssel und Geräte sofort nicht mehr; wird er wieder eingeschaltet, sind sie zurück. Ein Client auf dem Rechner dieses Servers funktioniert immer.");
+        setValue(L.HELP_NO_AUTH, "In der Konfiguration ist keine Authentifizierung eingeschaltet: Ein Aufruf ohne Anmeldedaten handelt als %s. Nur für Entwicklung und lokale Installationen.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

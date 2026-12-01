@@ -317,6 +317,19 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "Kontejnery na kartě");
         setValue(L.LABEL_WAITING_FOR_CARD, "Čeká na kartu (drží ji %s)");
 
+        setValue(L.LABEL_PAIR_DEVICE, "Spárovat zařízení");
+        setValue(L.LABEL_CONNECT_DEVICE, "Připojit zařízení");
+        setValue(L.LABEL_DEVICE_CODE, "Kód");
+        setValue(L.LABEL_APPROVE, "Schválit");
+        setValue(L.LABEL_DENY, "Zamítnout");
+        setValue(L.LABEL_DEVICE_SERVER, "Adresa tohoto serveru pro zařízení");
+        setValue(L.LABEL_PAIRING_LINK, "Odkaz kódu");
+        setValue(L.LABEL_API_KEYS, "Klíče API");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Přihlášení zařízení (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "API smí používat všichni uživatelé");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Platnost přístupového tokenu (minuty)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Platnost obnovovacího tokenu (dny)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "první správce");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -367,6 +380,9 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Před textem zprávy uživatele");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "Za textem zprávy uživatele");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "Klíč API");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Zařízení");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "Tento počítač");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Vnitřní chyba serveru");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovatel hlásí: %s");
@@ -526,6 +542,12 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "Soubor %s není textový soubor. Agent pracuje s textem, proto lze nahrát pouze textové soubory (UTF-8), obrázky (PNG, JPEG, GIF, WebP) a soubory zip.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "Toto uživatelské jméno nelze použít: nesmí obsahovat / \\ : * ? \" < > |, začínat ani končit tečkou, ani končit na -deleted.");
 
+        setValue(L.MSG_DEVICE_APPROVED, "Zařízení je připojeno.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "Na tento kód nečeká žádné zařízení: možná vypršel.");
+        setValue(L.MSG_DEVICE_WANTS, "%s chce používat %s vaším jménem.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s je připojeno.");
+        setValue(L.MSG_DEVICE_WAITING, "Čeká se, až zařízení naskenuje kód…");
+        setValue(L.MSG_API_KEYS_OFF, "Správce vypnul klíče API.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Starší plánované zálohy se mažou, 0 ponechá všechny. Ruční zálohy se nikdy nemažou.");
@@ -570,6 +592,12 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "Programy, které sdílejí tuto kartu, se střídají přes pronájem gpu-control: adresa jeho /gpu/lease (wss://host:8000/gpu/lease nebo kořen gpu-control) a jeho token. gpu-control pak kartu sám přepne na to, co zámek potřebuje, a aplikace kartu drží i mezi svými úlohami, dokud na ni nečeká jiný program. Prázdné: jen kroky.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "Na GPU s rozhodčím karty: co musí karta pro tento zámek držet, oddělené čárkami. Modely jsou id routeru llama-server (proměnné povoleny, {{model | strip:openai/}}), kontejnery jména, která zná gpu-control. Vše ostatní se při přepnutí karty na tento zámek uvolní nebo zastaví.");
 
+        setValue(L.HELP_DEVICE_CODE, "Kód, který zařízení zobrazuje, například WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Naskenujte kód fotoaparátem zařízení: otevře aplikaci %s a připojí ji k vašemu účtu, aniž byste museli psát kód. Nechte toto okno otevřené, dokud se zařízení nepřipojí.");
+        setValue(L.HELP_DEVICE_SERVER, "Adresa, na které zařízení tento server dosáhne: ve vaší síti nebo zvenku.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "Zařízení nedosáhne na %s: použijte adresu tohoto počítače v síti (například http://192.168.1.5:8080) nebo veřejnou adresu serveru.");
+        setValue(L.HELP_API_LOGIN_METHODS, "Jak se klienti mohou přihlásit k HTTP API. Vypnutí způsobu okamžitě zastaví jeho klíče a zařízení; jeho opětovné zapnutí je vrátí. Klient na počítači tohoto serveru funguje vždy.");
+        setValue(L.HELP_NO_AUTH, "V konfiguraci je zapnutý přístup bez ověření: volání bez přihlašovacích údajů jedná jako %s. Jen pro vývoj a místní instalace.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Instrukce pro tento tah.");
         setValue(L.DESC_MACRO_USER, "Jméno uživatele (jméno persony v SillyTavern).");

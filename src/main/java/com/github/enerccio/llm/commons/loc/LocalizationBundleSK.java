@@ -317,6 +317,19 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "Kontajnery na karte");
         setValue(L.LABEL_WAITING_FOR_CARD, "Čaká na kartu (drží ju %s)");
 
+        setValue(L.LABEL_PAIR_DEVICE, "Spárovať zariadenie");
+        setValue(L.LABEL_CONNECT_DEVICE, "Pripojiť zariadenie");
+        setValue(L.LABEL_DEVICE_CODE, "Kód");
+        setValue(L.LABEL_APPROVE, "Schváliť");
+        setValue(L.LABEL_DENY, "Zamietnuť");
+        setValue(L.LABEL_DEVICE_SERVER, "Adresa tohto servera pre zariadenie");
+        setValue(L.LABEL_PAIRING_LINK, "Odkaz kódu");
+        setValue(L.LABEL_API_KEYS, "Kľúče API");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Prihlásenie zariadení (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "API smú používať všetci používatelia");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Platnosť prístupového tokenu (minúty)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Platnosť obnovovacieho tokenu (dni)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "prvý správca");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -367,6 +380,9 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Pred textom používateľskej správy");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "Za textom používateľskej správy");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "Kľúč API");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Zariadenie");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "Tento počítač");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interná chyba servera");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovateľ hlási: %s");
@@ -526,6 +542,12 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "Súbor %s nie je textový súbor. Agent pracuje s textom, preto možno nahrať iba textové súbory (UTF-8), obrázky (PNG, JPEG, GIF, WebP) a súbory zip.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "Toto používateľské meno nemožno použiť: nesmie obsahovať / \\ : * ? \" < > |, začínať ani končiť bodkou ani končiť na -deleted.");
 
+        setValue(L.MSG_DEVICE_APPROVED, "Zariadenie je pripojené.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "Na tento kód nečaká žiadne zariadenie: možno vypršal.");
+        setValue(L.MSG_DEVICE_WANTS, "%s chce používať %s vaším menom.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s je pripojené.");
+        setValue(L.MSG_DEVICE_WAITING, "Čaká sa, kým zariadenie naskenuje kód…");
+        setValue(L.MSG_API_KEYS_OFF, "Správca vypol kľúče API.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minúta hodina deň-v-mesiaci mesiac deň-v-týždni - napr. \"0 3 * * *\" každý deň o 3:00, \"0 */6 * * *\" každých 6 hodín, \"30 2 * * 1\" v pondelok o 2:30. Funguje aj @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Staršie plánované zálohy sa odstraňujú, 0 ponechá všetky. Ručné zálohy sa nikdy neodstraňujú.");
@@ -570,6 +592,12 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "Programy, ktoré zdieľajú túto kartu, sa striedajú cez prenájom gpu-control: adresa jeho /gpu/lease (wss://host:8000/gpu/lease alebo koreň gpu-control) a jeho token. gpu-control potom kartu sám prepne na to, čo zámok potrebuje, a aplikácia kartu drží aj medzi svojimi úlohami, kým na ňu nečaká iný program. Prázdne: len kroky.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "Na GPU s rozhodcom karty: čo musí karta pre tento zámok držať, oddelené čiarkami. Modely sú id routera llama-server (premenné povolené, {{model | strip:openai/}}), kontajnery mená, ktoré pozná gpu-control. Všetko ostatné sa pri prepnutí karty na tento zámok uvoľní alebo zastaví.");
 
+        setValue(L.HELP_DEVICE_CODE, "Kód, ktorý zariadenie zobrazuje, napríklad WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Naskenujte kód fotoaparátom zariadenia: otvorí aplikáciu %s a pripojí ju k vášmu účtu bez zadávania kódu. Nechajte toto okno otvorené, kým sa zariadenie nepripojí.");
+        setValue(L.HELP_DEVICE_SERVER, "Adresa, na ktorej zariadenie dosiahne tento server: vo vašej sieti alebo zvonku.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "Zariadenie nedosiahne %s: použite adresu tohto počítača v sieti (napríklad http://192.168.1.5:8080) alebo verejnú adresu servera.");
+        setValue(L.HELP_API_LOGIN_METHODS, "Ako sa klienti môžu prihlásiť k HTTP API. Vypnutie spôsobu okamžite zastaví jeho kľúče a zariadenia; jeho opätovné zapnutie ich vráti. Klient na počítači tohto servera funguje vždy.");
+        setValue(L.HELP_NO_AUTH, "V konfigurácii je zapnutý prístup bez overenia: volanie bez prihlasovacích údajov koná ako %s. Len pre vývoj a lokálne inštalácie.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Pokyny pre tento ťah.");
         setValue(L.DESC_MACRO_USER, "Meno používateľa (meno persony v SillyTavern).");

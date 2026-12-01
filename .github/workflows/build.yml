@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Protocol (the wire format the platform depends on)
+        run: mvn -B -ntp clean install -f protocol/pom.xml
       - name: Build and test
         run: mvn -B -ntp clean install
       - name: Test reports

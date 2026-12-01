@@ -148,6 +148,8 @@ public final class CssStyles {
     public static final String COMPACT_SIZES = "compact-sizes";
     /** The browser of a workspace (WorkspaceBrowser): small text, the list and the viewer share the height. */
     public static final String WORKSPACE_BROWSER = "workspace-browser";
+    /** The QR code of the dialog that pairs a device: dark on white whatever the theme, with a quiet zone. */
+    public static final String PAIR_QR = "pair-qr";
 
     private CssStyles() {
     }

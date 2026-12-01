@@ -40,6 +40,10 @@ Boot, Hibernate + SQLite + Flyway, OSGi (Felix) extensions. Packages `com.github
 - `docs/` is the generated site: ignored by git, never edited or committed. The Docs workflow
   (`.github/workflows/docs.yml`) builds and publishes it to GitHub Pages on `master`.
 - `CHANGELOG.md`: every change an application or plugin can notice goes under `[Unreleased]` (Added / Changed / Fixed).
+- `protocol/` is a second Maven project (`llm-vaadin-commons-protocol`, same version, plain Java and Gson): the wire
+  format of the login of clients, which client programs use without the platform. The platform depends on it, so
+  `mvn install -f protocol/pom.xml` comes first (applications list `platform/protocol` as a module before `platform`).
+  Its JSON Schemas are the source of truth; `AuthSchemaContractTest` checks the records against them.
 
 ## Commands
 

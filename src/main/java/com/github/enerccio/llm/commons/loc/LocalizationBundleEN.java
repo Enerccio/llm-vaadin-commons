@@ -317,6 +317,19 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "Containers on the card");
         setValue(L.LABEL_WAITING_FOR_CARD, "Waiting for the card (%s holds it)");
 
+        setValue(L.LABEL_PAIR_DEVICE, "Pair a device");
+        setValue(L.LABEL_CONNECT_DEVICE, "Connect a device");
+        setValue(L.LABEL_DEVICE_CODE, "Code");
+        setValue(L.LABEL_APPROVE, "Approve");
+        setValue(L.LABEL_DENY, "Deny");
+        setValue(L.LABEL_DEVICE_SERVER, "Address of this server for the device");
+        setValue(L.LABEL_PAIRING_LINK, "The link of the code");
+        setValue(L.LABEL_API_KEYS, "API keys");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "Device login (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "Every user may use the API");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Access token lifetime (minutes)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Refresh token lifetime (days)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "the first administrator");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -367,6 +380,9 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "Before the text of the user message");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "After the text of the user message");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "API key");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "Device");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "This computer");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Internal Server Error");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Provider says: %s");
@@ -526,6 +542,12 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "The file %s is not a text file. The agent works with text, so only text files (UTF-8), images (PNG, JPEG, GIF, WebP) and zip files can be uploaded.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "This user name can't be used: it must not contain / \\ : * ? \" < > |, start or end with a dot, or end with -deleted.");
 
+        setValue(L.MSG_DEVICE_APPROVED, "The device is connected.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "No device waits for this code: it may have expired.");
+        setValue(L.MSG_DEVICE_WANTS, "%s wants to use %s as you.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s is connected.");
+        setValue(L.MSG_DEVICE_WAITING, "Waiting for the device to scan the code…");
+        setValue(L.MSG_API_KEYS_OFF, "The administrator has turned off API keys.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");
@@ -570,6 +592,12 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "Programs that share this card take turns through the lease of gpu-control: the address of its /gpu/lease (wss://host:8000/gpu/lease, or the root of gpu-control) and its token. gpu-control then switches the card itself to what a lock needs, and the application holds the card between its jobs until another program waits for it. Empty: only the steps.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "On a GPU with a card arbiter: what the card must hold for this lock, separated by commas. Models are the ids of the llama-server router (variables allowed, {{model | strip:openai/}}), containers the names gpu-control knows. Everything else is unloaded or stopped when the card switches to the lock.");
 
+        setValue(L.HELP_DEVICE_CODE, "The code the device shows, like WDJB-MJHT.");
+        setValue(L.HELP_PAIR_DEVICE, "Scan the code with the device's camera: it opens the %s app and connects it to your account, with no code to type. Keep this window open until the device is connected.");
+        setValue(L.HELP_DEVICE_SERVER, "The address the device reaches this server at: on your network, or from outside.");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "The device cannot reach %s: use the address of this computer on the network (like http://192.168.1.5:8080), or the public address of the server.");
+        setValue(L.HELP_API_LOGIN_METHODS, "How clients may sign in to the HTTP API. Turning a way off stops its keys and devices at once; turning it on again brings them back. A client on this server's own machine always works.");
+        setValue(L.HELP_NO_AUTH, "No authentication is on in the configuration: a call without credentials acts as %s. Only for development and localhost setups.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
         setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");

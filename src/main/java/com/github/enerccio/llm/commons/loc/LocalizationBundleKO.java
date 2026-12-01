@@ -317,6 +317,19 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "카드의 컨테이너");
         setValue(L.LABEL_WAITING_FOR_CARD, "카드를 기다리는 중(%s 사용 중)");
 
+        setValue(L.LABEL_PAIR_DEVICE, "기기 페어링");
+        setValue(L.LABEL_CONNECT_DEVICE, "기기 연결");
+        setValue(L.LABEL_DEVICE_CODE, "코드");
+        setValue(L.LABEL_APPROVE, "승인");
+        setValue(L.LABEL_DENY, "거부");
+        setValue(L.LABEL_DEVICE_SERVER, "기기가 사용할 이 서버의 주소");
+        setValue(L.LABEL_PAIRING_LINK, "코드의 링크");
+        setValue(L.LABEL_API_KEYS, "API 키");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "기기 로그인 (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "모든 사용자가 API를 사용할 수 있음");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "액세스 토큰 유효 기간 (분)");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "리프레시 토큰 유효 기간 (일)");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "첫 번째 관리자");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -367,6 +380,9 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "사용자 메시지 본문 앞");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "사용자 메시지 본문 뒤");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "API 키");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "기기");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "이 컴퓨터");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "내부 서버 오류");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 제공자 응답: %s");
@@ -526,6 +542,12 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "파일 %s은(는) 텍스트 파일이 아닙니다. 에이전트는 텍스트로 작업하므로 텍스트 파일(UTF-8), 이미지(PNG, JPEG, GIF, WebP), zip 파일만 업로드할 수 있습니다.");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "이 사용자 이름은 사용할 수 없습니다. / \\ : * ? \" < > | 문자를 포함하거나, 마침표로 시작하거나 끝나거나, -deleted로 끝날 수 없습니다.");
 
+        setValue(L.MSG_DEVICE_APPROVED, "기기가 연결되었습니다.");
+        setValue(L.MSG_DEVICE_UNKNOWN, "이 코드를 기다리는 기기가 없습니다. 만료되었을 수 있습니다.");
+        setValue(L.MSG_DEVICE_WANTS, "%s 기기가 사용자 대신 %s을(를) 사용하려고 합니다.");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s 연결됨.");
+        setValue(L.MSG_DEVICE_WAITING, "기기가 코드를 스캔하기를 기다리는 중…");
+        setValue(L.MSG_API_KEYS_OFF, "관리자가 API 키를 사용 중지했습니다.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");
@@ -570,6 +592,12 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "이 카드를 공유하는 프로그램은 gpu-control의 임대를 통해 차례로 사용합니다. /gpu/lease 주소(wss://host:8000/gpu/lease 또는 gpu-control의 루트)와 토큰을 입력합니다. gpu-control이 잠금에 필요한 것으로 카드를 직접 전환하고, 애플리케이션은 다른 프로그램이 기다릴 때까지 작업 사이에도 카드를 유지합니다. 비어 있으면 단계만 사용합니다.");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "카드 중재자가 있는 GPU에서 이 잠금을 위해 카드가 가지고 있어야 할 것을 쉼표로 구분해 적습니다. 모델은 llama-server 라우터의 ID(변수 사용 가능, {{model | strip:openai/}}), 컨테이너는 gpu-control이 아는 이름입니다. 카드가 이 잠금으로 전환되면 나머지는 모두 언로드되거나 중지됩니다.");
 
+        setValue(L.HELP_DEVICE_CODE, "기기에 표시되는 코드 (예: WDJB-MJHT).");
+        setValue(L.HELP_PAIR_DEVICE, "기기의 카메라로 코드를 스캔하세요. %s 앱이 열리고 코드를 입력하지 않아도 계정에 연결됩니다. 기기가 연결될 때까지 이 창을 열어 두세요.");
+        setValue(L.HELP_DEVICE_SERVER, "기기가 이 서버에 접속하는 주소 (네트워크 내부 또는 외부).");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "기기는 %s에 접속할 수 없습니다. 네트워크에서 이 컴퓨터의 주소 (예: http://192.168.1.5:8080) 또는 서버의 공개 주소를 사용하세요.");
+        setValue(L.HELP_API_LOGIN_METHODS, "클라이언트가 HTTP API에 로그인하는 방법입니다. 방법을 끄면 해당 키와 기기가 즉시 중지되고, 다시 켜면 돌아옵니다. 이 서버와 같은 컴퓨터의 클라이언트는 항상 작동합니다.");
+        setValue(L.HELP_NO_AUTH, "설정에서 인증 없음이 켜져 있습니다. 자격 증명이 없는 호출은 %s(으)로 동작합니다. 개발 및 로컬 환경 전용입니다.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
         setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");

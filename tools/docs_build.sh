@@ -25,6 +25,8 @@ retype build --override "$override" "$@"
 
 if [ "$javadoc" = 1 ]; then
     # compiles nothing (only the sources are read), so target/classes of an IDE is left alone
+    # the wire format of the login of clients must be in the local repository for the platform's sources to resolve
+    mvn -B -q -ntp install -DskipTests -f protocol/pom.xml
     mvn -B -q -ntp javadoc:javadoc
     apidocs=target/reports/apidocs
     # not docs/api: that is the page of the HTTP API (manual/api.md)

@@ -1,6 +1,12 @@
 package com.github.enerccio.llm.commons.domain.security;
 
+import com.github.enerccio.llm.commons.api.ApiConfiguration;
+import com.github.enerccio.llm.commons.domain.security.model.ApiAccess;
+import com.github.enerccio.llm.commons.domain.security.model.ApiKeyKind;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.security.model.ApiScopes;
+import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
+import com.github.enerccio.llm.commons.protocol.auth.AuthMethod;
 import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
@@ -25,6 +31,12 @@ class ApiKeyServiceTest extends PlatformTestBase {
 
     @Autowired
     private ApiKeyService apiKeyService;
+
+    @Autowired
+    private ApiAccessService apiAccessService;
+
+    @Autowired
+    private ApiConfiguration configuration;
 
     private User apiUser() throws Exception {
         User user = createUser();
@@ -149,8 +161,8 @@ class ApiKeyServiceTest extends PlatformTestBase {
         assertThatThrownBy(() -> apiKeyService.create("nothing", null, null)).isInstanceOf(IllegalArgumentException.class);
 
         loginAdmin();
-        CreatedKey all = apiKeyService.create("all", List.of(ApiScope.values()), null);
-        assertThat(apiKeyService.authenticate(all.token()).scopes()).containsExactlyInAnyOrder(ApiScope.values());
+        CreatedKey all = apiKeyService.create("all", ApiScope.values(), null);
+        assertThat(apiKeyService.authenticate(all.token()).scopes()).containsExactlyInAnyOrderElementsOf(ApiScope.values());
         CreatedKey update = apiKeyService.create("update only", Set.of(ApiScope.UPDATE), null);
         assertThat(apiKeyService.authenticate(update.token()).scopes()).containsExactly(ApiScope.UPDATE);
     }
@@ -217,5 +229,67 @@ class ApiKeyServiceTest extends PlatformTestBase {
         apiKeyService.update(created.key().getUuid(), "deploy", Set.of(ApiScope.READ, ApiScope.EXTENSIONS), null);
         assertThatThrownBy(() -> apiKeyService.update(created.key().getUuid(), "deploy", Set.of(ApiScope.UPDATE), null))
                 .isInstanceOf(SecurityException.class);
+    }
+
+    @Test
+    void keysTurnedOffAreNotMadeAndStopWorkingUntilTurnedOnAgain() throws Exception {
+        apiUser();
+        CreatedKey created = apiKeyService.create("script", Set.of(ApiScope.READ), null);
+        User user = currentUserForTest();
+        loginAdmin();
+        apiAccessService.save(new ApiAccess(false, false, false, 60, 90));
+        try {
+            loginAs(user);
+            assertThat(apiKeyService.authenticate(created.token())).isNull();
+            assertThatThrownBy(() -> apiKeyService.create("other", Set.of(ApiScope.READ), null)).isInstanceOf(IllegalStateException.class);
+        } finally {
+            loginAdmin();
+            apiAccessService.save(ApiAccess.DEFAULT);
+        }
+        assertThat(apiKeyService.authenticate(created.token())).isNotNull();
+    }
+
+    @Test
+    void theTokenOfAClientIsNotAKeyAndItsTextWorksOnlyAsItsKind() throws Exception {
+        User user = apiUser();
+        ApiKeyService.Issued local = apiKeyService.issueLocal("Desk", "desk");
+        assertThat(local.key().getKind()).isEqualTo(ApiKeyKind.LOCAL);
+        assertThat(local.refreshToken()).isNull();
+        Principal principal = apiKeyService.authenticate(local.accessToken());
+        assertThat(principal.method()).isEqualTo(AuthMethod.OAUTH);
+        assertThat(principal.scopes()).containsExactlyElementsOf(ApiScopes.deviceScopes());
+        // the same secret under the start of another kind is refused
+        String asKey = ApiKeyService.tokenStart(ApiKeyKind.KEY) + local.accessToken().substring(ApiKeyService.tokenStart(ApiKeyKind.LOCAL).length());
+        assertThat(apiKeyService.authenticate(asKey)).isNull();
+        assertThatThrownBy(() -> apiKeyService.update(local.key().getUuid(), "x", Set.of(ApiScope.READ), null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(apiKeyService.findClientsForUser()).extracting(ApiKey::getKind).containsExactly(ApiKeyKind.LOCAL);
+        assertThat(principal.user().getId()).isEqualTo(user.getId());
+    }
+
+    @Test
+    void withoutCredentialsACallIsLetInOnlyWhenNoAuthIsOn() throws Exception {
+        User user = apiUser();
+        assertThat(apiKeyService.authenticateHeader(null)).isNull();
+        configuration.setNoAuth(true);
+        configuration.setNoAuthUser(user.getLogin());
+        try {
+            Principal principal = apiKeyService.authenticateHeader(null);
+            assertThat(principal.user().getId()).isEqualTo(user.getId());
+            assertThat(principal.method()).isEqualTo(AuthMethod.NONE);
+            assertThat(principal.key()).isNull();
+            // a credential that is sent must be valid, also when no auth is on
+            assertThat(apiKeyService.authenticateHeader("Bearer nope")).isNull();
+            assertThat(apiKeyService.authenticateHeader("Basic abc")).isNull();
+            CreatedKey created = apiKeyService.create("script", Set.of(ApiScope.READ), null);
+            assertThat(apiKeyService.authenticateHeader("Bearer " + created.token()).method()).isEqualTo(AuthMethod.TOKEN);
+        } finally {
+            configuration.setNoAuth(false);
+            configuration.setNoAuthUser(null);
+        }
+    }
+
+    private User currentUserForTest() throws Exception {
+        return userService.find(currentUser.getId());
     }
 }

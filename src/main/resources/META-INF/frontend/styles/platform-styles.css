@@ -1051,3 +1051,10 @@ vaadin-dialog-overlay.phone-dialog::part(overlay) {
     padding: 0;
     --lumo-font-size-m: var(--lumo-font-size-xs);
 }
+
+/* the QR code of the dialog that pairs a device: a scanner needs dark on light, also in the dark theme */
+.pair-qr {
+    background: white;
+    padding: var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+}

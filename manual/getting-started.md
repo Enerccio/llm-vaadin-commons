@@ -33,7 +33,10 @@ git submodule update --init                    # in every fresh clone or worktre
 mvn install -DskipTests -f platform/pom.xml    # the JAR and the test-jar into ~/.m2
 ```
 
-Or list `platform` as a `<module>` of the application's aggregator POM, so one `mvn install` builds both in order.
+Or list `platform/protocol` and `platform` as `<module>`s of the application's aggregator POM (in that order), so one
+`mvn install` builds them in order. `protocol` is the wire format of the login of clients
+(`io.github.enerccio:llm-vaadin-commons-protocol`, same version), a separate POM the platform depends on: built alone,
+it is installed first (`mvn install -DskipTests -f platform/protocol/pom.xml`).
 
 ```xml
 <properties>
@@ -108,7 +111,7 @@ its parts:
 | Session | `configuration` (`Configuration`), `applicationPoint`, `sessionManager`, the session-scoped `sessionPoint` (the application's subclass of `SessionPoint`) and `user` (`User`), both with `<aop:scoped-proxy/>`, `applicationInitializer` |
 | Localization | `localization` (`LocalizationImpl`) with the bundles: the library's `LocalizationBundleEN`, `JP`, `FR`, `ES`, `DE`, `KO`, `IT` and the application's own |
 | Data | the SQLite data source and the write data source, `ReadWriteRoutingDataSource`, Flyway (`configuration.flywayConfiguration(dataSource)`), the entity manager factory with the application's `persistence.xml`, `JpaTransactionManager` with the qualifier `common` and `ReadWriteRoutingDataSource$Dialect` |
-| Services | one bean per repository and service implementation the application uses: `JpaUserRepository`, `UserServiceImpl`, `AIServiceImpl`, `InferenceServicesImpl`, `TemplateServiceImpl`, `CleanupServiceImpl`, ..., and the registries of the places plugins use (`UserExtensionContainer`, `InferenceScopeActions`, see [Places in the UI](extensions/index.md#places-in-the-ui)) (component scan does **not** pick up service implementations) |
+| Services | one bean per repository and service implementation the application uses: `JpaUserRepository`, `UserServiceImpl`, `AIServiceImpl`, `InferenceServicesImpl`, `TemplateServiceImpl`, `CleanupServiceImpl`, ..., the login of clients (`apiAccessService`, `ApiAccessServiceImpl`; `deviceAuthorizationService`, `DeviceAuthorizationServiceImpl`; optionally `apiConfiguration`, see [HTTP API](api.md#clients)) and the registries of the places plugins use (`UserExtensionContainer`, `InferenceScopeActions`, see [Places in the UI](extensions/index.md#places-in-the-ui)) (component scan does **not** pick up service implementations) |
 
 The transaction manager's qualifier `common` is what `@CommonTx` names; see
 [Architecture](architecture.md#transactions).
@@ -155,6 +158,7 @@ public class ExampleInitializer implements WebApplicationInitializer {
         servletContext.addListener(new SessionTrackingListener(root));
         servletContext.addServlet("HealthServlet", new HealthServlet()).addMapping(HealthServlet.PATH);
         servletContext.addServlet("ApiServlet", new ApiServlet()).addMapping(ApiServlet.PATH);
+        servletContext.addServlet("OAuthServlet", new OAuthServlet()).addMapping(OAuthServlet.PATHS);
     }
 }
 ```
