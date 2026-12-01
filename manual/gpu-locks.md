@@ -12,7 +12,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/widgets/GpuLockSelect.java
   - src/main/java/com/github/enerccio/llm/commons/ui/workspace/parts/admin/GpuPanel.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/inference/GatedInferenceService.java
-verified: d5d5269
+verified: f7d28c5
 ---
 
 # GPU locks
