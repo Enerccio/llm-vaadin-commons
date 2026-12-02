@@ -14,17 +14,19 @@ public abstract class JpaExtendableRepository<T extends ExtendableEntity> extend
     @Override
     public T save(T entity) throws Exception {
         listener.serialize(entity);
-        entity = super.save(entity);
-        listener.deserialize(entity);
-        return entity;
+        T saved = super.save(entity);
+        listener.keepCleared(entity, saved);
+        listener.deserialize(saved);
+        return saved;
     }
 
     @Override
     public T saveWithoutModification(T entity) throws Exception {
         listener.serialize(entity);
-        entity = super.saveWithoutModification(entity);
-        listener.deserialize(entity);
-        return entity;
+        T saved = super.saveWithoutModification(entity);
+        listener.keepCleared(entity, saved);
+        listener.deserialize(saved);
+        return saved;
     }
 
     @Override

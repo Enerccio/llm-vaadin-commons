@@ -154,7 +154,8 @@ repository names its entity class and gets the generic queries.
   from outside (a URL, an upload, a backup) goes through `findForUser(uuid)`, which returns `null` for other users' and
   deleted rows.
 - **`find(entity)` reloads**: entities the UI holds are detached and may be stale.
-- **`save` returns the managed copy** (a `merge`): keep using what it returns.
+- **`save` returns the managed copy** (a `merge`): keep using what it returns. Its extended attributes are those of
+  the saved object, also the ones set to null (`ExtendableEntityListener.keepCleared`).
 - `saveWithoutEvent` stores `extendedContent` as it is (copied from a backup), without serializing the fields first.
 
 ## The entities of the library

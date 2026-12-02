@@ -66,6 +66,27 @@ class ExtendedAttributesTest extends PlatformTestBase {
     }
 
     @Test
+    void anAttributeSetToNullIsNullOnTheSavedObjectToo() throws Exception {
+        TestCard card = new TestCard();
+        card.setName("card");
+        card.setLinkedCard(NO_CARD + 3);
+        card = cards.save(card);
+
+        // a detached copy: the save merges it and returns the managed one, read with the old content
+        TestCard detached = reread(card);
+        cards.evict(detached);
+        detached.setLinkedCard(null);
+        TestCard saved = cards.save(detached);
+
+        assertThat(saved.getLinkedCard()).isNull();
+        assertThat(reread(card).getLinkedCard()).isNull();
+        // saved again, the returned object does not bring the old value back
+        saved.setName("again");
+        cards.save(saved);
+        assertThat(reread(card).getLinkedCard()).isNull();
+    }
+
+    @Test
     void theStoredJsonNamesTheFieldsAndTheAttributes() throws Exception {
         TestCard card = new TestCard();
         card.setName("card");

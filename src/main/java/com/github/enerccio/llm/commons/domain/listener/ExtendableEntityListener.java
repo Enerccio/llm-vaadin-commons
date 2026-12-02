@@ -56,6 +56,21 @@ public class ExtendableEntityListener {
     }
 
     /**
+     * Clears on {@code managed} the extended attributes that are null on {@code saved}: a save of a detached entity
+     * returns the managed copy, whose fields were read from the content stored before, and {@link #deserialize} sets
+     * only the attributes the new content has, so an attribute set to null stayed on the returned object (and came back
+     * at its next save). Nothing to do when both are the same object.
+     */
+    public void keepCleared(ExtendableEntity saved, ExtendableEntity managed) throws Exception {
+        ExtendableEntity source = unproxy(saved);
+        ExtendableEntity target = unproxy(managed);
+        if (source == null || target == null || source == target || source.getClass() != target.getClass()) {
+            return;
+        }
+        accessorFor(source).keepCleared(source, target);
+    }
+
+    /**
      * The entity behind a lazy proxy of Hibernate. The fields are read and written by reflection, and the fields of a proxy are
      * its own, empty ones (its getters go to the entity): serialized from the proxy, an entity lost all its extended attributes at
      * the save (a parent read by id in a transaction that had loaded one of its children got the proxy of the child's parent).
@@ -216,6 +231,14 @@ public class ExtendableEntityListener {
                 }
             }
             entity.set_fulltext(text.length() == 0 ? null : text.toString());
+        }
+
+        public void keepCleared(ExtendableEntity source, ExtendableEntity target) throws Exception {
+            for (Field f : attributes.values()) {
+                if (!f.getType().isPrimitive() && f.get(source) == null) {
+                    f.set(target, null);
+                }
+            }
         }
 
         public void deserialize(ExtendableEntity entity) throws Exception {
