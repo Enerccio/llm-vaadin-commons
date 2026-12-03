@@ -53,6 +53,8 @@ import java.util.function.Consumer;
  * {@linkplain #getLayout() layout}: the user drags the icons to reorder them, until then they are in the alphabetical order
  * of the captions of the tabs.
  * A tab can be made {@linkplain #setMinimizable not minimizable} (the main one, so that something is always on the screen).
+ * An application that shows the minimized tabs itself (a navigation whose entries restore them) {@linkplain
+ * #setMinimizedBarVisible hides the bar}; the tabs still minimize and restore the same way.
  * <p>
  * A tab can be made {@linkplain #setClosable closable} instead: it has a close button where the minimize button is, and
  * {@linkplain #close closing} it removes the tab and its content and drops its place from the layout (the code that opened it
@@ -176,6 +178,7 @@ public class TabDock extends Div implements Restorable {
     private final Div body = new Div();
     private final Div bar = new Div();
     private DockSide dockSide = DockSide.LEFT;
+    private boolean minimizedBarVisible = true;
     // what the bar shows now, the bar is built again only when this changes
     private List<String> shownBar = new ArrayList<>();
     private DockSide shownSide;
@@ -863,6 +866,29 @@ public class TabDock extends Div implements Restorable {
         entry.tab.add(button);
     }
 
+    /**
+     * Shows or hides the bar of the minimized tabs. Hidden, the tabs still minimize (their button, {@link #minimize}) and
+     * come back with {@link #restore}: for an application that shows them in its own navigation. Not a part of the
+     * layout; shown by default.
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "visible", type = boolean.class)})
+    public void setMinimizedBarVisible(boolean visible) {
+        if (visible == minimizedBarVisible) {
+            return;
+        }
+        minimizedBarVisible = visible;
+        refreshBar();
+    }
+
+    /** Whether the bar of the minimized tabs shows when a tab is minimized. */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean isMinimizedBarVisible() {
+        return minimizedBarVisible;
+    }
+
     // ---- closing
 
     /**
@@ -1041,6 +1067,14 @@ public class TabDock extends Div implements Restorable {
             }
         }
         ids = inBarOrder(ids);
+        if (!minimizedBarVisible) {
+            // what it showed is gone, so that showing it again builds it
+            shownBar = new ArrayList<>();
+            shownSide = null;
+            bar.removeAll();
+            bar.setVisible(false);
+            return;
+        }
         if (ids.equals(shownBar) && dockSide == shownSide) {
             return;
         }

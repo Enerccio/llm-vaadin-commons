@@ -37,6 +37,18 @@ public final class JavascriptLibrary {
                 element, warn);
     }
 
+    // --- clicks ---
+
+    /**
+     * Keeps a click on the element (a button inside a tab or a row) from reaching its parents: the element's own click
+     * listeners still hear it, the tab it is in is not selected by it. Once per element; it lasts while the element is in
+     * the page.
+     */
+    public static void keepClickInside(Element element) {
+        element.executeJs("if (!$0.__llmcKeepClick) { $0.__llmcKeepClick = true;"
+                + " $0.addEventListener('click', e => e.stopPropagation()); }", element);
+    }
+
     // --- a panel that is moved ---
 
     /**

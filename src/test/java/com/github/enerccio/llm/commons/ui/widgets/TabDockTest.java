@@ -695,6 +695,27 @@ class TabDockTest extends PlatformTestBase {
     }
 
     @Test
+    void aHiddenBarStillLetsTabsMinimizeAndComeBack() throws Exception {
+        login();
+        TabDock dock = dock("a", "b", "c");
+        dock.setMinimizedBarVisible(false);
+
+        assertThat(dock.minimize("b")).isTrue();
+        assertThat(captions(sheets(dock).get(0))).containsExactly("A", "C");
+        assertThat(bar(dock).isVisible()).isFalse();
+        assertThat(barIcons(dock)).isEmpty();
+
+        // shown again, the bar has the tab that is minimized
+        dock.setMinimizedBarVisible(true);
+        assertThat(bar(dock).isVisible()).isTrue();
+        assertThat(barIcons(dock)).hasSize(1);
+        dock.setMinimizedBarVisible(false);
+        assertThat(dock.restore("b")).isTrue();
+        assertThat(captions(sheets(dock).get(0))).containsExactly("A", "B", "C");
+        assertThat(bar(dock).isVisible()).isFalse();
+    }
+
+    @Test
     void restoringATabPutsItBackWhereItWas() throws Exception {
         login();
         TabDock dock = dock("a", "b", "c");
