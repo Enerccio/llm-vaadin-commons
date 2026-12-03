@@ -54,6 +54,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Changed
 
+- A request of an AI with a GPU lock that runs without it says so in the log (WARN): the lock no longer exists or its GPU
+  was deleted (`GpuArbiter`, was DEBUG), there is no GPU service (`GatedInferenceService`) or no AI gate
+  (`InferenceServicesImpl.forAI`). `GatedInferenceService` logs at DEBUG which lock a request takes.
 - `ApiScope` is an interface, not an enum (`PlatformScope` is the enum): code that used `EnumSet`, `switch` or
   `ordinal()` on it, or `ApiScope.values()` as an array, needs a change (`values()` is a `Collection`); plugins are
   rebuilt. `ApiKeyService.create` / `update` take `Collection<? extends ApiScope>`; `/api/v1/me` also says the

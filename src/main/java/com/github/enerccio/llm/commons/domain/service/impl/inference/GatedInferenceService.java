@@ -83,9 +83,14 @@ public class GatedInferenceService implements InferenceService {
     private CompletableFuture<Permit> place(IntConsumer position) {
         CompletableFuture<Permit> connection = gate.acquire(ai, position);
         String lock = ai == null ? null : ai.getGpuLock();
-        if (gpu == null || lock == null) {
+        if (lock == null) {
             return connection;
         }
+        if (gpu == null) {
+            log.warn("The AI {} has the GPU lock {}, but there is no GPU service: its request runs without the lock", ai.getName(), lock);
+            return connection;
+        }
+        log.debug("A request of the AI {} takes the GPU lock {} after its connection", ai.getName(), lock);
         CompletableFuture<Permit> both = new CompletableFuture<>();
         AtomicReference<CompletableFuture<GpuLease>> gpuWait = new AtomicReference<>();
         connection.whenComplete((permit, error) -> {

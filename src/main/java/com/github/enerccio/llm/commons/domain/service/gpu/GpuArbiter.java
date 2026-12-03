@@ -188,7 +188,8 @@ public final class GpuArbiter {
         LockDef lock = lockUuid == null || lockUuid.isBlank() ? null : resolver.apply(lockUuid);
         if (lock == null) {
             if (lockUuid != null && !lockUuid.isBlank()) {
-                log.debug("The GPU lock {} does not exist, the job runs without one", lockUuid);
+                // a lock an AI or a job names that is gone (deleted, its GPU deleted, unreadable): the GPU is used unguarded
+                log.warn("The GPU lock {} does not exist (or its GPU was deleted), the job runs without one", lockUuid);
             }
             return CompletableFuture.completedFuture(GpuLease.NONE);
         }

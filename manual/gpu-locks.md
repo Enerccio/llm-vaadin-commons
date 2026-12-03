@@ -142,4 +142,6 @@ dead server in the middle of a job calls `reload()`.
 lease with the connection of the AI (`AIGate`): the connection first (a request never holds the GPU while it waits for a connection), then
 `acquireAsync` of the lock; one permit gives back both. It is given back with the connection while a function the model called runs, so a
 function that asks the same model does not wait for itself, and taken again for the next round. A failed acquire ends the request with
-`onError` before anything is sent.
+`onError` before anything is sent. A request of an AI with a lock that runs without it is logged as a WARN: the lock is gone or its GPU was deleted
+(`GpuArbiter.acquireAsync`), or there is no `GpuService` (`GatedInferenceService`) or no `AIGate` (`InferenceServicesImpl.forAI`); at
+DEBUG `GatedInferenceService` names the lock each request takes.

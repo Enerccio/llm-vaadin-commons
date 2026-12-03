@@ -130,7 +130,13 @@ public class InferenceServicesImpl implements InferenceServices, InitializingBea
         // the parts of the request where the AI wants them (images, function definitions, the rule), before the listeners see it
         InferenceService placed = PromptPlacements.needed(ai) ? new PlacedInferenceService(observed, ai) : observed;
         // every request takes a connection of the AI (outside the observation: the time in the queue is not the request's)
-        return aiGate == null ? placed : new GatedInferenceService(placed, ai, aiGate, gpuService);
+        if (aiGate == null) {
+            if (ai.getGpuLock() != null) {
+                log.warn("The AI {} has the GPU lock {}, but there is no AI gate: its requests run without the lock", ai.getName(), ai.getGpuLock());
+            }
+            return placed;
+        }
+        return new GatedInferenceService(placed, ai, aiGate, gpuService);
     }
 
     private InferenceService cachedOrCreate(AI ai) throws Exception {
