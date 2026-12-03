@@ -260,6 +260,28 @@ public final class GpuArbiter {
         }
     }
 
+    /**
+     * Whether a job of the lock would start without loading anything: its GPU is loaded with it, no switch runs and, with a card arbiter,
+     * the card's lease is held for it and not asked back. True for a blank or unknown lock (its jobs run without one).
+     */
+    public boolean holds(String lockUuid) {
+        LockDef lock = lockUuid == null || lockUuid.isBlank() ? null : resolver.apply(lockUuid);
+        if (lock == null) {
+            return true;
+        }
+        State state = state(lock.gpuUuid());
+        synchronized (state) {
+            if (state.switching || state.loaded == null || !state.loaded.uuid().equals(lock.uuid())) {
+                return false;
+            }
+            if (lock.card() == null) {
+                return true;
+            }
+            return !state.releaseRequested && state.connection != null && state.connection.isOpen()
+                    && lock.card().equals(state.connection.endpoint());
+        }
+    }
+
     /** The uuid of the lock the GPU is loaded with, null when none is known. */
     public String loadedLock(String gpuUuid) {
         State state = state(gpuUuid);

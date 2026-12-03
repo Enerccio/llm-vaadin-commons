@@ -96,6 +96,13 @@ public interface GpuService {
     /** {@link #acquireAsync(String, IntConsumer)} for a job with variables that fill its steps (may be null). */
     CompletableFuture<GpuLease> acquireAsync(String lockUuid, Map<String, String> variables, IntConsumer position);
 
+    /**
+     * Whether a job of the lock would start now without loading anything: the GPU is loaded with the lock and, with a card arbiter, holds
+     * the card for it. For work that may use the model only when it is there anyway (counting tokens on the model's server): it takes
+     * nothing. True for a blank or unknown lock.
+     */
+    boolean holds(String lockUuid);
+
     // --- for the administrator ---
 
     /** All GPUs. */

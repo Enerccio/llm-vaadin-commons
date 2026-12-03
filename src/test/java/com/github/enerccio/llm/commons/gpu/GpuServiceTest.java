@@ -153,6 +153,22 @@ class GpuServiceTest extends PlatformTestBase {
     }
 
     @Test
+    void theGpuHoldsALockOnceAJobOfItRanUntilAnotherLockIsLoaded() throws Exception {
+        loginAdmin();
+        Gpu gpu = gpu(uniqueName("gpu"));
+        GpuLock llm = lock("llm", gpu, 0, List.of(), List.of());
+        GpuLock image = lock("image", gpu, 0, List.of(), List.of());
+
+        assertThat(gpuService.holds(llm.getUuid())).as("nothing loaded yet").isFalse();
+        gpuService.acquire(llm.getUuid(), null).close();
+        assertThat(gpuService.holds(llm.getUuid())).as("sticky: still loaded after its job").isTrue();
+        assertThat(gpuService.holds(image.getUuid())).isFalse();
+        gpuService.acquire(image.getUuid(), null).close();
+        assertThat(gpuService.holds(llm.getUuid())).isFalse();
+        assertThat(gpuService.holds(null)).as("no lock: nothing to guard").isTrue();
+    }
+
+    @Test
     void theAlwaysStepsAreStoredAndRunBeforeEveryJob() throws Exception {
         loginAdmin();
         Gpu gpu = gpu(uniqueName("gpu"));

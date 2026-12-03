@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.GpuService;
 import com.github.enerccio.llm.commons.domain.components.TokenizerChoice;
 import com.github.enerccio.llm.commons.domain.components.TokenizerKey;
 import com.github.enerccio.llm.commons.domain.components.TokenizerProbe;
@@ -51,6 +52,9 @@ public class TokenizerServiceImpl implements TokenizerService {
 
     // The resolvers of the loaded extensions by their id
     private final Map<String, Provided> extensionResolvers = new ConcurrentHashMap<>();
+
+    @Autowired(required = false)
+    private GpuService gpuService;
 
     @Autowired
     @Lazy
@@ -125,6 +129,14 @@ public class TokenizerServiceImpl implements TokenizerService {
         // busy or loading the model first: everybody else who writes would fail with SQLITE_BUSY meanwhile
         if (TransactionSynchronizationManager.isActualTransactionActive() && !TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
             log.debug("Counting the tokens of AI ID {} approximately, a write transaction is active", ai == null ? null : ai.getId());
+            return countTokensApprox(text);
+        }
+
+        // a model on a shared GPU that is not loaded now: its server would load it to count (without the GPU lock, over whatever the GPU
+        // holds), so the count is the local estimate until a job of its lock has the GPU
+        String gpuLock = ai == null ? null : ai.getGpuLock();
+        if (gpuLock != null && gpuService != null && !gpuService.holds(gpuLock)) {
+            log.debug("Counting the tokens of AI ID {} approximately, its GPU lock {} is not loaded", ai.getId(), gpuLock);
             return countTokensApprox(text);
         }
 

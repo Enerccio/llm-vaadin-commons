@@ -117,6 +117,29 @@ class TokenizerServiceImplTest {
     }
 
     @Test
+    void aModelOnASharedGpuThatIsNotLoadedIsCountedApproximately() throws Exception {
+        java.util.concurrent.atomic.AtomicBoolean loaded = new java.util.concurrent.atomic.AtomicBoolean(false);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "gpuService", java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{com.github.enerccio.llm.commons.domain.service.GpuService.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("holds")) {
+                        assertThat(args[0]).isEqualTo("lock-1");
+                        return loaded.get();
+                    }
+                    throw new UnsupportedOperationException(method.getName());
+                }));
+        AI ai = ai();
+        ai.setGpuLock("lock-1");
+
+        assertThat(service.countTokens(ai, TEXT)).as("the server would load the model to count").isEqualTo(service.countTokensApprox(TEXT));
+        assertThat(remoteCalls).hasValue(0);
+
+        loaded.set(true);
+        assertThat(service.countTokens(ai, TEXT)).as("the GPU holds the lock: the server counts").isEqualTo(1000);
+        assertThat(remoteCalls).hasValue(1);
+    }
+
+    @Test
     void aisWithTheSameKeyShareTheProbedStrategy() throws Exception {
         service.countTokens(ai(1L, "a"), TEXT);
         service.countTokens(ai(2L, "a"), TEXT);

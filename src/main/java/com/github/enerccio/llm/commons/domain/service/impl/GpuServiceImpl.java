@@ -96,6 +96,12 @@ public class GpuServiceImpl implements GpuService {
         return arbiter.acquireAsync(lockUuid, variables, position);
     }
 
+    @Override
+    @NoTx
+    public boolean holds(String lockUuid) {
+        return arbiter.holds(lockUuid);
+    }
+
     private LockDef resolve(String lockUuid) {
         if (StringUtils.isBlank(lockUuid)) {
             return null;

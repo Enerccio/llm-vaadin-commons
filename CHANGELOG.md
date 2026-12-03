@@ -64,6 +64,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- Counting the tokens of an AI with a GPU lock no longer loads its model outside the lock: while the GPU does not hold the
+  lock (another lock is loaded, or the card arbiter gave the card to another program), the count is the local estimate,
+  not a request to the model's server (which loaded the model over what the GPU held and ran out of memory). New
+  `GpuService.holds(lockUuid)`.
 - **An extended attribute set to null stays null on the object `save` returns.** Saving a detached entity returns the
   managed copy, whose attributes were read from the content stored before; an attribute cleared to null kept its old
   value there (the database was right), and a later save of that object brought it back

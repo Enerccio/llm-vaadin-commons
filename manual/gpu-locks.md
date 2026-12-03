@@ -144,4 +144,7 @@ lease with the connection of the AI (`AIGate`): the connection first (a request 
 function that asks the same model does not wait for itself, and taken again for the next round. A failed acquire ends the request with
 `onError` before anything is sent. A request of an AI with a lock that runs without it is logged as a WARN: the lock is gone or its GPU was deleted
 (`GpuArbiter.acquireAsync`), or there is no `GpuService` (`GatedInferenceService`) or no `AIGate` (`InferenceServicesImpl.forAI`); at
-DEBUG `GatedInferenceService` names the lock each request takes.
+DEBUG `GatedInferenceService` names the lock each request takes. Counting tokens takes no lock: `TokenizerServiceImpl.countTokens` of an AI with a lock counts with the
+local estimate unless `GpuService.holds(lock)` (the GPU is loaded with the lock, no switch runs and, with a card arbiter, the lease is held
+and not asked back), since a server tokenizer would make the server load the model outside the lock. The first count after a switch is
+therefore an estimate; the counts while the lock stays loaded are the server's.
