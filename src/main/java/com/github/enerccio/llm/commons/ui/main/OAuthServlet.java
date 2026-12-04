@@ -65,7 +65,10 @@ public class OAuthServlet extends HttpServlet {
         return endpoint;
     }
 
-    /** The URL of the server as the client reached it (the Host it sent), without a slash at the end. */
+    /**
+     * The URL of the server as the client reached it (the Host it sent), without a slash at the end. Behind a reverse proxy that
+     * ends TLS the call comes as {@code http}: its {@code X-Forwarded-Proto} names the scheme the client used.
+     */
     public static String baseUrl(HttpServletRequest request) {
         String host = request.getHeader("Host");
         if (host == null || host.isBlank()) {
@@ -73,7 +76,21 @@ public class OAuthServlet extends HttpServlet {
             boolean standard = ("http".equals(request.getScheme()) && port == 80) || ("https".equals(request.getScheme()) && port == 443);
             host = request.getServerName() + (standard ? "" : ":" + port);
         }
-        return request.getScheme() + "://" + host + request.getContextPath();
+        return scheme(request.getScheme(), request.getHeader("X-Forwarded-Proto")) + "://" + host + request.getContextPath();
+    }
+
+    /**
+     * The scheme the client used: the first of {@code X-Forwarded-Proto} when it is {@code http} or {@code https}, else the one of
+     * the call. The header only changes the links in the answer to the client that sent it, so it is believed from anyone.
+     */
+    public static String scheme(String scheme, String forwardedProto) {
+        if (forwardedProto != null) {
+            String first = forwardedProto.split(",", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
+            if (first.equals("http") || first.equals("https")) {
+                return first;
+            }
+        }
+        return scheme;
     }
 
     private static byte[] read(InputStream in) throws IOException {

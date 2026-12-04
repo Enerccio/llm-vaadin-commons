@@ -35,6 +35,23 @@ class PairDeviceDialogTest {
     }
 
     @Test
+    void theServerIsTheOneTheBrowserShows() throws Exception {
+        assertThat(PairDeviceDialog.browserServer(new java.net.URL("https://app.example.com/learning?x=1"), ""))
+                .isEqualTo("https://app.example.com");
+        assertThat(PairDeviceDialog.browserServer(new java.net.URL("http://192.168.1.5:8080/app/"), "/app"))
+                .isEqualTo("http://192.168.1.5:8080/app");
+        assertThat(PairDeviceDialog.browserServer(new java.net.URL("file:/tmp/x"), "")).isNull();
+    }
+
+    @Test
+    void aProxyThatEndsTlsNamesTheScheme() {
+        assertThat(com.github.enerccio.llm.commons.ui.main.OAuthServlet.scheme("http", "https")).isEqualTo("https");
+        assertThat(com.github.enerccio.llm.commons.ui.main.OAuthServlet.scheme("http", "https, http")).isEqualTo("https");
+        assertThat(com.github.enerccio.llm.commons.ui.main.OAuthServlet.scheme("http", "gopher")).isEqualTo("http");
+        assertThat(com.github.enerccio.llm.commons.ui.main.OAuthServlet.scheme("https", null)).isEqualTo("https");
+    }
+
+    @Test
     void theCodeReadsBackAsTheLink() throws Exception {
         String link = PairDeviceDialog.link("http://192.168.1.5:8080", "aB-_9xyz");
         var image = ImageIO.read(new ByteArrayInputStream(PairDeviceDialog.png(link)));

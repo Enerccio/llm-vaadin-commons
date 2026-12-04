@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizati
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.protocol.auth.PairingLink;
+import com.github.enerccio.llm.commons.ui.main.OAuthServlet;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -68,6 +69,7 @@ public class PairDeviceDialog extends Dialog {
     private TextField link;
     private Span status;
     private Registration poll;
+    private String contextPath;
 
     /** @param onApproved called after the device is connected (the list of devices refreshes), may be null */
     public PairDeviceDialog(Runnable onApproved) {
@@ -106,8 +108,10 @@ public class PairDeviceDialog extends Dialog {
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), e -> close());
         getFooter().add(close);
 
-        serverField.setValue(defaultServer());
+        String server = defaultServer();
+        serverField.setValue(server);
         update();
+        followBrowser(server);
         addOpenedChangeListener(e -> {
             if (e.isOpened()) {
                 startPolling();
@@ -125,7 +129,38 @@ public class PairDeviceDialog extends Dialog {
         }
         VaadinRequest request = VaadinRequest.getCurrent();
         String host = request == null ? null : request.getHeader("Host");
-        return host == null ? "" : (request.isSecure() ? "https://" : "http://") + host + request.getContextPath();
+        if (host == null) {
+            return "";
+        }
+        contextPath = request.getContextPath();
+        return OAuthServlet.scheme(request.isSecure() ? "https" : "http", request.getHeader("X-Forwarded-Proto")) + "://" + host
+                + contextPath;
+    }
+
+    /**
+     * Takes the address from the browser's own location when it differs: behind a proxy that ends TLS the server sees {@code http}
+     * (and maybe another host), and a device sent to {@code http} meets a redirect that turns its POSTs into GETs. Not when the
+     * configuration has a public address, nor after the user changed the field.
+     */
+    private void followBrowser(String server) {
+        UI ui = UI.getCurrent();
+        if (ui == null || contextPath == null) {
+            return;
+        }
+        ui.getPage().fetchCurrentURL(url -> {
+            String browser = browserServer(url, contextPath);
+            if (browser != null && !browser.equals(server) && server.equals(serverField.getValue())) {
+                serverField.setValue(browser);
+            }
+        });
+    }
+
+    /** The server of a page's address: its scheme, host, port and the context path; null for anything but http(s). */
+    static String browserServer(java.net.URL url, String contextPath) {
+        if (url == null || !(url.getProtocol().equals("http") || url.getProtocol().equals("https")) || url.getHost().isEmpty()) {
+            return null;
+        }
+        return url.getProtocol() + "://" + url.getAuthority() + StringUtils.removeEnd(StringUtils.defaultString(contextPath), "/");
     }
 
     private void update() {

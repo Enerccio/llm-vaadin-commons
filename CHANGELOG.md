@@ -76,6 +76,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **Pairing behind a reverse proxy that ends TLS**: **Pair a device** put `http://` into the QR code (the server sees the
+  proxy's plain call), and the proxy's redirect to `https://` turned the device's POSTs into GETs ("Use POST"). The
+  dialog now takes the address the browser shows (unless the configuration has a public address or the user changed the
+  field), and the OAuth links (`verification_uri`, the metadata) honor `X-Forwarded-Proto`
+  (`OAuthServlet.scheme`).
 - **Charts follow a theme switch**: switching between the light and the dark theme (`ThemeSwitch`) recolors the charts
   already on the page (`chart-connector.js` watches the page's `theme` attribute and `color-scheme` style and sets the
   text and grid colors in each chart's configuration); they kept the colors of the theme they were drawn in, the dark
