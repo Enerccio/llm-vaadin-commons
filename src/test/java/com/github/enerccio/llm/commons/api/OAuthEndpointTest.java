@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.security.permissions.PermissionTyp
 import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.protocol.auth.AuthMethod;
 import com.github.enerccio.llm.commons.protocol.auth.AuthProtocol;
 import com.github.enerccio.llm.commons.test.PlatformTestBase;
@@ -43,12 +44,15 @@ class OAuthEndpointTest extends PlatformTestBase {
     @Autowired
     private ApiConfiguration configuration;
 
+    @Autowired
+    private UserService userService;
+
     private OAuthEndpoint endpoint;
     private User user;
 
     @BeforeEach
     void setUp() throws Exception {
-        endpoint = new OAuthEndpoint(apiKeyService, apiAccessService, deviceAuthorizationService);
+        endpoint = new OAuthEndpoint(apiKeyService, apiAccessService, deviceAuthorizationService, userService);
         loginAdmin();
         apiAccessService.save(new ApiAccess(true, true, false, 60, 90));
         user = createUser();
@@ -193,7 +197,7 @@ class OAuthEndpointTest extends PlatformTestBase {
         Answer denied = form(AuthProtocol.TOKEN, "grant_type=" + AuthProtocol.DEVICE_CODE_GRANT + "&device_code=" + codes.get("device_code"));
         assertThat(denied.get("error")).isEqualTo("access_denied");
         assertThat(form(AuthProtocol.DEVICE_AUTHORIZATION, "client_name=nameless").get("error")).isEqualTo("invalid_request");
-        assertThat(form(AuthProtocol.TOKEN, "grant_type=password").get("error")).isEqualTo("unsupported_grant_type");
+        assertThat(form(AuthProtocol.TOKEN, "grant_type=client_credentials").get("error")).isEqualTo("unsupported_grant_type");
         assertThat(call("GET", AuthProtocol.TOKEN, null, false).status()).isEqualTo(405);
     }
 
@@ -272,5 +276,46 @@ class OAuthEndpointTest extends PlatformTestBase {
         configuration.setPublicUrl("https://app.example.com/");
         Answer codes = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=car");
         assertThat(codes.get("verification_uri")).isEqualTo("https://app.example.com/?device");
+    }
+
+    @Test
+    void anAppLogsInWithTheLoginAndPassword() throws Exception {
+        assertThat(call("GET", AuthProtocol.OAUTH_METADATA, null, false).json().get("grant_types_supported").toString())
+                .contains(AuthProtocol.PASSWORD_GRANT);
+        String login = user.getLogin();
+        Answer wrong = form(AuthProtocol.TOKEN, "grant_type=password&client_id=phone&username=" + login + "&password=nope");
+        assertThat(wrong.status()).isEqualTo(400);
+        assertThat(wrong.get("error")).isEqualTo("invalid_grant");
+
+        Answer tokens = form(AuthProtocol.TOKEN, "grant_type=password&client_id=phone&client_name=My%20phone&username=" + login
+                + "&password=" + DEFAULT_PASSWORD);
+        assertThat(tokens.status()).isEqualTo(200);
+        ApiKeyService.Principal principal = apiKeyService.authenticate(tokens.get("access_token"));
+        assertThat(principal.user().getId()).isEqualTo(user.getId());
+        assertThat(principal.key().getKind()).isEqualTo(ApiKeyKind.OAUTH);
+        Answer refreshed = form(AuthProtocol.TOKEN, "grant_type=refresh_token&refresh_token=" + tokens.get("refresh_token"));
+        assertThat(refreshed.status()).isEqualTo(200);
+    }
+
+    @Test
+    void thePasswordGrantFollowsTheDeviceLoginAndTheApiPermission() throws Exception {
+        User other = createUser();
+        Answer refused = form(AuthProtocol.TOKEN, "grant_type=password&client_id=phone&username=" + other.getLogin()
+                + "&password=" + DEFAULT_PASSWORD);
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.get("error")).isEqualTo("access_denied");
+
+        loginAdmin();
+        apiAccessService.save(new ApiAccess(true, false, false, 60, 90));
+        Answer off = form(AuthProtocol.TOKEN, "grant_type=password&client_id=phone&username=" + user.getLogin()
+                + "&password=" + DEFAULT_PASSWORD);
+        assertThat(off.status()).isEqualTo(503);
+
+        OAuthEndpoint without = new OAuthEndpoint(apiKeyService, apiAccessService, deviceAuthorizationService);
+        apiAccessService.save(new ApiAccess(true, true, false, 60, 90));
+        ApiResponse unsupported = without.handle("POST", AuthProtocol.TOKEN, ("grant_type=password&client_id=phone&username="
+                + user.getLogin() + "&password=" + DEFAULT_PASSWORD).getBytes(StandardCharsets.UTF_8), BASE, false);
+        assertThat(unsupported.status()).isEqualTo(400);
+        assertThat(unsupported.bodyText()).contains("unsupported_grant_type");
     }
 }

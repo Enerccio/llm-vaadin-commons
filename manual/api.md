@@ -144,6 +144,7 @@ or Spring; an application's own protocol module can refer to its schemas.
 | `GET /.well-known/oauth-authorization-server` | The OAuth metadata (RFC 8414), `404` while the device login is off. |
 | `POST /oauth/device_authorization` | A form with `client_id`, `client_name` and `pairing_offer`: the codes (RFC 8628). |
 | `POST /oauth/token` | `grant_type=urn:ietf:params:oauth:grant-type:device_code` with `device_code` (polled; `authorization_pending`, `slow_down`, `access_denied`, `expired_token`), or `grant_type=refresh_token` with `refresh_token`: a new pair, the old one stops. |
+| `POST /oauth/token` (password) | `grant_type=password` with `username`, `password`, `client_id` and `client_name`: the application's own apps, whose users may have no browser at hand to approve a device. The same pair a device gets; `invalid_grant` for a wrong login or password (throttled per address and locked out as the login page is), `403 access_denied` for a user who may not use the API. Offered while the device login is, and only when the endpoint has the `UserService` (`OAuthServlet` gives it). |
 | `POST /oauth/local` | Only over the local socket: the token of a client on the server's machine, no key, no login; any other call gets `404`. |
 
 `OAuthServlet` (mapped to `OAuthServlet.PATHS`) hands the calls to `OAuthEndpoint`, which also gives `authInfo(base)`

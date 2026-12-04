@@ -8,6 +8,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Password grant of the login of clients:** `POST /oauth/token` with `grant_type=password` (`AuthProtocol.PASSWORD_GRANT`),
+  `username`, `password`, `client_id` and `client_name` gives an application's own app the pair of tokens a device gets,
+  for users who have no browser at hand to approve a device. Offered while the device login is; throttled and locked
+  out as the login page is. `OAuthEndpoint` has a constructor with the `UserService` (the old one offers no password
+  grant) and `handle(..., clientAddress)`; `OAuthServlet` passes both.
 - **Login of clients** (from an application's own copy, now in the platform): the OAuth device login (RFC 8628) with
   refresh tokens, pairing a device by a QR code, and the token of a client on the server's own machine over a Unix
   socket. `ApiKey` has a kind (`ApiKeyKind`: `KEY`, `OAUTH`, `REFRESH`, `LOCAL`; extended attributes, no migration),

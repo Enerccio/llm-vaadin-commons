@@ -22,8 +22,9 @@ public final class AuthProtocol {
     public static final String DEVICE_AUTHORIZATION = OAUTH + "/device_authorization";
 
     /**
-     * {@code POST}, a form with {@code grant_type} {@link #DEVICE_CODE_GRANT} and {@code device_code}, or {@link #REFRESH_TOKEN_GRANT}
-     * and {@code refresh_token}: a {@link TokenResponse}, or an {@link OAuthError} with status 400.
+     * {@code POST}, a form with {@code grant_type} {@link #DEVICE_CODE_GRANT} and {@code device_code}, {@link #REFRESH_TOKEN_GRANT}
+     * and {@code refresh_token}, or {@link #PASSWORD_GRANT} with {@code username}, {@code password}, {@code client_id} and
+     * {@code client_name}: a {@link TokenResponse}, or an {@link OAuthError} with status 400 (403 for a user who may not use the API).
      */
     public static final String TOKEN = OAUTH + "/token";
 
@@ -43,6 +44,13 @@ public final class AuthProtocol {
 
     /** The grant type of a refresh (RFC 6749, 6). */
     public static final String REFRESH_TOKEN_GRANT = "refresh_token";
+
+    /**
+     * The grant type of a client that logs in with the user's login and password (RFC 6749, 4.3), for the application's own apps
+     * whose users have no browser at hand to approve a device: the same pair of tokens as a device gets, offered while the device
+     * login is, throttled and locked out as the login page is.
+     */
+    public static final String PASSWORD_GRANT = "password";
 
     /**
      * The query parameter of the page where the user approves a device: {@code <server>/?device} (the user types the code) or

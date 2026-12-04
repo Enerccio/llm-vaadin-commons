@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.api.OAuthEndpoint;
 import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.protocol.auth.AuthProtocol;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,13 +54,13 @@ public class OAuthServlet extends HttpServlet {
         ApiAccessService access = context.getBean(ApiAccessService.class);
         boolean local = access.configuration().isLocalSocket(request.getLocalAddr(), request.getLocalPort());
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        write(response, endpoint(context).handle(request.getMethod(), path, body, baseUrl(request), local));
+        write(response, endpoint(context).handle(request.getMethod(), path, body, baseUrl(request), local, request.getRemoteAddr()));
     }
 
     private OAuthEndpoint endpoint(WebApplicationContext context) {
         if (endpoint == null) {
             endpoint = new OAuthEndpoint(context.getBean(ApiKeyService.class), context.getBean(ApiAccessService.class),
-                    context.getBean(DeviceAuthorizationService.class));
+                    context.getBean(DeviceAuthorizationService.class), context.getBean(UserService.class));
         }
         return endpoint;
     }

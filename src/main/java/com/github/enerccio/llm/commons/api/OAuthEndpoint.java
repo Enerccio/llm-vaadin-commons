@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.protocol.auth.AuthProtocol;
 import com.github.enerccio.llm.commons.protocol.auth.DeviceAuthorization;
 import com.github.enerccio.llm.commons.protocol.auth.LocalToken;
@@ -31,7 +32,7 @@ import java.util.Map;
 
 /**
  * The OAuth side of the HTTP API ({@link AuthProtocol}): the server's metadata, the device authorization grant with refresh tokens,
- * and the token of a client on the server's own machine. Everything but the HTTP of {@code OAuthServlet}, so it is tested without a
+ * the password grant of the application's own apps, and the token of a client on the server's own machine. Everything but the HTTP of {@code OAuthServlet}, so it is tested without a
  * container. The application maps the servlet to {@value AuthProtocol#OAUTH}{@code /*} and {@value AuthProtocol#OAUTH_METADATA}.
  */
 public class OAuthEndpoint {
@@ -43,13 +44,25 @@ public class OAuthEndpoint {
     private final ApiKeyService apiKeyService;
     private final ApiAccessService apiAccessService;
     private final DeviceAuthorizationService deviceAuthorizationService;
+    private final UserService userService;
 
-    /** The endpoint on the services of the application. */
+    /** The endpoint on the services of the application, without the password grant. */
     public OAuthEndpoint(ApiKeyService apiKeyService, ApiAccessService apiAccessService,
                          DeviceAuthorizationService deviceAuthorizationService) {
+        this(apiKeyService, apiAccessService, deviceAuthorizationService, null);
+    }
+
+    /**
+     * The endpoint on the services of the application.
+     *
+     * @param userService checks the login and password of the {@link AuthProtocol#PASSWORD_GRANT}; null for no password grant
+     */
+    public OAuthEndpoint(ApiKeyService apiKeyService, ApiAccessService apiAccessService,
+                         DeviceAuthorizationService deviceAuthorizationService, UserService userService) {
         this.apiKeyService = apiKeyService;
         this.apiAccessService = apiAccessService;
         this.deviceAuthorizationService = deviceAuthorizationService;
+        this.userService = userService;
     }
 
     /**
@@ -62,6 +75,17 @@ public class OAuthEndpoint {
      * @param local   whether the call arrived on the local socket ({@link ApiConfiguration#isLocalSocket})
      */
     public ApiResponse handle(String method, String path, byte[] body, String baseUrl, boolean local) {
+        return handle(method, path, body, baseUrl, local, null);
+    }
+
+    /**
+     * Answers a call.
+     *
+     * @param clientAddress the address the call came from, which throttles the attempts of the password grant per address; null to
+     *                      throttle per login only
+     * @see #handle(String, String, byte[], String, boolean)
+     */
+    public ApiResponse handle(String method, String path, byte[] body, String baseUrl, boolean local, String clientAddress) {
         // nobody yet: what a service asks for the user of meanwhile must not open a session of the container
         try (ApiRequestAttributes anonymous = new ApiRequestAttributes(new User(), new SessionPoint());
              InRequestScope _ = new InRequestScope(anonymous)) {
@@ -84,7 +108,7 @@ public class OAuthEndpoint {
                 return deviceAuthorization(form, base);
             }
             if (clean.equals(AuthProtocol.TOKEN)) {
-                return token(form);
+                return token(form, clientAddress);
             }
             return oauthError(404, "invalid_request", "Not found: " + path);
         } catch (Exception e) {
@@ -112,8 +136,11 @@ public class OAuthEndpoint {
         if (!apiAccessService.get().oauth()) {
             return ApiResponse.error(404, "The device login is not offered");
         }
-        return json(200, new OAuthMetadata(base, base + AuthProtocol.DEVICE_AUTHORIZATION, base + AuthProtocol.TOKEN,
-                List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT), List.of("none")));
+        List<String> grants = userService == null
+                ? List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT)
+                : List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT, AuthProtocol.PASSWORD_GRANT);
+        return json(200, new OAuthMetadata(base, base + AuthProtocol.DEVICE_AUTHORIZATION, base + AuthProtocol.TOKEN, grants,
+                List.of("none")));
     }
 
     /** The token of a client on the server's own machine; for a call that did not come over the local socket an unknown path. */
@@ -154,7 +181,7 @@ public class OAuthEndpoint {
         }
     }
 
-    private ApiResponse token(Map<String, String> form) throws Exception {
+    private ApiResponse token(Map<String, String> form, String clientAddress) throws Exception {
         String grant = StringUtils.defaultString(form.get("grant_type"));
         if (grant.equals(AuthProtocol.DEVICE_CODE_GRANT)) {
             DeviceAuthorizationService.Poll poll = deviceAuthorizationService.poll(form.get("device_code"));
@@ -170,8 +197,39 @@ public class OAuthEndpoint {
             }
             return json(200, tokens(issued));
         }
+        if (grant.equals(AuthProtocol.PASSWORD_GRANT) && userService != null) {
+            return password(form, clientAddress);
+        }
         return oauthError(400, "unsupported_grant_type", "Supported: " + AuthProtocol.DEVICE_CODE_GRANT + ", "
-                + AuthProtocol.REFRESH_TOKEN_GRANT);
+                + AuthProtocol.REFRESH_TOKEN_GRANT + (userService == null ? "" : ", " + AuthProtocol.PASSWORD_GRANT));
+    }
+
+    /** The tokens of a client that logs in with the user's login and password, as a device the user approved gets them. */
+    private ApiResponse password(Map<String, String> form, String clientAddress) throws Exception {
+        String username = StringUtils.strip(form.get("username"));
+        String clientId = form.get("client_id");
+        if (StringUtils.isBlank(username) || StringUtils.isBlank(clientId)) {
+            return oauthError(400, "invalid_request", "username and client_id are needed");
+        }
+        // throttled and locked out as the login page is; the answer does not tell a wrong login from a wrong password
+        if (!userService.authenticate(username, StringUtils.defaultString(form.get("password")), clientAddress)) {
+            return oauthError(400, "invalid_grant", "Wrong login or password, or too many attempts: wait a while");
+        }
+        User user = userService.findByName(username);
+        if (user == null) {
+            return oauthError(400, "invalid_grant", "Wrong login or password, or too many attempts: wait a while");
+        }
+        try (ApiRequestAttributes attributes = new ApiRequestAttributes(user, new SessionPoint());
+             InRequestScope _ = new InRequestScope(attributes)) {
+            return json(200, tokens(apiKeyService.issueDevice(StringUtils.defaultIfBlank(form.get("client_name"), clientId),
+                    clientId)));
+        } catch (SecurityException e) {
+            return oauthError(403, "access_denied", "This user may not use the API: an administrator allows it");
+        } catch (IllegalArgumentException e) {
+            return oauthError(400, "invalid_request", e.getMessage());
+        } catch (IllegalStateException e) {
+            return oauthError(503, "unavailable", e.getMessage());
+        }
     }
 
     private static TokenResponse tokens(ApiKeyService.Issued issued) {
