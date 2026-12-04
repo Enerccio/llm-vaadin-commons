@@ -130,6 +130,8 @@ java tools/ClaudeProxy.java --port 8099 --model sonnet --models haiku,sonnet --t
 The conversation is flattened into one user message (the tool takes no earlier assistant turns; a last assistant
 message asks for its continuation). Streaming, `response_format` and `reasoning_effort` (`--effort`) work. Function
 calls are **emulated**: the functions are described in the system prompt and the model answers with a `<tool_calls>`
-block that comes back as OpenAI `tool_calls`; such requests are not streamed. Sampling settings (temperature, stop,
+block that comes back as OpenAI `tool_calls`; such requests are not streamed. A block with unbalanced brackets is
+repaired, and after a round of results the model is reminded of the format. Images (`image_url` parts with a base64
+`data:` URL) go with the user message through `--input-format stream-json`; mark the AI Multimodal to send them. Sampling settings (temperature, stop,
 max tokens...) have no equivalent and are ignored. One request at a time. A development tool only: never part of a
 release, and what an application sends through it goes to Anthropic.

@@ -34,6 +34,9 @@ All notable changes to this library are documented in this file. The format is b
   `MSG_DEVICE_WANTS`, `MSG_DEVICE_CONNECTED`, `MSG_DEVICE_WAITING`, `MSG_API_KEYS_OFF`, `HELP_DEVICE_CODE`,
   `HELP_PAIR_DEVICE`, `HELP_DEVICE_SERVER`, `HELP_DEVICE_SERVER_LOCAL`, `HELP_API_LOGIN_METHODS`, `HELP_NO_AUTH`;
   the style `CssStyles.PAIR_QR`.
+- `tools/ClaudeProxy.java`: images (`image_url` parts with a base64 `data:` URL) are passed to the `claude` tool; a
+  `<tool_calls>` block with unbalanced brackets is repaired, and after a round of function results the model is
+  reminded of the call format.
 - `TabDock.setMinimizedBarVisible` / `isMinimizedBarVisible`: hides the bar of the minimized tabs for an application
   that shows them in its own navigation; tabs still minimize and come back with `restore`.
 - `JavascriptLibrary.keepClickInside`: a click on the element (a button inside a tab) does not reach its parents, so

@@ -43,6 +43,8 @@ import java.util.concurrent.TimeUnit;
  * as it is, a longer history as a transcript. A last assistant message (a continuation) asks for the continuation only.</li>
  * <li>{@code stream: true} streams the text as it comes ({@code stream-json}); the usage chunk follows when asked for.</li>
  * <li>{@code response_format} (json_schema, json_object) goes with {@code --json-schema}.</li>
+ * <li><b>Images</b> ({@code image_url} parts with a base64 {@code data:} URL, in any message) go with the user message, before its
+ * text, through {@code --input-format stream-json}; the text marks where each was.</li>
  * <li><b>Function calling is emulated</b>: the functions are described in the system prompt and the model answers with a
  * {@code <tool_calls>} block (a JSON array of name and arguments) when it wants them run; they come back as OpenAI
  * {@code tool_calls} ({@code finish_reason: tool_calls}), the {@code tool} results go into the next transcript. Not a
@@ -158,7 +160,9 @@ public class ClaudeProxy {
     // ------------------------------------------------------------------ chat completions
 
     /** What one request asks for, flattened for the tool. */
-    private record Prompt(String system, String user, String schema, List<String> functionNames, String effort) {
+    /** The request as the tool takes it; the images (Anthropic content blocks) go with the user message, before its text. */
+    private record Prompt(String system, String user, String schema, List<String> functionNames, String effort,
+                          List<Map<String, Object>> images) {
     }
 
     private void complete(HttpExchange exchange, Map<String, Object> request) throws Exception {
@@ -337,7 +341,12 @@ public class ClaudeProxy {
         }
         Map<String, Object> result;
         try {
-            result = map(Json.parse(out.strip()));
+            String json = out.strip();
+            if (!prompt.images().isEmpty()) {
+                // stream-json: the result is the last line
+                json = json.substring(json.lastIndexOf('\n') + 1);
+            }
+            result = map(Json.parse(json));
         } catch (RuntimeException e) {
             return new Run(null, null, null, 0, 0, 0, 0, "exit " + exitOf(process) + ": " + (err + out).strip());
         }
@@ -353,10 +362,17 @@ public class ClaudeProxy {
     private Process start(String model, Prompt prompt, boolean stream) throws IOException {
         List<String> command = new ArrayList<>(List.of(claude, "-p", "--model", model, "--tools", "", "--strict-mcp-config",
                 "--no-session-persistence", "--disable-slash-commands", "--setting-sources", ""));
+        boolean images = !prompt.images().isEmpty();
         if (stream) {
             command.addAll(List.of("--output-format", "stream-json", "--include-partial-messages", "--verbose"));
+        } else if (images) {
+            // images go in as a stream-json message, which needs stream-json out: the result is its last line
+            command.addAll(List.of("--output-format", "stream-json", "--verbose"));
         } else {
             command.addAll(List.of("--output-format", "json"));
+        }
+        if (images) {
+            command.addAll(List.of("--input-format", "stream-json"));
         }
         if (prompt.schema() != null) {
             command.addAll(List.of("--json-schema", prompt.schema()));
@@ -371,7 +387,14 @@ public class ClaudeProxy {
         }
         Process process = new ProcessBuilder(command).directory(workDir.toFile()).start();
         try (OutputStream in = process.getOutputStream()) {
-            in.write(prompt.user().getBytes(StandardCharsets.UTF_8));
+            if (images) {
+                List<Object> content = new ArrayList<>(prompt.images());
+                content.add(obj("type", "text", "text", prompt.user()));
+                in.write((Json.write(obj("type", "user", "message", obj("role", "user", "content", content))) + "\n")
+                        .getBytes(StandardCharsets.UTF_8));
+            } else {
+                in.write(prompt.user().getBytes(StandardCharsets.UTF_8));
+            }
         }
         return process;
     }
@@ -462,6 +485,11 @@ public class ClaudeProxy {
             user = text(rest.get(0).get("content"));
         } else {
             user = transcript(rest);
+            if (!functionNames.isEmpty() && !rest.isEmpty() && "tool".equals(rest.getLast().get("role"))) {
+                // after the results the model tends to write its next calls in some other shape: the format once more
+                user += "\n\n[To have more functions run, answer with nothing but the " + CALLS_OPEN + " block (a JSON array of"
+                        + " {\"name\", \"arguments\"}), closed by " + CALLS_CLOSE + "; otherwise answer the user.]";
+            }
         }
         String systemText = system.toString();
         if (user.isBlank()) {
@@ -477,7 +505,11 @@ public class ClaudeProxy {
                 effort = value;
             }
         }
-        return new Prompt(systemText, user, schema, functionNames, effort);
+        List<Map<String, Object>> images = new ArrayList<>();
+        for (Map<String, Object> message : rest) {
+            images.addAll(images(message.get("content")));
+        }
+        return new Prompt(systemText, user, schema, functionNames, effort, images);
     }
 
     /** A history of several turns as one message: who said what, the function calls and their results, the last turn at the end. */
@@ -518,7 +550,34 @@ public class ClaudeProxy {
         return sb.toString();
     }
 
-    /** The text of a message content: a string, or the text parts of an array (images are left out). */
+    /** The images of a message content as Anthropic content blocks: the {@code image_url} parts with a base64 data URL. */
+    private static List<Map<String, Object>> images(Object content) {
+        List<Map<String, Object>> images = new ArrayList<>();
+        if (content instanceof List<?> parts) {
+            for (Object p : parts) {
+                if (p instanceof Map<?, ?> part) {
+                    images.addAll(image(part));
+                }
+            }
+        }
+        return images;
+    }
+
+    private static List<Map<String, Object>> image(Map<?, ?> part) {
+        if (!"image_url".equals(part.get("type")) || !(part.get("image_url") instanceof Map<?, ?> image)
+                || !(image.get("url") instanceof String url) || !url.startsWith("data:")) {
+            return List.of();
+        }
+        int comma = url.indexOf(',');
+        String header = comma < 0 ? "" : url.substring(5, comma);
+        if (!header.endsWith(";base64")) {
+            return List.of();
+        }
+        return List.of(obj("type", "image", "source", obj("type", "base64",
+                "media_type", header.substring(0, header.length() - ";base64".length()), "data", url.substring(comma + 1))));
+    }
+
+    /** The text of a message content: a string, or the text parts of an array (images are marked, sent apart). */
     private static String text(Object content) {
         if (content instanceof String s) {
             return s;
@@ -529,6 +588,8 @@ public class ClaudeProxy {
                 if (p instanceof Map<?, ?> part) {
                     if (part.get("text") instanceof String t) {
                         sb.append(t);
+                    } else if (!image(part).isEmpty()) {
+                        sb.append("[an image, attached]");
                     } else {
                         sb.append("[").append(part.get("type")).append(" left out]");
                     }
@@ -553,12 +614,20 @@ public class ClaudeProxy {
         List<Object> calls = new ArrayList<>();
         int open = text == null ? -1 : text.indexOf(CALLS_OPEN);
         int close = open < 0 ? -1 : text.indexOf(CALLS_CLOSE, open);
-        Object value;
-        try {
-            value = open < 0 ? null : Json.parse(text.substring(open + CALLS_OPEN.length(), close < 0 ? text.length() : close).strip());
-        } catch (RuntimeException e) {
-            log("a <tool_calls> block that is not JSON, answered as text: " + e.getMessage());
-            value = null;
+        Object value = null;
+        if (open >= 0) {
+            String block = text.substring(open + CALLS_OPEN.length(), close < 0 ? text.length() : close).strip();
+            try {
+                value = Json.parse(block);
+            } catch (RuntimeException e) {
+                // a model writing nested arguments by hand sometimes drops or swaps a closing bracket
+                try {
+                    value = Json.parse(balanced(block));
+                    log("a <tool_calls> block with unbalanced brackets, repaired");
+                } catch (RuntimeException again) {
+                    log("a <tool_calls> block that is not JSON, answered as text: " + e.getMessage());
+                }
+            }
         }
         if (value instanceof Map<?, ?> single) {
             value = List.of(single);
@@ -574,6 +643,49 @@ public class ClaudeProxy {
             }
         }
         return calls;
+    }
+
+    /** The JSON with its brackets balanced: a closing bracket of the wrong kind gets the missing ones first, the end the rest. */
+    static String balanced(String json) {
+        StringBuilder out = new StringBuilder();
+        java.util.ArrayDeque<Character> open = new java.util.ArrayDeque<>();
+        boolean inString = false;
+        boolean escaped = false;
+        for (char c : json.toCharArray()) {
+            if (inString) {
+                out.append(c);
+                if (escaped) {
+                    escaped = false;
+                } else if (c == '\\') {
+                    escaped = true;
+                } else if (c == '"') {
+                    inString = false;
+                }
+                continue;
+            }
+            switch (c) {
+                case '"' -> inString = true;
+                case '{' -> open.push('}');
+                case '[' -> open.push(']');
+                case '}', ']' -> {
+                    if (!open.contains(c)) {
+                        // a closer with nothing to close: dropped
+                        continue;
+                    }
+                    while (open.peek() != c) {
+                        out.append(open.pop());
+                    }
+                    open.pop();
+                }
+                default -> {
+                }
+            }
+            out.append(c);
+        }
+        while (!open.isEmpty()) {
+            out.append(open.pop());
+        }
+        return out.toString();
     }
 
     private static String finishReason(String stopReason) {
