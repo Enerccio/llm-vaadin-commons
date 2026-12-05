@@ -92,6 +92,10 @@ public final class ApiDocs {
             new Route("GET", "/openapi.json", null, TAG_GENERAL, "This description of the API",
                     "Without a key only the fixed calls; with a key also a call for every command the key may run.", false, Body.NONE,
                     Answer.OBJECT, Map.of()),
+            new Route("POST", "/mcp", ApiScope.READ, TAG_GENERAL, "The MCP endpoint (Model Context Protocol)",
+                    "JSON-RPC 2.0 over Streamable HTTP without sessions: initialize, ping, tools/list and tools/call. The tools are the"
+                            + " application's and the extensions' that the key's scopes allow; a client logs in with the authorization"
+                            + " code grant (/.well-known/oauth-protected-resource) or uses a key.", true, Body.COMMAND, Answer.OBJECT, Map.of()),
             new Route("GET", "/commands", ApiScope.READ, TAG_COMMANDS, "The commands the key may run",
                     "With their forms (overloads), parameters and what they return.", false, Body.NONE, Answer.ARRAY, Map.of()),
             new Route("POST", "/commands/{command}", ApiScope.READ, TAG_COMMANDS, "Run a command without a target",

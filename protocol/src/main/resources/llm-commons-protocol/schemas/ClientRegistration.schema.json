@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Enerccio/llm-vaadin-commons/protocol/v1/ClientRegistration.schema.json",
+  "title": "ClientRegistration",
+  "description": "POST /oauth/register (RFC 7591): a public client as the server registered it.",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string"
+    },
+    "client_id_issued_at": {
+      "type": "integer"
+    },
+    "client_name": {
+      "type": "string"
+    },
+    "redirect_uris": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grant_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "response_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "token_endpoint_auth_method": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "client_id",
+    "client_id_issued_at",
+    "client_name",
+    "redirect_uris",
+    "grant_types",
+    "response_types",
+    "token_endpoint_auth_method"
+  ]
+}

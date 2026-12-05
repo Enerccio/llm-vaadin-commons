@@ -330,6 +330,7 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Platnosť prístupového tokenu (minúty)");
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Platnosť obnovovacieho tokenu (dni)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "prvý správca");
+        setValue(L.LABEL_ALLOW_CLIENT, "Povoliť aplikáciu");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -548,6 +549,8 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.MSG_DEVICE_CONNECTED, "%s je pripojené.");
         setValue(L.MSG_DEVICE_WAITING, "Čaká sa, kým zariadenie naskenuje kód…");
         setValue(L.MSG_API_KEYS_OFF, "Správca vypol kľúče API.");
+        setValue(L.MSG_CLIENT_WANTS, "%s chce používať %s vaším menom: čítať a meniť vaše údaje. Potom sa vrátite na %s.");
+        setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "Táto požiadavka na prihlásenie už neplatí: spustite pripojenie v aplikácii znova.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minúta hodina deň-v-mesiaci mesiac deň-v-týždni - napr. \"0 3 * * *\" každý deň o 3:00, \"0 */6 * * *\" každých 6 hodín, \"30 2 * * 1\" v pondelok o 2:30. Funguje aj @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Staršie plánované zálohy sa odstraňujú, 0 ponechá všetky. Ručné zálohy sa nikdy neodstraňujú.");

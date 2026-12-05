@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Enerccio/llm-vaadin-commons/protocol/v1/ProtectedResourceMetadata.schema.json",
+  "title": "ProtectedResourceMetadata",
+  "description": "GET /.well-known/oauth-protected-resource (RFC 9728): the HTTP API as a resource and the server whose tokens it takes.",
+  "type": "object",
+  "properties": {
+    "resource": {
+      "type": "string"
+    },
+    "authorization_servers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scopes_supported": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bearer_methods_supported": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resource_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "resource",
+    "authorization_servers",
+    "scopes_supported",
+    "bearer_methods_supported",
+    "resource_name"
+  ]
+}

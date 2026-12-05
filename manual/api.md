@@ -24,6 +24,9 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ui/components/ApiAccessView.java
   - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/DeviceApprovalDialog.java
   - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/PairDeviceDialog.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/dialogs/AuthorizationDialog.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/security/service/AuthorizationCodeService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/security/service/impl/AuthorizationCodeServiceImpl.java
   - protocol/src/main/java/com/github/enerccio/llm/commons/protocol/auth
 verified: 702a116
 ---
@@ -146,6 +149,10 @@ or Spring; an application's own protocol module can refer to its schemas.
 | `POST /oauth/token` | `grant_type=urn:ietf:params:oauth:grant-type:device_code` with `device_code` (polled; `authorization_pending`, `slow_down`, `access_denied`, `expired_token`), or `grant_type=refresh_token` with `refresh_token`: a new pair, the old one stops. |
 | `POST /oauth/token` (password) | `grant_type=password` with `username`, `password`, `client_id` and `client_name`: the application's own apps, whose users may have no browser at hand to approve a device. The same pair a device gets; `invalid_grant` for a wrong login or password (throttled per address and locked out as the login page is), `403 access_denied` for a user who may not use the API. Offered while the device login is, and only when the endpoint has the `UserService` (`OAuthServlet` gives it). |
 | `POST /oauth/local` | Only over the local socket: the token of a client on the server's machine, no key, no login; any other call gets `404`. |
+| `GET /.well-known/oauth-protected-resource` | The API as a protected resource (RFC 9728, also under `/.well-known/oauth-protected-resource/<path>`): `resource` is `<server>/api/v1`, `authorization_servers` the server itself. `404` while the device login is off. A call of the API without a valid token gets `401` with `WWW-Authenticate: Bearer resource_metadata="<that URL>"`, which is how an MCP client finds where to log in. |
+| `POST /oauth/register` | With an `AuthorizationCodeService`: a JSON body (RFC 7591) with `client_name` and `redirect_uris`; `201` with the `ClientRegistration` of a public client (`token_endpoint_auth_method` `none`). |
+| `GET /oauth/authorize` | With an `AuthorizationCodeService`: the authorization request (`response_type=code`, `client_id`, `redirect_uri`, `state`, PKCE `code_challenge` with `code_challenge_method=S256`, nothing else). `302` to `/?authorize=<request>`, where the user logs in and allows the client in `AuthorizationDialog`; then back to `redirect_uri` with `code`, `state` and `iss`, or `error=access_denied`. An unknown client or a redirect URI it did not register gets an error page and is never redirected; a missing PKCE challenge goes back with `invalid_request`. |
+| `POST /oauth/token` (code) | `grant_type=authorization_code` with `code`, `client_id`, `redirect_uri` and `code_verifier`: the same pair a device gets, the client named in the user's list. A code lives two minutes and works once. |
 
 `OAuthServlet` (mapped to `OAuthServlet.PATHS`) hands the calls to `OAuthEndpoint`, which also gives `authInfo(base)`
 (what is offered and where) for an application that describes its API. `DeviceAuthorizationService` keeps the waiting
@@ -153,6 +160,15 @@ devices in memory (ten minutes); the user approves one in `DeviceApprovalDialog`
 for `/?device=<code>` with `DeviceApprovalDialog.openIfAsked(location, ...)`) or by showing a QR code in
 `PairDeviceDialog`: the `PairingLink` `<application id>://pair?server=...&offer=...`, which the client sends back as
 `pairing_offer` so the screen that showed it approves the device by itself.
+
+The **authorization code grant** is for clients that open a browser, MCP clients above all (Claude's connectors, desktop
+agents). It is offered when the application declares a bean of `AuthorizationCodeService`
+(`AuthorizationCodeServiceImpl`; `OAuthServlet` finds it, and without it the metadata has none of its endpoints) and calls
+`AuthorizationDialog.openIfAsked(location)` after the login next to `DeviceApprovalDialog.openIfAsked`. Anyone may
+register a client, so a registration proves nothing: the client's id carries its name and redirect URIs (no table,
+nothing lost in a restart), and the dialog shows the client's name and where it returns to (the host of the redirect
+URI). Redirect URIs are `https`, `http` only on the loopback address (any port, RFC 8252), or an app's own scheme that
+is not one a browser runs (`javascript:`, `data:`, `file:` ... are refused). Requests wait ten minutes in memory.
 
 What is offered is the administrator's `ApiAccess` (`ApiAccessService`, Administration → API access, `ApiAccessView`):
 keys, the device login, the API for everyone, the lifetimes of the access and refresh tokens. Turning a way off stops
@@ -162,6 +178,40 @@ server's own settings are the `apiConfiguration` bean (`ApiConfiguration`): `noA
 credentials acts as that user, else the first administrator; development only), `publicUrl` (the address in the links,
 else the call's `Host`) and `localSocket` (the Unix domain socket a desktop launcher opens; a call on it has no port and
 the socket's path as its local address, `isLocalSocket`). A local client works whatever the administrator offers.
+
+## MCP
+
+`POST /api/v1/mcp` is a server of the Model Context Protocol (`McpServer`): JSON-RPC 2.0 over the Streamable HTTP
+transport, without sessions and without a stream of the server's own (`GET` and `DELETE` answer `405`). It speaks the
+versions `McpServer.PROTOCOL_VERSIONS` (2025-11-25, 2025-06-18, 2025-03-26) and the methods `initialize`, `ping`,
+`tools/list` and `tools/call`; a notification gets `202`. The key is the API's (`Authorization: Bearer`, any key with
+`READ`): an agent's client either logs in by itself with the authorization code grant above or is given a key.
+
+The tools are `McpTool`s: the application lists its own with an **`McpToolProvider`** bean (`tools()`, called for each
+call in the user's request context, and optional `instructions()` for `initialize`), or declares `McpTool` beans; an
+extension registers them with `ApiDispatcher.registerMcpTool` / `unregisterMcpTool`. A tool is listed to and called by a
+key that has its `scope()`; `readOnly()` becomes the hint `readOnlyHint`. A tool's `IllegalArgumentException`,
+`IllegalStateException`, `SecurityException` or `ApiException` is an error result with its message (the model may
+correct the call), anything else `Internal error`. Two kinds are ready made:
+
+- `McpTool.route(route, name, description, schema)` calls an `ApiRoute` of the application: the arguments named as the
+  `{name}` segments of its path fill them, the others go to the query of a `GET` / `DELETE` or to the JSON body of a
+  `POST` / `PUT`; the answer's body is the result, `400` and above an error with the `error` text. The tool and the
+  route can't drift apart.
+- `McpTool.functions(definitions, bind, scope, readOnly)` offers `@LLMFunction` methods written for the application's
+  own model (`FunctionRegistry.definitionsOf(type)`): their schemas as they are, called synchronously on the set `bind`
+  makes for each call.
+
+```java
+public class MyMcpTools implements McpToolProvider {
+    @Override public List<McpTool> tools() {
+        List<McpTool> tools = new ArrayList<>(McpTool.functions(registry.definitionsOf(NoteTools.class),
+                () -> registry.bind(NoteTools.class, new NoteToolsImpl()), ApiScope.READ, true));
+        tools.add(McpTool.route(tagRoute, "tag_note", "Tags a note", schema));
+        return tools;
+    }
+}
+```
 
 ## The request context
 

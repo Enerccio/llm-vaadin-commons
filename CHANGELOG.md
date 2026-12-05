@@ -8,6 +8,25 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **MCP endpoint:** `POST /api/v1/mcp` (`McpServer`), the Model Context Protocol over Streamable HTTP without sessions
+  (JSON-RPC 2.0: `initialize`, `ping`, `tools/list`, `tools/call`; versions 2025-11-25, 2025-06-18, 2025-03-26), with the
+  API's keys and scopes. Tools are `McpTool`s from the application's `McpToolProvider` beans, `McpTool` beans, or an
+  extension's `ApiDispatcher.registerMcpTool`; `McpTool.route` calls an `ApiRoute`, `McpTool.functions` offers
+  `@LLMFunction` methods. Listed in `ApiDocs.ROUTES`.
+- **Authorization code grant with PKCE** for clients that open a browser (MCP clients): `GET /oauth/authorize`,
+  `POST /oauth/register` (RFC 7591, public clients whose id carries their registration), `grant_type=authorization_code`
+  at `/oauth/token`, the metadata of the API as a protected resource (`/.well-known/oauth-protected-resource`, RFC 9728)
+  and `WWW-Authenticate: Bearer resource_metadata=...` on a `401` of the API (`ApiServlet`). New:
+  `AuthorizationCodeService` (`AuthorizationCodeServiceImpl`), `AuthorizationDialog` (`openIfAsked` for
+  `/?authorize=<request>`), `OAuthEndpoint.withAuthorizationCodes`, `OAuthEndpoint.handle(..., query, ...)` and
+  `challenge(base)`. **An application** offers it by declaring the bean `authorizationCodeService` and calling
+  `AuthorizationDialog.openIfAsked(location)` after the login. `OAuthServlet.PATHS` has the new well-known paths.
+  Protocol 1.1: `AuthProtocol.AUTHORIZE`, `REGISTER`, `PROTECTED_RESOURCE_METADATA`, `AUTHORIZATION_CODE_GRANT`,
+  `AUTHORIZATION_PARAMETER`, `authorizationUri`; the records `ProtectedResourceMetadata` and `ClientRegistration`;
+  `OAuthMetadata` has `authorization_endpoint`, `registration_endpoint`, `response_types_supported`,
+  `code_challenge_methods_supported` and `scopes_supported` (null without the grant; the old constructor stays, but
+  clients generated from the schema are regenerated). New texts of `L`: `LABEL_ALLOW_CLIENT`, `MSG_CLIENT_WANTS`,
+  `MSG_CLIENT_REQUEST_UNKNOWN`.
 - **Password grant of the login of clients:** `POST /oauth/token` with `grant_type=password` (`AuthProtocol.PASSWORD_GRANT`),
   `username`, `password`, `client_id` and `client_name` gives an application's own app the pair of tokens a device gets,
   for users who have no browser at hand to approve a device. Offered while the device login is; throttled and locked

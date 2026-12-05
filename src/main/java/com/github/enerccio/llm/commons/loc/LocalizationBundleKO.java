@@ -330,6 +330,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "액세스 토큰 유효 기간 (분)");
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "리프레시 토큰 유효 기간 (일)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "첫 번째 관리자");
+        setValue(L.LABEL_ALLOW_CLIENT, "애플리케이션 허용");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -548,6 +549,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_DEVICE_CONNECTED, "%s 연결됨.");
         setValue(L.MSG_DEVICE_WAITING, "기기가 코드를 스캔하기를 기다리는 중…");
         setValue(L.MSG_API_KEYS_OFF, "관리자가 API 키를 사용 중지했습니다.");
+        setValue(L.MSG_CLIENT_WANTS, "%s이(가) 사용자로서 %s을(를) 사용하려고 합니다: 데이터를 읽고 변경합니다. 그런 다음 %s(으)로 돌아갑니다.");
+        setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "이 로그인 요청은 더 이상 유효하지 않습니다. 애플리케이션에서 다시 연결하세요.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");

@@ -330,6 +330,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "アクセストークンの有効期間 (分)");
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "リフレッシュトークンの有効期間 (日)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "最初の管理者");
+        setValue(L.LABEL_ALLOW_CLIENT, "アプリケーションを許可");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -548,6 +549,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_DEVICE_CONNECTED, "%s が接続されました。");
         setValue(L.MSG_DEVICE_WAITING, "デバイスがコードをスキャンするのを待っています…");
         setValue(L.MSG_API_KEYS_OFF, "管理者が API キーを無効にしています。");
+        setValue(L.MSG_CLIENT_WANTS, "%s があなたとして %s を使おうとしています（データの閲覧と変更）。その後 %s に戻ります。");
+        setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "このログイン要求は無効になりました。アプリケーションで接続をやり直してください。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");

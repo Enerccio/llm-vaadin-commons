@@ -3,6 +3,8 @@ package com.github.enerccio.llm.commons.ui.main;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.api.OAuthEndpoint;
+import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -68,7 +70,25 @@ public class ApiServlet extends HttpServlet {
         }
 
         ApiRequest apiRequest = new ApiRequest(request.getMethod(), path, query(request.getQueryString()), authorization, body);
-        write(response, dispatcher.handle(apiRequest, principal));
+        ApiResponse answer = dispatcher.handle(apiRequest, principal);
+        if (answer.status() == 401) {
+            answer = answer.withHeader("WWW-Authenticate", challenge(context, request));
+        }
+        write(response, answer);
+    }
+
+    /**
+     * The challenge of a call without a valid token: with the URL of the API's metadata (RFC 9728) while the login of clients is
+     * offered, so an MCP client finds where to log in.
+     */
+    private String challenge(WebApplicationContext context, HttpServletRequest request) {
+        try {
+            return new OAuthEndpoint(context.getBean(ApiKeyService.class), context.getBean(ApiAccessService.class), null)
+                    .challenge(OAuthServlet.baseUrl(request));
+        } catch (Exception e) {
+            log("API: the challenge could not be made", e);
+            return "Bearer";
+        }
     }
 
     /**

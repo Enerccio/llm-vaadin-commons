@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.api.ApiResponse;
 import com.github.enerccio.llm.commons.api.OAuthEndpoint;
 import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.security.service.AuthorizationCodeService;
 import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.protocol.auth.AuthProtocol;
@@ -22,12 +23,14 @@ import java.nio.charset.StandardCharsets;
  * The OAuth endpoints of the login of clients ({@link AuthProtocol}): reads the call (a small form) and hands it to
  * {@link OAuthEndpoint}. It never creates a session of the container. Registered by the application's web initializer with
  * {@link #PATHS} (before the {@code /*} of the Vaadin servlet); needs the beans of {@link ApiKeyService}, {@link ApiAccessService}
- * and {@link DeviceAuthorizationService}.
+ * and {@link DeviceAuthorizationService}, and offers the authorization code grant when the application has a bean of
+ * {@link AuthorizationCodeService}.
  */
 public class OAuthServlet extends HttpServlet {
 
     /** The mappings of the servlet. */
-    public static final String[] PATHS = {AuthProtocol.OAUTH + "/*", AuthProtocol.OAUTH_METADATA};
+    public static final String[] PATHS = {AuthProtocol.OAUTH + "/*", AuthProtocol.OAUTH_METADATA,
+            AuthProtocol.PROTECTED_RESOURCE_METADATA, AuthProtocol.PROTECTED_RESOURCE_METADATA + "/*"};
 
     /** The most bytes of a form. */
     static final int MAX_BODY_BYTES = 64 * 1024;
@@ -54,13 +57,15 @@ public class OAuthServlet extends HttpServlet {
         ApiAccessService access = context.getBean(ApiAccessService.class);
         boolean local = access.configuration().isLocalSocket(request.getLocalAddr(), request.getLocalPort());
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        write(response, endpoint(context).handle(request.getMethod(), path, body, baseUrl(request), local, request.getRemoteAddr()));
+        write(response, endpoint(context).handle(request.getMethod(), path, OAuthEndpoint.form(query(request.getQueryString())), body,
+                baseUrl(request), local, request.getRemoteAddr()));
     }
 
     private OAuthEndpoint endpoint(WebApplicationContext context) {
         if (endpoint == null) {
             endpoint = new OAuthEndpoint(context.getBean(ApiKeyService.class), context.getBean(ApiAccessService.class),
-                    context.getBean(DeviceAuthorizationService.class), context.getBean(UserService.class));
+                    context.getBean(DeviceAuthorizationService.class), context.getBean(UserService.class))
+                    .withAuthorizationCodes(context.getBeanProvider(AuthorizationCodeService.class).getIfAvailable());
         }
         return endpoint;
     }
@@ -91,6 +96,10 @@ public class OAuthServlet extends HttpServlet {
             }
         }
         return scheme;
+    }
+
+    private static byte[] query(String queryString) {
+        return queryString == null ? new byte[0] : queryString.getBytes(StandardCharsets.UTF_8);
     }
 
     private static byte[] read(InputStream in) throws IOException {

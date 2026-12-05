@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Enerccio/llm-vaadin-commons/protocol/v1/OAuthMetadata.schema.json",
   "title": "OAuthMetadata",
-  "description": "GET /.well-known/oauth-authorization-server (RFC 8414).",
+  "description": "GET /.well-known/oauth-authorization-server (RFC 8414). The endpoints of the authorization code grant and the lists that go with them are null on a server that does not offer it.",
   "type": "object",
   "properties": {
     "issuer": {
@@ -22,6 +22,45 @@
     },
     "token_endpoint_auth_methods_supported": {
       "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authorization_endpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "registration_endpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "response_types_supported": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "code_challenge_methods_supported": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "scopes_supported": {
+      "type": [
+        "array",
+        "null"
+      ],
       "items": {
         "type": "string"
       }

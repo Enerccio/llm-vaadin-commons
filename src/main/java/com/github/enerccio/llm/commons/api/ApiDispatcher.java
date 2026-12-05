@@ -73,6 +73,30 @@ public class ApiDispatcher {
     /** The calls extensions add. */
     private final List<ApiRoute> registeredRoutes = new CopyOnWriteArrayList<>();
 
+    /** The tools of the MCP endpoint the application lists. */
+    @Autowired
+    private ObjectProvider<McpToolProvider> mcpProviders;
+
+    /** The tools of the MCP endpoint that are beans of their own. */
+    @Autowired
+    private ObjectProvider<McpTool> mcpToolBeans;
+
+    /** The tools of the MCP endpoint extensions add. */
+    private final List<McpTool> registeredMcpTools = new CopyOnWriteArrayList<>();
+
+    private final McpServer mcpServer = new McpServer(new McpServer.Tools() {
+        @Override
+        public List<McpTool> tools() throws Exception {
+            return mcpTools();
+        }
+
+        @Override
+        public String instructions() {
+            return mcpProviders.orderedStream().map(McpToolProvider::instructions).filter(StringUtils::isNotBlank)
+                    .reduce((a, b) -> a + "\n\n" + b).orElse(null);
+        }
+    });
+
     @Autowired
     @Lazy
     private SettingService settingService;
@@ -224,6 +248,14 @@ public class ApiDispatcher {
         if ("admin".equals(call.segment(0))) {
             return routeAdmin(call);
         }
+        if (call.is("POST", "mcp")) {
+            require(call, ApiScope.READ);
+            return mcpServer.handle(call.request().body(), call.principal());
+        }
+        if ("mcp".equals(call.segment(0)) && call.path().size() == 1) {
+            // no stream of the server's own messages (GET) and no sessions to end (DELETE)
+            return ApiResponse.error(405, "Use POST").withHeader("Allow", "POST");
+        }
         for (ApiRoute extra : extraRoutes()) {
             Map<String, String> parameters = match(extra.route(), call);
             if (parameters != null) {
@@ -374,6 +406,27 @@ public class ApiDispatcher {
     /** Removes a route that {@link #registerRoute} added, in {@code onExtensionUnload}. */
     public void unregisterRoute(ApiRoute route) {
         registeredRoutes.remove(route);
+    }
+
+    /** Adds a tool of an extension to the MCP endpoint; {@link #unregisterMcpTool} removes it again (in {@code onExtensionUnload}). */
+    public void registerMcpTool(McpTool tool) {
+        registeredMcpTools.add(tool);
+    }
+
+    /** Removes a tool that {@link #registerMcpTool} added. */
+    public void unregisterMcpTool(McpTool tool) {
+        registeredMcpTools.remove(tool);
+    }
+
+    /** The tools of the MCP endpoint: the application's providers, its tool beans, then the extensions'. */
+    List<McpTool> mcpTools() throws Exception {
+        List<McpTool> tools = new ArrayList<>();
+        for (McpToolProvider provider : mcpProviders.orderedStream().toList()) {
+            tools.addAll(provider.tools());
+        }
+        tools.addAll(mcpToolBeans.orderedStream().toList());
+        tools.addAll(registeredMcpTools);
+        return tools;
     }
 
     /** The calls the application's beans and the extensions add. */

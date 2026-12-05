@@ -313,6 +313,7 @@ public enum L implements LocalizationKey {
     LABEL_ACCESS_TOKEN_MINUTES,
     LABEL_REFRESH_TOKEN_DAYS,
     LABEL_FIRST_ADMINISTRATOR,
+    LABEL_ALLOW_CLIENT,
 
     // --- ENUM ---
     ENUM_AI_TYPE_OPEN_AI_COMPATIBLE,
@@ -531,6 +532,8 @@ public enum L implements LocalizationKey {
     MSG_DEVICE_CONNECTED,
     MSG_DEVICE_WAITING,
     MSG_API_KEYS_OFF,
+    MSG_CLIENT_WANTS,
+    MSG_CLIENT_REQUEST_UNKNOWN,
 
     // --- HELP ---
     HELP_BACKUP_SCHEDULE,

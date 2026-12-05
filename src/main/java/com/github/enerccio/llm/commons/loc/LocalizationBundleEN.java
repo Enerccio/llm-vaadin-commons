@@ -330,6 +330,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "Access token lifetime (minutes)");
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Refresh token lifetime (days)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "the first administrator");
+        setValue(L.LABEL_ALLOW_CLIENT, "Allow an application");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -548,6 +549,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_DEVICE_CONNECTED, "%s is connected.");
         setValue(L.MSG_DEVICE_WAITING, "Waiting for the device to scan the code…");
         setValue(L.MSG_API_KEYS_OFF, "The administrator has turned off API keys.");
+        setValue(L.MSG_CLIENT_WANTS, "%s wants to use %s as you: to read and change your data. Afterwards you return to %s.");
+        setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "This login request is not valid any more: start the connection again in the application.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");

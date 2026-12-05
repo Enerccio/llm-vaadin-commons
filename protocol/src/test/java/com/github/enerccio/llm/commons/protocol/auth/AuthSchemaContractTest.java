@@ -35,7 +35,8 @@ class AuthSchemaContractTest {
     static final String BASE = "https://github.com/Enerccio/llm-vaadin-commons/protocol/v1/";
 
     static final List<Class<? extends Record>> RECORDS = List.of(AuthInfo.class, OAuthEndpoints.class, DeviceAuthorization.class,
-            TokenResponse.class, LocalToken.class, OAuthError.class, OAuthMetadata.class);
+            TokenResponse.class, LocalToken.class, OAuthError.class, OAuthMetadata.class, ProtectedResourceMetadata.class,
+            ClientRegistration.class);
 
     static final List<Class<? extends Enum<?>>> ENUMS = List.of(AuthMethod.class);
 
@@ -58,7 +59,14 @@ class AuthSchemaContractTest {
                 new OAuthError("authorization_pending", null),
                 new OAuthError("invalid_grant", "The refresh token is not valid"),
                 new OAuthMetadata("http://h", "http://h/oauth/device_authorization", "http://h/oauth/token",
-                        List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT), List.of("none")));
+                        List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT), List.of("none")),
+                new OAuthMetadata("http://h", "http://h/oauth/device_authorization", "http://h/oauth/token",
+                        List.of(AuthProtocol.DEVICE_CODE_GRANT, AuthProtocol.AUTHORIZATION_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT),
+                        List.of("none"), "http://h/oauth/authorize", "http://h/oauth/register", List.of("code"), List.of("S256"),
+                        List.of("READ", "WRITE")),
+                new ProtectedResourceMetadata("http://h/api/v1", List.of("http://h"), List.of("READ", "WRITE"), List.of("header"), "App"),
+                new ClientRegistration("c_x", 1767225600L, "Agent", List.of("http://127.0.0.1:33418/callback"),
+                        List.of(AuthProtocol.AUTHORIZATION_CODE_GRANT, AuthProtocol.REFRESH_TOKEN_GRANT), List.of("code"), "none"));
     }
 
     @Test
