@@ -300,6 +300,35 @@ public final class JavascriptLibrary {
     }
 
     /**
+     * Defines {@code window.llmcOnPage(target, type, el, method, capture)}: a listener of a page wide target ({@code document},
+     * {@code window}) that calls {@code el[method](event)} while the element is in the page and returns the listener (to remove
+     * it). It holds the element weakly and is removed at its first event after the element is gone, or when another one is
+     * added: a listener of the page that closes over an element keeps the element and everything around it (a closed window)
+     * in memory for as long as the page lives. Made with {@code new Function}, in the global scope, as page wide helpers must be: a function made
+     * inside a script shares the scope of every function of that script, the element too.
+     */
+    private static final String PAGE_LISTENER = """
+            window.llmcOnPage = window.llmcOnPage || new Function('target', 'type', 'el', 'method', 'capture', String.raw`
+                var ref = new WeakRef(el);
+                el = null;
+                // the listeners of elements that are gone, and of no event since, go now
+                var all = window.__llmcPageListeners = (window.__llmcPageListeners || []).filter(function (x) {
+                    if (x.ref.deref()) { return true; }
+                    x.target.removeEventListener(x.type, x.listener, x.capture);
+                    return false;
+                });
+                var listener = function (e) {
+                    var node = ref.deref();
+                    if (!node) { target.removeEventListener(type, listener, capture); return; }
+                    if (node.isConnected && node[method]) { node[method](e); }
+                };
+                target.addEventListener(type, listener, capture);
+                all.push({ target: target, type: type, ref: ref, listener: listener, capture: capture });
+                return listener;
+            `);
+            """;
+
+    /**
      * Installs (once) the listener behind the sticky bottom scroll: {@code el._stick} is cleared as soon as the user
      * scrolls up and set again when the bottom is reached. Content growth never changes {@code scrollTop}, so it cannot
      * unstick or restick by itself, unlike measuring the distance to the bottom after the content already grew.
@@ -361,7 +390,7 @@ public final class JavascriptLibrary {
      * @param content the element whose size changes while the content settles
      */
     public static void restoreScroll(Element element, Element content) {
-        element.executeJs(INSTALL_STICKY_SCROLL + """
+        element.executeJs(PAGE_LISTENER + INSTALL_STICKY_SCROLL + """
                 const el = $0;
                 const content = $1;
                 installSticky(el);
@@ -432,11 +461,13 @@ public final class JavascriptLibrary {
                 };
                 const watcher = new ResizeObserver(check);
                 watcher.observe(el);
-                document.addEventListener('visibilitychange', check);
+                el._restoreCheck = check;
+                const visibility = window.llmcOnPage(document, 'visibilitychange', el, '_restoreCheck', false);
                 el._restorePos = {stick: stick, top: top};
                 waiting = () => {
                   watcher.disconnect();
-                  document.removeEventListener('visibilitychange', check);
+                  document.removeEventListener('visibilitychange', visibility, false);
+                  el._restoreCheck = null;
                   el._restorePos = null;
                   waiting = null;
                 };
@@ -529,7 +560,7 @@ public final class JavascriptLibrary {
      * @param content the element whose children are the parts
      */
     public static void watchEdge(Element element, Element content, boolean top, boolean armed) {
-        element.executeJs(ANCHOR_HELPERS + """
+        element.executeJs(PAGE_LISTENER + ANCHOR_HELPERS + """
                 const el = $0;
                 const content = $1;
                 const top = $2;
@@ -552,7 +583,7 @@ public final class JavascriptLibrary {
                   el.addEventListener('scroll', el[check], {passive: true});
                   // checked again when the list is seen again (the size of a hidden one is 0)
                   new ResizeObserver(() => el[check]()).observe(el);
-                  document.addEventListener('visibilitychange', () => el[check]());
+                  window.llmcOnPage(document, 'visibilitychange', el, check, false);
                 }
                 el[busy] = !$3;
                 requestAnimationFrame(() => requestAnimationFrame(el[check]));
@@ -645,7 +676,7 @@ public final class JavascriptLibrary {
      * @param content the element whose children are the parts
      */
     public static void rememberReaderPosition(Element element, Element content, String manuscriptUuid) {
-        element.executeJs("""
+        element.executeJs(PAGE_LISTENER + """
                 const el = $0;
                 const content = $1;
                 const key = $2 + $3;
@@ -667,7 +698,8 @@ public final class JavascriptLibrary {
                     clearTimeout(el._positionTimer);
                     el._positionTimer = setTimeout(save, 250);
                   }, {passive: true});
-                  window.addEventListener('pagehide', save);
+                  el._positionSave = save;
+                  window.llmcOnPage(window, 'pagehide', el, '_positionSave', false);
                 }
                 el._positionContent = content;
                 """, element, content, READER_POSITION_KEY, manuscriptUuid);
@@ -849,8 +881,12 @@ public final class JavascriptLibrary {
                   }, true);
                   if (!window.__rememberedSelectionReset) {
                     window.__rememberedSelectionReset = true;
-                    document.addEventListener('mousedown', clearRemembered, true);
-                    document.addEventListener('keydown', clearRemembered, true);
+                    // made in the global scope: clearRemembered would keep this element (its scope) for as long as the page lives
+                    const clearPage = new Function('name', String.raw`
+                        return function () { if (window.CSS && CSS.highlights) { CSS.highlights.delete(name); } };
+                    `)(HIGHLIGHT_NAME);
+                    document.addEventListener('mousedown', clearPage, true);
+                    document.addEventListener('keydown', clearPage, true);
                   }
                 }
                 """, markdown, around);
@@ -1125,8 +1161,8 @@ public final class JavascriptLibrary {
      * name such as {@code Enter}); {@code Shift} is left out for a character that is no letter or digit. Returns null for a
      * modifier alone and for a character typed with AltGr.
      */
-    private static final String KEY_COMBO = """
-            window.llmcKeyCombo = window.llmcKeyCombo || function (e) {
+    private static final String KEY_COMBO = PAGE_LISTENER + """
+            window.llmcKeyCombo = window.llmcKeyCombo || new Function('e', String.raw`
                 var key = e.key;
                 if (!key || ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'Dead', 'Unidentified', 'CapsLock', 'OS'].indexOf(key) >= 0) { return null; }
                 if (e.getModifierState && e.getModifierState('AltGraph')) { return null; }
@@ -1141,7 +1177,7 @@ public final class JavascriptLibrary {
                 else if (Array.from(key).length === 1) { key = key.toLowerCase(); }
                 var shift = e.shiftKey && !(Array.from(key).length === 1 && !/[\\p{L}\\p{N}]/u.test(key));
                 return (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (shift ? 'Shift+' : '') + (e.metaKey ? 'Meta+' : '') + key;
-            };
+            `);
             """;
 
     /**
@@ -1175,11 +1211,6 @@ public final class JavascriptLibrary {
                 window.llmcKeys = JSON.parse($1);
                 if (el.__shortcutHandler) { return; }
                 var handler = function (e) {
-                    if (!el.isConnected) {
-                        document.removeEventListener('keydown', handler, true);
-                        el.__shortcutHandler = null;
-                        return;
-                    }
                     if (e.defaultPrevented || e.isComposing || e.repeat || el.getClientRects().length === 0) { return; }
                     var combo = window.llmcKeyCombo(e);
                     if (!combo) { return; }
@@ -1206,7 +1237,7 @@ public final class JavascriptLibrary {
                     el.dispatchEvent(new CustomEvent('llmc-shortcut', { detail: id }));
                 };
                 el.__shortcutHandler = handler;
-                document.addEventListener('keydown', handler, true);
+                window.llmcOnPage(document, 'keydown', el, '__shortcutHandler', true);
                 """, element, keys);
     }
 
@@ -1369,15 +1400,16 @@ public final class JavascriptLibrary {
      * replaces the earlier watch.
      */
     public static void watchPageVisibility(Element element) {
-        element.executeJs("""
+        element.executeJs(PAGE_LISTENER + """
                 var el = $0;
                 if (el.__visibilityWatch) { el.__visibilityWatch(); }
                 var send = function () {
                     el.dispatchEvent(new CustomEvent('llmc-visibility', { detail: !document.hidden }));
                 };
-                document.addEventListener('visibilitychange', send);
+                el.__visibilitySend = send;
+                var listener = window.llmcOnPage(document, 'visibilitychange', el, '__visibilitySend', false);
                 el.__visibilityWatch = function () {
-                    document.removeEventListener('visibilitychange', send);
+                    document.removeEventListener('visibilitychange', listener, false);
                     el.__visibilityWatch = null;
                 };
                 send();

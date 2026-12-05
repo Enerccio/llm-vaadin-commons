@@ -91,6 +91,12 @@ UI classes do not call `executeJs`: every script the library runs in the browser
 **`JavascriptLibrary`**, with the element passed as `$0` (not `this`); a script that returns a value returns the
 `PendingJavaScriptResult`. Add new scripts there. Plugins keep their own scripts.
 
+A listener on `document` or `window` must not close over an element: it lives as long as the page and would keep the
+element, and the whole closed window around it, in memory. Register it with `window.llmcOnPage(target, type, el, method,
+capture)` (the constant `PAGE_LISTENER`; it calls `el[method](event)` while the element is in the page, holds it weakly
+and is removed once it is gone), and make a page wide helper (`window.llmcKeyCombo`) with `new Function`: any function
+made inside a script shares the scope of the script's other functions, the element too.
+
 The browser events the scripts send are prefixed `llmc-` (`llmc-shortcut`, `llmc-visibility`, `llmc-typing`,
 `llmc-notification-permission`), the globals `llmc` (`__llmcLeave`, `llmcKeys`), and browser storage keys use the
 application id (`<id>.<name>`).

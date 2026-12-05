@@ -112,6 +112,13 @@ All notable changes to this library are documented in this file. The format is b
   managed copy, whose attributes were read from the content stored before; an attribute cleared to null kept its old
   value there (the database was right), and a later save of that object brought it back
   (`ExtendableEntityListener.keepCleared`, called by `JpaExtendableRepository.save` / `saveWithoutModification`).
+- **A memory leak in the browser:** the listeners some scripts of `JavascriptLibrary` put on `document` or `window` kept
+  their element, and with it the whole window it was in, after the window was closed (every opening of a window with
+  keyboard shortcuts, page visibility, an edge that loads more or a remembered reading position added to the page's
+  memory until it was reloaded). They now go through `window.llmcOnPage` (held weakly, removed when the element is gone),
+  and the page wide helpers (`llmcKeyCombo`, the clearing of the remembered selection) are made in the global scope, so
+  they keep no element. `fireShortcutEvents`, `watchEdge`, `rememberReaderPosition`, `restoreScroll`,
+  `watchPageVisibility`, `recordKeyCombo`, `fireOrganiseKeys`, `rememberSelectionOnContextMenu`.
 - Enter pressed twice (or held) in a dialog clicked its button twice before the closed dialog left the browser: a Save
   saved twice. The keys of `DialogShortcuts.submitWith` now do nothing once the dialog of the button is closed, and
   `TextInputDialog` hands its text over once and closes before it runs the action.
