@@ -138,12 +138,26 @@ public final class JavascriptLibrary {
      * @param upload  the {@code vaadin-upload} the images go to
      */
     public static void forwardPastedImages(Element element, Element upload) {
+        forwardPastedImages(element, upload, false);
+    }
+
+    /**
+     * Like {@link #forwardPastedImages(Element, Element)}; with {@code replace} the files already in the upload's list
+     * are dropped first, so an upload of one file ({@code maxFiles} 1) takes the pasted picture in place of the
+     * earlier one instead of refusing it.
+     *
+     * @param element the box the user pastes into
+     * @param upload  the {@code vaadin-upload} the images go to
+     * @param replace whether the pasted images replace the files in the upload's list
+     */
+    public static void forwardPastedImages(Element element, Element upload, boolean replace) {
         element.executeJs(
                 "$0.addEventListener('paste', e => {"
                         + " const files = Array.from(e.clipboardData ? e.clipboardData.files : []).filter(f => f.type.startsWith('image/'));"
-                        + " if (files.length) { e.preventDefault(); $1.uploadFiles(files); } });",
+                        + " if (files.length) { e.preventDefault(); if ($2) { $1.files = []; } $1.uploadFiles($2 ? files.slice(0, 1) : files); } });",
                 element,
-                upload
+                upload,
+                replace
         );
     }
 

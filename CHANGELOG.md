@@ -8,6 +8,8 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`JavascriptLibrary.forwardPastedImages(element, upload, replace)`:** with `replace` the pasted picture takes the place of
+  the file in the upload's list (an upload of one file, `maxFiles` 1, would refuse it otherwise).
 - **MCP endpoint:** `POST /api/v1/mcp` (`McpServer`), the Model Context Protocol over Streamable HTTP without sessions
   (JSON-RPC 2.0: `initialize`, `ping`, `tools/list`, `tools/call`; versions 2025-11-25, 2025-06-18, 2025-03-26), with the
   API's keys and scopes. Tools are `McpTool`s from the application's `McpToolProvider` beans, `McpTool` beans, or an
