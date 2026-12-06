@@ -8,6 +8,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`TabDock`: maximizing a tab.** A double click on a tab of a detachable dock shows that tab alone in the whole dock (the
+  other tabs, sheets and the bar of minimized tabs are hidden), another double click brings the dock back as it was (the
+  layout, its sizes and selected tabs do not change). Showing another tab (`select`, `restore`), minimizing or closing
+  the tab ends it too. API: `maximize(id)`, `unmaximize()`, `getMaximizedId()`; it lasts for the session, not a part of
+  the layout or the state.
 - **`JavascriptLibrary.forwardPastedImages(element, upload, replace)`:** with `replace` the pasted picture takes the place of
   the file in the upload's list (an upload of one file, `maxFiles` 1, would refuse it otherwise).
 - **MCP endpoint:** `POST /api/v1/mcp` (`McpServer`), the Model Context Protocol over Streamable HTTP without sessions

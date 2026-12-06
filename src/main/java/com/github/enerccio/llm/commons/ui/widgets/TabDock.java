@@ -61,6 +61,12 @@ import java.util.function.Consumer;
  * hears of it through {@link #setOnClose}). A closable tab is never minimized, a dock whose tabs are all closable or not
  * minimizable never shows the bar. Used by editors whose tabs come and go.
  * <p>
+ * A double click on a tab of a detachable dock {@linkplain #maximize maximizes} it: the dock shows that tab alone, in the
+ * whole dock, the other tabs, the other sheets and the bar are hidden. Another double click (or {@link #unmaximize})
+ * brings everything back as it was: the layout itself does not change, so the sheets, their sizes and their selected tabs
+ * come back. Showing another tab ({@link #select}, {@link #restore}) ends the maximizing too. It lasts for the session, it
+ * is not a part of the layout nor of the state.
+ * <p>
  * A general widget: it knows nothing of what it shows, whoever needs detachable tabs can use it (and keep the layout where it
  * likes).
  */
@@ -191,6 +197,8 @@ public class TabDock extends Div implements Restorable {
     private Entry dragged;
     // the tab the user (or select) showed last, where selectRelative goes on from
     private String currentId;
+    // the tab that fills the dock alone, null when none does
+    private String maximizedId;
     // the sheets change by themselves while the dock arranges them, that is not a selection of the user
     private boolean arranging;
     private Runnable onLayoutChange;
@@ -362,6 +370,14 @@ public class TabDock extends Div implements Restorable {
             return restore(id);
         }
         currentId = id;
+        if (maximizedId != null && !maximizedId.equals(id)) {
+            // the tab to show is hidden behind the maximized one
+            maximizedId = null;
+            group.selectedId = id;
+            arrange();
+            stateChanged();
+            return true;
+        }
         if (id.equals(group.selectedId) && group.sheet != null && group.sheet.getSelectedTab() == entry.tab) {
             return true;
         }
@@ -454,7 +470,8 @@ public class TabDock extends Div implements Restorable {
         entry.tab.setEnabled(enabled);
         // the layout of the dock is frozen with it: no dragging of the tabs, no minimizing
         if (entry.source != null) {
-            entry.source.setDraggable(tabsEnabled);
+            // nor while a tab is maximized: the sheets to drop it on are hidden
+            entry.source.setDraggable(tabsEnabled && getMaximizedId() == null);
         }
         if (entry.minimizeButton != null) {
             entry.minimizeButton.setEnabled(tabsEnabled);
@@ -487,6 +504,9 @@ public class TabDock extends Div implements Restorable {
             return;
         }
         entries.remove(entry.id);
+        if (entry.id.equals(maximizedId)) {
+            maximizedId = null;
+        }
         Group group = groupOf(entry.id);
         if (group != null && group.sheet != null && group.sheet.getIndexOf(entry.tab) >= 0) {
             arranging = true;
@@ -747,6 +767,9 @@ public class TabDock extends Div implements Restorable {
         if (id.equals(currentId)) {
             currentId = null;
         }
+        if (id.equals(maximizedId)) {
+            maximizedId = null;
+        }
         layoutMoved(layoutBefore);
         return true;
     }
@@ -773,6 +796,7 @@ public class TabDock extends Div implements Restorable {
         minimized.remove(id);
         group.selectedId = id;
         currentId = id;
+        maximizedId = null;
         layoutMoved(layoutBefore);
         return true;
     }
@@ -787,6 +811,79 @@ public class TabDock extends Div implements Restorable {
     public boolean isMinimized(String id) {
         Entry entry = entries.get(id);
         return entry != null && isMinimized(entry);
+    }
+
+    // ---- maximizing
+
+    /**
+     * Maximizes the tab: the dock shows it alone, the other tabs, sheets and the bar are hidden until {@link #unmaximize}
+     * (or until another tab is shown). The layout does not change. Only a detachable dock maximizes, and only a tab that is
+     * in it and not minimized.
+     *
+     * @return false when the tab was not maximized
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = boolean.class),
+            parameters = {@APIParameter(name = "id", type = String.class)},
+            locals = {@APILocals(name = "entry", type = TabDock.Entry.class),
+                    @APILocals(name = "group", type = TabDock.Group.class)})
+    public boolean maximize(String id) {
+        Entry entry = entries.get(id);
+        Group group = entry == null ? null : groupOf(id);
+        if (!detachable || group == null || isMinimized(entry)) {
+            return false;
+        }
+        maximizedId = id;
+        group.selectedId = id;
+        currentId = id;
+        arrange();
+        stateChanged();
+        return true;
+    }
+
+    /**
+     * Shows the dock as it was before a tab was {@linkplain #maximize maximized}: every sheet, with the sizes and the selected
+     * tabs it had.
+     *
+     * @return false when no tab was maximized
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean unmaximize() {
+        if (maximizedId == null) {
+            return false;
+        }
+        maximizedId = null;
+        arrange();
+        return true;
+    }
+
+    /**
+     * @return the tab that fills the dock alone, null when no tab is {@linkplain #maximize maximized}
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = String.class),
+            locals = {@APILocals(name = "entry", type = TabDock.Entry.class)})
+    public String getMaximizedId() {
+        Entry entry = maximizedId == null ? null : entries.get(maximizedId);
+        return entry == null || isMinimized(entry) || groupOf(entry.id) == null ? null : maximizedId;
+    }
+
+    /**
+     * A double click on a tab maximizes it, on the maximized tab brings the dock back. Not while the layout is frozen.
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "entry", type = TabDock.Entry.class)})
+    private void toggleMaximized(Entry entry) {
+        if (!tabsEnabled) {
+            return;
+        }
+        if (entry.id.equals(getMaximizedId())) {
+            unmaximize();
+        } else {
+            maximize(entry.id);
+        }
     }
 
     @PublicAPI(from = "1.0.0",
@@ -959,6 +1056,9 @@ public class TabDock extends Div implements Restorable {
         if (id.equals(currentId)) {
             currentId = null;
         }
+        if (id.equals(maximizedId)) {
+            maximizedId = null;
+        }
         layoutMoved(layoutBefore);
         if (onClose != null) {
             onClose.accept(id);
@@ -1067,7 +1167,7 @@ public class TabDock extends Div implements Restorable {
             }
         }
         ids = inBarOrder(ids);
-        if (!minimizedBarVisible) {
+        if (!minimizedBarVisible || getMaximizedId() != null) {
             // what it showed is gone, so that showing it again builds it
             shownBar = new ArrayList<>();
             shownSide = null;
@@ -1290,17 +1390,19 @@ public class TabDock extends Div implements Restorable {
         return null;
     }
 
-    @PublicAPI(from = "1.0.0",
+    @PublicAPI(from = "1.1.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "group", type = TabDock.Group.class)},
             locals = {@APILocals(name = "present", type = List.class),
+                    @APILocals(name = "maximized", type = String.class),
                     @APILocals(name = "id", type = String.class),
                     @APILocals(name = "entry", type = TabDock.Entry.class)})
     private List<Entry> presentEntries(Group group) {
         List<Entry> present = new ArrayList<>();
+        String maximized = getMaximizedId();
         for (String id : group.ids) {
             Entry entry = entries.get(id);
-            if (entry != null && !isMinimized(entry)) {
+            if (entry != null && !isMinimized(entry) && (maximized == null || maximized.equals(id))) {
                 present.add(entry);
             }
         }
@@ -1603,6 +1705,7 @@ public class TabDock extends Div implements Restorable {
             locals = {@APILocals(name = "source", type = DragSource.class)})
     private void makeDraggable(Entry entry) {
         entry.tab.addClassName(CssStyles.TAB_DOCK_TAB);
+        entry.tab.getElement().addEventListener("dblclick", event -> toggleMaximized(entry));
 
         DragSource<Tab> source = DragSource.create(entry.tab);
         entry.source = source;

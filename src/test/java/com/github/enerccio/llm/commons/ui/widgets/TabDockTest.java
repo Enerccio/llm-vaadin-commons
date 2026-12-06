@@ -15,6 +15,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
+import com.vaadin.flow.dom.DomEvent;
+import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * {@link TabDock}: the layout of the sheets and columns, the drag and drop of the tabs and of the sheets, the sizes, the
- * selection, disabled tabs, minimizing to the bar and closing.
+ * selection, disabled tabs, minimizing to the bar, maximizing a tab and closing.
  */
 class TabDockTest extends PlatformTestBase {
 
@@ -1162,5 +1164,115 @@ class TabDockTest extends PlatformTestBase {
     private void attached(TabDock dock) {
         dock.removeFromParent();
         ui.add(dock);
+    }
+
+    private static void doubleClick(Tab tab) {
+        tab.getElement().getNode().getFeature(ElementListenerMap.class)
+                .fireEvent(new DomEvent(tab.getElement(), "dblclick", tools.jackson.databind.node.JsonNodeFactory.instance.objectNode()));
+    }
+
+    @Test
+    void aDoubleClickMaximizesATabAndAnotherBringsTheDockBack() throws Exception {
+        login();
+        TabDock dock = dock("a", "b", "c", "d");
+        dock.setLayout(columns("\"a\",\"b\"", "\"c\"", null, "\"d\""));
+        dock.minimize("d");
+        dock.minimize("c");
+        dock.restore("c");
+        dock.select("a");
+        JsonObject layout = dock.getLayout();
+        List<JsonObject> changes = new java.util.ArrayList<>();
+        dock.setOnLayoutChange(() -> changes.add(dock.getLayout()));
+
+        doubleClick(tab(dock, "B"));
+
+        // B alone, in the whole dock: no other sheet, no other tab, no bar
+        assertThat(dock.getMaximizedId()).isEqualTo("b");
+        assertThat(sheets(dock)).hasSize(1);
+        assertThat(captions(sheets(dock).get(0))).containsExactly("B");
+        assertThat(columnBoxes(dock)).hasSize(1);
+        assertThat(bar(dock).isVisible()).isFalse();
+        assertThat(dock.getLayout()).isEqualTo(layout);
+        assertThat(changes).isEmpty();
+
+        doubleClick(tab(dock, "B"));
+
+        assertThat(dock.getMaximizedId()).isNull();
+        assertThat(sheets(dock)).hasSize(2);
+        assertThat(captions(sheets(dock).get(0))).containsExactly("A", "B");
+        assertThat(captions(sheets(dock).get(1))).containsExactly("C");
+        assertThat(sheets(dock).get(0).getSelectedTab().getLabel()).isEqualTo("B");
+        assertThat(bar(dock).isVisible()).isTrue();
+        assertThat(dock.getLayout()).isEqualTo(layout);
+        assertThat(changes).isEmpty();
+    }
+
+    @Test
+    void theSizesComeBackAfterMaximizing() throws Exception {
+        login();
+        TabDock dock = dock("a", "b");
+        dock.setLayout(json("{\"columns\":[{\"size\":30,\"groups\":[{\"tabs\":[\"a\"]}]},{\"size\":70,\"groups\":[{\"tabs\":[\"b\"]}]}]}"));
+        JsonObject layout = dock.getLayout();
+
+        assertThat(dock.maximize("a")).isTrue();
+        assertThat(descendants(dock, SplitLayout.class)).isEmpty();
+        assertThat(dock.unmaximize()).isTrue();
+
+        assertThat(dock.getLayout()).isEqualTo(layout);
+        assertThat(descendants(dock, SplitLayout.class).get(0).getSplitterPosition()).isEqualTo(30.0);
+        assertThat(dock.unmaximize()).isFalse();
+    }
+
+    @Test
+    void showingAnotherTabEndsMaximizing() throws Exception {
+        login();
+        TabDock dock = dock("a", "b", "c");
+        dock.setLayout(columns("\"a\"", null, "\"b\",\"c\""));
+
+        dock.maximize("a");
+        assertThat(dock.select("c")).isTrue();
+
+        assertThat(dock.getMaximizedId()).isNull();
+        assertThat(sheets(dock)).hasSize(2);
+        assertThat(sheets(dock).get(1).getSelectedTab().getLabel()).isEqualTo("C");
+
+        // minimizing or closing the maximized tab ends it as well
+        dock.maximize("b");
+        dock.minimize("b");
+        assertThat(dock.getMaximizedId()).isNull();
+        assertThat(captions(sheets(dock).get(1))).containsExactly("C");
+        dock.restore("b");
+        dock.maximize("b");
+        dock.setClosable("b", true);
+        dock.close("b");
+        assertThat(dock.getMaximizedId()).isNull();
+        assertThat(sheets(dock)).hasSize(2);
+    }
+
+    @Test
+    void aMaximizedTabCannotBeDraggedAndAFrozenDockDoesNotMaximize() throws Exception {
+        login();
+        TabDock dock = dock("a", "b");
+        dock.maximize("a");
+        assertThat(tab(dock, "A").getElement().getProperty("draggable", "")).isNotEqualTo("true");
+        dock.unmaximize();
+        assertThat(tab(dock, "A").getElement().getProperty("draggable", "")).isEqualTo("true");
+
+        dock.setTabsEnabled(false, null);
+        doubleClick(tab(dock, "A"));
+        assertThat(dock.getMaximizedId()).isNull();
+        assertThat(sheets(dock).get(0).getTabCount()).isEqualTo(2);
+    }
+
+    @Test
+    void aDockThatIsNotDetachableDoesNotMaximize() throws Exception {
+        login();
+        TabDock dock = new TabDock(false);
+        dock.add("a", "A", new Div());
+        dock.add("b", "B", new Div());
+        ui.add(dock);
+
+        assertThat(dock.maximize("a")).isFalse();
+        assertThat(captions(sheets(dock).get(0))).containsExactly("A", "B");
     }
 }
