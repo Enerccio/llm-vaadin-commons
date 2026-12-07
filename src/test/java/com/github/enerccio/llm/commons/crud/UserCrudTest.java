@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.crud;
 
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.llm.commons.domain.security.PersistedLoginInfo;
+import com.github.enerccio.llm.commons.domain.security.service.impl.UserServiceImpl;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.test.PlatformTestBase;
 import com.github.enerccio.llm.commons.test.TestUserService;
@@ -273,10 +274,51 @@ class UserCrudTest extends PlatformTestBase {
         assertThat(rotated.getIdentifier()).isEqualTo(info.getIdentifier());
         assertThat(rotated.getPlainSecret()).isNotEqualTo(info.getPlainSecret());
 
-        // old secret is no longer valid, new one is
-        User afterRotation = userService.find(user.getId());
-        assertThat(userService.authenticateFromCookie(afterRotation, info.getIdentifier(), info.getPlainSecret())).isNull();
+        // the old secret still lets a request in for a moment (another tab sent it before the renewal), without a renewal of its own
+        PersistedLoginInfo late = userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret());
+        assertThat(late).isNotNull();
+        assertThat(late.getPlainSecret()).isNull();
+        assertThat(userService.getPersistedLoginInfo(userService.find(user.getId()))).singleElement()
+                .satisfies(stored -> assertThat(stored.getHashedSecret()).isEqualTo(rotated.getHashedSecret()));
+
+        // the new one renews again; the first secret, two renewals old, is worth nothing
+        PersistedLoginInfo again = userService.authenticateFromCookie(userService.find(user.getId()), rotated.getIdentifier(),
+                rotated.getPlainSecret());
+        assertThat(again).isNotNull();
+        assertThat(again.getPlainSecret()).isNotNull();
+        assertThat(userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret())).isNull();
+    }
+
+    @Test
+    void theSecretBeforeARenewalIsWorthNothingAfterTheGracePeriod() throws Exception {
+        User user = userService.find(createUser().getId());
+        PersistedLoginInfo info = userService.generateNewPersistentInfo(user);
+        userService.addPersistedLoginInfo(user, info);
+        userService.save(user);
+        PersistedLoginInfo rotated = userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(),
+                info.getPlainSecret());
+
+        // the renewal happened longer ago than the grace period: stored format identifier;hash;created;lastAccess;previousHash;renewed
+        User loaded = userService.find(user.getId());
+        long renewed = System.currentTimeMillis() - UserServiceImpl.PREVIOUS_SECRET_GRACE_MILLIS - 1000;
+        loaded.setSavedLogins(rotated.getIdentifier() + ";" + rotated.getHashedSecret() + ";" + rotated.getCreate() + ";"
+                + rotated.getLastAccess() + ";" + info.getHashedSecret() + ";" + renewed);
+        userService.save(loaded);
+
+        assertThat(userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret())).isNull();
         assertThat(userService.authenticateFromCookie(userService.find(user.getId()), rotated.getIdentifier(), rotated.getPlainSecret()))
+                .isNotNull();
+    }
+
+    @Test
+    void aSavedLoginExpiresWhenItWasNotUsedNotWhenItWasMade() throws Exception {
+        User user = userService.find(createUser().getId());
+        PersistedLoginInfo info = userService.generateNewPersistentInfo(user);
+        // made long ago, used a minute ago
+        user.setSavedLogins(info.getIdentifier() + ";" + info.getHashedSecret() + ";0;" + (System.currentTimeMillis() - 60_000));
+        userService.save(user);
+
+        assertThat(userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret()))
                 .isNotNull();
     }
 

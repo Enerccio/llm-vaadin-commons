@@ -54,6 +54,9 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
     private static final String DUMMY_SALT = Base64.getEncoder().encodeToString(new byte[16]);
     private static final String DUMMY_HASH = "";
 
+    /** How long the secret of a saved login stays valid after it was renewed, for requests sent with the cookie before. */
+    public static final long PREVIOUS_SECRET_GRACE_MILLIS = 5 * 60 * 1000L;
+
     // per client address throttling, kept in memory only (a restart clears it); more free attempts than per user as
     // several users can share an address (NAT, reverse proxy). A success does not clear the count - whoever owns any
     // account could otherwise reset it between batches of guesses - failures are forgotten ADDRESS_FORGET_MILLIS after
@@ -584,6 +587,14 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
      * Checks a remember-me cookie. The secret is hashed once and compared against every saved login with
      * {@link MessageDigest#isEqual}, without leaving the loop on a match, so timing does not reveal whether the
      * identifier exists or how much of the secret was right.
+     * <p>
+     * A match gets a new secret (the returned info has it in {@link PersistedLoginInfo#getPlainSecret()}, for the new cookie). The
+     * secret before it stays valid for {@link #PREVIOUS_SECRET_GRACE_MILLIS} after the renewal: the tabs of one browser send their
+     * requests together (after a restart of the server all of them log in again at once), with the same cookie, and only the first
+     * renews it. Such a later request is let in without a renewal (the returned info has no plain secret, the cookies stay as the
+     * first one set them). The callers check the cookies of one login one after another (the platform's login page does), so two
+     * requests do not renew the same secret twice. A saved login expires when it was not used for
+     * {@link com.github.enerccio.llm.commons.Configuration#getPersistentLoginInfoTTL()}.
      */
     @Override
     @CommonTx
@@ -592,41 +603,71 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
             // switched off: a saved login from before is not accepted either
             return null;
         }
+        long now = System.currentTimeMillis();
         List<PersistedLoginInfo> loginInfos = user == null ? Collections.emptyList() : getPersistedLoginInfo(user);
         String computed = user == null ? DUMMY_HASH : hashPersistedLoginSecret(user, secret);
         byte[] computedBytes = computed.getBytes(StandardCharsets.UTF_8);
         byte[] identifierBytes = StringUtils.defaultString(identifier).getBytes(StandardCharsets.UTF_8);
 
         PersistedLoginInfo matched = null;
+        boolean previous = false;
         for (PersistedLoginInfo loginInfo : loginInfos) {
             boolean identifierMatches = MessageDigest.isEqual(
                     loginInfo.getIdentifier().getBytes(StandardCharsets.UTF_8), identifierBytes);
             boolean secretMatches = MessageDigest.isEqual(
                     loginInfo.getHashedSecret().getBytes(StandardCharsets.UTF_8), computedBytes);
+            boolean previousMatches = MessageDigest.isEqual(
+                    StringUtils.defaultString(loginInfo.getPreviousHashedSecret()).getBytes(StandardCharsets.UTF_8), computedBytes)
+                    & loginInfo.getPreviousHashedSecret() != null
+                    & loginInfo.getRenewed() != null && now - loginInfo.getRenewed() <= PREVIOUS_SECRET_GRACE_MILLIS;
             if (identifierMatches & secretMatches) {
                 matched = loginInfo;
+                previous = false;
+            } else if (identifierMatches & previousMatches) {
+                matched = loginInfo;
+                previous = true;
             }
         }
         if (matched == null) {
             return null;
         }
 
-        if (configuration.getPersistentLoginInfoTTL() != null) {
-            long ctime = System.currentTimeMillis() - (configuration.getPersistentLoginInfoTTL() * 1000);
-            if (ctime >= matched.getCreate()) {
-                // we passed the max login window
-                deletePersistedLoginInfo(user, matched);
-                super.save(user);
-                return null;
-            }
+        if (isExpired(matched, now)) {
+            // not used for longer than the login window
+            deletePersistedLoginInfo(user, matched);
+            super.save(user);
+            return null;
+        }
+        if (previous) {
+            // another request of the browser renewed the cookie a moment ago: this one gets in, the cookie stays as that one set it
+            PersistedLoginInfo same = new PersistedLoginInfo();
+            same.setIdentifier(matched.getIdentifier());
+            same.setHashedSecret(matched.getHashedSecret());
+            same.setCreate(matched.getCreate());
+            same.setLastAccess(matched.getLastAccess());
+            same.setPreviousHashedSecret(matched.getPreviousHashedSecret());
+            same.setRenewed(matched.getRenewed());
+            return same;
         }
         PersistedLoginInfo newLoginInfo = generateNewPersistentInfo(user);
         newLoginInfo.setIdentifier(matched.getIdentifier());
         newLoginInfo.setCreate(matched.getCreate());
+        newLoginInfo.setPreviousHashedSecret(matched.getHashedSecret());
+        newLoginInfo.setRenewed(now);
         deletePersistedLoginInfo(user, matched);
         addPersistedLoginInfo(user, newLoginInfo);
         super.save(user);
         return newLoginInfo;
+    }
+
+    /** Whether the saved login was not used for longer than {@link com.github.enerccio.llm.commons.Configuration#getPersistentLoginInfoTTL()}. */
+    private boolean isExpired(PersistedLoginInfo loginInfo, long now) {
+        Long ttl = configuration.getPersistentLoginInfoTTL();
+        if (ttl == null) {
+            return false;
+        }
+        long used = loginInfo.getLastAccess() != null ? loginInfo.getLastAccess() : loginInfo.getCreate();
+        return now - ttl * 1000 >= used;
     }
 
     @Override
@@ -637,8 +678,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         for (PersistedLoginInfo loginInfo : persistedLoginInfos) {
             if (loginInfo.getIdentifier().equals(persistedLoginInfo.getIdentifier()))
                 continue;
-            long ctime = System.currentTimeMillis() - configuration.getPersistentLoginInfoTTL() * 1000;
-            if (ctime >= loginInfo.getCreate()) {
+            if (isExpired(loginInfo, System.currentTimeMillis())) {
                 continue;
             }
             newPersistedLoginInfos.add(loginInfo);
@@ -659,6 +699,11 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
             info.setHashedSecret(parsed[1]);
             info.setCreate(Long.parseLong(parsed[2]));
             info.setLastAccess(Long.parseLong(parsed[3]));
+            if (parsed.length > 5) {
+                // saved before the renewals kept the previous secret: without these two
+                info.setPreviousHashedSecret(StringUtils.defaultIfEmpty(parsed[4], null));
+                info.setRenewed(Long.parseLong(parsed[5]));
+            }
             loginInfos.add(info);
         }
         return loginInfos.stream().toList();
@@ -686,8 +731,7 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         for (PersistedLoginInfo loginInfo : persistedLoginInfos) {
             if (loginInfo.getIdentifier().equals(persistedLoginInfo.getIdentifier()))
                 continue;
-            long ctime = System.currentTimeMillis() - (configuration.getPersistentLoginInfoTTL() * 1000);
-            if (ctime >= loginInfo.getCreate()) {
+            if (isExpired(loginInfo, System.currentTimeMillis())) {
                 continue;
             }
             newPersistedLoginInfos.add(loginInfo);
@@ -704,11 +748,17 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         return Base64.getEncoder().encodeToString(digest.digest());
     }
 
-    /** Writes the saved logins into the user's {@code savedLogins}. */
+    /**
+     * Writes the saved logins into the user's {@code savedLogins}: {@code identifier;hash;created;lastAccess}, then
+     * {@code ;previousHash;renewed} for a renewed one, the logins separated by {@code |}.
+     */
     @NoTx
     protected void serializePersistedLoginInfo(User user, List<PersistedLoginInfo> persistedLoginInfos) throws Exception {
         user.setSavedLogins(persistedLoginInfos.stream().map(pli ->
-                pli.getIdentifier() + ";" + pli.getHashedSecret() + ";" + pli.getCreate() + ";" + pli.getLastAccess()).collect(Collectors.joining("|")));
+                pli.getIdentifier() + ";" + pli.getHashedSecret() + ";" + pli.getCreate() + ";" + pli.getLastAccess()
+                        + (pli.getPreviousHashedSecret() != null && pli.getRenewed() != null
+                        ? ";" + pli.getPreviousHashedSecret() + ";" + pli.getRenewed() : ""))
+                .collect(Collectors.joining("|")));
     }
 
     /** The stored value of a password: a new random salt and {@link #ITERATIONS} rounds. */

@@ -115,6 +115,14 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **Saved logins no longer end after a restart with several tabs open.** Every use of the remember-me cookie gives it a
+  new secret. After a restart all the tabs of a browser log in again at once with the same cookie: the first renewed it,
+  the others failed and deleted the cookies, the renewed ones too, so the next page showed the login form. Now the
+  secret before a renewal stays valid for five minutes (those requests get in without renewing it), the cookies of one
+  login are checked one after another, and a failed check deletes the cookies only when the saved login is gone. A saved
+  login now expires when it was not used for `persistentLoginInfoTTL`, not that long after it was made. Stored format
+  of `savedLogins`: two optional fields (the previous hash and the time of the renewal); `PersistedLoginInfo`
+  `getPreviousHashedSecret` / `getRenewed`.
 - **Pairing behind a reverse proxy that ends TLS**: **Pair a device** put `http://` into the QR code (the server sees the
   proxy's plain call), and the proxy's redirect to `https://` turned the device's POSTs into GETs ("Use POST"). The
   dialog now takes the address the browser shows (unless the configuration has a public address or the user changed the

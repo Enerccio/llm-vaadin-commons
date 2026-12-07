@@ -34,6 +34,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The base of an entry page that needs a login: it shows the login form (or the first user's form when there is none), logs in from the
@@ -45,6 +48,9 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
     private static final Logger log = LoggerFactory.getLogger(LoginCheckRoute.class);
 
     private static final String ID = "UIRoot";
+    /** A lock for each login whose cookies are checked, see {@link #authenticateFromCookie()}. */
+    private static final Map<String, Object> COOKIE_LOCKS = new ConcurrentHashMap<>();
+
     protected static final String PERSISTED_LOGIN_COOKIE_LOGIN = "_" + BuildInfo.current().getId() + "_rememberMe_login";
     protected static final String PERSISTED_LOGIN_COOKIE_IDENTIFIER = "_" + BuildInfo.current().getId() + "_rememberMe_identifier";
     protected static final String PERSISTED_LOGIN_COOKIE_SECRET = "_" + BuildInfo.current().getId() + "_rememberMe_secret";
@@ -194,20 +200,44 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
                 return null;
             }
 
-            User user = userService.findByName(cookieLogin);
-            PersistedLoginInfo loginInfo = userService.authenticateFromCookie(user, cookieIdentifier, cookieSecret);
-            if (loginInfo != null) {
-                addRememberMeCookies(user, loginInfo);
-                return user.getLogin();
+            // the tabs of a browser come together (after a restart of the server all of them at once) with the same cookie: one after
+            // another, so that the first one renews its secret and the others find the renewal (they get in with the secret before it)
+            synchronized (cookieLock(cookieLogin)) {
+                User user = userService.findByName(cookieLogin);
+                PersistedLoginInfo loginInfo = userService.authenticateFromCookie(user, cookieIdentifier, cookieSecret);
+                if (loginInfo != null) {
+                    if (loginInfo.getPlainSecret() != null) {
+                        addRememberMeCookies(user, loginInfo);
+                    }
+                    return user.getLogin();
+                }
+                // a saved login that is still there keeps its cookies: deleting them would also delete the ones a request of another
+                // tab has just renewed
+                if (!isSavedLogin(userService, user, cookieIdentifier)) {
+                    deleteRememberMeCookies();
+                }
+                return null;
             }
-
-            deleteRememberMeCookies();
-            return null;
         } catch (Exception e) {
             log.error(e.getMessage());
             log.debug(e.getMessage(), e);
             return null;
         }
+    }
+
+    /** The lock under which the cookies of one login are checked. */
+    private static Object cookieLock(String login) {
+        return COOKIE_LOCKS.computeIfAbsent(login.toLowerCase(Locale.ROOT), _ -> new Object());
+    }
+
+    /** Whether the user still has the saved login of this identifier (as stored now). */
+    private static boolean isSavedLogin(UserService userService, User user, String identifier) throws Exception {
+        if (user == null || user.getId() == null) {
+            return false;
+        }
+        User stored = userService.find(user.getId());
+        return stored != null && userService.getPersistedLoginInfo(stored).stream()
+                .anyMatch(info -> info.getIdentifier().equals(identifier));
     }
 
     /** Sets the remember me cookies of the user's persisted login. */

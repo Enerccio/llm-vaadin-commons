@@ -1,6 +1,7 @@
 package com.github.enerccio.llm.commons.ui.main;
 
 import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.domain.security.PersistedLoginInfo;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
@@ -206,6 +207,60 @@ class LoginCheckRouteTest extends PlatformUITestBase {
         assertThat(probe.entered).isEmpty();
         assertThat(_get(LoginOverlay.class).isOpened()).isTrue();
         assertThat(setCookies("rememberMe_secret")).singleElement().satisfies(c -> assertThat(c.getMaxAge()).isZero());
+    }
+
+    @Test
+    void aCookieWhoseSecretWasRenewedMeanwhileKeepsTheCookies() throws Exception {
+        User user = userService.find(createUser().getId());
+        PersistedLoginInfo info = userService.generateNewPersistentInfo(user);
+        userService.addPersistedLoginInfo(user, info);
+        userService.save(user);
+        // renewed twice by other requests: the secret of this cookie is no longer accepted, the saved login is still there
+        PersistedLoginInfo second = userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret());
+        userService.authenticateFromCookie(userService.find(user.getId()), second.getIdentifier(), second.getPlainSecret());
+
+        Entry probe = new Entry();
+        UI.getCurrent().add(probe);
+        String prefix = "root_" + Entry.class.getSimpleName();
+        String namespace = configuration.getCookieNamespace();
+        if (namespace != null && !namespace.isBlank()) {
+            prefix = namespace + "_" + prefix;
+        }
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_LOGIN, user.getLogin()));
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_IDENTIFIER, info.getIdentifier()));
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_SECRET, info.getPlainSecret()));
+
+        probe.show();
+
+        assertThat(probe.entered).isEmpty();
+        // the browser may already hold the renewed cookies: they are not deleted
+        assertThat(setCookies("rememberMe_secret")).isEmpty();
+    }
+
+    @Test
+    void aLateRequestWithTheSecretBeforeTheRenewalGetsInAndLeavesTheCookies() throws Exception {
+        User user = userService.find(createUser().getId());
+        PersistedLoginInfo info = userService.generateNewPersistentInfo(user);
+        userService.addPersistedLoginInfo(user, info);
+        userService.save(user);
+        // another tab renewed it a moment ago
+        userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret());
+
+        Entry probe = new Entry();
+        UI.getCurrent().add(probe);
+        String prefix = "root_" + Entry.class.getSimpleName();
+        String namespace = configuration.getCookieNamespace();
+        if (namespace != null && !namespace.isBlank()) {
+            prefix = namespace + "_" + prefix;
+        }
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_LOGIN, user.getLogin()));
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_IDENTIFIER, info.getIdentifier()));
+        request().addCookie(new Cookie(prefix + LoginCheckRoute.PERSISTED_LOGIN_COOKIE_SECRET, info.getPlainSecret()));
+
+        probe.show();
+
+        assertThat(probe.entered).containsExactly(user.getLogin());
+        assertThat(setCookies("rememberMe_secret")).isEmpty();
     }
 
     @Test

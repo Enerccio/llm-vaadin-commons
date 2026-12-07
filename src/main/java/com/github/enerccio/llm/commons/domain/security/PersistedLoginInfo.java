@@ -2,7 +2,8 @@ package com.github.enerccio.llm.commons.domain.security;
 
 /**
  * A saved login ("remember me") of a user: the identifier and the hashed secret of its cookie, when it was made and last used. Stored in
- * the user's {@code savedLogins}.
+ * the user's {@code savedLogins}. Every use gives the cookie a new secret; the one before stays valid for a short time after the change
+ * ({@link #getPreviousHashedSecret()}, {@link #getRenewed()}), for the requests of other tabs that were sent with the old cookie.
  */
 public class PersistedLoginInfo {
 
@@ -11,6 +12,8 @@ public class PersistedLoginInfo {
     private transient String plainSecret;
     private Long create;
     private Long lastAccess;
+    private String previousHashedSecret;
+    private Long renewed;
 
     /** The identifier of the saved login, in its cookie. */
     public String getIdentifier() {
@@ -60,6 +63,26 @@ public class PersistedLoginInfo {
     /** Sets when the saved login was made. */
     public void setCreate(Long create) {
         this.create = create;
+    }
+
+    /** The hash of the secret the cookie had before its last renewal, {@code null} when it was never renewed. */
+    public String getPreviousHashedSecret() {
+        return previousHashedSecret;
+    }
+
+    /** Sets the hash of the secret the cookie had before its last renewal. */
+    public void setPreviousHashedSecret(String previousHashedSecret) {
+        this.previousHashedSecret = previousHashedSecret;
+    }
+
+    /** When the secret was last renewed, in milliseconds, {@code null} when it was never renewed. */
+    public Long getRenewed() {
+        return renewed;
+    }
+
+    /** Sets when the secret was last renewed. */
+    public void setRenewed(Long renewed) {
+        this.renewed = renewed;
     }
 
     @Override
