@@ -8,6 +8,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`CancellationToken.bind()` / `CancellationToken.current()`:** binds a token to the thread that does the work, for
+  the calls that do not take it as an argument. `TokenizerService.countTokens` uses it: with a bound token it waits for
+  the model's server on a virtual thread, and a cancel ends the wait at once with the local estimate (and drops the
+  connection); once the token is cancelled the server is not asked again.
 - **Custom reasoning effort.** `ReasoningEffort.CUSTOM` with the AI's `customReasoningEffort` (an extended attribute,
   `get`/`setCustomReasoningEffort`): the AI dialog shows a text field when it is picked, and an OpenAI-compatible AI sends
   the text as `reasoning_effort` exactly as written (for example `xhigh` or `off`, which some chat templates take instead

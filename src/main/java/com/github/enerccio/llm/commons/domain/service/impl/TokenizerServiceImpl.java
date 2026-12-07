@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.GpuService;
 import com.github.enerccio.llm.commons.domain.components.TokenizerChoice;
 import com.github.enerccio.llm.commons.domain.components.TokenizerKey;
@@ -20,12 +21,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 
 /** The implementation of {@link com.github.enerccio.llm.commons.domain.service.TokenizerService}. */
 public class TokenizerServiceImpl implements TokenizerService {
@@ -140,6 +146,12 @@ public class TokenizerServiceImpl implements TokenizerService {
             return countTokensApprox(text);
         }
 
+        // the work that counts was stopped: the server is not asked any more (it may be loading the model to answer)
+        CancellationToken stop = CancellationToken.current();
+        if (stop != null && stop.isCancelled()) {
+            return countTokensApprox(text);
+        }
+
         TokenizerResolver resolver = resolverFor(ai);
         TokenizerKey tokenizerKey = resolver.keyFor(ai);
         Owned key = new Owned(ownerOf(ai), tokenizerKey);
@@ -151,7 +163,10 @@ public class TokenizerServiceImpl implements TokenizerService {
         // 1. Fast Path: Executing previously validated strategy
         if (cachedStrategy != null) {
             try {
-                return cachedStrategy.countTokens(ai, text);
+                return count(cachedStrategy, ai, text, stop);
+            } catch (CancellationException e) {
+                // stopped while the server counted: not a failure of the strategy
+                return countTokensApprox(text);
             } catch (Exception e) {
                 log.warn("Cached strategy '{}' failed for {}, invalidating...", cachedStrategy.getName(), tokenizerKey);
                 strategyCache.remove(key);
@@ -161,17 +176,62 @@ public class TokenizerServiceImpl implements TokenizerService {
         // 2. Discovery Path: Probe candidates in order
         for (TokenizerStrategy strategy : resolver.chain(tokenizerKey, ai)) {
             try {
-                long count = strategy.countTokens(ai, text);
+                long count = count(strategy, ai, text, stop);
                 log.info("Validated tokenizer strategy '{}' for {}", strategy.getName(), tokenizerKey);
 
                 strategyCache.put(key, strategy);
                 return count;
+            } catch (CancellationException e) {
+                return countTokensApprox(text);
             } catch (Exception e) {
                 log.debug("Strategy '{}' unviable for {}: {}", strategy.getName(), tokenizerKey, e.getMessage());
             }
         }
 
         return tokkit.countTokens(ai, text);
+    }
+
+    /**
+     * Counts with the strategy. With a {@link CancellationToken#current() token of the work}, the count runs on a virtual thread
+     * that the caller waits for: a server that loads the model before it answers keeps the work waiting for minutes, and a stop
+     * must not wait for that. A cancel ends the wait with a {@link CancellationException} and interrupts the count (a read of a
+     * socket on a virtual thread ends there, the connection is dropped, so the server is told).
+     */
+    private static long count(TokenizerStrategy strategy, AI ai, String text, CancellationToken stop) throws Exception {
+        if (stop == null) {
+            return strategy.countTokens(ai, text);
+        }
+        CompletableFuture<Long> counted = new CompletableFuture<>();
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        Thread counter = Thread.ofVirtual().name("tokenizer-count").unstarted(() -> {
+            // the strategy runs as if on the caller's thread (an extension's may need the session)
+            RequestContextHolder.setRequestAttributes(attributes);
+            try {
+                counted.complete(strategy.countTokens(ai, text));
+            } catch (Throwable e) {
+                counted.completeExceptionally(e);
+            } finally {
+                RequestContextHolder.resetRequestAttributes();
+            }
+        });
+        Runnable unregister = stop.onCancel(() -> {
+            counted.completeExceptionally(new CancellationException("The work that counts was stopped"));
+            counter.interrupt();
+        });
+        counter.start();
+        try {
+            return counted.get();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Exception cause) {
+                throw cause;
+            }
+            if (e.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw e;
+        } finally {
+            unregister.run();
+        }
     }
 
     @Override

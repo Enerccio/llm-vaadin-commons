@@ -12,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -136,12 +139,55 @@ class ExtensionTokenizerTest extends PlatformTestBase {
         });
     }
 
+    @Test
+    void aStopEndsTheWaitForACountAndTheTokenizerStaysChosen() throws Exception {
+        OpenAICompatible ai = ai(9111L, "ext:" + id);
+        String text = "The quick brown fox jumps over the lazy dog.";
+        assertThat(tokenizerService.countTokens(ai, text)).as("found and cached").isEqualTo(777);
+        // the server loads the model before it counts
+        tokenizer.block = new CountDownLatch(1);
+        CancellationToken token = new CancellationToken();
+        CompletableFuture<Long> counted = new CompletableFuture<>();
+        Thread.ofPlatform().start(() -> {
+            try (CancellationToken.Binding _ = token.bind()) {
+                counted.complete(tokenizerService.countTokens(ai, text));
+            } catch (Exception e) {
+                counted.completeExceptionally(e);
+            }
+        });
+        assertThat(tokenizer.entered.await(10, TimeUnit.SECONDS)).isTrue();
+
+        token.cancel();
+
+        assertThat(counted.get(5, TimeUnit.SECONDS)).as("the estimate, without waiting for the server")
+                .isEqualTo(tokenizerService.countTokensApprox(text));
+        assertThat(tokenizer.interrupted.await(5, TimeUnit.SECONDS)).as("the count is interrupted, its connection dropped").isTrue();
+        try (CancellationToken.Binding _ = token.bind()) {
+            int asked = tokenizer.keys.size();
+            assertThat(tokenizerService.countTokens(ai, text)).isEqualTo(tokenizerService.countTokensApprox(text));
+            assertThat(tokenizer.keys).as("a stopped work does not ask the server again").hasSize(asked);
+        }
+        tokenizer.block = null;
+        assertThat(tokenizerService.countTokens(ai, text)).as("a stop is not a failure of the tokenizer").isEqualTo(777);
+    }
+
+    @Test
+    void aBoundTokenThatIsNotCancelledCountsWithTheTokenizer() throws Exception {
+        try (CancellationToken.Binding _ = new CancellationToken().bind()) {
+            assertThat(tokenizerService.countTokens(ai(9112L, "ext:" + id), "some text")).isEqualTo(777);
+        }
+        assertThat(CancellationToken.current()).isNull();
+    }
+
     private static class RecordingTokenizer implements ExtensionTokenizer {
         private final String id;
         private final List<String> keys = new ArrayList<>();
         private String accepted;
         private boolean failAccepting;
         private boolean fail;
+        private volatile CountDownLatch block;
+        private final CountDownLatch entered = new CountDownLatch(1);
+        private final CountDownLatch interrupted = new CountDownLatch(1);
 
         private RecordingTokenizer(String id) {
             this.id = id;
@@ -171,6 +217,16 @@ class ExtensionTokenizerTest extends PlatformTestBase {
                 throw new IllegalStateException("boom");
             }
             keys.add(key.id());
+            CountDownLatch waitFor = block;
+            if (waitFor != null) {
+                entered.countDown();
+                try {
+                    waitFor.await(30, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    interrupted.countDown();
+                    throw new IllegalStateException("interrupted");
+                }
+            }
             return 777;
         }
     }

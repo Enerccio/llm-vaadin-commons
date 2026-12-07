@@ -106,6 +106,12 @@ Never call a model inside a transaction or on the UI thread: run it on a worker 
 `TokenizerService` counts tokens with the tokenizer chosen for an AI (`getChoices`, `suggestChoice`, `probe` to compare
 them on a text); images are counted with `countImageTokens`. Plugins add tokenizers (`registerTokenizer`).
 
+A tokenizer may ask the model's server, which can load the model first and keep the caller waiting for minutes. Work that
+can be stopped binds its `CancellationToken` to its thread (`token.bind()`, closed when the work is done; found with
+`CancellationToken.current()`): then `countTokens` waits for the server on a virtual thread, and a cancel ends the wait
+at once with the local estimate and interrupts the count, which drops its connection. Once the token is cancelled the
+server is not asked again, and the chosen tokenizer stays chosen (a stop is not its failure).
+
 ## Functions and tools
 
 A model can call functions. They are the `@LLMFunction` methods of an interface (parameters `@LLMParam`, nested types
