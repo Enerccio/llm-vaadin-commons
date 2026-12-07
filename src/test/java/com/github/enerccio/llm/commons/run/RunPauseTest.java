@@ -119,6 +119,35 @@ class RunPauseTest {
     }
 
     @Test
+    void aStoppedRunGoesOnOnlyAfterItsStopActionRan() throws Exception {
+        // the work sees the stop in its own state (set by the action), or it would take its next step
+        java.util.concurrent.atomic.AtomicBoolean marked = new java.util.concurrent.atomic.AtomicBoolean();
+        Runs.Run run = Runs.run("test", () -> "steps").onStop(() -> {
+            try {
+                Thread.sleep(300);       // longer than a check of the gate
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            marked.set(true);
+        }).pausable(() -> Duration.ZERO).start();
+        run.pause();
+        CompletableFuture<Boolean> seen = new CompletableFuture<>();
+        Thread.ofVirtual().start(() -> {
+            try {
+                run.awaitResume();
+                seen.complete(marked.get());
+            } catch (Throwable e) {
+                seen.completeExceptionally(e);
+            }
+        });
+        waitUntilHolding(run);
+
+        Thread.ofVirtual().start(run::stop);
+
+        assertThat(seen.get(5, TimeUnit.SECONDS)).as("the stop action ran before the work went on").isTrue();
+    }
+
+    @Test
     void aRunPausedWithAnotherHoldsWhileTheOtherIsPausedAndItsResumeResumesBoth() throws Exception {
         Runs.Run planner = pausable(Duration.ZERO);
         Runs.Run step = Runs.run("test", () -> "after").onStop(() -> {

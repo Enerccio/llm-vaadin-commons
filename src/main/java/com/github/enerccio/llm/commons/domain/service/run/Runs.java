@@ -230,6 +230,8 @@ public final class Runs {
         private final AtomicBoolean noticed = new AtomicBoolean();
         private volatile boolean ended;
         private volatile boolean stopping;
+        /** The stop action has run: a held work goes on only then, so that it sees the stop in its own state. */
+        private volatile boolean stopActed;
         private volatile boolean waitingForUser;
         private volatile Outcome outcome;
         private volatile Stage stage;
@@ -452,7 +454,7 @@ public final class Runs {
         }
 
         private boolean mustHold() {
-            if (ended || stopping) {
+            if (ended || stopActed) {
                 return false;
             }
             return paused || pausedWith != null && pausedWith.isPaused();
@@ -730,13 +732,14 @@ public final class Runs {
             }
             boolean first = !stopping;
             stopping = true;
-            // a held work goes on to see the stop
-            wakePause();
             try {
                 action.run();
             } catch (RuntimeException e) {
                 log.warn("The run {} could not be stopped: {}", getSource(), e.getMessage());
             }
+            // a held work goes on to see the stop, once the action has marked it (before, it could take the next step)
+            stopActed = true;
+            wakePause();
             if (first) {
                 changed();
             }
