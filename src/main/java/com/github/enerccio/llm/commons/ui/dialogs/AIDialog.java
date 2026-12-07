@@ -93,6 +93,7 @@ public class AIDialog extends Dialog implements LLMInteract {
     private TextArea jailbreakField;
     private Checkbox enabledReasoningCheckbox;
     private ComboBox<ReasoningEffort> reasoningEffortCombo;
+    private TextField customReasoningEffortField;
     private ComboBox<ReasoningPassthrough> reasoningPassthroughCombo;
 
     // Per type fields (in tab 2)
@@ -177,6 +178,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         generalFormLayout.add(needsJailbreakCheckbox, jailbreakField);
         generalFormLayout.setColspan(jailbreakField, 2);
         generalFormLayout.add(enabledReasoningCheckbox, reasoningEffortCombo);
+        generalFormLayout.add(customReasoningEffortField, 2);
         generalFormLayout.add(maxConcurrentField, 2);
         generalFormLayout.add(gpuLockSelect, 2);
         generalFormLayout.add(multimodalCheckbox, 2);
@@ -362,7 +364,16 @@ public class AIDialog extends Dialog implements LLMInteract {
         reasoningEffortCombo.setItemLabelGenerator(effort -> loc.getValue(loc.getReasoningEffort(effort)));
         reasoningEffortCombo.setWidthFull();
         reasoningEffortCombo.setEnabled(false);
-        enabledReasoningCheckbox.addValueChangeListener(event -> reasoningEffortCombo.setEnabled(Boolean.TRUE.equals(event.getValue())));
+        customReasoningEffortField = new TextField(loc.getValue(L.LABEL_CUSTOM_REASONING_EFFORT));
+        customReasoningEffortField.setHelperText(loc.getValue(L.HELP_CUSTOM_REASONING_EFFORT));
+        customReasoningEffortField.setWidthFull();
+        customReasoningEffortField.setEnabled(false);
+        customReasoningEffortField.setVisible(false);
+        enabledReasoningCheckbox.addValueChangeListener(event -> {
+            reasoningEffortCombo.setEnabled(Boolean.TRUE.equals(event.getValue()));
+            customReasoningEffortField.setEnabled(Boolean.TRUE.equals(event.getValue()));
+        });
+        reasoningEffortCombo.addValueChangeListener(event -> customReasoningEffortField.setVisible(event.getValue() == ReasoningEffort.CUSTOM));
 
         reasoningPassthroughCombo = new ComboBox<>(loc.getValue(L.LABEL_REASONING_PASSTHROUGH));
         reasoningPassthroughCombo.setItems(ReasoningPassthrough.values());
@@ -599,6 +610,8 @@ public class AIDialog extends Dialog implements LLMInteract {
         enabledReasoningCheckbox.setValue(Boolean.TRUE.equals(ai.getEnabledReasoning()));
         reasoningEffortCombo.setValue(ai.getReasoningEffort() != null ? ai.getReasoningEffort() : ReasoningEffort.NONE);
         reasoningEffortCombo.setEnabled(Boolean.TRUE.equals(ai.getEnabledReasoning()));
+        customReasoningEffortField.setValue(Objects.toString(ai.getCustomReasoningEffort(), ""));
+        customReasoningEffortField.setEnabled(Boolean.TRUE.equals(ai.getEnabledReasoning()));
 
         if (ai.getAiType() == AIType.OPEN_AI_COMPATIBLE && ai instanceof OpenAICompatible compatible) {
             reasoningPassthroughCombo.setValue(compatible.getReasoningPassthrough());
@@ -913,6 +926,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         copy.setMaxCompletionTokens(maxResponseField.getValue());
         copy.setEnabledReasoning(enabledReasoningCheckbox.getValue());
         copy.setReasoningEffort(reasoningEffortCombo.getValue());
+        copy.setCustomReasoningEffort(customReasoningEffortField.getValue());
         extensionForm.apply(copy);
         return copy;
     }
@@ -1024,6 +1038,7 @@ public class AIDialog extends Dialog implements LLMInteract {
             ai.setNeedsJailbreak(needsJailbreakCheckbox.getValue());
             ai.setEnabledReasoning(enabledReasoningCheckbox.getValue());
             ai.setReasoningEffort(reasoningEffortCombo.getValue());
+            ai.setCustomReasoningEffort(customReasoningEffortField.getValue());
 
             if (type == AIType.OPEN_AI_COMPATIBLE && ai instanceof OpenAICompatible compatible) {
                 compatible.setReasoningPassthrough(reasoningPassthroughCombo.getValue());

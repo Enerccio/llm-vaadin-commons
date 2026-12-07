@@ -35,6 +35,12 @@ model id, an encrypted API key) or `ExtensionAI` (a provider a plugin brings, se
 [AI providers](extensions/ai-providers.md)). It also carries the number of **connections** (requests at once), an
 optional GPU lock and, when shared, the limits of its users.
 
+With reasoning on, an AI has a **reasoning effort** (`ReasoningEffort`: `NONE`, `LOW`, `MEDIUM`, `HIGH`, `CUSTOM`). An
+OpenAI-compatible AI sends it as `reasoning_effort` in lower case; with `CUSTOM` it sends the AI's custom text
+(`getCustomReasoningEffort()`, an extended attribute) exactly as written, for a model whose chat template takes other values
+(`xhigh`, `off`...), and nothing when that text is empty. A `reasoning_effort` in the AI's additional parameters takes
+precedence over both.
+
 A **`Protocol`** (`ChatCompletionProtocol`) is how requests are made: sampling, the maximum of generated tokens,
 reasoning, structured output, merging subsequent roles. An application picks the protocol per request.
 

@@ -331,6 +331,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Durata del token di aggiornamento (giorni)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "il primo amministratore");
         setValue(L.LABEL_ALLOW_CLIENT, "Consenti un'applicazione");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Impegno di ragionamento personalizzato");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -384,6 +385,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "Chiave API");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Dispositivo");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Questo computer");
+        setValue(L.ENUM_REASONING_CUSTOM, "Personalizzato");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Errore interno del server");
         setValue(L.ERROR_INFERENCE_DETAILS, "Il provider %s dice: %s");
@@ -601,6 +603,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "Il dispositivo non può raggiungere %s: usa l'indirizzo di questo computer nella rete (come http://192.168.1.5:8080) o l'indirizzo pubblico del server.");
         setValue(L.HELP_API_LOGIN_METHODS, "Come i client possono accedere all'API HTTP. Disattivare un metodo ferma subito le sue chiavi e i suoi dispositivi; riattivarlo li ripristina. Un client sulla macchina di questo server funziona sempre.");
         setValue(L.HELP_NO_AUTH, "Nella configurazione è attivo l'accesso senza autenticazione: una chiamata senza credenziali agisce come %s. Solo per sviluppo e installazioni locali.");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Inviato così com'è come reasoning_effort, per esempio xhigh o off. Lo usano solo i modelli compatibili con OpenAI; gli altri provider usano il loro valore predefinito.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Le istruzioni di questo turno.");
         setValue(L.DESC_MACRO_USER, "Il nome dell'utente (il nome della persona di SillyTavern).");

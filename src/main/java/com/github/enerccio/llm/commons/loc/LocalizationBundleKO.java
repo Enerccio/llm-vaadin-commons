@@ -331,6 +331,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "리프레시 토큰 유효 기간 (일)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "첫 번째 관리자");
         setValue(L.LABEL_ALLOW_CLIENT, "애플리케이션 허용");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "사용자 지정 추론 강도");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -384,6 +385,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "API 키");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "기기");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "이 컴퓨터");
+        setValue(L.ENUM_REASONING_CUSTOM, "사용자 지정");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "내부 서버 오류");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 제공자 응답: %s");
@@ -601,6 +603,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "기기는 %s에 접속할 수 없습니다. 네트워크에서 이 컴퓨터의 주소 (예: http://192.168.1.5:8080) 또는 서버의 공개 주소를 사용하세요.");
         setValue(L.HELP_API_LOGIN_METHODS, "클라이언트가 HTTP API에 로그인하는 방법입니다. 방법을 끄면 해당 키와 기기가 즉시 중지되고, 다시 켜면 돌아옵니다. 이 서버와 같은 컴퓨터의 클라이언트는 항상 작동합니다.");
         setValue(L.HELP_NO_AUTH, "설정에서 인증 없음이 켜져 있습니다. 자격 증명이 없는 호출은 %s(으)로 동작합니다. 개발 및 로컬 환경 전용입니다.");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "입력한 그대로 reasoning_effort로 보냅니다(예: xhigh, off). OpenAI 호환 모델만 사용하며, 다른 공급자는 기본값을 씁니다.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
         setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");

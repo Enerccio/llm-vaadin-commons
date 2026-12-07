@@ -314,6 +314,7 @@ public enum L implements LocalizationKey {
     LABEL_REFRESH_TOKEN_DAYS,
     LABEL_FIRST_ADMINISTRATOR,
     LABEL_ALLOW_CLIENT,
+    LABEL_CUSTOM_REASONING_EFFORT,
 
     // --- ENUM ---
     ENUM_AI_TYPE_OPEN_AI_COMPATIBLE,
@@ -367,6 +368,7 @@ public enum L implements LocalizationKey {
     ENUM_API_KEY_KIND_KEY,
     ENUM_API_KEY_KIND_OAUTH,
     ENUM_API_KEY_KIND_LOCAL,
+    ENUM_REASONING_CUSTOM,
 
     // --- ERROR ---
     ERROR_INTERNAL_SERVER_ERROR,
@@ -584,6 +586,7 @@ public enum L implements LocalizationKey {
     HELP_DEVICE_SERVER_LOCAL,
     HELP_API_LOGIN_METHODS,
     HELP_NO_AUTH,
+    HELP_CUSTOM_REASONING_EFFORT,
 
     // --- DESC ---
     DESC_TEMPLATE_INSTRUCTIONS,

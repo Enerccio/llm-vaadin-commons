@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.concurrent.AsyncRunnableWrapper;
 import com.github.enerccio.llm.commons.domain.collections.AIType;
 import com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
+import com.github.enerccio.llm.commons.domain.collections.ReasoningEffort;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
@@ -433,6 +434,18 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         }
     }
 
+    /**
+     * The {@code reasoning_effort} the AI sends: the lowercase name of its effort, or with {@link ReasoningEffort#CUSTOM} its
+     * custom text as written; {@code null} (nothing is sent) without an effort or with an empty custom one.
+     */
+    static String reasoningEffortValue(AI ai) {
+        ReasoningEffort effort = ai.getReasoningEffort();
+        if (effort == null) {
+            return null;
+        }
+        return effort == ReasoningEffort.CUSTOM ? ai.getCustomReasoningEffort() : effort.name().toLowerCase(Locale.ROOT);
+    }
+
     private interface FunctionObserver {
         void onFunctionCall(LLMToolCall call, String result, boolean failed) throws Exception;
     }
@@ -644,8 +657,8 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
             }
         }
 
-        if (Boolean.TRUE.equals(ai.getEnabledReasoning()) && ai.getReasoningEffort() != null && !overridden.contains("reasoning_effort")) {
-            String effortValue = ai.getReasoningEffort().toString().toLowerCase();
+        String effortValue = Boolean.TRUE.equals(ai.getEnabledReasoning()) ? reasoningEffortValue(ai) : null;
+        if (effortValue != null && !overridden.contains("reasoning_effort")) {
             paramsBuilder.putAdditionalBodyProperty("reasoning_effort", JsonValue.from(effortValue));
             paramsBuilder.putAdditionalBodyProperty("allowed_openai_params", JsonValue.from(List.of("reasoning_effort")));
         }

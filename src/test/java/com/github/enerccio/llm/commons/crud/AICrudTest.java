@@ -113,6 +113,37 @@ class AICrudTest extends ExtendableCrudContract<AI> {
         assertThat(llm.lastCompletionRequest().getApiKey()).isEqualTo("sk-test");
     }
 
+    @Test
+    void sendsCustomReasoningEffortAsWritten() throws Exception {
+        AI ai = newEntity();
+        ai.setReasoningEffort(ReasoningEffort.CUSTOM);
+        ai.setCustomReasoningEffort("  xhigh ");
+        ai = aiService.save(ai);
+        assertThat(aiService.findForUser(ai.getUuid()).getCustomReasoningEffort()).isEqualTo("xhigh");
+        llm.reply("ok");
+
+        InferenceCollector collector = new InferenceCollector();
+        inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, "hi")), collector);
+
+        assertThat(collector.await(Duration.ofSeconds(10))).isEqualTo(InferenceCollector.Outcome.COMPLETED);
+        assertThat(llm.lastCompletionRequest().getBody().get("reasoning_effort").getAsString()).isEqualTo("xhigh");
+    }
+
+    @Test
+    void sendsNoReasoningEffortWhenTheCustomOneIsEmpty() throws Exception {
+        AI ai = newEntity();
+        ai.setReasoningEffort(ReasoningEffort.CUSTOM);
+        ai.setCustomReasoningEffort(" ");
+        ai = aiService.save(ai);
+        llm.reply("ok");
+
+        InferenceCollector collector = new InferenceCollector();
+        inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, "hi")), collector);
+
+        assertThat(collector.await(Duration.ofSeconds(10))).isEqualTo(InferenceCollector.Outcome.COMPLETED);
+        assertThat(llm.lastCompletionRequest().getBody().has("reasoning_effort")).isFalse();
+    }
+
     /**
      * Stricter than the other entities: an AI can't be saved by anybody but its owner, not even by an administrator (an AI
      * shared by an administrator is readable by everybody).

@@ -331,6 +331,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "リフレッシュトークンの有効期間 (日)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "最初の管理者");
         setValue(L.LABEL_ALLOW_CLIENT, "アプリケーションを許可");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "カスタム推論強度");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -384,6 +385,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "API キー");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "デバイス");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "このコンピューター");
+        setValue(L.ENUM_REASONING_CUSTOM, "カスタム");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部サーバーエラー");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s プロバイダーからの応答：%s");
@@ -601,6 +603,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "デバイスは %s に接続できません。ネットワーク上のこのコンピューターのアドレス (例: http://192.168.1.5:8080) か、サーバーの公開アドレスを使用してください。");
         setValue(L.HELP_API_LOGIN_METHODS, "クライアントが HTTP API にサインインできる方法。方法を無効にすると、そのキーとデバイスはすぐに使えなくなり、再び有効にすると元に戻ります。このサーバーと同じマシン上のクライアントは常に使用できます。");
         setValue(L.HELP_NO_AUTH, "設定で認証なしが有効になっています。認証情報のない呼び出しは %s として動作します。開発およびローカルホスト環境専用です。");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "書いたとおり reasoning_effort として送られます(例: xhigh、off)。OpenAI 互換のモデルだけが使い、他のプロバイダーは既定値を使います。");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
         setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");

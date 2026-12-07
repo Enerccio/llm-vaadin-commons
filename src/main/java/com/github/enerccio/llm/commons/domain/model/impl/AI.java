@@ -75,6 +75,14 @@ public class AI extends ExtendableEntity {
     private Integer maxConcurrentRequests;
 
     /**
+     * The reasoning effort sent as it is written when {@link #reasoningEffort} is {@link ReasoningEffort#CUSTOM}
+     * (an OpenAI-compatible model that takes other values than the listed ones, such as xhigh or off).
+     */
+    @Transient
+    @ExtendedAttribute
+    private String customReasoningEffort;
+
+    /**
      * Whether the model is multimodal (takes images): the application sends it the images that belong to a request. A
      * model without vision refuses such a request. Off when never set. The field keeps its old name because it is the key of the stored extended attribute.
      */
@@ -305,6 +313,16 @@ public class AI extends ExtendableEntity {
     /** Sets how much the model may think. */
     public void setReasoningEffort(ReasoningEffort reasoningEffort) {
         this.reasoningEffort = reasoningEffort;
+    }
+
+    /** The reasoning effort sent as written with {@link ReasoningEffort#CUSTOM}, {@code null} when none is set. */
+    public String getCustomReasoningEffort() {
+        return customReasoningEffort;
+    }
+
+    /** Sets the reasoning effort sent as written with {@link ReasoningEffort#CUSTOM}; blank clears it. */
+    public void setCustomReasoningEffort(String customReasoningEffort) {
+        this.customReasoningEffort = customReasoningEffort == null || customReasoningEffort.isBlank() ? null : customReasoningEffort.strip();
     }
 
     /** The most tokens an answer may have, {@code null} for the provider's default. */

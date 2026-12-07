@@ -144,6 +144,7 @@ public class LocalizationImpl implements Localization, InitializingBean {
         reasoningEfforts.put(ReasoningEffort.LOW, L.ENUM_REASONING_LOW);
         reasoningEfforts.put(ReasoningEffort.MEDIUM, L.ENUM_REASONING_MEDIUM);
         reasoningEfforts.put(ReasoningEffort.HIGH, L.ENUM_REASONING_HIGH);
+        reasoningEfforts.put(ReasoningEffort.CUSTOM, L.ENUM_REASONING_CUSTOM);
         reasoningPassthroughs.put(ReasoningPassthrough.NONE, L.ENUM_REASONING_PASSTHROUGH_NONE);
         reasoningPassthroughs.put(ReasoningPassthrough.TOOL_CALLS, L.ENUM_REASONING_PASSTHROUGH_TOOL_CALLS);
         reasoningPassthroughs.put(ReasoningPassthrough.ALWAYS, L.ENUM_REASONING_PASSTHROUGH_ALWAYS);

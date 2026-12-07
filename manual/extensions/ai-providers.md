@@ -78,7 +78,9 @@ public class MyExtension implements ApplicationExtension {
 what is wrong), and `apply(ai)` on the AI it saves, or on a throw-away copy for **Test Connection**.
 
 The general settings (name, context and response size, reasoning, connections, GPU lock) stay with the dialog; the
-service reads them from the `AI` and the `Protocol`.
+service reads them from the `AI` and the `Protocol`. The reasoning effort can be `ReasoningEffort.CUSTOM`, a text the user
+types for an OpenAI-compatible model (`AI.getCustomReasoningEffort()`); a provider whose API takes fixed levels treats it
+as its default (a `switch` over the effort needs a branch for it).
 
 **Secrets.** The attributes are not encrypted. Store an API key with `inferenceServices.protectSecret(key)` and read it
 with `revealSecret` (`null` for a key of another installation). Never show a stored key: disable the field and offer a

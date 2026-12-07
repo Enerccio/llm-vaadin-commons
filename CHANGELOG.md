@@ -8,6 +8,12 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Custom reasoning effort.** `ReasoningEffort.CUSTOM` with the AI's `customReasoningEffort` (an extended attribute,
+  `get`/`setCustomReasoningEffort`): the AI dialog shows a text field when it is picked, and an OpenAI-compatible AI sends
+  the text as `reasoning_effort` exactly as written (for example `xhigh` or `off`, which some chat templates take instead
+  of the four levels), nothing when it is empty. Cloning an AI copies it. Keys `LABEL_CUSTOM_REASONING_EFFORT`,
+  `ENUM_REASONING_CUSTOM`, `HELP_CUSTOM_REASONING_EFFORT`. Extension providers that `switch` over `ReasoningEffort`
+  meet a new constant.
 - **`TabDock`: maximizing a tab.** A double click on a tab of a detachable dock shows that tab alone in the whole dock (the
   other tabs, sheets and the bar of minimized tabs are hidden), another double click brings the dock back as it was (the
   layout, its sizes and selected tabs do not change). Showing another tab (`select`, `restore`), minimizing or closing

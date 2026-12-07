@@ -330,6 +330,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Gültigkeit des Aktualisierungstokens (Tage)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "der erste Administrator");
         setValue(L.LABEL_ALLOW_CLIENT, "Anwendung zulassen");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Eigener Reasoning-Aufwand");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -382,6 +383,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "API-Schlüssel");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Gerät");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Dieser Computer");
+        setValue(L.ENUM_REASONING_CUSTOM, "Benutzerdefiniert");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interner Serverfehler");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Der Anbieter meldet: %s");
@@ -596,6 +598,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "Das Gerät kann %s nicht erreichen: Verwenden Sie die Adresse dieses Computers im Netzwerk (etwa http://192.168.1.5:8080) oder die öffentliche Adresse des Servers.");
         setValue(L.HELP_API_LOGIN_METHODS, "Wie sich Clients bei der HTTP-API anmelden dürfen. Wird ein Weg abgeschaltet, funktionieren seine Schlüssel und Geräte sofort nicht mehr; wird er wieder eingeschaltet, sind sie zurück. Ein Client auf dem Rechner dieses Servers funktioniert immer.");
         setValue(L.HELP_NO_AUTH, "In der Konfiguration ist keine Authentifizierung eingeschaltet: Ein Aufruf ohne Anmeldedaten handelt als %s. Nur für Entwicklung und lokale Installationen.");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Wird unverändert als reasoning_effort gesendet, zum Beispiel xhigh oder off. Nur OpenAI-kompatible Modelle verwenden es; andere Anbieter nutzen ihren Standard.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

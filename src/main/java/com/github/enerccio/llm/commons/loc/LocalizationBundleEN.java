@@ -331,6 +331,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "Refresh token lifetime (days)");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "the first administrator");
         setValue(L.LABEL_ALLOW_CLIENT, "Allow an application");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Custom Reasoning Effort");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -384,6 +385,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "API key");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Device");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "This computer");
+        setValue(L.ENUM_REASONING_CUSTOM, "Custom");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Internal Server Error");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Provider says: %s");
@@ -601,6 +603,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "The device cannot reach %s: use the address of this computer on the network (like http://192.168.1.5:8080), or the public address of the server.");
         setValue(L.HELP_API_LOGIN_METHODS, "How clients may sign in to the HTTP API. Turning a way off stops its keys and devices at once; turning it on again brings them back. A client on this server's own machine always works.");
         setValue(L.HELP_NO_AUTH, "No authentication is on in the configuration: a call without credentials acts as %s. Only for development and localhost setups.");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Sent as reasoning_effort exactly as written, for example xhigh or off. Only OpenAI-compatible models use it; other providers use their default.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
         setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");
