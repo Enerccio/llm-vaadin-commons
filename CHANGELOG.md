@@ -8,6 +8,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Pause of a run.** A run made `pausable` can be paused from the panel of the runs (**Pause** / **Resume** next to
+  Stop): the step in hand finishes, the next waits at `Run.awaitResume()` until Resume, Stop or a timeout. API:
+  `Runs.Builder.pausable(timeout)`, `pausedWith(run)`, `Run.pause()`, `resume()`, `awaitResume()`, `isPaused()`, `isHolding()`.
 - **`CancellationToken.bind()` / `CancellationToken.current()`:** binds a token to the thread that does the work, for
   the calls that do not take it as an argument. `TokenizerService.countTokens` uses it: with a bound token it waits for
   the model's server on a virtual thread, and a cancel ends the wait at once with the local estimate (and drops the

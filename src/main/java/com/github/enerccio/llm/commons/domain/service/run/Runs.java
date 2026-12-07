@@ -245,6 +245,13 @@ public final class Runs {
         private volatile Instant lastActivity = started;
         private final boolean window;
         private volatile Instant endedAt;
+        // the pause: whether it can be paused, for how long a pause holds its work, the user's pause, the gate that holds now
+        private final Object pauseLock = new Object();
+        private final Supplier<Duration> pauseTimeout;
+        private final Run pausedWith;
+        private volatile boolean paused;
+        private volatile boolean holding;
+        private volatile Instant resumesAt;
 
         private Run(Builder builder) {
             this.id = SEQUENCE.incrementAndGet();
@@ -264,6 +271,8 @@ public final class Runs {
             this.holds.addAll(builder.holds);
             this.stage = builder.stage;
             this.window = builder.window;
+            this.pauseTimeout = builder.pauseTimeout;
+            this.pausedWith = builder.pausedWith;
             Run current = current();
             this.parent = builder.parent != null ? builder.parent : current != null && current.adopts ? current : null;
             if (parent != null) {
@@ -339,6 +348,120 @@ public final class Runs {
         /** Whether it can be stopped (it was given a way to stop). */
         public boolean canStop() {
             return stop != null && !ended;
+        }
+
+        /**
+         * Whether it can be paused now: it was made {@link Builder#pausable pausable}, it neither ended nor was asked to stop.
+         */
+        public boolean canPause() {
+            return pauseTimeout != null && !ended && !stopping;
+        }
+
+        /**
+         * Whether the user paused it (and has not resumed it): the step in hand goes on, the work holds before the next one
+         * ({@link #awaitResume()}).
+         */
+        public boolean isPaused() {
+            return paused && !ended;
+        }
+
+        /** Whether its work holds now at a {@link #awaitResume() pause} (its step is over, the next waits). */
+        public boolean isHolding() {
+            return holding && !ended;
+        }
+
+        /** When the work that {@link #isHolding() holds} goes on by itself, null while it waits until it is resumed (or does not hold). */
+        public Instant getResumesAt() {
+            return holding ? resumesAt : null;
+        }
+
+        /**
+         * Pauses it: the step in hand finishes, the next one waits for {@link #resume()} or the timeout of the run. Nothing happens
+         * when it {@link #canPause() can not be paused}.
+         */
+        public void pause() {
+            if (!canPause() || paused) {
+                return;
+            }
+            paused = true;
+            changed();
+        }
+
+        /**
+         * Lets its work go on (and the work of the run it is {@link Builder#pausedWith paused with}: Resume is for everything that
+         * holds it).
+         */
+        public void resume() {
+            boolean was = paused || holding;
+            paused = false;
+            if (pausedWith != null && pausedWith.paused) {
+                pausedWith.resume();
+            }
+            synchronized (pauseLock) {
+                pauseLock.notifyAll();
+            }
+            if (was) {
+                changed();
+            }
+        }
+
+        /**
+         * The gate of a pausable run, called by its work between two steps: returns at once when the run is not paused (nor the run it
+         * is {@link Builder#pausedWith paused with}); otherwise it holds until it is resumed, stopped or ended, or until its timeout
+         * passed (then the pause is over as after {@link #resume()}, of the other run too). A timeout of zero or less holds until the run
+         * is resumed. One pause is one hold: the gates after it go on.
+         *
+         * @return whether it held
+         * @throws InterruptedException when the waiting thread is interrupted
+         */
+        public boolean awaitResume() throws InterruptedException {
+            if (!mustHold()) {
+                return false;
+            }
+            Duration timeout = pauseTimeout == null ? null : pauseTimeout.get();
+            Instant deadline = timeout == null || timeout.isZero() || timeout.isNegative() ? null : Instant.now().plus(timeout);
+            resumesAt = deadline;
+            holding = true;
+            changed();
+            try {
+                synchronized (pauseLock) {
+                    while (mustHold()) {
+                        long wait = PAUSE_CHECK_MILLIS;
+                        if (deadline != null) {
+                            long left = deadline.toEpochMilli() - System.currentTimeMillis();
+                            if (left <= 0) {
+                                // the time is up: the pause is over, as after a Resume (the user is not there to say)
+                                paused = false;
+                                if (pausedWith != null && pausedWith.paused) {
+                                    pausedWith.resume();
+                                }
+                                break;
+                            }
+                            wait = Math.min(wait, left);
+                        }
+                        touch();
+                        pauseLock.wait(wait);
+                    }
+                }
+            } finally {
+                holding = false;
+                resumesAt = null;
+                changed();
+            }
+            return true;
+        }
+
+        private boolean mustHold() {
+            if (ended || stopping) {
+                return false;
+            }
+            return paused || pausedWith != null && pausedWith.isPaused();
+        }
+
+        private void wakePause() {
+            synchronized (pauseLock) {
+                pauseLock.notifyAll();
+            }
         }
 
         /** Whether it was asked to stop and has not ended yet. */
@@ -607,6 +730,8 @@ public final class Runs {
             }
             boolean first = !stopping;
             stopping = true;
+            // a held work goes on to see the stop
+            wakePause();
             try {
                 action.run();
             } catch (RuntimeException e) {
@@ -636,6 +761,7 @@ public final class Runs {
             endedAt = Instant.now();
             endedLabel = getLabel();
             ended = true;
+            wakePause();
             RUNS.remove(this);
             keepFinished(this);
             // what the finished run is kept with: its label as it was, nothing of the work
@@ -710,6 +836,8 @@ public final class Runs {
         private Stage stage;
         private Run parent;
         private boolean window;
+        private Supplier<Duration> pauseTimeout;
+        private Run pausedWith;
         private final List<Hold> holds = new ArrayList<>();
 
         private Builder(String source, Supplier<String> label) {
@@ -798,6 +926,26 @@ public final class Runs {
             return this;
         }
 
+        /**
+         * The run can be paused ({@link Run#pause()}): its work calls {@link Run#awaitResume()} between its steps.
+         *
+         * @param timeout how long a pause holds the work at most, read each time it holds; zero, negative or a null result holds until
+         *                the user resumes it
+         */
+        public Builder pausable(Supplier<Duration> timeout) {
+            this.pauseTimeout = timeout == null ? () -> null : timeout;
+            return this;
+        }
+
+        /**
+         * Its work holds at its {@link Run#awaitResume() gate} also while the other run is paused (a run that the other one waits
+         * for: a pause of the other holds both); its Resume resumes the other too.
+         */
+        public Builder pausedWith(Run other) {
+            this.pausedWith = other;
+            return this;
+        }
+
         /** What {@link Run#stop()} does. */
         public Builder onStop(Runnable stop) {
             this.stop = stop;
@@ -867,6 +1015,8 @@ public final class Runs {
     /** How long an ended run stays in the panel's list. */
     public static final Duration FINISHED_SHOWN = Duration.ofHours(2);
     private static volatile ScheduledExecutorService sweeper;
+    // how often a held work looks again whether the run it is paused with was resumed
+    private static final long PAUSE_CHECK_MILLIS = 500;
 
     /**
      * How long a run that no thread works for may show no sign of life before the {@link #sweep sweeper} ends it. Long: a model on a

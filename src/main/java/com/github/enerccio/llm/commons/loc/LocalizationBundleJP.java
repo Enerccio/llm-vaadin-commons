@@ -332,6 +332,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "最初の管理者");
         setValue(L.LABEL_ALLOW_CLIENT, "アプリケーションを許可");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "カスタム推論強度");
+        setValue(L.LABEL_PAUSE, "一時停止");
+        setValue(L.LABEL_RESUME, "再開");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -553,6 +555,9 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "管理者が API キーを無効にしています。");
         setValue(L.MSG_CLIENT_WANTS, "%s があなたとして %s を使おうとしています（データの閲覧と変更）。その後 %s に戻ります。");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "このログイン要求は無効になりました。アプリケーションで接続をやり直してください。");
+        setValue(L.MSG_RUN_PAUSING, "このステップの後に一時停止します");
+        setValue(L.MSG_RUN_PAUSED, "再開するまで一時停止中");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "一時停止中、%s に再開します");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");
@@ -604,6 +609,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "クライアントが HTTP API にサインインできる方法。方法を無効にすると、そのキーとデバイスはすぐに使えなくなり、再び有効にすると元に戻ります。このサーバーと同じマシン上のクライアントは常に使用できます。");
         setValue(L.HELP_NO_AUTH, "設定で認証なしが有効になっています。認証情報のない呼び出しは %s として動作します。開発およびローカルホスト環境専用です。");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "書いたとおり reasoning_effort として送られます(例: xhigh、off)。OpenAI 互換のモデルだけが使い、他のプロバイダーは既定値を使います。");
+        setValue(L.HELP_RUN_PAUSE, "実行中のステップは最後まで行い、次のステップの前で、再開するか一時停止の時間が切れるまで待ちます");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
         setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");

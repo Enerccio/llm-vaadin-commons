@@ -332,6 +332,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "첫 번째 관리자");
         setValue(L.LABEL_ALLOW_CLIENT, "애플리케이션 허용");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "사용자 지정 추론 강도");
+        setValue(L.LABEL_PAUSE, "일시 정지");
+        setValue(L.LABEL_RESUME, "재개");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -553,6 +555,9 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "관리자가 API 키를 사용 중지했습니다.");
         setValue(L.MSG_CLIENT_WANTS, "%s이(가) 사용자로서 %s을(를) 사용하려고 합니다: 데이터를 읽고 변경합니다. 그런 다음 %s(으)로 돌아갑니다.");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "이 로그인 요청은 더 이상 유효하지 않습니다. 애플리케이션에서 다시 연결하세요.");
+        setValue(L.MSG_RUN_PAUSING, "이 단계 후에 일시 정지합니다");
+        setValue(L.MSG_RUN_PAUSED, "재개할 때까지 일시 정지됨");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "일시 정지됨, %s에 계속합니다");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");
@@ -604,6 +609,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "클라이언트가 HTTP API에 로그인하는 방법입니다. 방법을 끄면 해당 키와 기기가 즉시 중지되고, 다시 켜면 돌아옵니다. 이 서버와 같은 컴퓨터의 클라이언트는 항상 작동합니다.");
         setValue(L.HELP_NO_AUTH, "설정에서 인증 없음이 켜져 있습니다. 자격 증명이 없는 호출은 %s(으)로 동작합니다. 개발 및 로컬 환경 전용입니다.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "입력한 그대로 reasoning_effort로 보냅니다(예: xhigh, off). OpenAI 호환 모델만 사용하며, 다른 공급자는 기본값을 씁니다.");
+        setValue(L.HELP_RUN_PAUSE, "진행 중인 단계는 끝내고, 다음 단계 전에 재개하거나 일시 정지 시간이 끝날 때까지 기다립니다");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
         setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");

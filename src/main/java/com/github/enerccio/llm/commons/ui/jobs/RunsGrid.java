@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.components.RunCorner;
 import com.github.enerccio.llm.commons.ui.components.RunsOnPage;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.vaadin.flow.component.AttachEvent;
@@ -75,6 +76,12 @@ public class RunsGrid extends VerticalLayout {
     private String state(Runs.Run run) {
         if (run.isStopping()) {
             return loc.getValue(L.MSG_RUN_STOPPING);
+        }
+        if (run.isHolding()) {
+            return RunCorner.pausedState(loc, run);
+        }
+        if (run.isPaused()) {
+            return loc.getValue(L.MSG_RUN_PAUSING);
         }
         if (run.isWaitingForUser()) {
             return loc.getValue(L.MSG_RUN_WAITS_FOR_YOU);

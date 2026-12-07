@@ -315,6 +315,8 @@ public enum L implements LocalizationKey {
     LABEL_FIRST_ADMINISTRATOR,
     LABEL_ALLOW_CLIENT,
     LABEL_CUSTOM_REASONING_EFFORT,
+    LABEL_PAUSE,
+    LABEL_RESUME,
 
     // --- ENUM ---
     ENUM_AI_TYPE_OPEN_AI_COMPATIBLE,
@@ -536,6 +538,9 @@ public enum L implements LocalizationKey {
     MSG_API_KEYS_OFF,
     MSG_CLIENT_WANTS,
     MSG_CLIENT_REQUEST_UNKNOWN,
+    MSG_RUN_PAUSING,
+    MSG_RUN_PAUSED,
+    MSG_RUN_PAUSED_UNTIL,
 
     // --- HELP ---
     HELP_BACKUP_SCHEDULE,
@@ -587,6 +592,7 @@ public enum L implements LocalizationKey {
     HELP_API_LOGIN_METHODS,
     HELP_NO_AUTH,
     HELP_CUSTOM_REASONING_EFFORT,
+    HELP_RUN_PAUSE,
 
     // --- DESC ---
     DESC_TEMPLATE_INSTRUCTIONS,

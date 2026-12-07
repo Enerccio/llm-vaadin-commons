@@ -332,6 +332,8 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "il primo amministratore");
         setValue(L.LABEL_ALLOW_CLIENT, "Consenti un'applicazione");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Impegno di ragionamento personalizzato");
+        setValue(L.LABEL_PAUSE, "Pausa");
+        setValue(L.LABEL_RESUME, "Riprendi");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -553,6 +555,9 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "L'amministratore ha disattivato le chiavi API.");
         setValue(L.MSG_CLIENT_WANTS, "%s vuole usare %s a tuo nome: leggere e modificare i tuoi dati. Poi torni a %s.");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "Questa richiesta di accesso non è più valida: ricomincia la connessione nell'applicazione.");
+        setValue(L.MSG_RUN_PAUSING, "In pausa dopo questo passo");
+        setValue(L.MSG_RUN_PAUSED, "In pausa finché non riprendi");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "In pausa, riprende alle %s");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "I backup pianificati più vecchi vengono eliminati, 0 li conserva tutti. I backup manuali non vengono mai eliminati.");
@@ -604,6 +609,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "Come i client possono accedere all'API HTTP. Disattivare un metodo ferma subito le sue chiavi e i suoi dispositivi; riattivarlo li ripristina. Un client sulla macchina di questo server funziona sempre.");
         setValue(L.HELP_NO_AUTH, "Nella configurazione è attivo l'accesso senza autenticazione: una chiamata senza credenziali agisce come %s. Solo per sviluppo e installazioni locali.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Inviato così com'è come reasoning_effort, per esempio xhigh o off. Lo usano solo i modelli compatibili con OpenAI; gli altri provider usano il loro valore predefinito.");
+        setValue(L.HELP_RUN_PAUSE, "Lascia finire il passo in corso, poi attende prima del successivo finché non riprendi o la pausa scade");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Le istruzioni di questo turno.");
         setValue(L.DESC_MACRO_USER, "Il nome dell'utente (il nome della persona di SillyTavern).");

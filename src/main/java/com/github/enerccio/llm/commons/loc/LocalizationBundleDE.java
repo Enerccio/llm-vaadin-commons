@@ -331,6 +331,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "der erste Administrator");
         setValue(L.LABEL_ALLOW_CLIENT, "Anwendung zulassen");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Eigener Reasoning-Aufwand");
+        setValue(L.LABEL_PAUSE, "Pausieren");
+        setValue(L.LABEL_RESUME, "Fortsetzen");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -549,6 +551,9 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "Der Administrator hat API-Schlüssel abgeschaltet.");
         setValue(L.MSG_CLIENT_WANTS, "%s möchte %s in Ihrem Namen nutzen: Ihre Daten lesen und ändern. Danach kehren Sie zu %s zurück.");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "Diese Anmeldeanfrage ist nicht mehr gültig: Starten Sie die Verbindung in der Anwendung neu.");
+        setValue(L.MSG_RUN_PAUSING, "Pausiert nach diesem Schritt");
+        setValue(L.MSG_RUN_PAUSED, "Pausiert, bis Sie fortsetzen");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "Pausiert, geht um %s weiter");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "Minute Stunde Tag-des-Monats Monat Wochentag – z. B. „0 3 * * *“ jeden Tag um 3:00, „0 */6 * * *“ alle 6 Stunden, „30 2 * * 1“ montags um 2:30. @daily, @weekly und @monthly funktionieren ebenfalls.");
         setValue(L.HELP_BACKUP_KEEP, "Ältere geplante Sicherungen werden gelöscht, 0 behält alle. Manuelle Sicherungen werden nie gelöscht.");
@@ -599,6 +604,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "Wie sich Clients bei der HTTP-API anmelden dürfen. Wird ein Weg abgeschaltet, funktionieren seine Schlüssel und Geräte sofort nicht mehr; wird er wieder eingeschaltet, sind sie zurück. Ein Client auf dem Rechner dieses Servers funktioniert immer.");
         setValue(L.HELP_NO_AUTH, "In der Konfiguration ist keine Authentifizierung eingeschaltet: Ein Aufruf ohne Anmeldedaten handelt als %s. Nur für Entwicklung und lokale Installationen.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Wird unverändert als reasoning_effort gesendet, zum Beispiel xhigh oder off. Nur OpenAI-kompatible Modelle verwenden es; andere Anbieter nutzen ihren Standard.");
+        setValue(L.HELP_RUN_PAUSE, "Lässt den laufenden Schritt zu Ende laufen und wartet vor dem nächsten, bis Sie fortsetzen oder die Pause abläuft");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

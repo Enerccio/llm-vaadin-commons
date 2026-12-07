@@ -26,12 +26,14 @@ import com.vaadin.flow.shared.Registration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.time.Instant;
 import java.util.*;
 
 /**
  * The panel of the runs (bottom left of every page, above the application's windows as the help assistant is): every run of the user that works
  * on something now, from any of the user's pages, a command or a plugin: what it does and on what, whether it waits for the model
- * (and how many requests are before it), the end of what the model writes, and <b>Stop</b>. The windows of this page that were folded
+ * (and how many requests are before it), the end of what the model writes, and <b>Stop</b> (with <b>Pause</b> / <b>Resume</b> for a
+ * {@link Runs.Builder#pausable pausable} run). The windows of this page that were folded
  * into it (a model window of the application) have <b>Open</b> and, once the model is done, <b>Close</b>.
  * <p>
  * Collapsed it is a chip: a bar while something runs, the first run and how many more; a click opens the list. Hidden when the user has
@@ -284,7 +286,7 @@ public class RunCorner extends Div {
             status.addClassName(CssStyles.RUN_CORNER_STATUS);
             text.addClassName(CssStyles.RUN_CORNER_TEXT);
             body.add(status, text);
-            if (item.running()) {
+            if (item.running() && (run == null || !run.isHolding())) {
                 ProgressBar bar = new ProgressBar();
                 bar.setIndeterminate(true);
                 body.add(bar);
@@ -344,6 +346,22 @@ public class RunCorner extends Div {
                 close.addThemeVariants(ButtonVariant.LUMO_SMALL);
                 buttons.add(close);
             } else if (item.running() || run != null && run.isWaitingForUser()) {
+                if (run != null && (run.canPause() || run.isHolding())) {
+                    // a pause lets the step in hand finish and holds the next one
+                    boolean resumes = run.isPaused() || run.isHolding();
+                    Button pause = new Button(loc.getValue(resumes ? L.LABEL_RESUME : L.LABEL_PAUSE), _ -> {
+                        if (run.isPaused() || run.isHolding()) {
+                            run.resume();
+                        } else {
+                            run.pause();
+                        }
+                    });
+                    pause.addThemeVariants(ButtonVariant.LUMO_SMALL);
+                    if (!resumes) {
+                        pause.setTooltipText(loc.getValue(L.HELP_RUN_PAUSE));
+                    }
+                    buttons.add(pause);
+                }
                 boolean stoppable = window != null || run.canStop();
                 if (stoppable) {
                     Button stop = new Button(loc.getValue(L.LABEL_STOP), _ -> {
@@ -384,6 +402,10 @@ public class RunCorner extends Div {
                 String reasoning = written.getReasoning();
                 if (run.isStopping()) {
                     state = loc.getValue(L.MSG_RUN_STOPPING);
+                } else if (run.isHolding()) {
+                    state = pausedState(loc, run);
+                } else if (run.isPaused()) {
+                    state = loc.getValue(L.MSG_RUN_PAUSING);
                 } else if (run.isWaitingForUser() || item.window() != null && !item.window().isRunning()) {
                     state = loc.getValue(L.MSG_RUN_WAITS_FOR_YOU);
                 } else if (written.getWaiting() > 0) {
@@ -405,6 +427,12 @@ public class RunCorner extends Div {
                 JavascriptLibrary.scrollToBottom(text.getElement());
             }
         }
+    }
+
+    /** What a run whose work holds at its pause says: until when it waits. */
+    public static String pausedState(Localization loc, Runs.Run run) {
+        Instant at = run.getResumesAt();
+        return at == null ? loc.getValue(L.MSG_RUN_PAUSED) : String.format(loc.getValue(L.MSG_RUN_PAUSED_UNTIL), JobFormat.time(at));
     }
 
     static String tail(String text) {

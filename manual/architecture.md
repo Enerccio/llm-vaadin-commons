@@ -146,6 +146,12 @@ Long work is tracked twice, in memory:
   `containerType()`, the entity class that names the container column of the jobs page. A run works on a container
   (`Builder.container(entity)`, `Run.getContainerId()` / `getContainerName()`, `Runs.ofContainer(id)`), the window of
   a container is `Runs.CONTAINER_WINDOW`.
+  A run with steps can be **paused**: `Builder.pausable(timeout)` makes it so, `Run.pause()` / `resume()` are the
+  **Pause** / **Resume** of the panel of the runs (`RunCorner`), and its work calls `Run.awaitResume()` between two steps:
+  while the run is paused the step in hand finishes and the next one waits there until Resume, Stop, the end of the run or
+  the timeout (read from the supplier each time it holds; zero or less waits until Resume). `isPaused()` is the user's
+  pause, `isHolding()` / `getResumesAt()` that the work waits now and until when. `Builder.pausedWith(other)` makes a run
+  hold also while another is paused (a run that the other waits for); its Resume, and its timeout, end the pause of both.
 - **`Jobs`** (`domain.service.job`): every request to a model is a call of the job of its thread; ended jobs are
   written with their calls (`JobService`) for the administrators' job log, and `JobsView` shows the running ones.
 

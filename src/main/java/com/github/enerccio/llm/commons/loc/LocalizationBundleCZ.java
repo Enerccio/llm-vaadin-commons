@@ -332,6 +332,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "první správce");
         setValue(L.LABEL_ALLOW_CLIENT, "Povolit aplikaci");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Vlastní intenzita uvažování");
+        setValue(L.LABEL_PAUSE, "Pozastavit");
+        setValue(L.LABEL_RESUME, "Pokračovat");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -553,6 +555,9 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "Správce vypnul klíče API.");
         setValue(L.MSG_CLIENT_WANTS, "%s chce používat %s vaším jménem: číst a měnit vaše data. Potom se vrátíte na %s.");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "Tento požadavek na přihlášení už neplatí: spusťte připojení v aplikaci znovu.");
+        setValue(L.MSG_RUN_PAUSING, "Pozastaví se po tomto kroku");
+        setValue(L.MSG_RUN_PAUSED, "Pozastaveno, dokud nebude obnoveno");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "Pozastaveno, pokračuje v %s");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Starší plánované zálohy se mažou, 0 ponechá všechny. Ruční zálohy se nikdy nemažou.");
@@ -604,6 +609,7 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "Jak se klienti mohou přihlásit k HTTP API. Vypnutí způsobu okamžitě zastaví jeho klíče a zařízení; jeho opětovné zapnutí je vrátí. Klient na počítači tohoto serveru funguje vždy.");
         setValue(L.HELP_NO_AUTH, "V konfiguraci je zapnutý přístup bez ověření: volání bez přihlašovacích údajů jedná jako %s. Jen pro vývoj a místní instalace.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Posílá se jako reasoning_effort přesně tak, jak je napsáno, například xhigh nebo off. Používají ho jen modely kompatibilní s OpenAI; ostatní poskytovatelé použijí své výchozí nastavení.");
+        setValue(L.HELP_RUN_PAUSE, "Nechá probíhající krok doběhnout a před dalším čeká, dokud běh neobnovíte nebo nevyprší čas pauzy");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Instrukce pro tento tah.");
         setValue(L.DESC_MACRO_USER, "Jméno uživatele (jméno persony v SillyTavern).");

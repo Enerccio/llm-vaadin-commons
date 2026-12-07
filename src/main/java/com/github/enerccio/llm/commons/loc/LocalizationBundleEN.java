@@ -332,6 +332,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "the first administrator");
         setValue(L.LABEL_ALLOW_CLIENT, "Allow an application");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Custom Reasoning Effort");
+        setValue(L.LABEL_PAUSE, "Pause");
+        setValue(L.LABEL_RESUME, "Resume");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -553,6 +555,9 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "The administrator has turned off API keys.");
         setValue(L.MSG_CLIENT_WANTS, "%s wants to use %s as you: to read and change your data. Afterwards you return to %s.");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "This login request is not valid any more: start the connection again in the application.");
+        setValue(L.MSG_RUN_PAUSING, "Pauses after this step");
+        setValue(L.MSG_RUN_PAUSED, "Paused until you resume it");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "Paused, goes on at %s");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");
@@ -604,6 +609,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "How clients may sign in to the HTTP API. Turning a way off stops its keys and devices at once; turning it on again brings them back. A client on this server's own machine always works.");
         setValue(L.HELP_NO_AUTH, "No authentication is on in the configuration: a call without credentials acts as %s. Only for development and localhost setups.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Sent as reasoning_effort exactly as written, for example xhigh or off. Only OpenAI-compatible models use it; other providers use their default.");
+        setValue(L.HELP_RUN_PAUSE, "Lets the step in progress finish, then waits before the next one until you resume it or the pause times out");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
         setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");
