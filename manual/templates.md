@@ -61,7 +61,8 @@ context too:
 - the context's `newInstance()` and `copyTo(copy)` keep its class and its fields in a `fork()`;
 - `property(name)` gives its values as fallbacks of every template ({%{`{{instructions}}`}%} is the library's own),
   `describedProperties()` their descriptions for the hints of a field (`TemplateHints` reads them from a sample of the
-  data class).
+  data class), and `extraPropertyHints()` more names with descriptions already in the user's language, for names that come
+  from the application's extensions at run time (listed after the described ones).
 
 `Macros.describe(signature, key)` replaces the description of a macro in the hints with the application's, for a macro
 its objects give a meaning to (what {%{`{{char}}`}%} is for it).

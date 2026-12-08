@@ -117,6 +117,15 @@ public class TemplateContext {
         return properties;
     }
 
+    /**
+     * More properties for the hints of a template field, after {@link #describedProperties()}: name and a description that
+     * is already in the language of the user. For names an application takes from its extensions at run time, whose
+     * texts are not keys of a bundle. Empty here.
+     */
+    public Map<String, String> extraPropertyHints() {
+        return new LinkedHashMap<>();
+    }
+
     /** The value of a property of the context, which can be {@code null}. */
     public record PropertyValue(Object value) {
     }

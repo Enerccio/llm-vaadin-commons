@@ -79,9 +79,15 @@ public final class TemplateHints {
                 declared.add(f.getName());
             }
 
-            for (Map.Entry<String, LocalizationKey> variable : sampleContext(clazz).describedProperties().entrySet()) {
-                if (!declared.contains(variable.getKey())) {
+            TemplateContext sample = sampleContext(clazz);
+            for (Map.Entry<String, LocalizationKey> variable : sample.describedProperties().entrySet()) {
+                if (declared.add(variable.getKey())) {
                     layout.add(createItem("{{" + variable.getKey() + "}}", loc.getValue(variable.getValue())));
+                }
+            }
+            for (Map.Entry<String, String> variable : sample.extraPropertyHints().entrySet()) {
+                if (declared.add(variable.getKey())) {
+                    layout.add(createItem("{{" + variable.getKey() + "}}", variable.getValue()));
                 }
             }
 

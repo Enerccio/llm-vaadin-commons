@@ -8,6 +8,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Hints of run-time template names.** `TemplateContext.extraPropertyHints()` (name → description already in the user's
+  language, empty by default): the hints of a template field (`TemplateHints`) list these after `describedProperties()`,
+  for names an application takes from its extensions at run time.
 - **Pause of a run.** A run made `pausable` can be paused from the panel of the runs (**Pause** / **Resume** next to
   Stop): the step in hand finishes, the next waits at `Run.awaitResume()` until Resume, Stop or a timeout. API:
   `Runs.Builder.pausable(timeout)`, `pausedWith(run)`, `Run.pause()`, `resume()`, `awaitResume()`, `isPaused()`, `isHolding()`.
