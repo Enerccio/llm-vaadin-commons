@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService.Principal;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookActor;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.command.*;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -212,7 +213,11 @@ public class ApiDispatcher {
             Call call = new Call(request, path, principal, attributes);
             try {
                 setLanguage(attributes.getSessionPoint());
-                ApiResponse response = route(call);
+                ApiResponse response;
+                // what the call changes tells the webhooks who made it (the credential's uuid in the event's actor)
+                try (WebhookActor.Scope _ = WebhookActor.enter(principal)) {
+                    response = route(call);
+                }
                 keep = response.status() == 202 && runs.values().stream().anyMatch(r -> r.attributes() == attributes);
                 return response;
             } catch (ApiException e) {

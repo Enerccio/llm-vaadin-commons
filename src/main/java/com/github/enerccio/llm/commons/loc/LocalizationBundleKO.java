@@ -334,6 +334,21 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "사용자 지정 추론 강도");
         setValue(L.LABEL_PAUSE, "일시 정지");
         setValue(L.LABEL_RESUME, "재개");
+        setValue(L.LABEL_WEBHOOKS, "웹훅");
+        setValue(L.LABEL_ADD_WEBHOOK, "웹훅 추가");
+        setValue(L.LABEL_WEBHOOK_URL, "주소 (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "사용");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "이벤트");
+        setValue(L.LABEL_SEND_TEST, "테스트 보내기");
+        setValue(L.LABEL_NEW_SECRET, "새 비밀 키");
+        setValue(L.LABEL_WEBHOOK_SECRET, "비밀 키");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s 시각");
+        setValue(L.LABEL_RECENT_DELIVERIES, "최근 전송");
+        setValue(L.LABEL_DELIVERY_TIME, "시간");
+        setValue(L.LABEL_DELIVERY_EVENT, "이벤트");
+        setValue(L.LABEL_DELIVERY_CODE, "코드");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "시도");
+        setValue(L.LABEL_DELIVERY_ERROR, "문제");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -388,6 +403,10 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "기기");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "이 컴퓨터");
         setValue(L.ENUM_REASONING_CUSTOM, "사용자 지정");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "테스트");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "대기 중");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "전송됨");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "실패");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "내부 서버 오류");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 제공자 응답: %s");
@@ -419,6 +438,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "키를 만들 수 없습니다: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "에이전트 작업이 실패했습니다: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "키를 저장할 수 없습니다: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "웹훅을 저장하지 못했습니다: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "양식을 저장할 수 없습니다.");
@@ -558,6 +578,14 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "이 단계 후에 일시 정지합니다");
         setValue(L.MSG_RUN_PAUSED, "재개할 때까지 일시 정지됨");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "일시 정지됨, %s에 계속합니다");
+        setValue(L.MSG_WEBHOOKS_HINT, "다른 프로그램(어시스턴트, 알림 서비스)이 여기서 일어나는 일을 알 수 있습니다. %s은(는) 각 이벤트를 서명된 JSON으로 주소에 보냅니다. 성공으로 응답하지 않는 수신자는 1분, 5분, 30분, 2시간, 12시간 후에 이벤트를 다시 받습니다.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "웹훅을 사용할 수 없습니다. 관리자가 허용할 수 있습니다(내 주소로 보내는 메시지 권한).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "시크릿은 모든 이벤트에 서명합니다(%s). 지금 수신자에 복사하세요. 다시 표시되지 않습니다.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "테스트가 전송되었습니다 (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "테스트가 전송되지 않았습니다: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "웹훅 %s을(를) 삭제할까요? 대기 중인 이벤트는 보내지 않습니다.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "%s에 새 비밀 키를 줄까요? 이전 키는 즉시 서명에 쓰이지 않습니다.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "예약된 이벤트가 하루에 한 번 만들어지는 당신의 하루 중 시각.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");

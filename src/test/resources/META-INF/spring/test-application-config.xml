@@ -304,6 +304,23 @@
         <property name="entityManager" ref="em" />
     </bean>
 
+    <!-- webhooks: the deliveries are sent and the scheduled events made by the tests themselves (no worker thread);
+         the events are those of the test source -->
+    <bean id="webhookRepository" class="com.github.enerccio.llm.commons.domain.repository.impl.JpaWebhookRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean id="webhookDeliveryRepository" class="com.github.enerccio.llm.commons.domain.repository.impl.JpaWebhookDeliveryRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.WebhookServiceImpl">
+        <property name="repository" ref="webhookRepository" />
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.domain.webhook.WebhookSender" />
+    <bean id="webhookWorker" class="com.github.enerccio.llm.commons.domain.webhook.WebhookWorker">
+        <property name="autoStart" value="false" />
+    </bean>
+    <bean class="com.github.enerccio.llm.commons.test.TestWebhookEvents" />
+
     <!-- ===== tests ===== -->
 
     <bean class="com.github.enerccio.llm.commons.test.TestContextPostProcessor" />

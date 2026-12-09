@@ -334,6 +334,21 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Custom Reasoning Effort");
         setValue(L.LABEL_PAUSE, "Pause");
         setValue(L.LABEL_RESUME, "Resume");
+        setValue(L.LABEL_WEBHOOKS, "Webhooks");
+        setValue(L.LABEL_ADD_WEBHOOK, "Add webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "Address (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "On");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Events");
+        setValue(L.LABEL_SEND_TEST, "Send test");
+        setValue(L.LABEL_NEW_SECRET, "New secret");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Secret");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s at (hour)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Recent deliveries");
+        setValue(L.LABEL_DELIVERY_TIME, "Time");
+        setValue(L.LABEL_DELIVERY_EVENT, "Event");
+        setValue(L.LABEL_DELIVERY_CODE, "Code");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Attempts");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problem");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -388,6 +403,10 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Device");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "This computer");
         setValue(L.ENUM_REASONING_CUSTOM, "Custom");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Test");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Waiting");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Delivered");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Failed");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Internal Server Error");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Provider says: %s");
@@ -419,6 +438,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "The key could not be created: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "The agent action failed: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "The key could not be saved: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "The webhook was not saved: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Cannot save form.");
@@ -558,6 +578,14 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "Pauses after this step");
         setValue(L.MSG_RUN_PAUSED, "Paused until you resume it");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "Paused, goes on at %s");
+        setValue(L.MSG_WEBHOOKS_HINT, "Other programs (an assistant, a notification service) can be told what happens here: %s sends each event as signed JSON to the address. A receiver that does not answer with success gets the event again after 1 minute, 5 and 30 minutes, 2 and 12 hours.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "You may not have webhooks: an administrator can allow them (the permission for messages to your addresses).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "The secret signs every event (%s). Copy it into the receiver now: it is not shown again.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "The test was delivered (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "The test was not delivered: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Delete the webhook %s? Its waiting events are not sent.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "Give %s a new secret? The old one stops signing at once.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "The hours of your day at which the scheduled events are made, once a day.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");

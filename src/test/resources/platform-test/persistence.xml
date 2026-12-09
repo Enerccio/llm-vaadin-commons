@@ -28,6 +28,8 @@
         <class>com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol</class>
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings</class>
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings</class>
+        <class>com.github.enerccio.llm.commons.domain.model.impl.Webhook</class>
+        <class>com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery</class>
         <!-- the user settings of the tests (an application has its own BaseUserSetting) -->
         <class>com.github.enerccio.llm.commons.test.TestUserSetting</class>
         <class>com.github.enerccio.llm.commons.test.entities.TestShelf</class>

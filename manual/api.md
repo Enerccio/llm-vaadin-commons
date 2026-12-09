@@ -218,7 +218,8 @@ public class MyMcpTools implements McpToolProvider {
 A call has no browser and gets no container session. `ApiDispatcher` makes an `ApiRequestAttributes` (a
 `DetachedRequestAttributes`) with a copy of the user and the session point `ApiTargets` gives, and runs the call inside
 it. `ThreadCopyRequestAttributes.create()` hands a detached context on as it is, so an `async` command sees the same
-user on its worker. The language of a call is the user's.
+user on its worker. The language of a call is the user's. For the time of the call the credential is also the
+`WebhookActor`: an event the call causes carries it, so a receiver of the [webhooks](webhooks.md) can skip its own changes.
 
 ## Calls
 

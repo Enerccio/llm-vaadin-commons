@@ -1,0 +1,318 @@
+package com.github.enerccio.llm.commons.webhook;
+
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
+import com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery;
+import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
+import com.github.enerccio.llm.commons.domain.security.model.ApiKeyKind;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.service.WebhookService;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookActor;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookDeliveryStatus;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookEventType;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookSender;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookWorker;
+import com.github.enerccio.llm.commons.test.PlatformTestBase;
+import com.github.enerccio.llm.commons.test.TestWebhookEvents.Event;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * The webhooks: a user's addresses get the events signed, a failed delivery is tried again with the same id, local addresses
+ * need the permission, a call of the API is the event's actor, and a scheduled event comes at its hour once a day. A receiver
+ * on this machine answers.
+ */
+class WebhookTest extends PlatformTestBase {
+
+    @Autowired
+    private WebhookService webhookService;
+
+    @Autowired
+    private WebhookWorker worker;
+
+    /** What the receiver got: the headers it looks at and the body. */
+    record Received(Map<String, String> headers, String body) {
+        JsonObject json() {
+            return JsonParser.parseString(body).getAsJsonObject();
+        }
+
+        String type() {
+            return json().get("type").getAsString();
+        }
+    }
+
+    private HttpServer server;
+    private final List<Received> received = new CopyOnWriteArrayList<>();
+    private volatile int answer = 200;
+
+    @BeforeEach
+    void receiver() throws Exception {
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/hook", exchange -> {
+            Map<String, String> headers = new HashMap<>();
+            for (String name : List.of("Content-Type", "User-Agent", WebhookSender.header("Event"), WebhookSender.header("Delivery"),
+                    WebhookSender.header("Timestamp"), WebhookSender.header("Signature"))) {
+                headers.put(name, exchange.getRequestHeaders().getFirst(name));
+            }
+            received.add(new Received(headers, new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+            exchange.sendResponseHeaders(answer, -1);
+            exchange.close();
+        });
+        server.start();
+    }
+
+    @AfterEach
+    void stop() {
+        server.stop(0);
+    }
+
+    private String url() {
+        return "http://127.0.0.1:" + server.getAddress().getPort() + "/hook?token=x";
+    }
+
+    /** A user who may have webhooks to addresses on this machine. */
+    private User localUser() throws Exception {
+        User user = login();
+        setPermission(user, PermissionType.NOTIFICATIONS, true);
+        updatePermission(user, PermissionType.NOTIFICATIONS, permission -> permission.setNotificationsAllowLocal(true));
+        return user;
+    }
+
+    private WebhookService.Created hook(Set<String> events) throws Exception {
+        return webhookService.create(uniqueName("hook"), url(), true, events, null);
+    }
+
+    private void happened(String what) throws Exception {
+        JsonObject data = new JsonObject();
+        data.addProperty("what", what);
+        webhookService.publish(Event.HAPPENED, LocalDate.of(2026, 3, 1), data);
+    }
+
+    @Test
+    void theEventsAreTheApplicationsAndPing() {
+        assertThat(webhookService.eventTypes()).extracting(WebhookEventType::getCode).containsExactly("test.happened", "test.daily");
+        assertThat(webhookService.eventType("ping")).isSameAs(WebhookEventType.PING);
+        assertThat(webhookService.eventType("nothing")).isNull();
+        assertThat(WebhookSender.header("Signature")).isEqualTo("X-Llmc-Signature");
+    }
+
+    @Test
+    void theSignatureIsTheHmacOfTheTimestampAndTheBody() throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec("s3cret".getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        String expected = HexFormat.of().formatHex(mac.doFinal("1700000000.{\"a\":1}".getBytes(StandardCharsets.UTF_8)));
+        assertThat(WebhookSender.sign("s3cret", 1700000000L, "{\"a\":1}")).isEqualTo("sha256=" + expected);
+    }
+
+    @Test
+    void theTestIsSignedAndDelivered() throws Exception {
+        User user = localUser();
+        WebhookService.Created created = hook(Set.of());
+        assertThat(created.secret()).hasSizeGreaterThan(40);
+
+        WebhookDelivery delivery = webhookService.sendTest(created.webhook());
+
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.DELIVERED);
+        assertThat(delivery.getStatusCode()).isEqualTo(200);
+        assertThat(received).hasSize(1);
+        Received ping = received.getFirst();
+        JsonObject envelope = ping.json();
+        assertThat(envelope.get("type").getAsString()).isEqualTo("ping");
+        assertThat(envelope.get("version").getAsInt()).isEqualTo(1);
+        assertThat(envelope.get("user").getAsString()).isEqualTo(user.getLogin());
+        assertThat(envelope.has("day")).isFalse();
+        assertThat(envelope.get("createdAt").getAsString()).endsWith("Z");
+        assertThat(ping.headers().get("Content-Type")).isEqualTo("application/json");
+        assertThat(ping.headers().get("User-Agent")).isEqualTo("llmc-webhooks");
+        assertThat(ping.headers().get(WebhookSender.header("Event"))).isEqualTo("ping");
+        assertThat(ping.headers().get(WebhookSender.header("Delivery"))).isEqualTo(envelope.get("id").getAsString());
+        long timestamp = Long.parseLong(ping.headers().get(WebhookSender.header("Timestamp")));
+        assertThat(ping.headers().get(WebhookSender.header("Signature")))
+                .isEqualTo(WebhookSender.sign(created.secret(), timestamp, ping.body()));
+
+        // the stored secret is encrypted and still signs; a new one replaces it
+        String renewed = webhookService.newSecret(created.webhook());
+        assertThat(renewed).isNotEqualTo(created.secret());
+        webhookService.sendTest(created.webhook());
+        Received second = received.get(1);
+        assertThat(second.headers().get(WebhookSender.header("Signature"))).isEqualTo(WebhookSender.sign(renewed,
+                Long.parseLong(second.headers().get(WebhookSender.header("Timestamp"))), second.body()));
+        assertThat(webhookService.recentDeliveries(created.webhook(), 10)).hasSize(2);
+    }
+
+    @Test
+    void anEventGoesOnlyToTheWebhooksThatWantIt() throws Exception {
+        localUser();
+        hook(Set.of("test.happened"));
+        hook(Set.of("test.daily"));
+        assertThatThrownBy(() -> hook(Set.of("no.such.event"))).isInstanceOf(IllegalArgumentException.class);
+
+        happened("one");
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(1);
+        assertThat(received).singleElement().satisfies(r -> {
+            assertThat(r.type()).isEqualTo("test.happened");
+            assertThat(r.json().get("day").getAsString()).isEqualTo("2026-03-01");
+            assertThat(r.json().getAsJsonObject("data").get("what").getAsString()).isEqualTo("one");
+            assertThat(r.json().has("actor")).isFalse();
+        });
+    }
+
+    @Test
+    void aCallOfTheApiIsTheActorOfItsEvents() throws Exception {
+        User user = localUser();
+        hook(Set.of("test.happened"));
+        ApiKey key = new ApiKey();
+        key.setUuid("0b4f4f56-0000-4000-8000-00000000a001");
+        key.setName("Assistant");
+        key.setKind(ApiKeyKind.KEY);
+        ApiKeyService.Principal principal = new ApiKeyService.Principal(key, user, Set.of(ApiScope.READ, ApiScope.WRITE));
+
+        try (WebhookActor.Scope _ = WebhookActor.enter(principal)) {
+            happened("by the key");
+        }
+        assertThat(WebhookActor.current()).isNull();
+
+        worker.deliverDue(System.currentTimeMillis() + 1000);
+        JsonObject actor = received.getFirst().json().getAsJsonObject("actor");
+        assertThat(actor.get("key").getAsString()).isEqualTo("0b4f4f56-0000-4000-8000-00000000a001");
+        assertThat(actor.get("name").getAsString()).isEqualTo("Assistant");
+        assertThat(actor.get("kind").getAsString()).isEqualTo("key");
+    }
+
+    @Test
+    void localAddressesNeedThePermission() throws Exception {
+        User user = login();
+        assertThat(webhookService.mayUse(user)).isFalse();
+        assertThatThrownBy(() -> hook(Set.of())).isInstanceOf(SecurityException.class);
+
+        setPermission(user, PermissionType.NOTIFICATIONS, true);
+        assertThat(webhookService.mayUse(user)).isTrue();
+        assertThat(webhookService.checkUrl(url())).isEqualTo(WebhookSender.ONLY_PUBLIC);
+        assertThat(webhookService.checkUrl("http://169.254.169.254/latest")).isEqualTo(WebhookSender.ONLY_PUBLIC);
+        assertThat(webhookService.checkUrl("ftp://example.com/x")).isNotNull();
+        assertThatThrownBy(() -> hook(Set.of())).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(WebhookSender.ONLY_PUBLIC);
+
+        updatePermission(user, PermissionType.NOTIFICATIONS, permission -> permission.setNotificationsAllowLocal(true));
+        WebhookService.Created created = hook(Set.of("test.happened"));
+
+        // the permission for local addresses taken back: refused when it is called
+        updatePermission(user, PermissionType.NOTIFICATIONS, permission -> permission.setNotificationsAllowLocal(false));
+        WebhookDelivery delivery = webhookService.sendTest(created.webhook());
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
+        assertThat(delivery.getError()).isEqualTo(WebhookSender.ONLY_PUBLIC);
+
+        // no permission at all: an event waiting is given up, nothing reaches the address
+        updatePermission(user, PermissionType.NOTIFICATIONS, permission -> permission.setNotificationsAllowLocal(true));
+        happened("waiting");
+        setPermission(user, PermissionType.NOTIFICATIONS, false);
+        assertThatThrownBy(() -> webhookService.sendTest(created.webhook())).isInstanceOf(SecurityException.class);
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(1);
+        WebhookDelivery given = webhookService.recentDeliveries(created.webhook(), 1).getFirst();
+        assertThat(given.getType()).isEqualTo("test.happened");
+        assertThat(given.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
+        assertThat(given.getAttempts()).isZero();
+        assertThat(received).isEmpty();
+    }
+
+    @Test
+    void aFailedDeliveryIsTriedAgainWithTheSameIdThenGivenUp() throws Exception {
+        localUser();
+        hook(Set.of("test.happened"));
+        answer = 500;
+        happened("failing");
+
+        long now = System.currentTimeMillis() + 1000;
+        assertThat(worker.deliverDue(now)).isEqualTo(1);
+        WebhookDelivery delivery = webhookService.findDue(Long.MAX_VALUE, 10).getFirst();
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.PENDING);
+        assertThat(delivery.getAttempts()).isEqualTo(1);
+        assertThat(delivery.getStatusCode()).isEqualTo(500);
+        assertThat(delivery.getNextAttempt()).isEqualTo(now + 60_000);
+
+        // not before its time
+        assertThat(worker.deliverDue(now + 59_000)).isZero();
+        long at = now;
+        for (int minutes : WebhookService.RETRY_MINUTES) {
+            at += minutes * 60_000L;
+            assertThat(worker.deliverDue(at)).isEqualTo(1);
+        }
+        WebhookDelivery last = webhookService.findDelivery(delivery.getId());
+        assertThat(last.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
+        assertThat(last.getAttempts()).isEqualTo(1 + WebhookService.RETRY_MINUTES.length);
+        assertThat(received).hasSize(6);
+        assertThat(received.stream().map(r -> r.headers().get(WebhookSender.header("Delivery"))).distinct()).hasSize(1);
+        assertThat(worker.deliverDue(Long.MAX_VALUE)).isZero();
+
+        // a receiver back up gets the next one at once
+        answer = 204;
+        happened("working");
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(1);
+        assertThat(received).hasSize(7);
+    }
+
+    @Test
+    void aScheduledEventComesAtItsHourOnceADay() throws Exception {
+        localUser();
+        WebhookService.Created atNine = hook(Set.of("test.daily"));
+        WebhookService.Created atSix = webhookService.create(uniqueName("hook"), url(), true, Set.of("test.daily"),
+                Map.of("test.daily", 6));
+        assertThat(atNine.webhook().getHour(Event.DAILY)).isEqualTo(9);
+        assertThat(atSix.webhook().getHour(Event.DAILY)).isEqualTo(6);
+
+        LocalDate day = LocalDate.of(2026, 3, 5);
+        worker.runScheduled(day.atTime(5, 0));
+        worker.runScheduled(day.atTime(7, 0));
+        worker.deliverDue(Long.MAX_VALUE);
+        assertThat(received).hasSize(1);
+        worker.runScheduled(day.atTime(10, 0));
+        worker.runScheduled(day.atTime(23, 0));
+        worker.deliverDue(Long.MAX_VALUE);
+        assertThat(received).hasSize(2).allSatisfy(r -> assertThat(r.type()).isEqualTo("test.daily"));
+        // the next day again
+        worker.runScheduled(day.plusDays(1).atTime(12, 0));
+        worker.deliverDue(Long.MAX_VALUE);
+        assertThat(received).hasSize(4);
+
+        // an hour set back to the default
+        Webhook changed = webhookService.update(atSix.webhook(), atSix.webhook().getName(), url(), true, Set.of("test.daily"),
+                new HashMap<>());
+        assertThat(changed.getHour(Event.DAILY)).isEqualTo(9);
+        assertThat(changed.getSentFor(Event.DAILY)).isEqualTo(day.plusDays(1).toString());
+    }
+
+    @Test
+    void theWorkerRunsTheScheduledEventsAsEachOwner() throws Exception {
+        User first = localUser();
+        hook(Set.of("test.daily"));
+        User second = localUser();
+        hook(Set.of("test.daily"));
+        worker.runScheduled(LocalDateTime.of(2026, 3, 6, 12, 0));
+        worker.deliverDue(Long.MAX_VALUE);
+        assertThat(received).extracting(r -> r.json().get("user").getAsString()).contains(first.getLogin(), second.getLogin());
+    }
+}

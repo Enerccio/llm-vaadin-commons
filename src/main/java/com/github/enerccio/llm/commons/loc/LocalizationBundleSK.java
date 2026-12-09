@@ -334,6 +334,21 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Vlastné úsilie uvažovania");
         setValue(L.LABEL_PAUSE, "Pozastaviť");
         setValue(L.LABEL_RESUME, "Pokračovať");
+        setValue(L.LABEL_WEBHOOKS, "Webhooky");
+        setValue(L.LABEL_ADD_WEBHOOK, "Pridať webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "Adresa (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "Zapnutý");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Udalosti");
+        setValue(L.LABEL_SEND_TEST, "Odoslať test");
+        setValue(L.LABEL_NEW_SECRET, "Nový tajný kľúč");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Tajný kľúč");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s o (hodina)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Posledné doručenia");
+        setValue(L.LABEL_DELIVERY_TIME, "Čas");
+        setValue(L.LABEL_DELIVERY_EVENT, "Udalosť");
+        setValue(L.LABEL_DELIVERY_CODE, "Kód");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Pokusy");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problém");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -388,6 +403,10 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Zariadenie");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Tento počítač");
         setValue(L.ENUM_REASONING_CUSTOM, "Vlastné");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Test");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Čaká");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručené");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Zlyhalo");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interná chyba servera");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovateľ hlási: %s");
@@ -419,6 +438,7 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "Kľúč sa nepodarilo vytvoriť: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Akcia agenta zlyhala: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Kľúč sa nepodarilo uložiť: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Formulár sa nedá uložiť.");
@@ -558,6 +578,14 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "Pozastaví sa po tomto kroku");
         setValue(L.MSG_RUN_PAUSED, "Pozastavené, kým ho neobnovíte");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "Pozastavené, pokračuje o %s");
+        setValue(L.MSG_WEBHOOKS_HINT, "Iné programy (asistent, služba upozornení) sa môžu dozvedieť, čo sa tu deje: %s posiela každú udalosť ako podpísaný JSON na adresu. Príjemca, ktorý neodpovie úspechom, dostane udalosť znova po 1 minúte, 5 a 30 minútach, 2 a 12 hodinách.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "Webhooky mať nemôžete: povoliť ich môže správca (oprávnenie na správy na vaše adresy).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "Tajomstvo podpisuje každú udalosť (%s). Skopírujte ho teraz do príjemcu: znova sa nezobrazí.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "Test bol doručený (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "Test nebol doručený: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Zmazať webhook %s? Jeho čakajúce udalosti sa neodošlú.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "Dať %s nový tajný kľúč? Starý okamžite prestane podpisovať.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vášho dňa, keď vznikajú plánované udalosti, raz denne.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minúta hodina deň-v-mesiaci mesiac deň-v-týždni - napr. \"0 3 * * *\" každý deň o 3:00, \"0 */6 * * *\" každých 6 hodín, \"30 2 * * 1\" v pondelok o 2:30. Funguje aj @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Staršie plánované zálohy sa odstraňujú, 0 ponechá všetky. Ručné zálohy sa nikdy neodstraňujú.");

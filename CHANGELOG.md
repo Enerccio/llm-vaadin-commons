@@ -8,6 +8,14 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Webhooks.** A user's addresses that the application tells about its events, signed JSON sent after the commit by a
+  background thread and tried again (1, 5, 30, 120, 720 minutes), with the settings' tab `WebhooksView`. The application
+  lists its events with a `WebhookEventSource` bean (`WebhookEventType`: code, label, an hour for an event made once a day)
+  and makes them with `WebhookService.publish`; `Webhook`, `WebhookDelivery` (tables `webhooks`, `webhook_deliveries`:
+  test schema `V6__webhooks.sql`, to copy into an application's migration), `WebhookService(Impl)`, `WebhookSender`,
+  `WebhookWorker`, `WebhookActor`. Headers `X-<Id>-Event`, `-Delivery`, `-Timestamp`, `-Signature` after the application's
+  id. `ApiDispatcher` sets the credential of every API and MCP call as the actor of the events it causes. Keys
+  `LABEL_WEBHOOKS` ... `MSG_WEBHOOK_HOURS_HINT` (28) in every bundle. Moved here from an application.
 - **Hints of run-time template names.** `TemplateContext.extraPropertyHints()` (name → description already in the user's
   language, empty by default): the hints of a template field (`TemplateHints`) list these after `describedProperties()`,
   for names an application takes from its extensions at run time.

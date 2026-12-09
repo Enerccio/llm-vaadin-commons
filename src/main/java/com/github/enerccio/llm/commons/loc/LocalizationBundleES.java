@@ -333,6 +333,21 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Esfuerzo de razonamiento personalizado");
         setValue(L.LABEL_PAUSE, "Pausar");
         setValue(L.LABEL_RESUME, "Reanudar");
+        setValue(L.LABEL_WEBHOOKS, "Webhooks");
+        setValue(L.LABEL_ADD_WEBHOOK, "Añadir webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "Dirección (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "Activo");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Eventos");
+        setValue(L.LABEL_SEND_TEST, "Enviar prueba");
+        setValue(L.LABEL_NEW_SECRET, "Nuevo secreto");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Secreto");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s a las (hora)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Envíos recientes");
+        setValue(L.LABEL_DELIVERY_TIME, "Hora");
+        setValue(L.LABEL_DELIVERY_EVENT, "Evento");
+        setValue(L.LABEL_DELIVERY_CODE, "Código");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Intentos");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problema");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -386,6 +401,10 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Dispositivo");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Este equipo");
         setValue(L.ENUM_REASONING_CUSTOM, "Personalizado");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Prueba");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Pendiente");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Entregado");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Fallido");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Error interno del servidor");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s El proveedor dice: %s");
@@ -417,6 +436,7 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "No se pudo crear la clave: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "La acción del agente ha fallado: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "No se pudo guardar la clave: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "El webhook no se guardó: %s");
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "No se puede guardar el formulario.");
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE_EXT, "No se puede guardar el formulario. Campos no válidos: ");
@@ -554,6 +574,14 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "Se pausa después de este paso");
         setValue(L.MSG_RUN_PAUSED, "En pausa hasta que la reanudes");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "En pausa, sigue a las %s");
+        setValue(L.MSG_WEBHOOKS_HINT, "Otros programas (un asistente, un servicio de notificaciones) pueden enterarse de lo que pasa aquí: %s envía cada evento como JSON firmado a la dirección. Un receptor que no responde con éxito recibe el evento de nuevo tras 1 minuto, 5 y 30 minutos, 2 y 12 horas.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "No puedes tener webhooks: un administrador puede permitirlos (el permiso de mensajes a tus direcciones).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "El secreto firma cada evento (%s). Cópielo ahora en el receptor: no se vuelve a mostrar.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "La prueba se entregó (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "La prueba no se entregó: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "¿Eliminar el webhook %s? Sus eventos pendientes no se envían.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "¿Dar a %s un nuevo secreto? El anterior deja de firmar al instante.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "Las horas de su día en que se hacen los eventos programados, una vez al día.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto hora día-del-mes mes día-de-la-semana - p. ej. \"0 3 * * *\" todos los días a las 3:00, \"0 */6 * * *\" cada 6 horas, \"30 2 * * 1\" los lunes a las 2:30. También funcionan @daily, @weekly y @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Las copias programadas más antiguas se eliminan; 0 las conserva todas. Las copias manuales nunca se eliminan.");

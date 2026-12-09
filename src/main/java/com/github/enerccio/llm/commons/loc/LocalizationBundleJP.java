@@ -334,6 +334,21 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "カスタム推論強度");
         setValue(L.LABEL_PAUSE, "一時停止");
         setValue(L.LABEL_RESUME, "再開");
+        setValue(L.LABEL_WEBHOOKS, "Webhook");
+        setValue(L.LABEL_ADD_WEBHOOK, "Webhookを追加");
+        setValue(L.LABEL_WEBHOOK_URL, "アドレス (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "有効");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "イベント");
+        setValue(L.LABEL_SEND_TEST, "テスト送信");
+        setValue(L.LABEL_NEW_SECRET, "新しいシークレット");
+        setValue(L.LABEL_WEBHOOK_SECRET, "シークレット");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s の時刻");
+        setValue(L.LABEL_RECENT_DELIVERIES, "最近の配信");
+        setValue(L.LABEL_DELIVERY_TIME, "時刻");
+        setValue(L.LABEL_DELIVERY_EVENT, "イベント");
+        setValue(L.LABEL_DELIVERY_CODE, "コード");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "試行");
+        setValue(L.LABEL_DELIVERY_ERROR, "問題");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -388,6 +403,10 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "デバイス");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "このコンピューター");
         setValue(L.ENUM_REASONING_CUSTOM, "カスタム");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "テスト");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "待機中");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "配信済み");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "失敗");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部サーバーエラー");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s プロバイダーからの応答：%s");
@@ -419,6 +438,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "キーを作成できませんでした: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "エージェントの操作に失敗しました: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "キーを保存できませんでした: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "フォームを保存できません。");
@@ -558,6 +578,14 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "このステップの後に一時停止します");
         setValue(L.MSG_RUN_PAUSED, "再開するまで一時停止中");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "一時停止中、%s に再開します");
+        setValue(L.MSG_WEBHOOKS_HINT, "他のプログラム（アシスタントや通知サービス）にここでの出来事を知らせることができます。%sは各イベントを署名付きJSONとしてアドレスに送信します。成功で応答しない受信側には、1分、5分、30分、2時間、12時間後に再送します。");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "Webhookは使えません。管理者が許可できます（あなたのアドレスへのメッセージの権限）。");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "シークレットはすべてのイベントに署名します（%s）。今すぐ受信側にコピーしてください。再表示されません。");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "テストが配信されました (%s)。");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "テストは配信されませんでした: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Webhook %s を削除しますか？待機中のイベントは送信されません。");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "%s に新しいシークレットを発行しますか？古いものはすぐに署名に使われなくなります。");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "予定されたイベントを1日1回作る、あなたの1日の時刻。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");

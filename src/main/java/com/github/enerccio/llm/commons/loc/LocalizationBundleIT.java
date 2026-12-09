@@ -334,6 +334,21 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Impegno di ragionamento personalizzato");
         setValue(L.LABEL_PAUSE, "Pausa");
         setValue(L.LABEL_RESUME, "Riprendi");
+        setValue(L.LABEL_WEBHOOKS, "Webhook");
+        setValue(L.LABEL_ADD_WEBHOOK, "Aggiungi webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "Indirizzo (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "Attivo");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Eventi");
+        setValue(L.LABEL_SEND_TEST, "Invia prova");
+        setValue(L.LABEL_NEW_SECRET, "Nuovo segreto");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Segreto");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s alle (ora)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Invii recenti");
+        setValue(L.LABEL_DELIVERY_TIME, "Ora");
+        setValue(L.LABEL_DELIVERY_EVENT, "Evento");
+        setValue(L.LABEL_DELIVERY_CODE, "Codice");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Tentativi");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problema");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -388,6 +403,10 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Dispositivo");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Questo computer");
         setValue(L.ENUM_REASONING_CUSTOM, "Personalizzato");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Prova");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "In attesa");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Consegnato");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Fallito");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Errore interno del server");
         setValue(L.ERROR_INFERENCE_DETAILS, "Il provider %s dice: %s");
@@ -419,6 +438,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "Impossibile creare la chiave: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "L'azione dell'agente non è riuscita: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Impossibile salvare la chiave: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Il webhook non è stato salvato: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Impossibile salvare il modulo.");
@@ -558,6 +578,14 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "In pausa dopo questo passo");
         setValue(L.MSG_RUN_PAUSED, "In pausa finché non riprendi");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "In pausa, riprende alle %s");
+        setValue(L.MSG_WEBHOOKS_HINT, "Altri programmi (un assistente, un servizio di notifiche) possono sapere cosa succede qui: %s invia ogni evento come JSON firmato all'indirizzo. Un destinatario che non risponde con successo riceve di nuovo l'evento dopo 1 minuto, 5 e 30 minuti, 2 e 12 ore.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "Non puoi avere webhook: un amministratore può consentirli (il permesso per i messaggi ai tuoi indirizzi).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "Il segreto firma ogni evento (%s). Copialo ora nel destinatario: non viene più mostrato.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "La prova è stata consegnata (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "La prova non è stata consegnata: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Eliminare il webhook %s? I suoi eventi in attesa non vengono inviati.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "Dare a %s un nuovo segreto? Il vecchio smette subito di firmare.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "Le ore della tua giornata in cui gli eventi programmati vengono creati, una volta al giorno.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "I backup pianificati più vecchi vengono eliminati, 0 li conserva tutti. I backup manuali non vengono mai eliminati.");

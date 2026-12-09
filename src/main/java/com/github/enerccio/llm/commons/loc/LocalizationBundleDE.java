@@ -333,6 +333,21 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Eigener Reasoning-Aufwand");
         setValue(L.LABEL_PAUSE, "Pausieren");
         setValue(L.LABEL_RESUME, "Fortsetzen");
+        setValue(L.LABEL_WEBHOOKS, "Webhooks");
+        setValue(L.LABEL_ADD_WEBHOOK, "Webhook hinzufügen");
+        setValue(L.LABEL_WEBHOOK_URL, "Adresse (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "Aktiv");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Ereignisse");
+        setValue(L.LABEL_SEND_TEST, "Test senden");
+        setValue(L.LABEL_NEW_SECRET, "Neues Geheimnis");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Geheimnis");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s um (Uhr)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Letzte Zustellungen");
+        setValue(L.LABEL_DELIVERY_TIME, "Zeit");
+        setValue(L.LABEL_DELIVERY_EVENT, "Ereignis");
+        setValue(L.LABEL_DELIVERY_CODE, "Code");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Versuche");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problem");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -386,6 +401,10 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Gerät");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Dieser Computer");
         setValue(L.ENUM_REASONING_CUSTOM, "Benutzerdefiniert");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Test");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Wartend");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Zugestellt");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Fehlgeschlagen");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interner Serverfehler");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Der Anbieter meldet: %s");
@@ -417,6 +436,7 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "Der Schlüssel konnte nicht erstellt werden: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Die Aktion des Agenten ist fehlgeschlagen: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Der Schlüssel konnte nicht gespeichert werden: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Der Webhook wurde nicht gespeichert: %s");
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Das Formular kann nicht gespeichert werden.");
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE_EXT, "Das Formular kann nicht gespeichert werden. Ungültige Felder: ");
@@ -554,6 +574,14 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "Pausiert nach diesem Schritt");
         setValue(L.MSG_RUN_PAUSED, "Pausiert, bis Sie fortsetzen");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "Pausiert, geht um %s weiter");
+        setValue(L.MSG_WEBHOOKS_HINT, "Andere Programme (ein Assistent, ein Benachrichtigungsdienst) können erfahren, was hier geschieht: %s sendet jedes Ereignis als signiertes JSON an die Adresse. Ein Empfänger, der nicht mit Erfolg antwortet, bekommt das Ereignis nach 1 Minute, 5 und 30 Minuten, 2 und 12 Stunden erneut.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "Sie dürfen keine Webhooks haben: Ein Administrator kann sie erlauben (die Berechtigung für Nachrichten an Ihre Adressen).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "Das Geheimnis signiert jedes Ereignis (%s). Kopieren Sie es jetzt in den Empfänger: Es wird nicht wieder angezeigt.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "Der Test wurde zugestellt (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "Der Test wurde nicht zugestellt: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Den Webhook %s löschen? Seine wartenden Ereignisse werden nicht gesendet.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "%s ein neues Geheimnis geben? Das alte signiert sofort nicht mehr.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "Die Stunden Ihres Tages, zu denen die geplanten Ereignisse einmal am Tag entstehen.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "Minute Stunde Tag-des-Monats Monat Wochentag – z. B. „0 3 * * *“ jeden Tag um 3:00, „0 */6 * * *“ alle 6 Stunden, „30 2 * * 1“ montags um 2:30. @daily, @weekly und @monthly funktionieren ebenfalls.");
         setValue(L.HELP_BACKUP_KEEP, "Ältere geplante Sicherungen werden gelöscht, 0 behält alle. Manuelle Sicherungen werden nie gelöscht.");

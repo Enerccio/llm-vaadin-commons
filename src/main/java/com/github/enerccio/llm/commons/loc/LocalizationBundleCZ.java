@@ -334,6 +334,21 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "Vlastní intenzita uvažování");
         setValue(L.LABEL_PAUSE, "Pozastavit");
         setValue(L.LABEL_RESUME, "Pokračovat");
+        setValue(L.LABEL_WEBHOOKS, "Webhooky");
+        setValue(L.LABEL_ADD_WEBHOOK, "Přidat webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "Adresa (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "Zapnutý");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "Události");
+        setValue(L.LABEL_SEND_TEST, "Odeslat test");
+        setValue(L.LABEL_NEW_SECRET, "Nový tajný klíč");
+        setValue(L.LABEL_WEBHOOK_SECRET, "Tajný klíč");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s v (hodina)");
+        setValue(L.LABEL_RECENT_DELIVERIES, "Poslední doručení");
+        setValue(L.LABEL_DELIVERY_TIME, "Čas");
+        setValue(L.LABEL_DELIVERY_EVENT, "Událost");
+        setValue(L.LABEL_DELIVERY_CODE, "Kód");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "Pokusy");
+        setValue(L.LABEL_DELIVERY_ERROR, "Problém");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -388,6 +403,10 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "Zařízení");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "Tento počítač");
         setValue(L.ENUM_REASONING_CUSTOM, "Vlastní");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "Test");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Čeká");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručeno");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Selhalo");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Vnitřní chyba serveru");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovatel hlásí: %s");
@@ -419,6 +438,7 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "Klíč se nepodařilo vytvořit: %s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Akce agenta selhala: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Klíč se nepodařilo uložit: %s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Webhook nebyl uložen: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Formulář nelze uložit.");
@@ -558,6 +578,14 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "Pozastaví se po tomto kroku");
         setValue(L.MSG_RUN_PAUSED, "Pozastaveno, dokud nebude obnoveno");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "Pozastaveno, pokračuje v %s");
+        setValue(L.MSG_WEBHOOKS_HINT, "Jiné programy (asistent, služba upozornění) se mohou dozvědět, co se tu děje: %s posílá každou událost jako podepsaný JSON na adresu. Příjemce, který neodpoví úspěchem, dostane událost znovu po 1 minutě, 5 a 30 minutách, 2 a 12 hodinách.");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "Webhooky mít nemůžete: povolit je může správce (oprávnění ke zprávám na vaše adresy).");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "Tajemství podepisuje každou událost (%s). Zkopírujte ho teď do příjemce: znovu se nezobrazí.");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "Test byl doručen (%s).");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "Test nebyl doručen: %s");
+        setValue(L.MSG_DELETE_WEBHOOK, "Smazat webhook %s? Jeho čekající události se neodešlou.");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "Dát %s nový tajný klíč? Starý okamžitě přestane podepisovat.");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vašeho dne, kdy vznikají plánované události, jednou denně.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Starší plánované zálohy se mažou, 0 ponechá všechny. Ruční zálohy se nikdy nemažou.");
