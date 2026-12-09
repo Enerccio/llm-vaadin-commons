@@ -1,6 +1,7 @@
 package com.github.enerccio.llm.commons.ui.widgets;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.Shortcuts;
@@ -23,10 +24,20 @@ import java.util.function.BooleanSupplier;
  * {@link #submitWith(Button, BooleanSupplier, Component...)} whether it works: the key then does nothing, so a second Enter
  * does not stop what the first one started (the button itself still stops it).
  * <p>
+ * The button is also disabled while its dialog is closed, and enabled again when the dialog opens (a button disabled before
+ * stays disabled). A closed dialog stays in the UI until the browser has closed it, so a double click on the button would
+ * otherwise reach its listener twice. A dialog that stays open (a required field was empty) keeps the button enabled.
+ * {@code submitWith(button)} without fields gives only this guard.
+ * <p>
  * Use it for the button that does what the dialog is for (Save, Generate, Send), never for a destructive one. Pair it with
  * {@link DialogFocus#onOpen} so the user can type at once.
  */
 public final class DialogShortcuts {
+
+    /** The data of a button: it is guarded; the dialog it is guarded in; it was disabled by the guard. */
+    private static final String GUARDED = DialogShortcuts.class.getName() + ".guarded";
+    private static final String GUARDED_IN = DialogShortcuts.class.getName() + ".guardedIn";
+    private static final String DISABLED_ON_CLOSE = DialogShortcuts.class.getName() + ".disabledOnClose";
 
     private DialogShortcuts() {
     }
@@ -53,6 +64,39 @@ public final class DialogShortcuts {
             clickOn(button, busy, field, KeyModifier.CONTROL);
             clickOn(button, busy, field, KeyModifier.META);
         }
+        guardAgainstClosedDialog(button);
+    }
+
+    /**
+     * Disables the button when its dialog closes and enables it again when the dialog opens. The dialog is found now or
+     * when the button is attached, so the button may be put into the dialog after this call.
+     */
+    private static void guardAgainstClosedDialog(Button button) {
+        if (ComponentUtil.getData(button, GUARDED) != null) {
+            return;
+        }
+        ComponentUtil.setData(button, GUARDED, Boolean.TRUE);
+        guard(button);
+        button.addAttachListener(event -> guard(button));
+    }
+
+    private static void guard(Button button) {
+        Dialog dialog = button.findAncestor(Dialog.class);
+        if (dialog == null || ComponentUtil.getData(button, GUARDED_IN) == dialog) {
+            return;
+        }
+        ComponentUtil.setData(button, GUARDED_IN, dialog);
+        dialog.addOpenedChangeListener(event -> {
+            if (!event.isOpened()) {
+                if (button.isEnabled()) {
+                    button.setEnabled(false);
+                    ComponentUtil.setData(button, DISABLED_ON_CLOSE, Boolean.TRUE);
+                }
+            } else if (ComponentUtil.getData(button, DISABLED_ON_CLOSE) != null) {
+                ComponentUtil.setData(button, DISABLED_ON_CLOSE, null);
+                button.setEnabled(true);
+            }
+        });
     }
 
     /**

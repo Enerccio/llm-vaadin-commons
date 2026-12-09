@@ -153,6 +153,9 @@ All notable changes to this library are documented in this file. The format is b
 - Enter pressed twice (or held) in a dialog clicked its button twice before the closed dialog left the browser: a Save
   saved twice. The keys of `DialogShortcuts.submitWith` now do nothing once the dialog of the button is closed, and
   `TextInputDialog` hands its text over once and closes before it runs the action.
+- A double click on the main button of a dialog that closes ran it twice (the second click reached the button before the
+  browser had closed the dialog): `DialogShortcuts.submitWith` now disables the button while its dialog is closed and
+  enables it again when the dialog opens; `submitWith(button)` without fields gives only this guard.
 
 ## [1.0.0] - 2026-11-30
 
