@@ -2,7 +2,7 @@
 label: Webhooks
 icon: broadcast
 order: 445
-verified: cf9e769
+verified: 387e44e
 covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/webhook
   - src/main/java/com/github/enerccio/llm/commons/domain/model/impl/Webhook.java
