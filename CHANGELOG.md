@@ -118,6 +118,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- Texts made outside a request came in the default language: the language was read from the session scoped
+  `SessionPoint`, which needs a request, so a `ui.access` from a worker or the cells of a grid sent with a push (a badge,
+  a label of a row) were in English on a page in another language. `Localization` now keeps the session's language (and
+  prompt language) in the Vaadin session as a request reads it, and uses that outside a request.
+
 - **Saved logins no longer end after a restart with several tabs open.** Every use of the remember-me cookie gives it a
   new secret. After a restart all the tabs of a browser log in again at once with the same cookie: the first renewed it,
   the others failed and deleted the cookies, the renewed ones too, so the next page showed the login form. Now the

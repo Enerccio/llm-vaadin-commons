@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.vaadin.flow.server.VaadinSession;
 import org.springframework.web.context.request.RequestContextHolder;
 
 import java.text.Collator;
@@ -40,6 +41,10 @@ public class LocalizationImpl implements Localization, InitializingBean {
      * The texts of every enum of keys by language, the {@link LocalizationBundle}s under {@link L}.
      */
     private final Map<Class<?>, Map<Language, TextBundle<?>>> texts = new ConcurrentHashMap<>();
+    /** The attributes of the Vaadin session that keep the session's languages for the work outside a request. */
+    private static final String LANGUAGE = LocalizationImpl.class.getName() + ".language";
+    private static final String PROMPT_LANGUAGE = LocalizationImpl.class.getName() + ".promptLanguage";
+
     private Language defaultLanguage = Language.EN;
     private final List<LocalizationOverride> overrides = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -412,10 +417,10 @@ public class LocalizationImpl implements Localization, InitializingBean {
 
     private Language sessionPromptLanguage() {
         if (sessionPoint == null || RequestContextHolder.getRequestAttributes() == null) {
-            return null;
+            return remembered(PROMPT_LANGUAGE);
         }
         try {
-            return sessionPoint.getPromptLanguage();
+            return remember(PROMPT_LANGUAGE, sessionPoint.getPromptLanguage());
         } catch (RuntimeException e) {
             // the session is gone
             log.trace("No session to read the prompt language from: {}", e.getMessage());
@@ -428,20 +433,38 @@ public class LocalizationImpl implements Localization, InitializingBean {
     }
 
     /**
-     * Language stored in the session, {@code null} when there is no session to ask: the session scoped bean can be
-     * used only in a request (or in a thread that got its attributes, see {@code ThreadCopyRequestAttributes}).
+     * Language stored in the session, {@code null} when there is no session to ask. The session scoped bean can be used
+     * only in a request (or in a thread that got its attributes, see {@code ThreadCopyRequestAttributes}); what a request
+     * reads is kept in the Vaadin session too, so the UI's work outside a request (a {@code ui.access} from a worker, the
+     * cells of a grid sent with a push) is in the user's language.
      */
     private Language sessionLanguage() {
         if (sessionPoint == null || RequestContextHolder.getRequestAttributes() == null) {
-            return null;
+            return remembered(LANGUAGE);
         }
         try {
-            return sessionPoint.getLanguage();
+            return remember(LANGUAGE, sessionPoint.getLanguage());
         } catch (RuntimeException e) {
             // the session is gone
             log.trace("No session to read the language from: {}", e.getMessage());
             return null;
         }
+    }
+
+    /** Keeps the language in the current Vaadin session (when this thread holds its lock); the language. */
+    private static Language remember(String key, Language language) {
+        VaadinSession session = VaadinSession.getCurrent();
+        if (session != null && session.hasLock() && !Objects.equals(session.getAttribute(key), language)) {
+            session.setAttribute(key, language);
+        }
+        return language;
+    }
+
+    /** The language a request kept in the current Vaadin session, null without one. */
+    private static Language remembered(String key) {
+        VaadinSession session = VaadinSession.getCurrent();
+        return session != null && session.hasLock() && session.getAttribute(key) instanceof Language language
+                ? language : null;
     }
 
     @Override
