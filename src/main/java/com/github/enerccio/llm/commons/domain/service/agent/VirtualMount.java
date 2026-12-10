@@ -106,4 +106,24 @@ public interface VirtualMount {
      */
     VirtualPath toVirtual(Path real);
 
+
+    /**
+     * Creates the file or replaces it with a copy of a file of the disk, whatever its content (a PDF, an audio file), in one step:
+     * readers see the old content or the new one. It counts against the total and the number of files like any file.
+     *
+     * @param maxBytes the largest the file may be; the caller's limit for files that are not text, images or zip files
+     */
+    default void copyIn(VirtualPath file, java.nio.file.Path source, long maxBytes) {
+        throw new VirtualFileException(file + " can't be written");
+    }
+
+    /**
+     * The content of a file as a stream, whatever its size: for reading a large file without holding it in memory. The caller
+     * closes it.
+     *
+     * @throws VirtualFileException when there is no such file
+     */
+    default java.io.InputStream open(VirtualPath file) {
+        throw new VirtualFileException(file + " can't be opened");
+    }
 }

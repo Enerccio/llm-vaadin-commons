@@ -149,6 +149,77 @@ final class WorkspaceMount implements VirtualMount {
         write(file, content, false, limits.maxArchiveBytes());
     }
 
+    @Override
+    public void copyIn(VirtualPath file, Path source, long maxBytes) {
+        if (file.isRoot()) {
+            throw new VirtualFileException("/ is the folder of the workspace, not a file");
+        }
+        long size;
+        try {
+            size = Files.size(source);
+        } catch (IOException e) {
+            throw new VirtualFileException("The file for " + file + " can't be read", e);
+        }
+        if (size > maxBytes) {
+            throw new VirtualFileException("The file would be " + size + " bytes, the limit of such a file is " + maxBytes + " bytes");
+        }
+        lock.lock();
+        try {
+            Path target = resolve(file, true);
+            BasicFileAttributes attributes = attributes(target);
+            long existing = 0;
+            if (attributes == null) {
+                checkNewName(target.getParent(), file.getName(), file.getDepth() == 1);
+            } else {
+                if (attributes.isDirectory()) {
+                    throw new VirtualFileException(file + " is a folder, not a file");
+                }
+                existing = attributes.size();
+            }
+            WorkspaceUsage usage = usage();
+            if (attributes == null && usage.files() >= limits.maxFiles()) {
+                throw new VirtualFileException("The workspace has the most files it can have (" + limits.maxFiles()
+                        + "); delete files you don't need");
+            }
+            if (usage.bytes() - existing + size > limits.maxTotalBytes() && size > existing) {
+                throw new VirtualFileException("The workspace would be larger than its limit of " + limits.maxTotalBytes()
+                        + " bytes; delete files you don't need");
+            }
+            Path temp = Files.createTempFile(target.getParent(), TEMP_PREFIX, null);
+            try {
+                Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING);
+                try {
+                    Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException e) {
+                    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+        } catch (IOException e) {
+            throw new VirtualFileException("The file " + file + " can't be written", e);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public InputStream open(VirtualPath file) {
+        Path real = resolve(file, false);
+        BasicFileAttributes attributes = attributes(real);
+        if (attributes == null) {
+            throw new VirtualFileException("There is no file " + file);
+        }
+        if (attributes.isDirectory()) {
+            throw new VirtualFileException(file + " is a folder, not a file");
+        }
+        try {
+            return Files.newInputStream(real, LinkOption.NOFOLLOW_LINKS);
+        } catch (IOException e) {
+            throw new VirtualFileException("The file " + file + " can't be read", e);
+        }
+    }
+
     private void write(VirtualPath file, byte[] content, boolean append, long maxFileBytes) {
         if (file.isRoot()) {
             throw new VirtualFileException("/ is the folder of the workspace, not a file");

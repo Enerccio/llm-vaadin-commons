@@ -40,6 +40,26 @@ public final class VirtualFileSystem {
     private final Listener listener;
     // the lock of the workspace, held around a change and its listener
     private final Lock lock;
+    // reads documents (a PDF) as text for readText, null for none
+    private final DocumentReader documents;
+
+    /**
+     * Reads a document that is not text (a PDF) as text, so the file functions read and search it as a text file
+     * ({@link #withDocuments}). An application converts it, best once, into a file it keeps (a cache keyed by the content).
+     */
+    public interface DocumentReader {
+
+        /** Whether the file is a document this reader reads; asked with its entry, before anything is read. */
+        boolean reads(VirtualPath file);
+
+        /**
+         * The text of the document; it may be longer than a text file may be.
+         *
+         * @param files the file system, whose {@link #open} streams the document
+         * @throws VirtualFileException when it can't be read (a message for the model)
+         */
+        String text(VirtualFileSystem files, VirtualPath file);
+    }
 
     /**
      * Told of the changes made through a file system ({@link #listening}), after each one succeeded and while the lock of
@@ -74,23 +94,41 @@ public final class VirtualFileSystem {
     }
 
     private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits, Lock lock) {
-        this(workspace, limits, null, null, null, lock);
+        this(workspace, limits, null, null, null, lock, null);
     }
 
     private VirtualFileSystem(WorkspaceMount workspace, WorkspaceLimits limits, VirtualPath writeScope, Predicate<VirtualPath> hidden,
-                              Listener listener, Lock lock) {
+                              Listener listener, Lock lock, DocumentReader documents) {
         this.workspace = workspace;
         this.limits = limits;
         this.writeScope = writeScope;
         this.hidden = hidden;
         this.listener = listener;
         this.lock = lock;
+        this.documents = documents;
     }
 
     private VirtualFileSystem copyWith(VirtualPath writeScope, Predicate<VirtualPath> hidden, Listener listener) {
-        VirtualFileSystem copy = new VirtualFileSystem(workspace, limits, writeScope, hidden, listener, lock);
+        return copyWith(writeScope, hidden, listener, documents);
+    }
+
+    private VirtualFileSystem copyWith(VirtualPath writeScope, Predicate<VirtualPath> hidden, Listener listener, DocumentReader documents) {
+        VirtualFileSystem copy = new VirtualFileSystem(workspace, limits, writeScope, hidden, listener, lock, documents);
         copy.mounts.putAll(mounts);
         return copy;
+    }
+
+    /**
+     * The same files, and {@link #readText} reads the documents the reader takes (a PDF) as their text: {@code read_file},
+     * {@code grep_files} and the other functions that read text read them too. They are still not written as text.
+     */
+    public VirtualFileSystem withDocuments(DocumentReader reader) {
+        return copyWith(writeScope, hidden, listener, reader);
+    }
+
+    /** Whether the file is read as text by the reader of documents ({@link #withDocuments}). */
+    public boolean isDocument(VirtualPath file) {
+        return documents != null && !isHidden(file) && documents.reads(file);
     }
 
     /**
@@ -420,6 +458,13 @@ public final class VirtualFileSystem {
      * @throws VirtualFileException when it is not UTF-8 text (an image says so)
      */
     public String readText(VirtualPath file) {
+        if (isDocument(file)) {
+            VirtualEntry entry = stat(file);
+            if (entry == null || entry.directory()) {
+                throw new VirtualFileException(entry == null ? "There is no file " + file : file + " is a folder, not a file");
+            }
+            return documents.text(this, file);
+        }
         byte[] bytes = read(file);
         if (ImageFiles.isImage(bytes)) {
             throw new VirtualFileException(file + " is an image, not a text file; view_image shows it to you");
@@ -483,6 +528,30 @@ public final class VirtualFileSystem {
         refuseHidden(file, true);
         VirtualMount mount = writableMountFor(file);
         change(() -> mount.write(file, text.getBytes(StandardCharsets.UTF_8), append), l -> l.written(file));
+    }
+
+    /**
+     * The content of a file as a stream, whatever its size and kind: for reading a large file (a PDF to convert) without
+     * holding it in memory. The caller closes it.
+     *
+     * @throws VirtualFileException when there is no such file
+     */
+    public java.io.InputStream open(VirtualPath file) {
+        refuseHidden(file, false);
+        return mountFor(file).open(file);
+    }
+
+    /**
+     * Creates a file or replaces it with a copy of a file of the disk, its bytes as they are, whatever they are (a PDF, a
+     * download), streamed: it is never held in memory. It counts against the total and the number of files like any file.
+     *
+     * @param maxBytes the largest the file may be (the caller's limit for such files)
+     * @throws VirtualFileException when it is too large, the workspace is full, or the path can't be written
+     */
+    public void writeFile(VirtualPath file, java.nio.file.Path source, long maxBytes) {
+        refuseHidden(file, true);
+        VirtualMount mount = writableMountFor(file);
+        change(() -> mount.copyIn(file, source, maxBytes), l -> l.written(file));
     }
 
     /**

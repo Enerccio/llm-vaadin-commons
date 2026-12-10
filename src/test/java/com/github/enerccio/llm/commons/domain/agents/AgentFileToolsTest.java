@@ -901,4 +901,29 @@ class AgentFileToolsTest {
     private String fsText(String path) {
         return fs.readText(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse(path));
     }
+    @Test
+    void documentsAreReadAndSearchedAsTextAndNeverReplacedByIt() throws Exception {
+        java.nio.file.Path source = java.nio.file.Files.write(home.resolve("x.pdf"), new byte[] {'%', 'P', 'D', 'F', 0, 1, 2});
+        fs.writeFile(fs.parse("/docs/a.pdf"), source, 1000);
+        write("/docs/b.md", "nothing here\n");
+        tools = new AgentFileToolsImpl(fs.withDocuments(new VirtualFileSystem.DocumentReader() {
+            @Override
+            public boolean reads(VirtualPath file) {
+                return file.getName().endsWith(".pdf");
+            }
+
+            @Override
+            public String text(VirtualFileSystem files, VirtualPath file) {
+                return "page one\nthe dragon sleeps\n";
+            }
+        }));
+        assertThat(read("/docs/a.pdf")).contains("the dragon sleeps");
+        assertThat(ok(a -> tools.grepFiles(a, "dragon", "/docs", false, false, null))).contains("/docs/a.pdf").contains("the dragon sleeps");
+        assertThat(error(a -> tools.replaceInFile(a, "/docs/a.pdf", "dragon", "cat", null, null, null))).contains("document");
+        // replacing below a folder leaves the document alone
+        ok(a -> tools.replaceInFile(a, "/docs", "nothing", "something", null, null, null));
+        try (var in = fs.open(fs.parse("/docs/a.pdf"))) {
+            assertThat(in.readAllBytes()).hasSize(7);
+        }
+    }
 }

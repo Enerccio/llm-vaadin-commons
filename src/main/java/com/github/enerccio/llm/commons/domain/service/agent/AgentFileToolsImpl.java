@@ -303,6 +303,7 @@ public final class AgentFileToolsImpl implements AgentFileTools {
                     return found == 0 ? null : new Replaced(text.replace(from, to), found);
                 }, dryRun, maxFiles, glob, "old_text is in no file");
             }
+            refuseDocument(file);
             String text = fs.readText(file);
             String replacement = given;
             String from = oldText;
@@ -361,7 +362,8 @@ public final class AgentFileToolsImpl implements AgentFileTools {
         List<Change> changes = new ArrayList<>();
         int total = 0;
         for (VirtualEntry file : files) {
-            if (file.size() > fs.getLimits().maxFileBytes()) {
+            if (file.size() > fs.getLimits().maxFileBytes() || fs.isDocument(file.path())) {
+                // a document is read as text, never written back as text
                 continue;
             }
             String text;
@@ -451,6 +453,7 @@ public final class AgentFileToolsImpl implements AgentFileTools {
                     return result.found() ? new Replaced(result.newText(), result.hits().size()) : null;
                 }, dryRun, maxFiles, glob, "The pattern matches nothing in any file");
             }
+            refuseDocument(file);
             String text = fs.readText(file);
             TextSearch.Result result = search.apply(null, text, t -> new DeadlineCharSequence(t, deadline));
             if (!result.found()) {
@@ -490,7 +493,7 @@ public final class AgentFileToolsImpl implements AgentFileTools {
                 if (done.isCancelled()) {
                     break;
                 }
-                if (file.size() > fs.getLimits().maxFileBytes()) {
+                if (file.size() > fs.getLimits().maxFileBytes() && !fs.isDocument(file.path())) {
                     continue;
                 }
                 String text;
@@ -672,4 +675,11 @@ public final class AgentFileToolsImpl implements AgentFileTools {
         }
     }
 
+
+    /** A document read as text ({@link VirtualFileSystem#withDocuments}) is not changed as text: that would replace it with its text. */
+    private void refuseDocument(VirtualPath file) {
+        if (fs.isDocument(file)) {
+            throw new VirtualFileException(file + " is a document you read as text; it can't be changed. Write what you need into a text file");
+        }
+    }
 }

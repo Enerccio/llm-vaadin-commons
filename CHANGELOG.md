@@ -8,6 +8,12 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Files of any kind in an agent's workspace, and documents read as text.** `VirtualFileSystem.writeFile(file, source,
+  maxBytes)` copies a file of the disk in, its bytes as they are (a PDF, a download), streamed and counted against the
+  total and the number of files; `open(file)` reads a file of any size as a stream. `withDocuments(DocumentReader)` gives a
+  view whose `readText` reads the documents the reader takes (a PDF) as their text, so `read_file`, `grep_files` and
+  `merge_files` read and search them; `isDocument(file)`. The replace functions never change a document (one alone is
+  refused, one below a folder skipped). `VirtualMount.copyIn` and `open` (default: refused).
 - **Webhooks.** A user's addresses that the application tells about its events, signed JSON sent after the commit by a
   background thread and tried again (1, 5, 30, 120, 720 minutes), with the settings' tab `WebhooksView`. The application
   lists its events with a `WebhookEventSource` bean (`WebhookEventType`: code, label, an hour for an event made once a day)

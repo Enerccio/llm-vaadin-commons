@@ -833,4 +833,63 @@ class VirtualFileSystemTest {
                 "deleted /dir2", "written /b.md", "deleted /dir", "cleared");
     }
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // files of any kind, streamed
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Test
+    void copiesAFileOfTheDiskInWhateverItIsAndOpensItAsAStream() throws IOException {
+        byte[] pdf = new byte[1500];
+        pdf[0] = '%';
+        pdf[1] = 'P';
+        pdf[100] = 0;
+        Path source = Files.write(home.resolve("download.pdf"), pdf);
+        // larger than a text file may be, within the caller's limit
+        fs.writeFile(p("/docs/paper.pdf"), source, 2000);
+        assertThat(fs.stat(p("/docs/paper.pdf")).size()).isEqualTo(1500);
+        try (var in = fs.open(p("/docs/paper.pdf"))) {
+            assertThat(in.readAllBytes()).isEqualTo(pdf);
+        }
+        assertThatThrownBy(() -> fs.writeFile(p("/docs/big.pdf"), source, 1000)).isInstanceOf(VirtualFileException.class)
+                .hasMessageContaining("limit of such a file is 1000");
+        // the total holds: 1500 + 4 x 1500 > 5000
+        fs.writeFile(p("/docs/b.pdf"), source, 2000);
+        fs.writeFile(p("/docs/c.pdf"), source, 2000);
+        assertThatThrownBy(() -> fs.writeFile(p("/docs/d.pdf"), source, 2000)).isInstanceOf(VirtualFileException.class)
+                .hasMessageContaining("larger than its limit");
+        assertThatThrownBy(() -> fs.open(p("/docs/none.pdf"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("no file");
+        assertThatThrownBy(() -> fs.open(p("/docs"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("folder");
+        // a hidden file is not opened
+        VirtualFileSystem hiding = fs.hiding(path -> path.getName().equals("b.pdf"));
+        assertThatThrownBy(() -> hiding.open(p("/docs/b.pdf"))).isInstanceOf(VirtualFileException.class);
+    }
+
+    @Test
+    void aReaderOfDocumentsReadsThemAsText() throws IOException {
+        Path source = Files.write(home.resolve("x.pdf"), new byte[] {'%', 'P', 'D', 'F', 0, 1, 2});
+        fs.writeFile(p("/a.pdf"), source, 1000);
+        assertThatThrownBy(() -> read("/a.pdf")).isInstanceOf(VirtualFileException.class).hasMessageContaining("not a text file");
+        VirtualFileSystem docs = fs.withDocuments(new VirtualFileSystem.DocumentReader() {
+            @Override
+            public boolean reads(VirtualPath file) {
+                return file.getName().endsWith(".pdf");
+            }
+
+            @Override
+            public String text(VirtualFileSystem files, VirtualPath file) {
+                try (var in = files.open(file)) {
+                    return "text of " + in.readAllBytes().length + " bytes";
+                } catch (IOException e) {
+                    throw new VirtualFileException("unreadable", e);
+                }
+            }
+        });
+        assertThat(docs.readText(p("/a.pdf"))).isEqualTo("text of 7 bytes");
+        assertThat(docs.isDocument(p("/a.pdf"))).isTrue();
+        assertThat(docs.isDocument(p("/a.md"))).isFalse();
+        assertThatThrownBy(() -> docs.readText(p("/none.pdf"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("no file");
+        // the views made from it keep the reader
+        assertThat(docs.hiding(path -> false).readText(p("/a.pdf"))).isEqualTo("text of 7 bytes");
+    }
+
 }
