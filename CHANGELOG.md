@@ -8,6 +8,14 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`VaadinSessionScope`: session beans in `ui.access` tasks that a worker thread runs.** Vaadin runs the queued tasks of
+  a session on the thread that unlocks it, a worker with no request, where the session beans (`user`, `sessionPoint`)
+  could not resolve ("Scope 'session' is not active"). Declared as a bean in the application's Spring XML, it replaces
+  the `session` scope: without a request context, the beans are those of the HTTP session of the Vaadin session the
+  thread holds. An application must add `<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`.
+- **`UIUpdateThrottle`: streamed text shown at most every 120 ms.** `update(key, change)` from the worker for every
+  piece, the page runs only the latest change of each key through `ui.access` and a push; `flush()` at the end of the
+  stream runs what waits first, `cancel()` drops it.
 - **Files of any kind in an agent's workspace, and documents read as text.** `VirtualFileSystem.writeFile(file, source,
   maxBytes)` copies a file of the disk in, its bytes as they are (a PDF, a download), streamed and counted against the
   total and the number of files; `open(file)` reads a file of any size as a stream. `withDocuments(DocumentReader)` gives a

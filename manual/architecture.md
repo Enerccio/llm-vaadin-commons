@@ -11,6 +11,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
   - src/main/java/com/github/enerccio/llm/commons/WriteTransaction.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/UIUpdateThrottle.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
 verified: 728e05c
 ---
@@ -41,7 +42,7 @@ flowchart LR
 | `domain.service(.impl)` | Service interfaces and their implementations |
 | `domain.traits` | Annotations: transactions, extended attributes, cleanup references, commands, `@Extendable`, `@PublicAPI` |
 | `domain.templates` | Handlebars prompt templates and SillyTavern macros |
-| `bound` | Session and request scope: `SessionPoint`, `ApplicationPoint`, `SessionManager`, `ThreadCopyRequestAttributes` |
+| `bound` | Session and request scope: `SessionPoint`, `ApplicationPoint`, `SessionManager`, `ThreadCopyRequestAttributes`, `VaadinSessionScope` |
 | `ui.*` | Vaadin components, dialogs, widgets, menus, shortcuts |
 | `extensions`, `instruct` | Plugin API and the bytecode weaving of `@Extendable` classes |
 | `loc` | Localization keys (`L`) and bundles |
@@ -134,6 +135,39 @@ was closed.
 
 A component changed from another thread must be changed inside `ui.access(...)`, and the change sent with
 `UIPushGuard.push(ui)` (the application's shell has `@Push`).
+
+Vaadin runs the queued `ui.access` tasks of a session on whichever thread unlocks it, often a worker of another
+request or another user. The application declares `VaadinSessionScope` in its Spring XML
+(`<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`): it replaces Spring's `session` scope,
+and on a thread without a request context that holds a Vaadin session, the session beans are those of that Vaadin
+session's HTTP session, the session of the page the task is for. A thread with a request context (a request, a copy, an
+agent's or API call's `DetachedRequestAttributes`) uses that context.
+
+**Streams.** A model's answer arrives in many small pieces; changing the page for each one costs the work and the push of
+the whole text so far, every time. `UIUpdateThrottle` collects them: the worker calls `update(key, change)` with every piece,
+and the page runs only the latest change of each key, through `ui.access` and a push, at most every
+`DEFAULT_MILLIS` (120 ms). A change shows the whole state so far. The end of the stream (completion, error, stop) calls
+`flush()` first in its own `ui.access`: what waits runs before it, and nothing runs after it. `cancel()` drops what waits.
+With a pull stream (`InferenceAsyncController`), call `continueInference()` in the callback, not inside the access, so the
+model's reading does not wait for the page.
+
+```java
+UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
+public void onChunk(InferenceAsyncController controller, ChunkType type, String chunk) {
+    String soFar = append(type, chunk);                        // on the worker
+    shown.update(type, () -> markdown(type).setContent(soFar));
+    controller.continueInference();
+}
+
+public void onCompletion() {
+    ui.access(() -> {
+        shown.flush();
+        finished();
+        UIPushGuard.push(ui);
+    });
+}
+```
 
 ## Runs and jobs
 

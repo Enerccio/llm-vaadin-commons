@@ -53,6 +53,8 @@
     </bean>
     <bean name="applicationPoint" class="com.github.enerccio.llm.commons.bound.ApplicationPoint" />
     <bean name="sessionManager" class="com.github.enerccio.llm.commons.bound.SessionManager" />
+    <bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />
+
     <bean name="sessionPoint" class="com.github.enerccio.llm.commons.bound.SessionPoint" scope="session">
         <aop:scoped-proxy />
     </bean>

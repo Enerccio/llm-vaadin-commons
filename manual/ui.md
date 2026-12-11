@@ -60,7 +60,8 @@ to send from.
 
 **Background work.** Never block the UI thread on a model, a GPU lock or a long query. Run it on a worker with the
 request copied, change the components inside `ui.access(...)` and push with `UIPushGuard.push(ui)`
-([Architecture](architecture.md#threads-and-push)). `ProgressBarDialog` shows the progress of such work
+([Architecture](architecture.md#threads-and-push)). Show what a model streams through `UIUpdateThrottle`, not once per
+piece. `ProgressBarDialog` shows the progress of such work
 (`endWithoutResult()` for work that ends with nothing to show).
 
 **The help assistant.** A class that implements `LLMInteract` describes what the user sees to the model of the help
