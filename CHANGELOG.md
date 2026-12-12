@@ -8,6 +8,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`JavascriptLibrary.enterMovesToNextRow(element, rowSelector, fieldSelector)`: Enter moves to the next row's field in
+  the browser.** A form laid out in rows (a label's values) is typed through with Enter: the focus moves without a round
+  trip to the server, so what is typed right after Enter lands in the next field, whose text is selected.
 - **`VaadinSessionScope`: session beans in `ui.access` tasks that a worker thread runs.** Vaadin runs the queued tasks of
   a session on the thread that unlocks it, a worker with no request, where the session beans (`user`, `sessionPoint`)
   could not resolve ("Scope 'session' is not active"). Declared as a bean in the application's Spring XML, it replaces

@@ -98,6 +98,10 @@ UI classes do not call `executeJs`: every script the library runs in the browser
 **`JavascriptLibrary`**, with the element passed as `$0` (not `this`); a script that returns a value returns the
 `PendingJavaScriptResult`. Add new scripts there. Plugins keep their own scripts.
 
+Keyboard moves that must not wait for the server happen in the browser: `enterMovesToNextRow(element, rowSelector,
+fieldSelector)` makes Enter in a field of a form laid out in rows focus the first field of the next row (its text
+selected), so typing right after Enter lands in it.
+
 A listener on `document` or `window` must not close over an element: it lives as long as the page and would keep the
 element, and the whole closed window around it, in memory. Register it with `window.llmcOnPage(target, type, el, method,
 capture)` (the constant `PAGE_LISTENER`; it calls `el[method](event)` while the element is in the page, holds it weakly

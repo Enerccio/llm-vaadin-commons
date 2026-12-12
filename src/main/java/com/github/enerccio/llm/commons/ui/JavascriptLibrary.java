@@ -1406,6 +1406,48 @@ public final class JavascriptLibrary {
                 """, element);
     }
 
+    /**
+     * Enter in a field inside the element moves the focus to the first field of the next row, in the browser, so what is
+     * typed right after it lands there and not in the field left (a focus asked for from the server comes a round trip
+     * late). The text of the field reached is selected, so typing replaces it; the field left sends its value as on blur.
+     * Enter in the last row, or with a modifier key, does what it did. Once per element; it lasts while the element is in
+     * the page and holds for rows and fields added later.
+     *
+     * @param rowSelector   the CSS selector of a row inside the element
+     * @param fieldSelector the CSS selector of a field inside a row (a Vaadin field or an input)
+     */
+    public static void enterMovesToNextRow(Element element, String rowSelector, String fieldSelector) {
+        element.executeJs("""
+                var el = $0;
+                el.__llmcEnterRows = $1;
+                el.__llmcEnterFields = $2;
+                if (el.__llmcEnterNext) { return; }
+                el.__llmcEnterNext = true;
+                el.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) { return; }
+                    var path = e.composedPath();
+                    var field = null;
+                    for (var i = 0; i < path.length && path[i] !== el; i++) {
+                        if (path[i].matches && path[i].matches(el.__llmcEnterFields)) { field = path[i]; break; }
+                    }
+                    var row = field && field.closest(el.__llmcEnterRows);
+                    if (!row) { return; }
+                    var rows = Array.from(el.querySelectorAll(el.__llmcEnterRows));
+                    for (var r = rows.indexOf(row) + 1; r < rows.length; r++) {
+                        var next = rows[r].querySelector(el.__llmcEnterFields);
+                        if (next) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            next.focus();
+                            var input = next.inputElement || (next.querySelector && next.querySelector('input')) || next;
+                            if (input.select) { input.select(); }
+                            return;
+                        }
+                    }
+                });
+                """, element, rowSelector, fieldSelector);
+    }
+
     // --- activity (the time of the writing statistics) ---
 
     /**
