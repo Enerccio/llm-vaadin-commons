@@ -124,6 +124,16 @@ public final class JavascriptLibrary {
     // --- clipboard ---
 
     /**
+     * Sets the language of the page ({@code <html lang>}), which screen readers, the spell check of text fields and CSS
+     * hyphenation go by.
+     *
+     * @param code the code of the language ({@code en}, {@code ja}, ...)
+     */
+    public static void setDocumentLanguage(Page page, String code) {
+        page.executeJs("document.documentElement.lang = $0;", code);
+    }
+
+    /**
      * Copies the text to the clipboard of the browser.
      */
     public static void copyToClipboard(Page page, String text) {

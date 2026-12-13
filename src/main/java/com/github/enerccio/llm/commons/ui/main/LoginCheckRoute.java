@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.security.service.UserService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.PageLanguage;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.widgets.PermissiveLoginOverlay;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
@@ -383,6 +384,8 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
             parameters = {@APIParameter(name = "user", type = String.class)})
     private void performLogin(String user) {
         proceedWithLogin(user);
+        // the login set the user's language into the session; a login with the form does not navigate
+        PageLanguage.apply(UI.getCurrent(), loc);
 
         onAttach(new AttachEvent(UI.getCurrent(), false));
     }

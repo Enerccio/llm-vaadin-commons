@@ -7,6 +7,8 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionHasLocalization.java
   - src/main/java/com/github/enerccio/llm/commons/extensions/PluginLocalizationBundle.java
   - src/main/java/com/github/enerccio/llm/commons/ui/widgets/LanguageSelector.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/PageLanguage.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/PageLanguageInitListener.java
 verified: 728e05c
 ---
 
@@ -29,6 +31,12 @@ The language is the session's (`SessionPoint`, set from the user's setting when 
 thread with its attributes, `ThreadCopyRequestAttributes`); what a request reads is kept in the Vaadin session as well, so
 the UI's work outside a request, a `ui.access` from a worker or the cells of a grid sent with a push, is in the session's
 language too. **Never keep a looked-up text** beyond the page or request.
+
+The page carries the language too: `PageLanguage` sets `<html lang>` (screen readers, the browser's spell check, CSS
+hyphenation) and the UI's `Locale` (Vaadin's date pickers and number formats). `PageLanguageInitListener`, which Vaadin
+finds through `META-INF/services`, applies it to every UI after each navigation, and `LoginCheckRoute` applies it after
+the login has set the user's language; a switch of `LanguageSelector` reloads the page. An application needs no code of
+its own for it.
 
 ## The application's own texts
 

@@ -143,6 +143,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- The page's `lang` was `en` whatever the language of the interface, so screen readers, the spell check and CSS
+  hyphenation went by English. `PageLanguage` sets `<html lang>` and the UI's `Locale` to the session's language, after
+  every navigation (`PageLanguageInitListener`, in `META-INF/services`) and after the login;
+  `JavascriptLibrary.setDocumentLanguage`.
 - Texts made outside a request came in the default language: the language was read from the session scoped
   `SessionPoint`, which needs a request, so a `ui.access` from a worker or the cells of a grid sent with a push (a badge,
   a label of a row) were in English on a page in another language. `Localization` now keeps the session's language (and
