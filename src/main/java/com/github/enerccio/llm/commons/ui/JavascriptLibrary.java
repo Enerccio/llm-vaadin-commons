@@ -246,10 +246,47 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Copies the text to the clipboard of the browser.
+     * Copies the text to the clipboard of the browser. The Clipboard API exists only on a secure page (https or
+     * localhost) and may be refused; then the text is copied from a hidden text area with {@code execCommand('copy')},
+     * as on a server reached by http on the local network.
      */
     public static void copyToClipboard(Page page, String text) {
-        page.executeJs("navigator.clipboard.writeText($0);", text);
+        copyToClipboard(page, text, null);
+    }
+
+    /**
+     * Copies the text to the clipboard as {@link #copyToClipboard(Page, String)} and tells whether it was copied
+     * ({@code false}: the browser refused both ways, the user has to select and copy it).
+     *
+     * @param done called with the outcome, {@code null} for none
+     */
+    public static void copyToClipboard(Page page, String text, java.util.function.Consumer<Boolean> done) {
+        var result = page.executeJs("""
+                var text = $0;
+                function fallback() {
+                  var area = document.createElement('textarea');
+                  area.value = text;
+                  area.setAttribute('readonly', '');
+                  area.style.position = 'fixed';
+                  area.style.top = '0';
+                  area.style.left = '0';
+                  area.style.opacity = '0';
+                  document.body.appendChild(area);
+                  area.focus();
+                  area.select();
+                  var copied = false;
+                  try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+                  document.body.removeChild(area);
+                  return copied;
+                }
+                if (navigator.clipboard && window.isSecureContext) {
+                  return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+                }
+                return fallback();
+                """, text);
+        if (done != null) {
+            result.then(Boolean.class, done::accept, error -> done.accept(false));
+        }
     }
 
     /**
