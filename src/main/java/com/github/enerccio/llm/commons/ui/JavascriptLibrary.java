@@ -1062,6 +1062,111 @@ public final class JavascriptLibrary {
                 """, markdown);
     }
 
+    /** The event {@link #watchOpenToken} fires on the text area; its detail has {@code open}, {@code query}, {@code start}, {@code end}. */
+    public static final String OPEN_TOKEN_EVENT = "open-token";
+
+    /**
+     * Tells the server what is typed after an opening token ({@code [[}) that the text before the cursor of the text area ends
+     * in: the event {@link #OPEN_TOKEN_EVENT} with {@code open} true, the {@code query} (the text between the token and the
+     * cursor) and its {@code start} and {@code end} in the text, or with {@code open} false once the cursor is no longer in such
+     * a place (the closing token, a line break or a selection came in between). Fired a moment after typing or moving the
+     * cursor, and only when that changed. While options of the suggestions are shown (elements matching {@code optionSelector}),
+     * the arrow keys move a mark between them ({@code data-active}), Enter or Tab clicks the marked one and Escape closes the
+     * suggestions until something else is typed.
+     *
+     * @param open  the opening token, {@code [[}
+     * @param close the closing token, {@code ]]}
+     */
+    public static void watchOpenToken(Element textArea, String open, String close, String optionSelector) {
+        textArea.executeJs("""
+                const ta = $0, open = $1, close = $2, selector = $3, eventName = $4;
+                if (ta.__openToken) return;
+                ta.__openToken = true;
+                const input = () => ta.inputElement || ta.querySelector('textarea');
+                let last = null, dismissed = null, timer = null;
+                const send = d => {
+                  const key = d ? d.query + '@' + d.start : null;
+                  if (key === last) return;
+                  last = key;
+                  if (key !== dismissed) dismissed = null;
+                  if (dismissed !== null) return;
+                  ta.dispatchEvent(new CustomEvent(eventName, { detail: d
+                      ? { open: true, query: d.query, start: d.start, end: d.end }
+                      : { open: false, query: '', start: -1, end: -1 } }));
+                };
+                const check = () => {
+                  const el = input();
+                  if (!el || el.selectionStart !== el.selectionEnd) { send(null); return; }
+                  const caret = el.selectionStart, before = el.value.slice(0, caret);
+                  const at = before.lastIndexOf(open);
+                  if (at < 0) { send(null); return; }
+                  const typed = before.slice(at + open.length);
+                  if (typed.includes(close) || typed.includes(close.charAt(0)) || typed.includes(open.charAt(0)) || typed.includes('\\n')) {
+                    send(null);
+                    return;
+                  }
+                  send({ query: typed, start: at + open.length, end: caret });
+                };
+                const later = () => { clearTimeout(timer); timer = setTimeout(check, 120); };
+                ta.addEventListener('input', later);
+                ta.addEventListener('click', later);
+                ta.addEventListener('keyup', e => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) later(); });
+                ta.addEventListener('focusin', () => { last = undefined; later(); });
+                ta.addEventListener('keydown', e => {
+                  if (last === null || dismissed !== null) return;
+                  const options = [...document.querySelectorAll(selector)];
+                  if (!options.length) return;
+                  let i = options.findIndex(o => o.hasAttribute('data-active'));
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    options.forEach(o => o.removeAttribute('data-active'));
+                    i = e.key === 'ArrowDown' ? (i + 1) % options.length : (i <= 0 ? options.length - 1 : i - 1);
+                    options[i].setAttribute('data-active', '');
+                    options[i].scrollIntoView({ block: 'nearest' });
+                  } else if ((e.key === 'Enter' || e.key === 'Tab') && i >= 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    options[i].click();
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const key = last;
+                    send(null);
+                    dismissed = key;
+                    last = key;
+                  }
+                }, true);
+                """, textArea, open, close, optionSelector, OPEN_TOKEN_EVENT);
+    }
+
+    /**
+     * Replaces the text from {@code start} to {@code end} of the text area with {@code text}, puts the cursor after it, focuses
+     * the text area and tells the field (an {@code input} and a {@code change} event, so the server gets the value). When the
+     * text ends with {@code close} and the text after {@code end} already starts with it, it is not doubled: the cursor goes
+     * after the one that is there.
+     */
+    public static void replaceTextAreaRange(Element textArea, int start, int end, String text, String close) {
+        textArea.executeJs("""
+                const ta = $0, start = $1, end = $2, close = $4;
+                let text = $3;
+                const el = ta.inputElement || ta.querySelector('textarea');
+                if (!el) return;
+                const value = el.value;
+                let skip = 0;
+                if (close && text.endsWith(close) && value.slice(end, end + close.length) === close) {
+                  text = text.slice(0, -close.length);
+                  skip = close.length;
+                }
+                el.value = value.slice(0, start) + text + value.slice(end);
+                const caret = start + text.length + skip;
+                el.focus();
+                el.setSelectionRange(caret, caret);
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                """, textArea, start, end, text, close);
+    }
+
     /**
      * Resolves to {@code start;end}, the selection in the text area.
      */
