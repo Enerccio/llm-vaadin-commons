@@ -121,6 +121,118 @@ public final class JavascriptLibrary {
                 """, panel, handle, storageKey);
     }
 
+    // --- a drawer at the side of the window ---
+
+    /** The custom property of the page ({@code <html>}) that holds the width of the side drawer, see {@link #resizableSideDrawer}. */
+    public static final String SIDE_DRAWER_WIDTH = "--side-drawer-width";
+
+    /**
+     * Lets the user change the width of a drawer at the right side of the window by dragging its handle, and keeps the width
+     * in the browser ({@code localStorage}, under the key, as a fraction of the window). The width is the custom property
+     * {@link #SIDE_DRAWER_WIDTH} of the page, so the stylesheet can make room for the drawer elsewhere too (the page, the
+     * dialogs); without a saved width the stylesheet's default applies. It stays between 15% and 70% of the window. Not on a
+     * phone's width, where the drawer comes from the bottom.
+     *
+     * @param panel  the drawer
+     * @param handle the element at its left edge it is dragged by
+     */
+    public static void resizableSideDrawer(Element panel, Element handle, String storageKey) {
+        panel.executeJs("""
+                const panel = $0, handle = $1, key = $2, property = $3;
+                if (panel.__sideDrawer) return;
+                panel.__sideDrawer = true;
+                const root = document.documentElement;
+                const clamp = f => Math.max(0.15, Math.min(0.7, f));
+                const apply = f => root.style.setProperty(property, (clamp(f) * 100).toFixed(2) + 'vw');
+                let saved = NaN;
+                try { saved = parseFloat(localStorage.getItem(key)); } catch (e) {}
+                if (!isNaN(saved)) apply(saved);
+                let dragging = false, fraction = NaN;
+                handle.addEventListener('pointerdown', e => {
+                  if (window.innerWidth < 768) return;
+                  dragging = true;
+                  panel.setAttribute('data-dragging', '');
+                  try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+                  e.preventDefault();
+                });
+                handle.addEventListener('pointermove', e => {
+                  if (!dragging) return;
+                  fraction = clamp((window.innerWidth - e.clientX) / window.innerWidth);
+                  apply(fraction);
+                });
+                const end = () => {
+                  if (!dragging) return;
+                  dragging = false;
+                  panel.removeAttribute('data-dragging');
+                  if (!isNaN(fraction)) {
+                    try { localStorage.setItem(key, String(fraction)); } catch (e) {}
+                  }
+                };
+                handle.addEventListener('pointerup', end);
+                handle.addEventListener('pointercancel', end);
+                """, panel, handle, storageKey, SIDE_DRAWER_WIDTH);
+    }
+
+    /**
+     * Sets or removes a class of the page's root element ({@code <html>}), for a stylesheet rule that changes the whole page
+     * (a drawer the page makes room for).
+     */
+    public static void setRootClass(Page page, String className, boolean on) {
+        page.executeJs("document.documentElement.classList.toggle($0, $1)", className, on);
+    }
+
+    /**
+     * Makes the dialogs (those open and those that open later) end where the side drawer begins ({@link #SIDE_DRAWER_WIDTH}),
+     * or puts them back. A dialog's overlay is inside its shadow root, so a page rule can't move it: while {@code on} a
+     * small stylesheet is added to the shadow root of every {@code vaadin-dialog}. Not on a phone's width.
+     */
+    public static void makeRoomInDialogs(Page page, boolean on) {
+        page.executeJs("""
+                const on = $0, property = $1;
+                let room = window.__sideDrawerRoom;
+                if (!room) {
+                  const sheet = new CSSStyleSheet();
+                  sheet.replaceSync('@media (min-width: 768px) { #overlay { inset-inline-end: calc(var(' + property
+                      + ', 20vw) + var(--vaadin-overlay-viewport-inset, 16px)) !important; } }');
+                  const add = d => {
+                    if (d.shadowRoot && !d.shadowRoot.adoptedStyleSheets.includes(sheet)) {
+                      d.shadowRoot.adoptedStyleSheets = [...d.shadowRoot.adoptedStyleSheets, sheet];
+                    }
+                  };
+                  const remove = d => {
+                    if (d.shadowRoot) d.shadowRoot.adoptedStyleSheets = d.shadowRoot.adoptedStyleSheets.filter(x => x !== sheet);
+                  };
+                  const observer = new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
+                    if (n.tagName === 'VAADIN-DIALOG') requestAnimationFrame(() => add(n));
+                  })));
+                  room = window.__sideDrawerRoom = { sheet, add, remove, observer };
+                }
+                if (on) {
+                  document.querySelectorAll('vaadin-dialog').forEach(room.add);
+                  room.observer.observe(document.body, { childList: true });
+                } else {
+                  room.observer.disconnect();
+                  document.querySelectorAll('vaadin-dialog').forEach(room.remove);
+                }
+                """, on, SIDE_DRAWER_WIDTH);
+    }
+
+    /**
+     * The event data expression of a click listener on rendered text: when the click is on a link whose address starts with
+     * {@code hrefPrefix}, the browser's own move to the address is stopped and the address is the data; for any other click
+     * the data is empty. The path of the event is used because the rendered text may be in a shadow root.
+     * <pre>{@code markdown.getElement().addEventListener("click", e -> follow(e.getEventData().get(expression)))
+     *         .addEventData(expression);}</pre>
+     */
+    public static String linkClickEventData(String hrefPrefix) {
+        String prefix = hrefPrefix.replace("\\", "\\\\").replace("'", "\\'");
+        return "(function () {"
+                + " var a = event.composedPath().find(function (e) { return e.tagName === 'A'; });"
+                + " var href = a && a.getAttribute('href');"
+                + " if (href && href.indexOf('" + prefix + "') === 0) { event.preventDefault(); return href; }"
+                + " return ''; })()";
+    }
+
     // --- clipboard ---
 
     /**
