@@ -20,8 +20,19 @@ version=$(sed -n '/<artifactId>llm-vaadin-commons<\/artifactId>/,/<\/version>/s/
 commit=$(git rev-parse --short HEAD)
 override="{\"branding\":{\"label\":\"Docs $version\"},\"footer\":{\"copyright\":\"&copy; Copyright 2026. MIT License. Version $version ($commit).\"}}"
 
+# Retype writes the pages in parallel and now and then trips over its own output tracker (a Dictionary that is not
+# thread-safe: "Failed to deploy" with InvalidOperationException for random pages, seen on the Linux runners); on one
+# processor that does not happen, and a failed build is tried again (it empties its output first)
+retype_build() {
+    for attempt in 1 2 3; do
+        DOTNET_PROCESSOR_COUNT=1 retype build "$@" && return 0
+        echo "retype build failed (attempt $attempt of 3)" >&2
+    done
+    return 1
+}
+
 # empties docs/ first
-retype build --override "$override" "$@"
+retype_build --override "$override" "$@"
 
 if [ "$javadoc" = 1 ]; then
     # compiles nothing (only the sources are read), so target/classes of an IDE is left alone
