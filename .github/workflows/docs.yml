@@ -49,12 +49,17 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - uses: actions/setup-node@v7
+      # Retype as the .NET tool, not the npm package: the npm package's own .NET runtime fails the license check of its emoji
+      # library on the Linux runners now and then (MojeeIO LicenseException, "Failed to deploy" for random pages;
+      # retypeapp/retype#692); the tool on the runner's .NET does not
+      - uses: actions/setup-dotnet@v6
         with:
-          node-version: 22
+          dotnet-version: '10.0.x'
 
       - name: Install Retype
-        run: npm install --global "retypeapp@$RETYPE_VERSION"
+        run: |
+          dotnet tool install --global retypeapp --version "$RETYPE_VERSION"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Build the site
         env:
