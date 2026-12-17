@@ -121,6 +121,8 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
                     @APILocals(name = "e", type = Exception.class)})
     protected void showLogin() {
         try {
+            // nobody is logged in yet: the login page in the browser's language
+            PageLanguage.applyBrowserLanguage(UI.getCurrent(), loc);
             if (userService.existsUsers()) {
                 String authUser = authenticatedSessionUser();
                 if (authUser == null) {

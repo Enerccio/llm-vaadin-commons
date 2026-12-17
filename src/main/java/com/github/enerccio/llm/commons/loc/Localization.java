@@ -104,6 +104,19 @@ public interface Localization {
     Language resolveLanguage(String code);
 
     /**
+     * The first of the languages a browser asks for (its locales, preferred first) that has a bundle, matched by the language
+     * of the locale (a {@code de-AT} browser gets German); null when none of them has one.
+     */
+    Language resolveBrowserLanguage(List<Locale> locales);
+
+    /**
+     * Gives a session that has no language yet (before a login) the first of the browser's languages that has a bundle, so
+     * the login page speaks it; a session with a language, or a browser with none, is left as it is. The language of the
+     * session after it.
+     */
+    Language applyBrowserLanguage(List<Locale> locales);
+
+    /**
      * The language of the built-in prompts for the current session: the user's setting {@code promptLanguage} (in an
      * agent run the language of the agent), English when it is not set, has no prompts or there is no session. Which
      * languages have prompts is the application's ; the platform alone has only English. Independent

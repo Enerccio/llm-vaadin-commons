@@ -329,6 +329,34 @@ public class LocalizationImpl implements Localization, InitializingBean {
     }
 
     @Override
+    public Language resolveBrowserLanguage(List<Locale> locales) {
+        if (locales == null) {
+            return null;
+        }
+        for (Locale locale : locales) {
+            if (locale == null || locale.getLanguage().isBlank()) {
+                continue;
+            }
+            Language language = Language.of(locale.getLanguage());
+            if (bundles.containsKey(language)) {
+                return language;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Language applyBrowserLanguage(List<Locale> locales) {
+        if (sessionPoint != null && RequestContextHolder.getRequestAttributes() != null && sessionPoint.getLanguage() == null) {
+            Language language = resolveBrowserLanguage(locales);
+            if (language != null) {
+                sessionPoint.setLanguage(language);
+            }
+        }
+        return getCurrentLanguage();
+    }
+
+    @Override
     public void registerBundle(LocalizationBundle bundle) {
         Language language = bundle.getLanguage();
         if (bundles.putIfAbsent(language, bundle) != null) {

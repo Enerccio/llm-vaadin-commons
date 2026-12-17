@@ -1,5 +1,10 @@
 package com.github.enerccio.llm.commons.ui.main;
 
+import com.github.enerccio.llm.commons.loc.Localization;
+import java.util.Locale;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.llm.commons.domain.security.PersistedLoginInfo;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -43,6 +48,12 @@ class LoginCheckRouteTest extends PlatformUITestBase {
 
     @Autowired
     private Configuration configuration;
+
+    @Autowired
+    private SessionPoint sessionPoint;
+
+    @Autowired
+    private Localization loc;
 
     private boolean allowPersistentLogin;
 
@@ -147,6 +158,31 @@ class LoginCheckRouteTest extends PlatformUITestBase {
 
         assertThat(overlay.isError()).isTrue();
         assertThat(entry.entered).isEmpty();
+    }
+
+    @Test
+    void theLoginPageIsInTheBrowsersLanguage() throws Exception {
+        createUser();
+        sessionPoint.setLanguage(null);
+        request().setLocaleInt(Locale.forLanguageTag("de-AT"));
+
+        entry();
+
+        Language german = Language.of("de");
+        assertThat(sessionPoint.getLanguage()).isEqualTo(german);
+        assertThat(_find(Checkbox.class)).extracting(Checkbox::getLabel).contains(loc.getValue(german, L.LABEL_SAVE_LOGIN));
+        assertThat(loc.getValue(german, L.LABEL_SAVE_LOGIN)).isNotEqualTo(loc.getValue(Language.EN, L.LABEL_SAVE_LOGIN));
+    }
+
+    @Test
+    void aSessionWithALanguageKeepsItOnTheLoginPage() throws Exception {
+        createUser();
+        sessionPoint.setLanguage(Language.of("ja"));
+        request().setLocaleInt(Locale.GERMANY);
+
+        entry();
+
+        assertThat(sessionPoint.getLanguage()).isEqualTo(Language.of("ja"));
     }
 
     @Test

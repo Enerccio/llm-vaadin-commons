@@ -27,7 +27,11 @@ new Button(loc.getValue(L.LABEL_CLOSE));
 ```
 
 The language is the session's (`SessionPoint`, set from the user's setting when the page opens, changed by
-`LanguageSelector`); without a session it is the default. The session scoped bean is read only in a request (or a
+`LanguageSelector`); without a session it is the default. Before a login the session has none: `LoginCheckRoute.showLogin`
+gives it the first language of the browser's `Accept-Language` that has a bundle (`PageLanguage.applyBrowserLanguage`,
+`Localization.resolveBrowserLanguage` / `applyBrowserLanguage`), so the login page speaks it; the application keeps it
+after the login for a user who has chosen no language. A text that does not belong to the session, a word written into
+an exported book, takes the language explicitly: `loc.getValue(language, key)`. The session scoped bean is read only in a request (or a
 thread with its attributes, `ThreadCopyRequestAttributes`); what a request reads is kept in the Vaadin session as well, so
 the UI's work outside a request, a `ui.access` from a worker or the cells of a grid sent with a push, is in the session's
 language too. **Never keep a looked-up text** beyond the page or request.
