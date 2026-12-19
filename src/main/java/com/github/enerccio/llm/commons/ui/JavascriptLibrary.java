@@ -290,6 +290,44 @@ public final class JavascriptLibrary {
     }
 
     /**
+     * Copies the picture of an {@code img} element to the clipboard as a PNG (browsers take no other image type, so
+     * any other format is drawn into a canvas first), so it can be pasted into another program. Browsers allow it only
+     * on a secure page (HTTPS or localhost), in a click of the user; there is no other way to put a picture into the
+     * clipboard, so elsewhere it is not copied.
+     *
+     * @param image the {@code img} element
+     * @param done  called with whether the picture was copied, {@code null} for none
+     */
+    public static void copyImageToClipboard(Element image, java.util.function.Consumer<Boolean> done) {
+        var result = image.executeJs("""
+                var img = $0;
+                if (!(navigator.clipboard && window.ClipboardItem && window.isSecureContext)) {
+                  return false;
+                }
+                var png = fetch(img.currentSrc || img.src, { credentials: 'same-origin' })
+                  .then(function (response) { return response.blob(); })
+                  .then(function (blob) {
+                    if (blob.type === 'image/png') { return blob; }
+                    return createImageBitmap(blob).then(function (bitmap) {
+                      var canvas = document.createElement('canvas');
+                      canvas.width = bitmap.width;
+                      canvas.height = bitmap.height;
+                      canvas.getContext('2d').drawImage(bitmap, 0, 0);
+                      return new Promise(function (resolve, reject) {
+                        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('no PNG')); }, 'image/png');
+                      });
+                    });
+                  });
+                // the item gets the promise at once: Safari copies only in the click itself
+                return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+                  .then(function () { return true; }, function () { return false; });
+                """);
+        if (done != null) {
+            result.then(Boolean.class, done::accept, error -> done.accept(false));
+        }
+    }
+
+    /**
      * Sends the images pasted into the element (Ctrl+V of a picture from the clipboard) to the upload, as if they were
      * picked in it. A paste of text is left alone.
      *

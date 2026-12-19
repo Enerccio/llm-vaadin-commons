@@ -8,6 +8,8 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Copying a picture.** `JavascriptLibrary.copyImageToClipboard(element, done)` copies the picture of an `img` element to the clipboard as a PNG.
+
 - **`PermissionType.WEB_SEARCH`: looking things up on the web.** An application whose language models can search the web
   and read pages offers those tools only to users an administrator gave it (`L.ENUM_PERMISSION_WEB_SEARCH`, in every
   language).
