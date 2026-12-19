@@ -164,6 +164,7 @@ public class LocalizationImpl implements Localization, InitializingBean {
         permissionTypes.put(PermissionType.NOTIFICATIONS, L.ENUM_PERMISSION_NOTIFICATIONS);
         permissionTypes.put(PermissionType.VERSION_HISTORY, L.ENUM_PERMISSION_VERSION_HISTORY);
         permissionTypes.put(PermissionType.API, L.ENUM_PERMISSION_API);
+        permissionTypes.put(PermissionType.WEB_SEARCH, L.ENUM_PERMISSION_WEB_SEARCH);
 
         resetStrategies.put(ResetStrategy.DAILY, L.ENUM_RESET_DAILY);
         resetStrategies.put(ResetStrategy.WEEKLY, L.ENUM_RESET_WEEKLY);

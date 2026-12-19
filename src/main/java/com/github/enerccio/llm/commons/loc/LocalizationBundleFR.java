@@ -391,6 +391,7 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "Image");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "Autre");
         setValue(L.ENUM_PERMISSION_API, "Accès à l'API");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "Recherche sur le web");
         setValue(L.ENUM_API_SCOPE_READ, "Lecture : les données et les commandes qui ne font que lire");
         setValue(L.ENUM_API_SCOPE_WRITE, "Écriture : toutes les commandes");
         setValue(L.ENUM_API_SCOPE_UPDATE, "Mettre à jour l'installation");

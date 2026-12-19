@@ -71,6 +71,7 @@ administrators; administrators need no permissions, callers check `AdminGuard.is
 | `HELPER` | The help assistant. |
 | `API` | Keys of the HTTP API. |
 | `NOTIFICATIONS` | Messages from the server to an address the user typed (a webhook). |
+| `WEB_SEARCH` | The application's language models may search the web and read pages and documents for the user. |
 | `AGENTS`, `VERSION_HISTORY` | Used by the application that defines the features. |
 
 The administrators' *Permissions* dialog (`ui.dialogs.permissions`) edits them.

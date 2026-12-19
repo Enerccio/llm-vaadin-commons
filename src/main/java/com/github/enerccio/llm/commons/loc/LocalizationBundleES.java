@@ -390,6 +390,7 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "Imagen");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "Otro");
         setValue(L.ENUM_PERMISSION_API, "Acceso a la API");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "Búsqueda en la web");
         setValue(L.ENUM_API_SCOPE_READ, "Lectura: los datos y los comandos que solo leen");
         setValue(L.ENUM_API_SCOPE_WRITE, "Escritura: todos los comandos");
         setValue(L.ENUM_API_SCOPE_UPDATE, "Actualizar la instalación");

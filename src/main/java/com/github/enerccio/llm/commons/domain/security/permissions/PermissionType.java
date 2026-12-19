@@ -47,4 +47,10 @@ public enum PermissionType {
      */
     API,
 
+    /**
+     * Looking things up on the web: the application's language models may search the web and read pages and documents
+     * (a PDF) to answer, with the sources the administrators set up. Without it no web tool is offered to the user's models.
+     */
+    WEB_SEARCH,
+
 }

@@ -8,6 +8,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`PermissionType.WEB_SEARCH`: looking things up on the web.** An application whose language models can search the web
+  and read pages offers those tools only to users an administrator gave it (`L.ENUM_PERMISSION_WEB_SEARCH`, in every
+  language).
 - **`JavascriptLibrary.enterMovesToNextRow(element, rowSelector, fieldSelector)`: Enter moves to the next row's field in
   the browser.** A form laid out in rows (a label's values) is typed through with Enter: the focus moves without a round
   trip to the server, so what is typed right after Enter lands in the next field, whose text is selected.

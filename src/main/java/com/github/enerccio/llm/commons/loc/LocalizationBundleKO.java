@@ -391,6 +391,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "이미지");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "기타");
         setValue(L.ENUM_PERMISSION_API, "API 접근");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "웹 검색");
         setValue(L.ENUM_API_SCOPE_READ, "읽기: 데이터와 읽기만 하는 명령");
         setValue(L.ENUM_API_SCOPE_WRITE, "쓰기: 모든 명령");
         setValue(L.ENUM_API_SCOPE_UPDATE, "설치 업데이트");

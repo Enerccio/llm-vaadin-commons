@@ -391,6 +391,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "画像");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "その他");
         setValue(L.ENUM_PERMISSION_API, "API アクセス");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "ウェブ検索");
         setValue(L.ENUM_API_SCOPE_READ, "読み取り：データと読み取りだけのコマンド");
         setValue(L.ENUM_API_SCOPE_WRITE, "書き込み：すべてのコマンド");
         setValue(L.ENUM_API_SCOPE_UPDATE, "インストールの更新");

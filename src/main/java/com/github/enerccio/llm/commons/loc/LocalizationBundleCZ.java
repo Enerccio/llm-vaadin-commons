@@ -391,6 +391,7 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "Obrázek");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "Jiné");
         setValue(L.ENUM_PERMISSION_API, "Přístup k API");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "Hledání na webu");
         setValue(L.ENUM_API_SCOPE_READ, "Čtení: data a příkazy, které pouze čtou");
         setValue(L.ENUM_API_SCOPE_WRITE, "Zápis: všechny příkazy");
         setValue(L.ENUM_API_SCOPE_UPDATE, "Aktualizace instalace");
