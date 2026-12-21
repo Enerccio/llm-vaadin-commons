@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.domain.model.impl.settings;
 
 import com.github.enerccio.llm.commons.domain.model.Setting;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.google.gson.JsonObject;
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -164,6 +165,16 @@ public class AppSettings extends Setting {
     @Transient
     @ExtendedAttribute
     private String defaultAgentCompactionPrompt;
+
+    // command bundles
+
+    /**
+     * The administrator's choices of the command bundles: per bundle id, per command name, whether the command is in the
+     * bundle ({@code true}) or out of it ({@code false}); a command not named follows the defaults of the bundle.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "commandBundles")
+    @Transient
+    private JsonObject commandBundles = new JsonObject();
 
     // writing statistics
 
@@ -385,5 +396,17 @@ public class AppSettings extends Setting {
     /** Sets whether the help assistant may read the data of the Admin page. */
     public void setHelpAdminData(Boolean helpAdminData) {
         this.helpAdminData = helpAdminData;
+    }
+
+    /** The choices of the command bundles, see the field; never null. */
+    public JsonObject getCommandBundles() {
+        if (commandBundles == null) {
+            commandBundles = new JsonObject();
+        }
+        return commandBundles;
+    }
+
+    public void setCommandBundles(JsonObject commandBundles) {
+        this.commandBundles = commandBundles;
     }
 }

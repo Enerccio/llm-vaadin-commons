@@ -280,6 +280,7 @@
     <bean class="com.github.enerccio.llm.commons.test.commands.TestCommandScopeSource" />
     <bean class="com.github.enerccio.llm.commons.test.permissions.TestPermissionUIFactory" />
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl" />
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.CommandBundleServiceImpl" />
 
     <!-- the entities of the platform's own tests (test.entities), for the cleanup and the trash -->
     <bean id="testShelfRepository" class="com.github.enerccio.llm.commons.test.entities.TestShelfRepository">

@@ -36,7 +36,8 @@ import java.util.*;
  * {@link Runs.Builder#pausable pausable} run). The windows of this page that were folded
  * into it (a model window of the application) have <b>Open</b> and, once the model is done, <b>Close</b>.
  * <p>
- * Collapsed it is a chip: a bar while something runs, the first run and how many more; a click opens the list. Hidden when the user has
+ * Collapsed it is a chip: a bar while something runs, the first run and how many more, and (when some runs ended) a button that
+ * dismisses all the ended ones at once; a click opens the list. Hidden when the user has
  * no run. On the desktop it can be moved by its grip, and stays where the user left it (in the browser). When a run whose page is
  * gone ends, the panel of one live page of the user sends its notification.
  */
@@ -58,6 +59,9 @@ public class RunCorner extends Div {
     private final ProgressBar chipBar = new ProgressBar();
     private final Icon grip = Solid.GRIP_VERTICAL.create();
     private final Button toggle = new Button();
+    private final Button clearFinished = new Button();
+    // the click on the clear button reaches the chip too: it must not open the list
+    private boolean clearing;
     private final Div list = new Div();
     private final Map<Object, Entry> entries = new LinkedHashMap<>();
     private final List<Registration> registrations = new ArrayList<>();
@@ -83,8 +87,22 @@ public class RunCorner extends Div {
         // the click on the button reaches the chip, which opens and closes the list
         toggle.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
         chip.addClassName(CssStyles.RUN_CORNER_CHIP);
-        chip.add(grip, chipText, toggle);
-        chip.addClickListener(_ -> setExpanded(!expanded));
+        // the runs that ended, dismissed at once without opening the list
+        clearFinished.setIcon(Solid.XMARK.create());
+        clearFinished.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
+        clearFinished.addClickListener(_ -> {
+            clearing = true;
+            Runs.finishedOfUser(userId).forEach(Runs.Run::dismiss);
+            refresh();
+        });
+        chip.add(grip, chipText, clearFinished, toggle);
+        chip.addClickListener(_ -> {
+            if (clearing) {
+                clearing = false;
+                return;
+            }
+            setExpanded(!expanded);
+        });
 
         list.addClassName(CssStyles.RUN_CORNER_LIST);
         panel.add(chip, chipBar, list);
@@ -192,6 +210,10 @@ public class RunCorner extends Div {
             text += " · " + String.format(loc.getValue(L.MSG_RUN_MORE), items.size() - 1);
         }
         chipText.setText(text);
+        boolean anyEnded = items.stream().anyMatch(item -> item.run() != null && item.run().isEnded() && item.window() == null);
+        clearFinished.setVisible(anyEnded);
+        clearFinished.setTooltipText(loc.getValue(L.LABEL_CLEAR));
+        clearFinished.setAriaLabel(loc.getValue(L.LABEL_CLEAR));
         toggle.setIcon((expanded ? Solid.CHEVRON_DOWN : Solid.CHEVRON_UP).create());
         toggle.setTooltipText(loc.getValue(expanded ? L.LABEL_MINIMIZE : L.LABEL_AGENT_RUNS));
         list.setVisible(expanded);

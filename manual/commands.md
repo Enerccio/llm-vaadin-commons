@@ -6,6 +6,8 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/CommandService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/command
   - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandServiceImpl.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/CommandBundleService.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandBundleServiceImpl.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/Command.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandParameter.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandParameterSignature.java
@@ -115,3 +117,18 @@ works). A command asks the caller with `context.confirm(question)` and checks `i
 - The [HTTP API](api.md): `READ` keys run read-only commands, `WRITE` keys any.
 - Models: the definitions become functions with a JSON schema, `llmDescription` is what the model reads.
 - Templates: `availableInMacros` commands.
+
+## Bundles
+
+A **command bundle** (`CommandBundle`: id, name, description, default members) is the set of commands a kind of agent of the
+application may be given. `CommandBundleService` (bean `CommandBundleServiceImpl`, declared by the application) keeps them:
+
+- The application registers its bundles when it starts (`registerBundle`); the predicate of the bundle says which commands are in it
+  by default.
+- An extension that knows a bundle adds its own defaults in `onExtensionLoad` (`addDefaults(bundleId, predicate)`) and removes them
+  in `onExtensionUnload`, so its commands join the bundle with it and leave with it.
+- The administrator puts a command in or takes it out (`setChoice(bundleId, commandName, true/false)`; `null` gives the default
+  back). The choices are kept in `AppSettings.commandBundles` (per bundle, per command name) and win over the defaults, also when the
+  extension is installed again.
+- `members(bundleId)` is the predicate of the bundle now (the choices read once): the filter the application applies to the commands
+  it offers an agent, together with the agent's own list.

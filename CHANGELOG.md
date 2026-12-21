@@ -8,6 +8,12 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Command bundles.** `CommandBundleService` (bean `CommandBundleServiceImpl`) and `CommandBundle`: named sets of commands for
+  kinds of agents. The application registers its bundles with their default members; an extension can add its own defaults
+  (`addDefaults` / `removeDefaults`); the administrator's choices per command (`setChoice`) win over the defaults and are kept in
+  the new extended attribute `AppSettings.commandBundles`. An application that uses it declares the bean in its Spring XML.
+- **Clear ended runs.** The collapsed `RunCorner` has a button that dismisses every ended run of the user at once.
+
 - **Copying a picture.** `JavascriptLibrary.copyImageToClipboard(element, done)` copies the picture of an `img` element to the clipboard as a PNG.
 
 - **`PermissionType.WEB_SEARCH`: looking things up on the web.** An application whose language models can search the web
