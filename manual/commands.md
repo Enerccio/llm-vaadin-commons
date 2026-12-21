@@ -15,7 +15,7 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandTexts.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandTextSource.java
   - src/main/java/com/github/enerccio/llm/commons/domain/traits/CommandDataSeverity.java
-verified: 8e4b4ba
+verified: 5aefdbe
 ---
 
 # Commands
