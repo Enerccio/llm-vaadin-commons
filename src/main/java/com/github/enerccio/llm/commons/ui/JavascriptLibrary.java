@@ -1957,12 +1957,12 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Moves the children of {@code root} sideways while {@code anchor} (one of them) would overlap the element that
-     * matches {@code selector}, and back when it no longer would: the shift is the custom property
-     * {@code --keep-clear-shift} of the root (a value computed at run time), which the stylesheet applies as a
-     * {@code translate} to the children. The anchor goes to the right of the other element, or to its left when there
-     * is no room on the right. Checked again when the other element is shown, hidden, moved (dragged) or resized,
-     * when the anchor changes place (a dialog puts it into another corner) and when the window is resized; not while the other
+     * Moves the children of {@code root} sideways while {@code anchor} (one of them) would overlap an element that
+     * matches {@code selector} (which may name several, separated by commas), and back when it no longer would: the shift is the
+     * custom property {@code --keep-clear-shift} of the root (a value computed at run time), which the stylesheet applies as a
+     * {@code translate} to the children. The anchor goes to the right of the other elements, or to the left of them when there
+     * is no room on the right. Checked again when another element is shown, hidden, moved (dragged, slid) or resized,
+     * when the anchor changes place (a dialog puts it into another corner) and when the window is resized; not while another
      * element is dragged (attribute {@code data-dragging}, {@link #makeDraggable}): the anchor moves once, when it is dropped. Not on
      * a phone's width, where the layout is different.
      */
@@ -1972,26 +1972,37 @@ public final class JavascriptLibrary {
                 if (root.__keepClear) return;
                 root.__keepClear = true;
                 const gap = 8;
-                let shift = 0, frame = 0, watched = null;
+                let shift = 0, frame = 0;
+                const watched = new WeakSet();
                 const resize = new ResizeObserver(() => schedule());
                 const update = () => {
                   frame = 0;
-                  const other = document.querySelector(selector);
-                  if (other && other !== watched) { resize.observe(other); watched = other; }
+                  const others = [...document.querySelectorAll(selector)];
+                  for (const other of others) {
+                    if (!watched.has(other)) { resize.observe(other); watched.add(other); }
+                  }
+                  // another element is being dragged: the anchor stays until it is dropped, it is not pushed along
+                  if (others.some(o => o.hasAttribute('data-dragging'))) return;
                   let next = 0;
-                  // the other element is being dragged: the anchor stays until it is dropped, it is not pushed along
-                  if (other && other.hasAttribute('data-dragging')) return;
-                  if (other && !other.hidden && other.getClientRects().length && anchor.getClientRects().length
-                      && window.innerWidth >= 768) {
+                  if (anchor.getClientRects().length && window.innerWidth >= 768) {
                     // where the anchor stands without the shift: the offsets of a fixed element ignore its translate, the bounding box would
                     // be taken in the middle of the slide and make the shift swing back and forth
                     const left = anchor.offsetLeft, right = left + anchor.offsetWidth;
                     const top = anchor.offsetTop, bottom = top + anchor.offsetHeight;
-                    const o = other.getBoundingClientRect();
-                    if (left < o.right + gap && right > o.left - gap && top < o.bottom + gap && bottom > o.top - gap) {
-                      const toRight = o.right + gap - left, toLeft = o.left - gap - right;
-                      next = right + toRight <= window.innerWidth || left + toLeft < 0 ? toRight : toLeft;
-                    }
+                    const rects = others.filter(o => !o.hidden && o.getClientRects().length).map(o => o.getBoundingClientRect())
+                        .filter(o => top < o.bottom + gap && bottom > o.top - gap);
+                    // past one element the anchor can meet the next one: go on in the same direction until it is clear of all
+                    const clear = toRight => {
+                      let by = 0;
+                      for (let i = 0; i <= rects.length; i++) {
+                        const hit = rects.find(o => left + by < o.right + gap && right + by > o.left - gap);
+                        if (!hit) return by;
+                        by = toRight ? hit.right + gap - left : hit.left - gap - right;
+                      }
+                      return by;
+                    };
+                    const toRight = clear(true), toLeft = clear(false);
+                    next = right + toRight <= window.innerWidth || left + toLeft < 0 ? toRight : toLeft;
                   }
                   if (next !== shift) {
                     shift = next;
@@ -2003,6 +2014,10 @@ public final class JavascriptLibrary {
                 // not the change of the shift itself
                 new MutationObserver(records => { if (records.some(r => r.target !== root)) schedule(); }).observe(document.body,
                     { subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'popover', 'data-dragging'] });
+                // another element that slides aside has its place only at the end of the slide
+                document.addEventListener('transitionend', e => {
+                  if (e.propertyName === 'translate' && e.target.matches && e.target.matches(selector)) schedule();
+                });
                 schedule();
                 """, root, anchor, selector);
     }
