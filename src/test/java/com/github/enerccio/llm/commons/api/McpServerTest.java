@@ -160,6 +160,20 @@ class McpServerTest extends PlatformTestBase {
     }
 
     @Test
+    void anArgumentOfThePathIsOneSegment() throws Exception {
+        String write = key(ApiScope.WRITE);
+        for (String note : List.of("n1/../n2", "..", ".", "a/b", "/", " ")) {
+            JsonObject refused = rpc(write, "tools/call", "{\"name\":\"tag_note\",\"arguments\":{\"note\":\"" + note
+                    + "\",\"tag\":\"red\"}}").getAsJsonObject("result");
+            assertThat(refused.get("isError").getAsBoolean()).as(note).isTrue();
+            assertThat(refused.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString()).as(note).startsWith("note ");
+        }
+        JsonObject dotted = rpc(write, "tools/call", "{\"name\":\"tag_note\",\"arguments\":{\"note\":\"v1.2..x\",\"tag\":\"red\"}}")
+                .getAsJsonObject("result");
+        assertThat(dotted.get("isError").getAsBoolean()).isFalse();
+    }
+
+    @Test
     void aReadKeySeesAndCallsOnlyTheToolsThatRead() throws Exception {
         String read = key(ApiScope.READ);
         List<String> names = names(rpc(read, "tools/list", "{}"));

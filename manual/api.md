@@ -206,7 +206,8 @@ key that has its `scope()`; `readOnly()` becomes the hint `readOnlyHint`. A tool
 correct the call), anything else `Internal error`. Two kinds are ready made:
 
 - `McpTool.route(route, name, description, schema)` calls an `ApiRoute` of the application: the arguments named as the
-  `{name}` segments of its path fill them, the others go to the query of a `GET` / `DELETE` or to the JSON body of a
+  `{name}` segments of its path fill them (one segment each: an empty value, one with a `/`, `.` and `..` are an error
+  result), the others go to the query of a `GET` / `DELETE` or to the JSON body of a
   `POST` / `PUT`; the answer's body is the result, `400` and above an error with the `error` text. The tool and the
   route can't drift apart.
 - `McpTool.functions(definitions, bind, scope, readOnly)` offers `@LLMFunction` methods written for the application's

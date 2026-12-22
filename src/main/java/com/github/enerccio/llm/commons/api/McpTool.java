@@ -65,7 +65,8 @@ public interface McpTool {
     Result call(JsonObject arguments, Principal principal) throws Exception;
 
     /**
-     * A tool that calls a route of the API: the arguments named as the {@code {name}} segments of its path fill them, the others go
+     * A tool that calls a route of the API: the arguments named as the {@code {name}} segments of its path fill them (each is one
+     * segment: a value that is empty, has a {@code /} or is {@code .} or {@code ..} is an error result), the others go
      * to the query of a {@code GET} or {@code DELETE} (as text) or to the JSON body of a {@code POST} or {@code PUT}. The result is the
      * route's answer; an answer of 400 and above is an error result with its message.
      *
@@ -184,6 +185,9 @@ public interface McpTool {
                 if (value == null || value.isJsonNull() || text(value).isBlank()) {
                     return Result.error(parameter + " is missing");
                 }
+                if (!isSegment(text(value))) {
+                    return Result.error(parameter + " is one segment of a path: no /, not . or ..");
+                }
                 parameters.put(parameter, text(value));
                 path.append(route.route().path(), last, matcher.start()).append(text(value));
                 last = matcher.end();
@@ -207,6 +211,11 @@ public interface McpTool {
                 return Result.error(errorOf(text, response.status()));
             }
             return Result.ok(text.isBlank() ? "OK" : text);
+        }
+
+        /** Whether the value can be one segment of the route's path, as a call over HTTP would have it. */
+        static boolean isSegment(String value) {
+            return !value.isBlank() && value.indexOf('/') < 0 && !value.equals(".") && !value.equals("..");
         }
 
         private static String text(JsonElement value) {
