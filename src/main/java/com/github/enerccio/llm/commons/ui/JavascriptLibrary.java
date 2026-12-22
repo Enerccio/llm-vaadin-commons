@@ -8,6 +8,7 @@ import com.vaadin.flow.dom.Element;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * All the JavaScript the application runs in the browser from the server side. Every method wraps one script, the
@@ -272,9 +273,23 @@ public final class JavascriptLibrary {
      * the data is empty. The path of the event is used because the rendered text may be in a shadow root.
      * <pre>{@code markdown.getElement().addEventListener("click", e -> follow(e.getEventData().get(expression)))
      *         .addEventData(expression);}</pre>
+     * The prefix may be any text: it is compared as text and never runs as a script. Letters, digits and the characters of
+     * an address ({@code - . _ ~ : / ? # [ ] @ ! $ & ( ) * + , ; = %}) stand in the expression as they are, every other
+     * character (a quote, a backslash, a line break, a space) as the Unicode escape of a JavaScript string.
+     *
+     * @param hrefPrefix how the address of the links starts ({@code "#"}, {@code "/manual/"}); not {@code null}
      */
     public static String linkClickEventData(String hrefPrefix) {
-        String prefix = hrefPrefix.replace("\\", "\\\\").replace("'", "\\'");
+        Objects.requireNonNull(hrefPrefix, "hrefPrefix");
+        StringBuilder prefix = new StringBuilder();
+        for (int i = 0; i < hrefPrefix.length(); i++) {
+            char c = hrefPrefix.charAt(i);
+            if (c < 128 && (Character.isLetterOrDigit(c) || "-._~:/?#[]@!$&()*+,;=%".indexOf(c) >= 0)) {
+                prefix.append(c);
+            } else {
+                prefix.append(String.format("\\u%04x", (int) c));
+            }
+        }
         return "(function () {"
                 + " var a = event.composedPath().find(function (e) { return e.tagName === 'A'; });"
                 + " var href = a && a.getAttribute('href');"
