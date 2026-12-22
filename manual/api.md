@@ -118,7 +118,8 @@ name somebody else points at the machine, get `401`; a call with a credential is
 server with no auth that is reached under a name sets `publicUrl`.
 
 Users manage their credentials in the settings (`ApiKeysView`: the keys and the connected clients, which they can
-revoke; a device with both its rows). A user may have them when they are an administrator, have the `API` permission,
+revoke; a device with both its rows). A user has at most 25 keys and 25 clients; a device whose refresh token expired
+is deleted when the user's next client gets its tokens. A user may have them when they are an administrator, have the `API` permission,
 or the administrator opened the API to everyone (`ApiAccess.everyone`).
 
 ### Scopes

@@ -152,6 +152,7 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         if (!access.oauth()) {
             throw new IllegalStateException("The device login is turned off");
         }
+        forgetExpiredDevices();
         if (count(true) >= MAX_CLIENTS_PER_USER) {
             throw new IllegalArgumentException("A user can have at most " + MAX_CLIENTS_PER_USER + " devices");
         }
@@ -177,6 +178,7 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
                 .filter(k -> !k.isDeleted() && k.getKind() == ApiKeyKind.LOCAL && client.equals(k.getClientId()))
                 .findFirst().orElse(null);
         if (key == null) {
+            forgetExpiredDevices();
             if (count(true) >= MAX_CLIENTS_PER_USER) {
                 throw new IllegalArgumentException("A user can have at most " + MAX_CLIENTS_PER_USER + " devices");
             }
@@ -347,6 +349,25 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         }
         User owner = userService.find(key.getOwner().getId());
         return owner == null || owner.isDeleted() ? null : owner;
+    }
+
+    /**
+     * Deletes the current user's devices whose refresh token expired (both rows): such a device can only log in again, which makes
+     * a new one, so it would only take a place of the {@link #MAX_CLIENTS_PER_USER}.
+     */
+    private void forgetExpiredDevices() throws Exception {
+        long now = System.currentTimeMillis();
+        for (ApiKey refreshKey : new ArrayList<>(findAllForUser())) {
+            if (refreshKey.isDeleted() || refreshKey.getKind() != ApiKeyKind.REFRESH || !refreshKey.isExpired(now)) {
+                continue;
+            }
+            Long partnerId = refreshKey.getPartner() == null ? null : find(refreshKey.getPartner());
+            ApiKey partner = partnerId == null ? null : find(partnerId);
+            if (partner != null && !partner.isDeleted()) {
+                delete(partner, false);
+            }
+            delete(refreshKey, false);
+        }
     }
 
     /** The current user's keys ({@code clients} false) or clients (devices and local clients, a device counted once). */

@@ -43,7 +43,10 @@ public interface ApiKeyService extends ExtendableService<ApiKey, ApiKeyRepositor
      */
     int MAX_KEYS_PER_USER = 25;
 
-    /** How many clients (devices and local clients) a user can have at once. */
+    /**
+     * How many clients (devices and local clients) a user can have at once. A device whose refresh token expired is deleted when
+     * the user's next client gets its tokens, so it takes no place.
+     */
     int MAX_CLIENTS_PER_USER = 25;
 
     /**

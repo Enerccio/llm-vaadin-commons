@@ -289,6 +289,37 @@ class ApiKeyServiceTest extends PlatformTestBase {
         }
     }
 
+    @Test
+    void aDeviceWhoseRefreshTokenExpiredMakesRoomForANewOne() throws Exception {
+        User user = apiUser();
+        loginAdmin();
+        apiAccessService.save(new ApiAccess(true, true, false, 60, 90));
+        try {
+            loginAs(user);
+            ApiKeyService.Issued first = apiKeyService.issueDevice("Phone", "app");
+            for (int i = 1; i < ApiKeyService.MAX_CLIENTS_PER_USER; i++) {
+                apiKeyService.issueDevice("Phone", "app");
+            }
+            assertThatThrownBy(() -> apiKeyService.issueDevice("Phone", "app")).isInstanceOf(IllegalArgumentException.class);
+
+            ApiKey refreshKey = apiKeyService.findForUser(first.key().getPartner());
+            assertThat(refreshKey.getKind()).isEqualTo(ApiKeyKind.REFRESH);
+            refreshKey.setExpires(new Date(System.currentTimeMillis() - 1000));
+            apiKeyService.save(refreshKey);
+
+            ApiKeyService.Issued next = apiKeyService.issueDevice("Phone", "app");
+            assertThat(apiKeyService.authenticate(next.accessToken())).isNotNull();
+            assertThat(apiKeyService.authenticate(first.accessToken())).as("deleted with its refresh token").isNull();
+            assertThat(apiKeyService.findClientsForUser()).hasSize(ApiKeyService.MAX_CLIENTS_PER_USER)
+                    .extracting(ApiKey::getUuid).doesNotContain(first.key().getUuid());
+            assertThat(apiKeyService.findAllForUser()).filteredOn(k -> !k.isDeleted())
+                    .hasSize(2 * ApiKeyService.MAX_CLIENTS_PER_USER);
+        } finally {
+            loginAdmin();
+            apiAccessService.save(ApiAccess.DEFAULT);
+        }
+    }
+
     private User currentUserForTest() throws Exception {
         return userService.find(currentUser.getId());
     }
