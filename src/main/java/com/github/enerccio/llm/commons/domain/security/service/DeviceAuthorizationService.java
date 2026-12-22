@@ -26,7 +26,7 @@ public interface DeviceAuthorizationService {
      *
      * @param baseUrl the URL of the server as the device reaches it, for the verification page
      * @param offer   the pairing offer the device scanned ({@link #createOffer}), null for none: the user's screen that showed it
-     *                finds the device ({@link #waitingForOffer}) and approves it without a code being typed
+     *                finds the device ({@link #waitingForOffer}) and asks the user to approve it, without a code being typed
      * @throws IllegalStateException    when the administrator turned OAuth off
      * @throws IllegalArgumentException when the offer is not (or no longer) valid
      */

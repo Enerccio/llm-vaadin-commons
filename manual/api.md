@@ -168,7 +168,8 @@ devices in memory (ten minutes, at most 200: a new one takes the place of the on
 last); the user approves one in `DeviceApprovalDialog` (the application's main view opens it
 for `/?device=<code>` with `DeviceApprovalDialog.openIfAsked(location, ...)`) or by showing a QR code in
 `PairDeviceDialog`: the `PairingLink` `<application id>://pair?server=...&offer=...`, which the client sends back as
-`pairing_offer` so the screen that showed it approves the device by itself.
+`pairing_offer` so the screen that showed it finds the device: it names the device in place of the code and the user
+approves or denies it there, with no code to type.
 
 The **authorization code grant** is for clients that open a browser, MCP clients above all (Claude's connectors, desktop
 agents). It is offered when the application declares a bean of `AuthorizationCodeService`

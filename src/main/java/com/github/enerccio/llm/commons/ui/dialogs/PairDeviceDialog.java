@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.ui.dialogs;
 
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.security.service.ApiAccessService;
 import com.github.enerccio.llm.commons.domain.security.service.DeviceAuthorizationService;
@@ -18,6 +19,7 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
@@ -42,7 +44,8 @@ import java.util.Map;
 /**
  * Pairs a device without a code to type: the dialog shows a QR code of the {@link PairingLink} ({@code <application id>://pair?...}),
  * which the device's camera opens in the application's client. The client asks for codes with the offer
- * ({@link DeviceAuthorizationService#createOffer}), and this dialog, which polls for such a device, approves it as the user (the
+ * ({@link DeviceAuthorizationService#createOffer}), and this dialog, which polls for such a device, shows the name the device gave
+ * in place of the code and asks the user to approve or deny it: the device gets its tokens only when the user approves (the
  * approval is the user's own, so it runs here, not on the request of the device). The offer lives while the dialog is open, and for
  * ten minutes at most.
  */
@@ -70,6 +73,10 @@ public class PairDeviceDialog extends Dialog {
     private Span status;
     private Registration poll;
     private String contextPath;
+    private Button approveButton;
+    private Button denyButton;
+    /** The user code of the device the dialog asks about, null while it waits for one. */
+    private String waitingCode;
 
     /** @param onApproved called after the device is connected (the list of devices refreshes), may be null */
     public PairDeviceDialog(Runnable onApproved) {
@@ -105,8 +112,14 @@ public class PairDeviceDialog extends Dialog {
         content.setPadding(false);
         content.setAlignItems(FlexComponent.Alignment.CENTER);
         add(content);
+        approveButton = new Button(loc.getValue(L.LABEL_APPROVE), Solid.CHECK.create(), e -> approve());
+        approveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        approveButton.setVisible(false);
+        denyButton = new Button(loc.getValue(L.LABEL_DENY), Solid.BAN.create(), e -> deny());
+        denyButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
+        denyButton.setVisible(false);
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), e -> close());
-        getFooter().add(close);
+        getFooter().add(denyButton, close, approveButton);
 
         String server = defaultServer();
         serverField.setValue(server);
@@ -232,10 +245,34 @@ public class PairDeviceDialog extends Dialog {
         deviceAuthorizationService.forgetOffer(offer);
     }
 
-    /** Approves the device that came with the offer, as the user of this screen. */
+    /**
+     * Looks for the device that came with the offer: when there is one, the dialog names it in place of the code and offers to
+     * approve or deny it; when it is gone again (it gave up, its codes expired), the code is back.
+     */
     void check() {
         DeviceAuthorizationService.Request request = deviceAuthorizationService.waitingForOffer(offer);
-        if (request == null) {
+        String code = request == null ? null : request.userCode();
+        if (java.util.Objects.equals(code, waitingCode)) {
+            return;
+        }
+        waitingCode = code;
+        boolean asks = request != null;
+        status.setText(asks ? String.format(loc.getValue(L.MSG_DEVICE_WANTS), request.clientName(), BuildInfo.current().getName())
+                : loc.getValue(L.MSG_DEVICE_WAITING));
+        qr.setVisible(!asks);
+        link.setVisible(!asks);
+        serverField.setVisible(!asks);
+        serverHelp.setVisible(!asks);
+        approveButton.setVisible(asks);
+        denyButton.setVisible(asks);
+    }
+
+    /** Approves the device the dialog asks about, as the user of this screen. */
+    private void approve() {
+        DeviceAuthorizationService.Request request = deviceAuthorizationService.waitingForOffer(offer);
+        if (request == null || !request.userCode().equals(waitingCode)) {
+            // not the device the user was asked about
+            check();
             return;
         }
         try {
@@ -250,6 +287,14 @@ public class PairDeviceDialog extends Dialog {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Refuses the device the dialog asks about; the device is told, and the dialog closes. */
+    private void deny() {
+        if (waitingCode != null) {
+            deviceAuthorizationService.deny(waitingCode);
+        }
+        close();
     }
 
     // for tests
@@ -268,5 +313,17 @@ public class PairDeviceDialog extends Dialog {
 
     Image getQr() {
         return qr;
+    }
+
+    Span getStatus() {
+        return status;
+    }
+
+    Button getApproveButton() {
+        return approveButton;
+    }
+
+    Button getDenyButton() {
+        return denyButton;
     }
 }
