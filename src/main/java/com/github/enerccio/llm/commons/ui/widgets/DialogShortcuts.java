@@ -8,6 +8,7 @@ import com.vaadin.flow.component.Shortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.dom.DisabledUpdateMode;
 
 import java.util.function.BooleanSupplier;
 
@@ -24,10 +25,12 @@ import java.util.function.BooleanSupplier;
  * {@link #submitWith(Button, BooleanSupplier, Component...)} whether it works: the key then does nothing, so a second Enter
  * does not stop what the first one started (the button itself still stops it).
  * <p>
- * The button is also disabled while its dialog is closed, and enabled again when the dialog opens (a button disabled before
- * stays disabled). A closed dialog stays in the UI until the browser has closed it, so a double click on the button would
- * otherwise reach its listener twice. A dialog that stays open (a required field was empty) keeps the button enabled.
- * {@code submitWith(button)} without fields gives only this guard.
+ * The button is also disabled when its dialog closes, and enabled again when the browser tells that it has closed the dialog,
+ * or when the dialog opens before that (a button disabled before stays disabled). A closed dialog stays in the UI until the
+ * browser has closed it, so a double click on the button would otherwise reach its listener twice. A dialog that stays open
+ * (a required field was empty) keeps the button enabled. A dialog that is used again may disable the button before it opens
+ * ({@code save.setEnabled(false); dialog.open();}): the button then stays disabled. {@code submitWith(button)} without fields
+ * gives only this guard.
  * <p>
  * Use it for the button that does what the dialog is for (Save, Generate, Send), never for a destructive one. Pair it with
  * {@link DialogFocus#onOpen} so the user can type at once.
@@ -68,8 +71,9 @@ public final class DialogShortcuts {
     }
 
     /**
-     * Disables the button when its dialog closes and enables it again when the dialog opens. The dialog is found now or
-     * when the button is attached, so the button may be put into the dialog after this call.
+     * Disables the button when its dialog closes and enables it again when the browser has closed the dialog (or the dialog
+     * opens before that). The dialog is found now or when the button is attached, so the button may be put into the dialog
+     * after this call.
      */
     private static void guardAgainstClosedDialog(Button button) {
         if (ComponentUtil.getData(button, GUARDED) != null) {
@@ -92,11 +96,26 @@ public final class DialogShortcuts {
                     button.setEnabled(false);
                     ComponentUtil.setData(button, DISABLED_ON_CLOSE, Boolean.TRUE);
                 }
-            } else if (ComponentUtil.getData(button, DISABLED_ON_CLOSE) != null) {
-                ComponentUtil.setData(button, DISABLED_ON_CLOSE, null);
-                button.setEnabled(true);
+            } else {
+                // opened again before the browser told that it was closed
+                enableAgain(button);
             }
         });
+        // the browser has closed the dialog (the event of the dialog's own removal from the page): nothing clicks the button
+        // any more, and what the caller does with the button from now on (disabling it for the next opening) is kept
+        dialog.getElement().addEventListener("closed", _ -> {
+            if (!dialog.isOpened()) {
+                enableAgain(button);
+            }
+        }).allowInert().setDisabledUpdateMode(DisabledUpdateMode.ALWAYS);
+    }
+
+    /** Enables a button that the guard disabled; one that was disabled by its owner is left as it is. */
+    private static void enableAgain(Button button) {
+        if (ComponentUtil.getData(button, DISABLED_ON_CLOSE) != null) {
+            ComponentUtil.setData(button, DISABLED_ON_CLOSE, null);
+            button.setEnabled(true);
+        }
     }
 
     /**

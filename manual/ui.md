@@ -53,11 +53,12 @@ DialogShortcuts.submitWith(generateButton, () -> running, promptArea); // a butt
 The button is the one that does what the dialog is for (Save, Generate, Send), never a destructive one. A dialog that
 asks a model always gets the Ctrl+Enter send.
 
-`submitWith` also disables the button while its dialog is closed and enables it again when the dialog opens (a button
-disabled before stays disabled). A closed dialog stays in the UI until the browser has closed it, so a double click
-would otherwise reach the listener twice and save or create twice. A dialog that stays open (a required field was
-empty) keeps the button enabled. `submitWith(button)` without fields gives only this guard, for a dialog with no field
-to send from.
+`submitWith` also disables the button when its dialog closes and enables it again when the browser tells that it has
+closed the dialog, or when the dialog opens before that (a button disabled before stays disabled). A closed dialog stays
+in the UI until the browser has closed it, so a double click would otherwise reach the listener twice and save or create
+twice. A dialog that stays open (a required field was empty) keeps the button enabled. A dialog that is used again may
+disable the button before it opens (`save.setEnabled(false); dialog.open();`): it stays disabled. `submitWith(button)`
+without fields gives only this guard, for a dialog with no field to send from.
 
 **Background work.** Never block the UI thread on a model, a GPU lock or a long query. Run it on a worker with the
 request copied, change the components inside `ui.access(...)` and push with `UIPushGuard.push(ui)`

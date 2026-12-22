@@ -5,6 +5,9 @@ import com.github.mvysny.kaributesting.v10.MockVaadin;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.dom.DomEvent;
+import com.vaadin.flow.internal.JacksonUtils;
+import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -78,5 +81,37 @@ class DialogShortcutsGuardTest extends PlatformUITestBase {
         _click(save);
         assertThat(clicks).hasValue(2);
         assertThat(save.isEnabled()).isTrue();
+    }
+
+    @Test
+    void aButtonDisabledForTheNextOpeningStaysDisabled() {
+        Dialog dialog = new Dialog();
+        Button save = new Button("Save", event -> dialog.close());
+        dialog.getFooter().add(save);
+        DialogShortcuts.submitWith(save);
+        dialog.open();
+        MockVaadin.clientRoundtrip();
+
+        _click(save);
+        assertThat(save.isEnabled()).isFalse();
+        closedInTheBrowser(dialog);
+        assertThat(save.isEnabled()).isTrue();
+
+        // the dialog is used again, for something that can't be saved yet
+        save.setEnabled(false);
+        dialog.open();
+        MockVaadin.clientRoundtrip();
+        assertThat(save.isEnabled()).isFalse();
+
+        // and a button the owner disabled is not enabled by a close either
+        dialog.close();
+        closedInTheBrowser(dialog);
+        assertThat(save.isEnabled()).isFalse();
+    }
+
+    /** The browser tells that the closing of the dialog is over. */
+    private static void closedInTheBrowser(Dialog dialog) {
+        dialog.getElement().getNode().getFeature(ElementListenerMap.class)
+                .fireEvent(new DomEvent(dialog.getElement(), "closed", JacksonUtils.createObjectNode()));
     }
 }
