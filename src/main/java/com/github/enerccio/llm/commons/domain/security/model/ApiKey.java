@@ -70,6 +70,11 @@ public class ApiKey extends ExtendableEntity {
     @ExtendedAttribute
     private String partner;
 
+    /** Of a refresh token: the hash of the text it had before it was last used, null when it was never used. */
+    @Transient
+    @ExtendedAttribute
+    private String previousSecretHash;
+
     /** The name the user gave the key. */
     public String getName() {
         return name;
@@ -188,5 +193,18 @@ public class ApiKey extends ExtendableEntity {
     /** Sets the uuid of the other row of an OAuth device. */
     public void setPartner(String partner) {
         this.partner = partner;
+    }
+
+    /**
+     * Of a refresh token: the SHA-256 of the text it had before it was last used, null when it was never used. A refresh token keeps
+     * its prefix when it gets a new text, so the text before finds the row and is told from an unknown one.
+     */
+    public String getPreviousSecretHash() {
+        return previousSecretHash;
+    }
+
+    /** Sets the SHA-256 of the text a refresh token had before it was last used. */
+    public void setPreviousSecretHash(String previousSecretHash) {
+        this.previousSecretHash = previousSecretHash;
     }
 }

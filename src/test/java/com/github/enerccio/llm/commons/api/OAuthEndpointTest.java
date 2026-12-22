@@ -128,10 +128,12 @@ class OAuthEndpointTest extends PlatformTestBase {
         assertThat(renewed.status()).isEqualTo(200);
         assertThat(apiKeyService.authenticate(renewed.get("access_token"))).isNotNull();
         assertThat(apiKeyService.authenticate(access)).isNull();
-        assertThat(form(AuthProtocol.TOKEN, "grant_type=refresh_token&refresh_token=" + refresh).get("error")).isEqualTo("invalid_grant");
         // still one device in the list, with both rows kept
         assertThat(apiKeyService.findClientsForUser()).hasSize(1);
         assertThat(apiKeyService.findAllForUser()).filteredOn(k -> !k.isDeleted()).hasSize(2);
+        assertThat(form(AuthProtocol.TOKEN, "grant_type=refresh_token&refresh_token=" + refresh + "x").get("error"))
+                .as("a wrong text changes nothing").isEqualTo("invalid_grant");
+        assertThat(apiKeyService.authenticate(renewed.get("access_token"))).isNotNull();
 
         // revoking the device stops both of its tokens
         assertThat(apiKeyService.revoke(apiKeyService.findClientsForUser().getFirst().getUuid())).isTrue();
@@ -188,6 +190,27 @@ class OAuthEndpointTest extends PlatformTestBase {
         } finally {
             configuration.setLocalSocket(null);
         }
+    }
+
+    @Test
+    void aRefreshTokenSentASecondTimeLogsTheDeviceOut() throws Exception {
+        String refreshGrant = "grant_type=refresh_token&refresh_token=";
+        ApiKeyService.Issued issued = apiKeyService.issueDevice("Kitchen Pi", "kitchen-pi");
+        ApiKeyService.Issued other = apiKeyService.issueDevice("Phone", "phone");
+        Answer renewed = form(AuthProtocol.TOKEN, refreshGrant + issued.refreshToken());
+        assertThat(renewed.status()).isEqualTo(200);
+        assertThat(renewed.get("refresh_token")).isNotEqualTo(issued.refreshToken());
+
+        // the one that was used already: two hold the device's tokens, so the device is logged out
+        Answer again = form(AuthProtocol.TOKEN, refreshGrant + issued.refreshToken());
+        assertThat(again.status()).isEqualTo(400);
+        assertThat(again.get("error")).isEqualTo("invalid_grant");
+        assertThat(apiKeyService.authenticate(renewed.get("access_token"))).isNull();
+        assertThat(form(AuthProtocol.TOKEN, refreshGrant + renewed.get("refresh_token")).get("error")).isEqualTo("invalid_grant");
+        // the user's other device goes on
+        assertThat(apiKeyService.findClientsForUser()).extracting(ApiKey::getName).containsExactly("Phone");
+        assertThat(apiKeyService.authenticate(other.accessToken())).isNotNull();
+        assertThat(form(AuthProtocol.TOKEN, refreshGrant + other.refreshToken()).status()).isEqualTo(200);
     }
 
     @Test

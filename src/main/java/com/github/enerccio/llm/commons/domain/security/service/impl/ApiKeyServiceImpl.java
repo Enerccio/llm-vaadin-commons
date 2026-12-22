@@ -204,8 +204,17 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
             return null;
         }
         ApiKey refreshKey = getRepository().findByPrefix(prefix);
-        if (refreshKey == null || refreshKey.isDeleted() || refreshKey.getKind() != ApiKeyKind.REFRESH
-                || !matches(refreshToken, refreshKey.getSecretHash()) || refreshKey.isExpired(System.currentTimeMillis())) {
+        if (refreshKey == null || refreshKey.isDeleted() || refreshKey.getKind() != ApiKeyKind.REFRESH) {
+            return null;
+        }
+        if (!matches(refreshToken, refreshKey.getSecretHash())) {
+            if (matches(refreshToken, refreshKey.getPreviousSecretHash())) {
+                // the text before the last use, sent again: two hold the device's tokens, so the device is logged out
+                forgetDevice(refreshKey);
+            }
+            return null;
+        }
+        if (refreshKey.isExpired(System.currentTimeMillis())) {
             return null;
         }
         User owner = owner(refreshKey);
@@ -227,6 +236,8 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         long now = System.currentTimeMillis();
         long expiresIn = access.accessTokenMinutes() * 60L;
         String accessText = assign(accessKey, ApiKeyKind.OAUTH);
+        // a refresh token keeps its prefix, so its text before this one still finds the row (refresh)
+        refreshKey.setPreviousSecretHash(refreshKey.getSecretHash());
         String refreshText = assign(refreshKey, ApiKeyKind.REFRESH);
         accessKey.setExpires(new Date(now + expiresIn * 1000));
         accessKey.setLastUsed(new Date(now));
@@ -351,6 +362,16 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         return owner == null || owner.isDeleted() ? null : owner;
     }
 
+    /** Deletes both rows of the device of a refresh token, whoever the thread's user is. */
+    private void forgetDevice(ApiKey refreshKey) throws Exception {
+        Long partnerId = refreshKey.getPartner() == null ? null : find(refreshKey.getPartner());
+        ApiKey partner = partnerId == null ? null : find(partnerId);
+        if (partner != null && !partner.isDeleted()) {
+            delete(partner, false);
+        }
+        delete(refreshKey, false);
+    }
+
     /**
      * Deletes the current user's devices whose refresh token expired (both rows): such a device can only log in again, which makes
      * a new one, so it would only take a place of the {@link #MAX_CLIENTS_PER_USER}.
@@ -361,12 +382,7 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
             if (refreshKey.isDeleted() || refreshKey.getKind() != ApiKeyKind.REFRESH || !refreshKey.isExpired(now)) {
                 continue;
             }
-            Long partnerId = refreshKey.getPartner() == null ? null : find(refreshKey.getPartner());
-            ApiKey partner = partnerId == null ? null : find(partnerId);
-            if (partner != null && !partner.isDeleted()) {
-                delete(partner, false);
-            }
-            delete(refreshKey, false);
+            forgetDevice(refreshKey);
         }
     }
 
@@ -384,11 +400,17 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
         return trimmed;
     }
 
-    /** Gives the row a new prefix and secret of the kind; the text, which is not stored. */
+    /**
+     * Gives the row a new secret of the kind and a new prefix (a refresh token that has one keeps it); the text, which is not
+     * stored.
+     */
     private String assign(ApiKey key, ApiKeyKind kind) throws Exception {
-        String prefix = randomPrefix();
-        while (getRepository().findByPrefix(prefix) != null) {
+        String prefix = kind == ApiKeyKind.REFRESH ? key.getKeyPrefix() : null;
+        if (prefix == null) {
             prefix = randomPrefix();
+            while (getRepository().findByPrefix(prefix) != null) {
+                prefix = randomPrefix();
+            }
         }
         byte[] secret = new byte[SECRET_BYTES];
         RANDOM.nextBytes(secret);

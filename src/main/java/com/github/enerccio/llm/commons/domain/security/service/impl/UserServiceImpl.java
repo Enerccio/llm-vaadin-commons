@@ -593,7 +593,8 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
      * requests together (after a restart of the server all of them log in again at once), with the same cookie, and only the first
      * renews it. Such a later request is let in without a renewal (the returned info has no plain secret, the cookies stay as the
      * first one set them). The callers check the cookies of one login one after another (the platform's login page does), so two
-     * requests do not renew the same secret twice. A saved login expires when it was not used for
+     * requests do not renew the same secret twice. The secret before the current one that comes after that time means two hold
+     * the cookie (a copy of it was used): the saved login is deleted, so neither gets in with it again. A saved login expires when it was not used for
      * {@link com.github.enerccio.llm.commons.Configuration#getPersistentLoginInfoTTL()}.
      */
     @Override
@@ -610,25 +611,33 @@ public class UserServiceImpl extends BaseServiceImpl<User, UserRepository> imple
         byte[] identifierBytes = StringUtils.defaultString(identifier).getBytes(StandardCharsets.UTF_8);
 
         PersistedLoginInfo matched = null;
+        PersistedLoginInfo replayed = null;
         boolean previous = false;
         for (PersistedLoginInfo loginInfo : loginInfos) {
             boolean identifierMatches = MessageDigest.isEqual(
                     loginInfo.getIdentifier().getBytes(StandardCharsets.UTF_8), identifierBytes);
             boolean secretMatches = MessageDigest.isEqual(
                     loginInfo.getHashedSecret().getBytes(StandardCharsets.UTF_8), computedBytes);
-            boolean previousMatches = MessageDigest.isEqual(
+            boolean previousSecretMatches = MessageDigest.isEqual(
                     StringUtils.defaultString(loginInfo.getPreviousHashedSecret()).getBytes(StandardCharsets.UTF_8), computedBytes)
-                    & loginInfo.getPreviousHashedSecret() != null
-                    & loginInfo.getRenewed() != null && now - loginInfo.getRenewed() <= PREVIOUS_SECRET_GRACE_MILLIS;
+                    & loginInfo.getPreviousHashedSecret() != null;
+            boolean inGrace = loginInfo.getRenewed() != null && now - loginInfo.getRenewed() <= PREVIOUS_SECRET_GRACE_MILLIS;
             if (identifierMatches & secretMatches) {
                 matched = loginInfo;
                 previous = false;
-            } else if (identifierMatches & previousMatches) {
+            } else if (identifierMatches & previousSecretMatches & inGrace) {
                 matched = loginInfo;
                 previous = true;
+            } else if (identifierMatches & previousSecretMatches) {
+                replayed = loginInfo;
             }
         }
         if (matched == null) {
+            if (replayed != null) {
+                // the secret before the current one, long after its renewal: two hold this cookie, so the saved login ends
+                deletePersistedLoginInfo(user, replayed);
+                super.save(user);
+            }
             return null;
         }
 

@@ -145,10 +145,12 @@ public interface ApiKeyService extends ExtendableService<ApiKey, ApiKeyRepositor
     Issued issueLocal(String name, String clientId) throws Exception;
 
     /**
-     * A new pair of tokens for a refresh token; the old pair stops working. Needs no current user.
+     * A new pair of tokens for a refresh token; the old pair stops working. Needs no current user. A refresh token is used once:
+     * when the one before the device's current one is sent again, somebody else holds the device's tokens too, so the device is
+     * deleted (both rows) and logs in again.
      *
-     * @return null when the refresh token is not valid (unknown, revoked, expired, its owner may not use the API, the device login
-     * turned off)
+     * @return null when the refresh token is not valid (unknown, revoked, expired, used before, its owner may not use the API, the
+     * device login turned off)
      */
     Issued refresh(String refreshToken) throws Exception;
 

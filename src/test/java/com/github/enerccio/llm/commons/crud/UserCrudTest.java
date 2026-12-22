@@ -306,6 +306,22 @@ class UserCrudTest extends PlatformTestBase {
         userService.save(loaded);
 
         assertThat(userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), info.getPlainSecret())).isNull();
+        // two hold the cookie (the one that renewed it and the one with its copy): the saved login is gone for both
+        assertThat(userService.getPersistedLoginInfo(userService.find(user.getId()))).isEmpty();
+        assertThat(userService.authenticateFromCookie(userService.find(user.getId()), rotated.getIdentifier(), rotated.getPlainSecret()))
+                .isNull();
+    }
+
+    @Test
+    void aWrongSecretDoesNotEndTheSavedLogin() throws Exception {
+        User user = userService.find(createUser().getId());
+        PersistedLoginInfo info = userService.generateNewPersistentInfo(user);
+        userService.addPersistedLoginInfo(user, info);
+        userService.save(user);
+        PersistedLoginInfo rotated = userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(),
+                info.getPlainSecret());
+
+        assertThat(userService.authenticateFromCookie(userService.find(user.getId()), info.getIdentifier(), "not-the-secret")).isNull();
         assertThat(userService.authenticateFromCookie(userService.find(user.getId()), rotated.getIdentifier(), rotated.getPlainSecret()))
                 .isNotNull();
     }

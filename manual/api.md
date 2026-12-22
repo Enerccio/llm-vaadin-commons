@@ -98,7 +98,7 @@ extended attribute, so every kind lives in the same `api_keys` table and no migr
 |---|---|---|
 | `KEY` | `<p>_<prefix>_<secret>` | A key the user made in the settings, with the scopes they chose. |
 | `OAUTH` | `<p>a_<prefix>_<secret>` | The access token of a device approved with the device login (short-lived). |
-| `REFRESH` | `<p>r_<prefix>_<secret>` | Its refresh token: a second row, the `partner` of the first; it authenticates no call. |
+| `REFRESH` | `<p>r_<prefix>_<secret>` | Its refresh token: a second row, the `partner` of the first; it authenticates no call. It is used once and keeps its `<prefix>` when it gets a new secret. |
 | `LOCAL` | `<p>l_<prefix>_<secret>` | The access token of a client on the server's own machine, fetched over the local socket. |
 
 `<p>` is the application's `application-api-key-prefix` (its id when not set; `ApiKeyService.tokenStart(kind)`),
@@ -154,7 +154,7 @@ or Spring; an application's own protocol module can refer to its schemas.
 |---|---|
 | `GET /.well-known/oauth-authorization-server` | The OAuth metadata (RFC 8414), `404` while the device login is off. |
 | `POST /oauth/device_authorization` | A form with `client_id`, `client_name` and `pairing_offer`: the codes (RFC 8628). |
-| `POST /oauth/token` | `grant_type=urn:ietf:params:oauth:grant-type:device_code` with `device_code` (polled; `authorization_pending`, `slow_down`, `access_denied`, `expired_token`), or `grant_type=refresh_token` with `refresh_token`: a new pair, the old one stops. |
+| `POST /oauth/token` | `grant_type=urn:ietf:params:oauth:grant-type:device_code` with `device_code` (polled; `authorization_pending`, `slow_down`, `access_denied`, `expired_token`), or `grant_type=refresh_token` with `refresh_token`: a new pair, the old one stops. A refresh token works once: when the one before the current one is sent again, the device is deleted (`invalid_grant`) and logs in again. |
 | `POST /oauth/token` (password) | `grant_type=password` with `username`, `password`, `client_id` and `client_name`: the application's own apps, whose users may have no browser at hand to approve a device. The same pair a device gets; `invalid_grant` for a wrong login or password (throttled per address and locked out as the login page is), `403 access_denied` for a user who may not use the API. Offered while the device login is, and only when the endpoint has the `UserService` (`OAuthServlet` gives it). |
 | `POST /oauth/local` | Only over the local socket: the token of a client on the server's machine, no key, no login; any other call gets `404`. |
 | `GET /.well-known/oauth-protected-resource` | The API as a protected resource (RFC 9728, also under `/.well-known/oauth-protected-resource/<path>`): `resource` is `<server>/api/v1`, `authorization_servers` the server itself. `404` while the device login is off. A call of the API without a valid token gets `401` with `WWW-Authenticate: Bearer resource_metadata="<that URL>"`, which is how an MCP client finds where to log in. |

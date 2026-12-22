@@ -45,7 +45,8 @@ Pages log in through `LoginCheckRoute` ([Getting started](getting-started.md#6-p
   `persistentLoginInfoTTL` (seconds, 30 days by default) ends one that was not used for that long; `cookieNamespace`
   separates two installations on one host. Every use gives the cookie a new secret; the secret before stays valid for
   five minutes (`UserServiceImpl.PREVIOUS_SECRET_GRACE_MILLIS`) for requests sent with the old cookie, which get in
-  without a renewal of their own. The tabs of one browser come back together after a restart of the server, all with
+  without a renewal of their own. The secret before the current one that comes later than that means two hold the
+  cookie: the saved login is deleted, and both log in again. The tabs of one browser come back together after a restart of the server, all with
   the same cookie: `LoginCheckRoute` checks the cookies of one login one after another, and does not delete the cookies
   of a saved login that still exists (the browser may already hold its renewed ones), only those of one that is gone.
 - The **session cookie** is `JSESSIONID` unless the setting `<id>.session-cookie` names another
