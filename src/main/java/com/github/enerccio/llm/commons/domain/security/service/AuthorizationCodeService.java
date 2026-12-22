@@ -37,7 +37,10 @@ public interface AuthorizationCodeService {
         }
     }
 
-    /** What the authorization request is answered with: the page where the user allows the client, or a redirect with an error. */
+    /**
+     * What the authorization request is answered with: the page where the user allows the client ({@code requestId}), or, with no
+     * request, an address the browser is sent to ({@code errorRedirect}; the platform's service gives none).
+     */
     record Started(String requestId, String errorRedirect) {
     }
 
@@ -59,10 +62,10 @@ public interface AuthorizationCodeService {
      *
      * @param issuer      the URL of the server as the browser reached it, which the redirect names ({@code iss}, RFC 9207)
      * @param redirectUri null when the client registered only one
-     * @return the request to show to the user, or the redirect to the client with the error ({@code unsupported_response_type},
-     * {@code invalid_request} for a missing or weak PKCE challenge)
-     * @throws IllegalArgumentException when the client is unknown or the redirect URI is not one it registered: the browser must not
-     *                                  be sent there, the endpoint shows the message
+     * @return the request to show to the user
+     * @throws IllegalArgumentException when the client is unknown, the redirect URI is not one it registered, the response type is
+     *                                  not {@code code} or the PKCE challenge is missing or weak: the browser is not sent to the
+     *                                  client (anybody can make the id of a client for any address), the endpoint shows the message
      * @throws IllegalStateException    when the device login is turned off
      */
     Started start(String issuer, String clientId, String redirectUri, String responseType, String state, String codeChallenge,

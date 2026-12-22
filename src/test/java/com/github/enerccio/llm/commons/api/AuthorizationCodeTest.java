@@ -189,13 +189,22 @@ class AuthorizationCodeTest extends PlatformTestBase {
     }
 
     @Test
-    void withoutPkceTheClientGetsAnErrorAtItsRedirect() throws Exception {
+    void withoutPkceOrWithAnotherResponseTypeAPageIsShownAndTheBrowserIsNotSentToTheClient() throws Exception {
         String clientId = register("https://agent.example/callback");
         Map<String, String> query = authorization(clientId, "https://agent.example/callback");
         query.put("code_challenge_method", "plain");
         ApiResponse answer = get(AuthProtocol.AUTHORIZE, query);
-        assertThat(answer.status()).isEqualTo(302);
-        assertThat(queryOf(answer.headers().get("Location")).get("error")).isEqualTo("invalid_request");
+        assertThat(answer.status()).isEqualTo(400);
+        assertThat(answer.headers()).doesNotContainKey("Location");
+        assertThat(answer.contentType()).startsWith("text/html");
+        assertThat(answer.bodyText()).contains("PKCE");
+
+        query = authorization(clientId, "https://agent.example/callback");
+        query.put("response_type", "token");
+        answer = get(AuthProtocol.AUTHORIZE, query);
+        assertThat(answer.status()).isEqualTo(400);
+        assertThat(answer.headers()).doesNotContainKey("Location");
+        assertThat(answer.contentType()).startsWith("text/html");
     }
 
     @Test

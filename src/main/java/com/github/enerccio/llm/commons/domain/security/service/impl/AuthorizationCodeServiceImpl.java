@@ -125,12 +125,13 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
         if (target == null) {
             throw new IllegalArgumentException("The redirect_uri is not one the client registered");
         }
+        // the id of a client carries its own registration, so anybody can make one for any address: before the user has seen the
+        // request, the browser is sent nowhere
         if (!"code".equals(responseType)) {
-            return new Started(null, errorRedirect(target, "unsupported_response_type", "Only response_type=code", state, issuer));
+            throw new IllegalArgumentException("Only response_type=code is supported");
         }
         if (!"S256".equals(codeChallengeMethod) || codeChallenge == null || !CHALLENGE.matcher(codeChallenge).matches()) {
-            return new Started(null, errorRedirect(target, "invalid_request", "PKCE with code_challenge_method=S256 is required", state,
-                    issuer));
+            throw new IllegalArgumentException("PKCE with code_challenge_method=S256 is required");
         }
         forgetExpired();
         String id = secret();
