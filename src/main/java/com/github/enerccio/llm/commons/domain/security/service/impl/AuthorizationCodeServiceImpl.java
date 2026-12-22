@@ -214,7 +214,7 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
     // --- helpers ---
 
     /**
-     * The redirect URI as registered: absolute, without a fragment; {@code https}, {@code http} only on the loopback address
+     * The redirect URI as registered: absolute, without a fragment and without a user before the host; {@code https}, {@code http} only on the loopback address
      * (RFC 8252, 7.3), or a scheme of the client's own (RFC 8252, 7.1) that is not one a browser runs.
      *
      * @throws IllegalArgumentException when it is not one a client may have
@@ -232,6 +232,10 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
         String scheme = parsed.getScheme() == null ? null : parsed.getScheme().toLowerCase(Locale.ROOT);
         if (scheme == null || parsed.getFragment() != null) {
             throw new IllegalArgumentException("A redirect URI is absolute and has no fragment: " + uri);
+        }
+        if (parsed.getRawUserInfo() != null || StringUtils.contains(parsed.getRawAuthority(), '@')) {
+            // https://known.example@other.example/ goes to other.example and reads as known.example
+            throw new IllegalArgumentException("A redirect URI has no user before its host: " + uri);
         }
         if (scheme.equals("https")) {
             if (parsed.getHost() == null) {
@@ -265,6 +269,7 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
             URI a = new URI(registered);
             URI b = new URI(asked);
             return "http".equalsIgnoreCase(a.getScheme()) && "http".equalsIgnoreCase(b.getScheme()) && isLoopback(a.getHost())
+                    && b.getRawUserInfo() == null
                     && StringUtils.equalsIgnoreCase(a.getHost(), b.getHost()) && StringUtils.equals(a.getRawPath(), b.getRawPath())
                     && StringUtils.equals(a.getRawQuery(), b.getRawQuery()) && b.getFragment() == null;
         } catch (URISyntaxException e) {

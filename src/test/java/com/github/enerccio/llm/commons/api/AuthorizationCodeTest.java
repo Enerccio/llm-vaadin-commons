@@ -237,6 +237,25 @@ class AuthorizationCodeTest extends PlatformTestBase {
     }
 
     @Test
+    void aRedirectUriWithAUserBeforeItsHostIsRefused() throws Exception {
+        ApiResponse refused = post(AuthProtocol.REGISTER,
+                "{\"client_name\":\"x\",\"redirect_uris\":[\"https://trusted.example@evil.example/cb\"]}");
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(json(refused).get("error").getAsString()).isEqualTo("invalid_redirect_uri");
+        assertThat(post(AuthProtocol.REGISTER, "{\"redirect_uris\":[\"https://a:b@evil.example/cb\"]}").status()).isEqualTo(400);
+        // an id made by hand with such a URI is no client
+        String forged = "c1." + Base64.getUrlEncoder().withoutPadding().encodeToString(
+                "{\"n\":\"Agent\",\"r\":[\"https://trusted.example@evil.example/cb\"]}".getBytes(StandardCharsets.UTF_8));
+        assertThat(authorizationCodeService.client(forged)).isNull();
+        // nor does a request add one to a loopback address
+        String clientId = register("http://127.0.0.1:33418/callback");
+        assertThat(get(AuthProtocol.AUTHORIZE, authorization(clientId, "http://user@127.0.0.1:50123/callback")).status()).isEqualTo(400);
+        // the page names the host the browser goes to
+        assertThat(new AuthorizationCodeService.Request("r", "Agent", "https://agent.example:8443/cb?x=trusted.example").returnsTo())
+                .isEqualTo("agent.example:8443");
+    }
+
+    @Test
     void aDeniedClientIsSentBackWithAccessDenied() throws Exception {
         String clientId = register("https://agent.example/callback");
         String back = authorizationCodeService.deny(requestOf(clientId, "https://agent.example/callback"));

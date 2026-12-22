@@ -177,7 +177,9 @@ agents). It is offered when the application declares a bean of `AuthorizationCod
 register a client, so a registration proves nothing: the client's id carries its name and redirect URIs (no table,
 nothing lost in a restart), and the dialog shows the client's name and where it returns to (the host of the redirect
 URI). Redirect URIs are `https`, `http` only on the loopback address (any port, RFC 8252), or an app's own scheme that
-is not one a browser runs (`javascript:`, `data:`, `file:` ... are refused). Requests wait ten minutes in memory (at most 200: a new one takes the place of the one that waited longest).
+is not one a browser runs (`javascript:`, `data:`, `file:` ... are refused), and none has a user before its host
+(`https://a@b/`). Requests wait ten minutes in memory (at most 200: a new one takes the place of the one that waited
+longest).
 
 What is offered is the administrator's `ApiAccess` (`ApiAccessService`, Administration → API access, `ApiAccessView`):
 keys, the device login, the API for everyone, the lifetimes of the access and refresh tokens. Turning a way off stops
