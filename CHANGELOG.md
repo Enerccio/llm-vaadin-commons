@@ -8,6 +8,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **`ui.navigation.PageHistory`: the browser's Back and Forward inside a page of one route.** The page implements
+  `PageHistory.View` (where it is as the parameters of its address, going there, asking before it leaves), starts it with
+  `PageHistory.of(ui).start(view, root)` and says when the user went somewhere (`PageHistory.changed(Change.OPEN)`, `BACK`,
+  `REPLACE`). Every open modal dialog is a step too, with nothing to do for it: Back closes it as Esc would, one that Esc does
+  not close stays. A page opened with an address shows its place.
 - **Command bundles.** `CommandBundleService` (bean `CommandBundleServiceImpl`) and `CommandBundle`: named sets of commands for
   kinds of agents. The application registers its bundles with their default members; an extension can add its own defaults
   (`addDefaults` / `removeDefaults`); the administrator's choices per command (`setChoice`) win over the defaults and are kept in

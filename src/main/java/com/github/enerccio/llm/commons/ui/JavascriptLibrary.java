@@ -37,6 +37,55 @@ public final class JavascriptLibrary {
                 element, warn);
     }
 
+    // --- the browser's history ---
+
+    /**
+     * Moves the browser in its history once it stands on the address it moves from: a move or a new step the page is still making
+     * (the router finishes one only after the server's answer) ends first. After two seconds it moves anyway.
+     *
+     * @param element any element of the page
+     * @param from    the query of the address the steps are counted from, without the question mark
+     */
+    public static void goInHistory(Element element, int steps, String from) {
+        element.executeJs("""
+                const steps = $1;
+                const sorted = query => { const all = new URLSearchParams(query); all.sort(); return all.toString(); };
+                const from = sorted($2), started = Date.now();
+                const go = () => {
+                  if (sorted(window.location.search) !== from && Date.now() - started < 2000) {
+                    setTimeout(go, 20);
+                  } else {
+                    // the router hears of its own move first
+                    setTimeout(() => window.history.go(steps), 30);
+                  }
+                };
+                go();
+                """, element, steps, from);
+    }
+
+    /**
+     * Tells the element, with the event {@code llmc-dialogs}, that the number of open dialogs of the page changed: now, and on every
+     * change. Calling it again replaces the earlier watch.
+     */
+    public static void watchDialogs(Element element) {
+        element.executeJs("""
+                const el = $0;
+                if (el.__dialogWatch) el.__dialogWatch.disconnect();
+                let open = -1;
+                const count = () => {
+                  const now = document.querySelectorAll('vaadin-dialog[opened]').length;
+                  if (now === open) return;
+                  open = now;
+                  el.dispatchEvent(new CustomEvent('llmc-dialogs'));
+                };
+                el.__dialogWatch = new MutationObserver(changes => {
+                  if (changes.some(c => c.type === 'childList' || c.target.localName === 'vaadin-dialog')) count();
+                });
+                el.__dialogWatch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['opened'] });
+                count();
+                """, element);
+    }
+
     // --- clicks ---
 
     /**

@@ -22,6 +22,7 @@ and the scripts of `JavascriptLibrary`.
 | `ui.main` | `LoginCheckRoute` (pages that log in), `JobsView`, `ApiServlet`, `HealthServlet`, `CssRegistry` |
 | `ui.dialogs` | `ConfirmDialog`, `TextInputDialog`, `ListSelectDialog`, `ErrorDialog`, `ProgressBarDialog`, `CommandProgressDialog`, `PromptViewerDialog`, and the dialogs of the library's entities: `AIDialog`, `ProtocolDialog`, `UserDialog`, `AILimitsDialog`, `UsageDialog`, `GpuDialog`, `GpuLockDialog`, `GpuStepDialog`, `ToolSelectionDialog`, `ExtensionLogDialog`, the permissions dialog |
 | `ui.workspace.parts.admin` | Panels of an administration page: database backups, GPUs, jobs, ... |
+| `ui.navigation` | `PageHistory`, the browser's Back and Forward ([Back and Forward](#back-and-forward)) |
 | `ui.widgets` | `Notification`, `DialogFocus`, `DialogShortcuts`, `TabDock`, `FloatingWindow`, `HostWindow`, `ScrollPanel`, `ResizableTextArea`, `TagMultiComboBox`, `ModelProtocolPicker`, `GpuLockSelect`, `ToolSelectionButton`, `TemplateHints`, `TrashGrid`, `WordDiffView`, `WorkspaceBrowser`, `LanguageSelector`, `ThemeSwitch`, `UserExtensionAccordion`, `InferenceScopeActionBar` ([Places in the UI](extensions/index.md#places-in-the-ui)), `ChartJs`, `GraphView`, `MarkdownEditor`, ... |
 | `ui.components` | `CommandBar` and its result views, `TagsView`, `ApiKeysView`, `RunCorner` (the panel of the runs), `InvalidExtensionsWarning`, `BuildInfoFooter`, `TreantTree` |
 | `ui.menu`, `ui.shortcuts` | Menus filled from a registry ([Menus](#menus): `MenuRegistry`, `MenuItemDefinition`, `MenuGroup`, `MenuPath`, `MenuPosition`, `BuiltMenu`), key bindings (`ShortcutRegistry`, `KeyBindingsEditor`) |
@@ -92,6 +93,34 @@ The footer is the caller's. `refresh()` reads the items again (the selection sta
 from a worker (an answer that streams). It is draggable, resizable and modal; a subclass changes what it needs (a
 question that must be answered turns off `setCloseOnEsc`).
 
+## Back and Forward
+
+An application is one route whose workspace changes in place, which the browser does not see. `PageHistory`
+(`ui.navigation`) makes the places of the workspace, and its open dialogs, steps of the browser's history.
+
+```java
+class MyWorkspace implements BaseWorkspace, PageHistory.View {
+    public Map<String, String> location() { ... }                        // {view=items, item=<uuid>}; empty where the page starts
+    public void show(Map<String, String> location) { ... }               // goes there; the user can edit the address: check it
+    public void leave(Map<String, String> target, Runnable then) { ... } // unsaved changes: ask, run then to leave
+}
+
+PageHistory.of(ui).start(workspace, component);        // after the login, once the page is built
+PageHistory.changed(PageHistory.Change.OPEN);          // the user picked a tab, opened an item: a new step
+PageHistory.changed(PageHistory.Change.BACK);          // the page's own arrow to the list: the browser goes back when it came from there
+PageHistory.changed(PageHistory.Change.REPLACE);       // a new item was saved and has its id: the same step, another address
+```
+
+- `changed` is called after the change or before it: the address is read once, before the response is sent, and several calls in
+  one request are one step. While `show` runs they count for nothing.
+- Two neighbouring places must have different addresses. The parameter `dialog` is the history's own (how many dialogs are open).
+- **Dialogs** need no code. Back closes the top modal `Dialog` as Esc does: `setCloseOnEsc(false)` keeps it open, an
+  `addDialogCloseActionListener` is called instead. A dialog closed by its button takes its step with it. Forward does not open a
+  dialog again. A modeless window (`FloatingWindow` on the desktop) stands beside the views and is no step.
+- `leave` may open a dialog: when it closes and `then` did not run, the page stays and the browser goes to its step again.
+- `show` runs before the first response, when the page was opened with an address. What else the address asks for is read in
+  `ui.beforeClientResponse` from `ui.getActiveViewLocation()`: a page that logs in by itself is built before the router knows it.
+
 ## JavaScript
 
 UI classes do not call `executeJs`: every script the library runs in the browser is a static method of
@@ -109,7 +138,7 @@ and is removed once it is gone), and make a page wide helper (`window.llmcKeyCom
 made inside a script shares the scope of the script's other functions, the element too.
 
 The browser events the scripts send are prefixed `llmc-` (`llmc-shortcut`, `llmc-visibility`, `llmc-typing`,
-`llmc-notification-permission`), the globals `llmc` (`__llmcLeave`, `llmcKeys`), and browser storage keys use the
+`llmc-notification-permission`, `llmc-dialogs`), the globals `llmc` (`__llmcLeave`, `llmcKeys`), and browser storage keys use the
 application id (`<id>.<name>`).
 
 ## Styles
