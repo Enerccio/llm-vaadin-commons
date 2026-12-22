@@ -85,7 +85,10 @@ and repeated nodes, which is why the graph below exists.
 
 `setChartConfig(json)` takes a Chart.js configuration (`type`, `data`, `options`) and draws it responsively into the
 element (320px high, `chart-js` style in `platform-styles.css`; `setHeight` changes it). The connector takes the text and
-grid colors from the Lumo variables of the page, so charts follow the theme.
+grid colors from the Lumo variables of the page, so charts follow the theme: a switch between the light and the dark
+theme redraws every chart on the page in the colors its element shows. A chart whose element has left the page is
+destroyed (Chart.js keeps every chart until then); a `ChartJs` that is attached again is drawn by a new
+`setChartConfig`.
 
 ## GraphView
 

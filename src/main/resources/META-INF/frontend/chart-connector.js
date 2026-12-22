@@ -45,16 +45,23 @@ function recolor(chart, colors) {
     chart.update('none');
 }
 
+/** The charts on the page; a chart whose element has left the page is destroyed, it is not drawn again. */
+function chartsOnPage() {
+    Object.values(Chart.instances)
+        .filter(chart => !chart.canvas || !chart.canvas.isConnected)
+        .forEach(chart => chart.destroy());
+    return Object.values(Chart.instances);
+}
+
 // Switching between the light and the dark theme (the theme attribute and the color-scheme style of the page) redraws
-// the charts on the page in the colors of the new theme.
+// the charts on the page in the colors of the new theme, each in the colors its own element shows.
 new MutationObserver(() => {
-    const charts = Object.values(Chart.instances);
+    const charts = chartsOnPage();
     if (charts.length === 0) {
         return;
     }
-    const colors = themeColors(charts[0].canvas.parentElement || document.documentElement);
-    setDefaults(colors);
-    charts.forEach(chart => recolor(chart, colors));
+    setDefaults(themeColors(document.documentElement));
+    charts.forEach(chart => recolor(chart, themeColors(chart.canvas.parentElement || document.documentElement)));
 }).observe(document.documentElement, {attributes: true, attributeFilter: ['theme', 'style']});
 
 /**
@@ -62,6 +69,7 @@ new MutationObserver(() => {
  * Text colors follow the Lumo theme of the page.
  */
 export function renderChart(element, chartConfig) {
+    chartsOnPage();
     setDefaults(themeColors(element));
 
     let canvas = element.querySelector('canvas');
