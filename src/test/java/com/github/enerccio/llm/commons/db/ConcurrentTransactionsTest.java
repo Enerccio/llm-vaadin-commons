@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * SQLite has one writer at a time: a transaction that reads and then writes fails at once (SQLITE_BUSY_SNAPSHOT) when
@@ -153,5 +154,22 @@ class ConcurrentTransactionsTest extends PlatformTestBase {
         }
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test", Integer.class)).isZero();
+    }
+
+    @Test
+    void aWriteTransactionDoesNotBeginInsideAReadOnlyOne() {
+        TransactionTemplate readOnly = new TransactionTemplate(transactionManager);
+        readOnly.setReadOnly(true);
+        readOnly.executeWithoutResult(_ -> assertThatThrownBy(() -> WriteTransaction.begin(transactionManager, entityManagerFactory))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("read-only"));
+
+        // a read-write one is joined
+        new TransactionTemplate(transactionManager).executeWithoutResult(_ -> {
+            try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+                tx.entityManager().createNativeQuery("INSERT INTO concurrent_tx_test (writer) VALUES (4)").executeUpdate();
+                tx.commit();
+            }
+        });
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test WHERE writer = 4", Integer.class)).isEqualTo(1);
     }
 }

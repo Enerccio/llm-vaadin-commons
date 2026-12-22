@@ -87,7 +87,7 @@ three annotations of `domain.traits`:
   transactions never wait. Never call a model, wait for a user or sleep inside a transaction. A transaction the code
   works on an entity manager outside a service (a data migration in batches) uses a `WriteTransaction`
   (`WriteTransaction.begin(transactionManager, entityManagerFactory)`, `entityManager()`, `commit()`; `close()` rolls
-  back what was not committed), never `createEntityManager()` with `getTransaction().begin()`: that transaction is not
+  back what was not committed; it joins a read-write transaction of the thread and throws inside a read-only one), never `createEntityManager()` with `getTransaction().begin()`: that transaction is not
   Spring's, so it reads from the read-only pool (its first write fails with `SQLITE_BUSY_SNAPSHOT` when another writer
   commits in between) and Hibernate allocates the ids of its new rows on another connection.
 - **Close every cursor before the commit.** The SQLite driver begins the next transaction (`BEGIN IMMEDIATE`) right
