@@ -147,6 +147,18 @@ class LoginCheckRouteTest extends PlatformUITestBase {
     }
 
     @Test
+    void theLocksOfTheCookieCheckAreAFixedNumber() throws Exception {
+        java.lang.reflect.Method cookieLock = LoginCheckRoute.class.getDeclaredMethod("cookieLock", String.class);
+        cookieLock.setAccessible(true);
+        java.util.Set<Object> locks = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (int i = 0; i < 5000; i++) {
+            locks.add(cookieLock.invoke(null, "login-" + i));
+        }
+        assertThat(locks).hasSizeBetween(2, 64);
+        assertThat(cookieLock.invoke(null, "Anna")).isSameAs(cookieLock.invoke(null, "anna"));
+    }
+
+    @Test
     void theFormShowsAndAWrongPasswordIsAnError() throws Exception {
         User user = createUser();
         Entry entry = entry();

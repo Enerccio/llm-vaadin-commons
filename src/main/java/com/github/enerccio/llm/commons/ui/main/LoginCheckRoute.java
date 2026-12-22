@@ -36,8 +36,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The base of an entry page that needs a login: it shows the login form (or the first user's form when there is none), logs in from the
@@ -49,8 +47,17 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
     private static final Logger log = LoggerFactory.getLogger(LoginCheckRoute.class);
 
     private static final String ID = "UIRoot";
-    /** A lock for each login whose cookies are checked, see {@link #authenticateFromCookie()}. */
-    private static final Map<String, Object> COOKIE_LOCKS = new ConcurrentHashMap<>();
+    /**
+     * The locks under which the cookies of a login are checked, see {@link #authenticateFromCookie()}: a fixed number, a login takes
+     * the one of its hash (the login of a cookie is anything a browser sends).
+     */
+    private static final Object[] COOKIE_LOCKS = new Object[64];
+
+    static {
+        for (int i = 0; i < COOKIE_LOCKS.length; i++) {
+            COOKIE_LOCKS[i] = new Object();
+        }
+    }
 
     protected static final String PERSISTED_LOGIN_COOKIE_LOGIN = "_" + BuildInfo.current().getId() + "_rememberMe_login";
     protected static final String PERSISTED_LOGIN_COOKIE_IDENTIFIER = "_" + BuildInfo.current().getId() + "_rememberMe_identifier";
@@ -230,7 +237,7 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
 
     /** The lock under which the cookies of one login are checked. */
     private static Object cookieLock(String login) {
-        return COOKIE_LOCKS.computeIfAbsent(login.toLowerCase(Locale.ROOT), _ -> new Object());
+        return COOKIE_LOCKS[Math.floorMod(login.toLowerCase(Locale.ROOT).hashCode(), COOKIE_LOCKS.length)];
     }
 
     /** Whether the user still has the saved login of this identifier (as stored now). */
