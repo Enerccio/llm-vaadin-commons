@@ -32,8 +32,8 @@ sends the events, tries again, keeps the deliveries and gives the settings their
 | `WebhookEventType` | An event of the application: `getCode()` (stored, the envelope's `type`: never rename one), `getLabel()`, `getDefaultHour()` (non-null for an event made once a day at an hour of the user's day). `WebhookEventType.PING` is the platform's test. |
 | `WebhookEventSource` | A bean of the application (or an extension): `eventTypes()` and `runScheduled(now)`, which makes the scheduled events for the current user. |
 | `WebhookService` | The current user's webhooks (`create`, `update`, `newSecret`, `remove`, `recentDeliveries`, `sendTest`), the events (`eventTypes`, `eventType(code)`, `listeners(event)`, `publish(event, day, data[, to])`, `saveMarks`) and the sender's steps (`findDue`, `prepare`, `record`, `attempt`, `purgeBefore`). |
-| `WebhookSender` | The HTTP side: checks an address (`checkSyntax`, `checkPublic`), makes a secret, signs (`sign`), posts. No redirects; the URL never goes to the log. |
-| `WebhookWorker` | One background thread: sends what is due (woken after the transaction that queued an event commits, and every 20 seconds), runs every source's `runScheduled` each minute as each user with a webhook on, deletes deliveries older than 30 days. `autoStart=false` in tests (they call `deliverDue` and `runScheduled`). |
+| `WebhookSender` | The HTTP side: checks an address (`checkSyntax`, `checkPublic`), makes a secret, signs (`sign`), posts. No redirects; the URL never goes to the log. An attempt has an end: 5 seconds for the connection, 15 for the head of the answer, and `attemptTimeout` (a bean property, 20 seconds) for the whole of it, the body of the answer included. |
+| `WebhookWorker` | The background work. The thread `webhooks` looks for what is due (woken after the transaction that queued an event commits, and every 20 seconds), runs every source's `runScheduled` each minute as each user with a webhook on, and deletes deliveries older than 30 days; it calls no receiver. Up to 4 threads `webhook-delivery-n` make the calls: one user's due deliveries one after the other, the oldest first, different users' at the same time. `wake()` is cheap to call often. `autoStart=false` in tests (they call `deliverDue` and `runScheduled`). |
 | `WebhookActor` | Who made the change: `ApiDispatcher` sets the credential of an API or MCP call for the time of the call; an event queued meanwhile carries it as `actor`, so a receiver can skip its own changes. |
 | `WebhooksView` | The settings' tab: the list, a new webhook (its secret shown once), the events, an hour field per scheduled event, a new secret, Send test, delete, the latest deliveries. |
 
@@ -52,8 +52,13 @@ the same at every attempt), `X-<Id>-Timestamp` (epoch seconds) and `X-<Id>-Signa
 `timestamp + "." + body` with the secret's UTF-8 bytes as the key. `User-Agent` is `<id>-webhooks`. A receiver checks the
 signature and refuses an old timestamp.
 
-An answer 2xx delivers the event. Any other answer, or none, is tried again after 1, 5, 30, 120 and 720 minutes
-(`WebhookService.RETRY_MINUTES`), then given up. The test (`ping`) is sent once, at once.
+An answer 2xx delivers the event. Any other answer, none, or one that has not ended within the time of an attempt (20 seconds)
+is tried again after 1, 5, 30, 120 and 720 minutes (`WebhookService.RETRY_MINUTES`), then given up. The test (`ping`) is sent
+once, at once.
+
+A receiver answers quickly and does its work afterwards: while one of a user's receivers is being called, that user's other
+deliveries wait for it (they keep their order); other users' deliveries do not. A call cut off because the server stops is not
+an attempt: the delivery is sent after the restart.
 
 ## Who may have webhooks
 

@@ -6,6 +6,9 @@ import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
 import com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery;
 import com.github.enerccio.llm.commons.domain.repository.WebhookDeliveryRepository;
 
+import jakarta.persistence.TypedQuery;
+
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
@@ -18,12 +21,23 @@ public class JpaWebhookDeliveryRepository extends JpaExtendableRepository<Webhoo
 
     @Override
     public List<WebhookDelivery> findDue(long now, int max) throws Exception {
-        return hydrateAll(entityManager.createQuery("SELECT e FROM WebhookDelivery e WHERE e.deleted = false"
-                        + " AND e.status = :status AND e.nextAttempt <= :now ORDER BY e.nextAttempt, e.id", WebhookDelivery.class)
+        return findDue(now, max, null);
+    }
+
+    @Override
+    public List<WebhookDelivery> findDue(long now, int max, Collection<Long> withoutOwners) throws Exception {
+        boolean without = withoutOwners != null && !withoutOwners.isEmpty();
+        TypedQuery<WebhookDelivery> query = entityManager.createQuery("SELECT e FROM WebhookDelivery e WHERE e.deleted = false"
+                        + " AND e.status = :status AND e.nextAttempt <= :now"
+                        + (without ? " AND (e.owner IS NULL OR e.owner.id NOT IN :without)" : "")
+                        + " ORDER BY e.nextAttempt, e.id", WebhookDelivery.class)
                 .setParameter("status", WebhookDeliveryStatus.PENDING)
                 .setParameter("now", now)
-                .setMaxResults(max)
-                .getResultList());
+                .setMaxResults(max);
+        if (without) {
+            query.setParameter("without", withoutOwners);
+        }
+        return hydrateAll(query.getResultList());
     }
 
     @Override

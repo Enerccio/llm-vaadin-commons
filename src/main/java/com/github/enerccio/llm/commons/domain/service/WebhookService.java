@@ -20,7 +20,8 @@ import java.util.Set;
  * ({@code X-<Id>-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + body)>}, see {@code WebhookSender}). The events
  * are the application's ({@link WebhookEventSource} beans) and {@link WebhookEventType#PING}. An event is stored as a delivery
  * per webhook in the transaction that caused it and sent after it commits, off the request thread; an answer other than
- * 2xx is tried again with the same id after {@link #RETRY_MINUTES}, then given up.
+ * 2xx (or none, or one that does not end within the time of an attempt) is tried again with the same id after
+ * {@link #RETRY_MINUTES}, then given up.
  * <p>
  * Only a user with the platform's permission {@code NOTIFICATIONS} (or an administrator) has webhooks; the server calls
  * only public addresses unless the permission allows local ones (the platform's {@code OutboundAddressGuard}).
@@ -82,7 +83,8 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
     List<WebhookDelivery> recentDeliveries(Webhook webhook, int max) throws Exception;
 
     /**
-     * Sends {@code ping} to the user's webhook now, on this thread, once (no retries).
+     * Sends {@code ping} to the user's webhook now, on this thread, once (no retries). It returns within the time of an
+     * attempt ({@code WebhookSender.setAttemptTimeout}).
      *
      * @return the delivery with its answer
      */
@@ -116,6 +118,9 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
     /** The deliveries due at the time (epoch milliseconds), the oldest first. */
     List<WebhookDelivery> findDue(long now, int max) throws Exception;
 
+    /** As {@link #findDue(long, int)}, without the deliveries of the users of these ids ({@code null} or empty: of none). */
+    List<WebhookDelivery> findDue(long now, int max, Collection<Long> withoutOwners) throws Exception;
+
     /** Every user's webhooks that are on. */
     List<Webhook> findAllEnabled() throws Exception;
 
@@ -138,7 +143,10 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
      */
     WebhookDelivery record(long delivery, Integer status, String error, long now) throws Exception;
 
-    /** Makes the delivery's next attempt now (off any transaction: the call is not made inside one). */
+    /**
+     * Makes the delivery's next attempt now (off any transaction: the call is not made inside one). An attempt cut off
+     * by an interrupt of the thread (the server stops) is not stored: the delivery waits as it did.
+     */
     WebhookDelivery attempt(long delivery, long now) throws Exception;
 
     /** Deletes for good the deliveries made before the time that are no longer waiting; how many. */

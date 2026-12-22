@@ -376,6 +376,12 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
 
     @Override
     @CommonTxReadOnly
+    public List<WebhookDelivery> findDue(long now, int max, Collection<Long> withoutOwners) throws Exception {
+        return deliveryRepository.findDue(now, max, withoutOwners);
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<Webhook> findAllEnabled() throws Exception {
         List<Webhook> all = getRepository().findAllEnabled();
         for (Webhook webhook : all) {
@@ -449,6 +455,18 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
             return self.findDelivery(id);
         }
         WebhookSender.Answer answer = sender.send(outgoing, Instant.now().getEpochSecond());
+        if (answer.interrupted()) {
+            // the server stops: nothing is known of this attempt, the delivery waits as it did. The thread stays
+            // interrupted for its caller; the read is made without the flag, which a database connection may refuse
+            boolean interrupted = Thread.interrupted();
+            try {
+                return self.findDelivery(id);
+            } finally {
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
         if (!answer.delivered()) {
             log.info("Webhook delivery {} ({}) failed: {}", outgoing.eventId(), outgoing.type(), answer.error());
         }

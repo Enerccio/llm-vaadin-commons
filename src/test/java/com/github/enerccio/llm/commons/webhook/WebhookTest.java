@@ -24,13 +24,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -39,6 +42,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -73,6 +80,13 @@ class WebhookTest extends PlatformTestBase {
     private HttpServer server;
     private final List<Received> received = new CopyOnWriteArrayList<>();
     private volatile int answer = 200;
+    private ExecutorService handlers;
+    // counted down when /held has a request, and when the held and endless answers may end
+    private final CountDownLatch held = new CountDownLatch(1);
+    private final CountDownLatch release = new CountDownLatch(1);
+
+    @Autowired
+    private ApplicationContext context;
 
     @BeforeEach
     void receiver() throws Exception {
@@ -87,12 +101,59 @@ class WebhookTest extends PlatformTestBase {
             exchange.sendResponseHeaders(answer, -1);
             exchange.close();
         });
+        // answers 200 once the test lets it, at the latest when the test ends
+        server.createContext("/held", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            held.countDown();
+            try {
+                release.await(20, TimeUnit.SECONDS);
+                exchange.sendResponseHeaders(200, -1);
+            } catch (Exception e) {
+                // the caller is gone
+            } finally {
+                exchange.close();
+            }
+        });
+        // the head of the answer at once, then a body that never ends
+        server.createContext("/endless", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            try (OutputStream body = exchange.getResponseBody()) {
+                exchange.sendResponseHeaders(200, 0);
+                while (release.getCount() > 0) {
+                    body.write('.');
+                    body.flush();
+                    Thread.sleep(50);
+                }
+            } catch (Exception e) {
+                // the caller is gone
+            }
+        });
+        handlers = Executors.newCachedThreadPool(task -> {
+            Thread thread = new Thread(task, "test-receiver");
+            thread.setDaemon(true);
+            return thread;
+        });
+        server.setExecutor(handlers);
         server.start();
     }
 
     @AfterEach
     void stop() {
+        release.countDown();
         server.stop(0);
+        handlers.shutdownNow();
+    }
+
+    private String url(String path) {
+        return "http://127.0.0.1:" + server.getAddress().getPort() + path;
+    }
+
+    private static void await(String what, java.util.function.BooleanSupplier done) throws InterruptedException {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (!done.getAsBoolean()) {
+            assertThat(System.nanoTime()).as(what).isLessThan(end);
+            Thread.sleep(20);
+        }
     }
 
     private String url() {
@@ -275,6 +336,106 @@ class WebhookTest extends PlatformTestBase {
         } finally {
             sender.setAddressGuard(null);
         }
+    }
+
+    /** An attempt ends with the attempt's time, whatever the receiver does after the head of its answer. */
+    @Test
+    void aReceiverThatNeverEndsItsAnswerIsAFailedAttempt() {
+        WebhookSender impatient = new WebhookSender();
+        impatient.setAttemptTimeout(Duration.ofMillis(700));
+        long start = System.nanoTime();
+        WebhookSender.Answer got = impatient.send(new WebhookService.Outgoing(1, url("/endless"), "secret",
+                "0b4f4f56-0000-4000-8000-00000000e001", "ping", "{}", true), 1700000000L);
+        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(8));
+        assertThat(got.delivered()).isFalse();
+        assertThat(got.interrupted()).isFalse();
+        assertThat(got.status()).isNull();
+        assertThat(got.error()).contains("did not finish").contains("700 milliseconds");
+        assertThatThrownBy(() -> impatient.setAttemptTimeout(Duration.ZERO)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** A user's receiver that does not answer holds up that user's deliveries only, and waking the sender often costs nothing. */
+    @Test
+    void aSlowReceiverOfOneUserDoesNotHoldTheOthers() throws Exception {
+        localUser();
+        WebhookService.Created slow = webhookService.create(uniqueName("slow"), url("/held"), true, Set.of("test.happened"), null);
+        happened("held");
+        happened("held too");
+        User other = localUser();
+        WebhookService.Created quick = hook(Set.of("test.happened"));
+        happened("quick");
+
+        WebhookWorker started = new WebhookWorker();
+        context.getAutowireCapableBeanFactory().autowireBean(started);
+        started.afterPropertiesSet();
+        try {
+            for (int i = 0; i < 1000; i++) {
+                started.wake();
+            }
+            assertThat(held.await(10, TimeUnit.SECONDS)).as("the slow receiver is called").isTrue();
+            await("the other user's event arrives meanwhile", () -> !received.isEmpty());
+            assertThat(received.getFirst().json().get("user").getAsString()).isEqualTo(other.getLogin());
+            await("it is stored as delivered", () -> {
+                try {
+                    return webhookService.recentDeliveries(quick.webhook(), 1).getFirst().getStatus() == WebhookDeliveryStatus.DELIVERED;
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+
+            // a later event of the other user goes out too, the slow one still not answering
+            happened("quick again");
+            started.wake();
+            await("the next event arrives", () -> received.size() == 2);
+
+            release.countDown();
+            loginAs(slow.webhook().getOwner());
+            await("the held deliveries end, one after the other", () -> {
+                try {
+                    return webhookService.recentDeliveries(slow.webhook(), 10).stream()
+                            .allMatch(delivery -> delivery.getStatus() == WebhookDeliveryStatus.DELIVERED);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            assertThat(webhookService.recentDeliveries(slow.webhook(), 10)).hasSize(2);
+        } finally {
+            started.destroy();
+        }
+    }
+
+    /** A call cut off by an interrupt (the server stops) is no attempt: the delivery waits as it did and is sent later. */
+    @Test
+    void anAttemptCutOffByAnInterruptIsNotCounted() throws Exception {
+        localUser();
+        WebhookService.Created created = webhookService.create(uniqueName("held"), url("/held"), true, Set.of("test.happened"), null);
+        happened("cut off");
+        WebhookDelivery waiting = webhookService.recentDeliveries(created.webhook(), 1).getFirst();
+
+        Thread sending = new Thread(() -> {
+            try {
+                webhookService.attempt(waiting.getId(), System.currentTimeMillis());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }, "test-attempt");
+        sending.start();
+        assertThat(held.await(10, TimeUnit.SECONDS)).isTrue();
+        sending.interrupt();
+        sending.join(10_000);
+        assertThat(sending.isAlive()).isFalse();
+
+        WebhookDelivery after = webhookService.findDelivery(waiting.getId());
+        assertThat(after.getStatus()).isEqualTo(WebhookDeliveryStatus.PENDING);
+        assertThat(after.getAttempts()).isZero();
+        assertThat(after.getError()).isNull();
+        assertThat(after.getNextAttempt()).isEqualTo(waiting.getNextAttempt());
+
+        release.countDown();
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(1);
+        WebhookDelivery sent = webhookService.findDelivery(waiting.getId());
+        assertThat(sent.getStatus()).isEqualTo(WebhookDeliveryStatus.DELIVERED);
+        assertThat(sent.getAttempts()).isEqualTo(1);
     }
 
     @Test

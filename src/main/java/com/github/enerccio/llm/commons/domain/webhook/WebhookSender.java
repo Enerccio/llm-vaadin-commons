@@ -18,16 +18,25 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * The HTTP side of the webhooks: checks an address, makes a secret, signs a body and posts it. No database, no user:
  * {@code WebhookService} decides what is sent. The URL is never written to the log or into an answer (it may hold a token).
+ * <p>
+ * An attempt has an end: the connection has {@code 5} seconds, the head of the answer {@code 15}, and the whole attempt,
+ * the body of the answer included, {@link #setAttemptTimeout the attempt's time} (20 seconds). A receiver that never ends
+ * its answer is a failed attempt, and the call is given up.
  */
 public class WebhookSender {
 
     /** The longest address taken. */
     public static final int MAX_URL_LENGTH = 2000;
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    // the head of the answer; the body is under the attempt's time alone
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final String HMAC = "HmacSHA256";
     // one answer for a local address and a name that does not resolve: it says nothing about the internal names
@@ -45,23 +54,47 @@ public class WebhookSender {
     // the host is looked up once, when the connection opens, and the checked address is the one it connects to
     private HttpClient publicClient = publicClient(guard);
 
+    private Duration attemptTimeout = Duration.ofSeconds(20);
+
     private static HttpClient publicClient(OutboundAddressGuard guard) {
         return guard.publicOnly(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).connectTimeout(CONNECT_TIMEOUT))
                 .build();
+    }
+
+    /**
+     * What an attempt got: the status of the answer ({@code null}: none) and why it failed ({@code null}: it did not).
+     * {@link #INTERRUPTED} is the answer of an attempt that was not made to its end.
+     */
+    public record Answer(Integer status, String error) {
+
+        /** The thread was interrupted while it waited for the receiver (the server stops): the attempt does not count. */
+        public static final Answer INTERRUPTED = new Answer(null, "Interrupted");
+
+        public boolean delivered() {
+            return error == null && status != null && status / 100 == 2;
+        }
+
+        /** Whether this is {@link #INTERRUPTED}: nothing is known of the delivery, it is not stored as an attempt. */
+        public boolean interrupted() {
+            return this == INTERRUPTED;
+        }
+    }
+
+    /**
+     * The longest an attempt takes, from the call to the end of the receiver's answer (20 seconds when not set). Longer
+     * than that it is a failed attempt and the call is given up.
+     */
+    public void setAttemptTimeout(Duration attemptTimeout) {
+        if (attemptTimeout == null || attemptTimeout.isZero() || attemptTimeout.isNegative()) {
+            throw new IllegalArgumentException("The time of an attempt is a positive duration");
+        }
+        this.attemptTimeout = attemptTimeout;
     }
 
     /** The guard that says which addresses are public, for the check and the calls ({@link OutboundAddressGuard#DEFAULT} when not set). */
     public void setAddressGuard(OutboundAddressGuard guard) {
         this.guard = guard == null ? OutboundAddressGuard.DEFAULT : guard;
         this.publicClient = publicClient(this.guard);
-    }
-
-    /** What an attempt got: the status of the answer ({@code null}: none) and why it failed ({@code null}: it did not). */
-    public record Answer(Integer status, String error) {
-
-        public boolean delivered() {
-            return error == null && status != null && status / 100 == 2;
-        }
     }
 
     /**
@@ -140,12 +173,18 @@ public class WebhookSender {
         }
     }
 
-    /** Posts the body, signed at the time (epoch seconds). */
+    /**
+     * Posts the body, signed at the time (epoch seconds), and waits for the whole answer, at most the attempt's time
+     * ({@link #setAttemptTimeout}).
+     *
+     * @return the answer; {@link Answer#INTERRUPTED} when the thread was interrupted while it waited (it stays interrupted)
+     */
     public Answer send(Outgoing outgoing, long timestamp) {
         String problem = checkSyntax(outgoing.url());
         if (problem != null) {
             return new Answer(null, problem);
         }
+        CompletableFuture<HttpResponse<Void>> call = null;
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(outgoing.url().strip()))
                     .timeout(REQUEST_TIMEOUT)
@@ -157,19 +196,29 @@ public class WebhookSender {
                     .header(header("Signature"), sign(outgoing.secret(), timestamp, outgoing.body()))
                     .POST(HttpRequest.BodyPublishers.ofString(outgoing.body(), StandardCharsets.UTF_8))
                     .build();
-            HttpResponse<Void> response = (outgoing.local() ? localClient : publicClient)
-                    .send(request, HttpResponse.BodyHandlers.discarding());
-            int status = response.statusCode();
+            // the request's own timeout ends with the head of the answer: the wait here is what ends a body that never does
+            call = (outgoing.local() ? localClient : publicClient).sendAsync(request, HttpResponse.BodyHandlers.discarding());
+            int status = call.get(attemptTimeout.toMillis(), TimeUnit.MILLISECONDS).statusCode();
             return new Answer(status, status / 100 == 2 ? null : "The receiver answered " + status);
+        } catch (TimeoutException e) {
+            call.cancel(true);
+            return new Answer(null, "The receiver did not finish its answer within " + seconds(attemptTimeout));
         } catch (InterruptedException e) {
+            call.cancel(true);
             Thread.currentThread().interrupt();
-            return new Answer(null, "Interrupted");
+            return Answer.INTERRUPTED;
         } catch (Exception e) {
-            if (OutboundAddressGuard.refusal(e) != null) {
+            Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
+            if (OutboundAddressGuard.refusal(cause) != null) {
                 return new Answer(null, ONLY_PUBLIC);
             }
             // the message of a connection error can hold the host, never the path
-            return new Answer(null, "The receiver could not be reached: " + e.getClass().getSimpleName());
+            return new Answer(null, "The receiver could not be reached: " + cause.getClass().getSimpleName());
         }
+    }
+
+    private static String seconds(Duration time) {
+        long millis = time.toMillis();
+        return millis % 1000 == 0 ? millis / 1000 + " seconds" : millis + " milliseconds";
     }
 }
