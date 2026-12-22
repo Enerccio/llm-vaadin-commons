@@ -199,6 +199,23 @@ class AuthorizationCodeTest extends PlatformTestBase {
     }
 
     @Test
+    void requestsNobodyAnswersDoNotKeepANewLoginOut() throws Exception {
+        String redirect = "https://agent.example/callback";
+        String clientId = register(redirect);
+        String first = requestOf(clientId, redirect);
+        String last = first;
+        for (int i = 0; i < 200; i++) {
+            ApiResponse answer = get(AuthProtocol.AUTHORIZE, authorization(clientId, redirect));
+            assertThat(answer.status()).isEqualTo(302);
+            String page = answer.headers().get("Location");
+            last = page.substring(page.indexOf('=') + 1);
+        }
+        assertThat(authorizationCodeService.find(first)).as("the one that waited longest went").isNull();
+        assertThat(authorizationCodeService.find(last)).isNotNull();
+        assertThat(authorizationCodeService.approve(last)).startsWith(redirect + "?code=");
+    }
+
+    @Test
     void aLoopbackRedirectMayUseAnyPortAndAPlainHttpHostIsRefused() throws Exception {
         String clientId = register("http://127.0.0.1:33418/callback");
         assertThat(get(AuthProtocol.AUTHORIZE, authorization(clientId, "http://127.0.0.1:50123/callback")).status()).isEqualTo(302);

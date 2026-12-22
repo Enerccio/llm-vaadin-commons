@@ -25,6 +25,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -132,11 +133,14 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
                     issuer));
         }
         forgetExpired();
-        if (requests.size() >= MAX_WAITING) {
-            throw new IllegalStateException("Too many logins are waiting: try again in a few minutes");
-        }
         String id = secret();
-        requests.put(id, new Pending(id, client, target, state, codeChallenge, issuer, now() + REQUEST_SECONDS * 1000));
+        synchronized (requests) {
+            // no room: the request that waited longest goes, so requests nobody answers cannot keep a new login out
+            while (requests.size() >= MAX_WAITING) {
+                requests.values().stream().min(Comparator.comparingLong(Pending::expires)).ifPresent(p -> requests.remove(p.id()));
+            }
+            requests.put(id, new Pending(id, client, target, state, codeChallenge, issuer, now() + REQUEST_SECONDS * 1000));
+        }
         return new Started(id, null);
     }
 

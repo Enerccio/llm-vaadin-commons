@@ -191,6 +191,27 @@ class OAuthEndpointTest extends PlatformTestBase {
     }
 
     @Test
+    void devicesNobodyApprovesDoNotKeepANewOneOut() throws Exception {
+        String grant = "grant_type=" + AuthProtocol.DEVICE_CODE_GRANT + "&device_code=";
+        Answer approved = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=real&client_name=Real");
+        deviceAuthorizationService.approve(approved.get("user_code"));
+        String offer = deviceAuthorizationService.createOffer();
+        Answer paired = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=phone&pairing_offer=" + offer);
+        Answer first = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=flood");
+        Answer last = first;
+        for (int i = 0; i < 200; i++) {
+            last = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=flood");
+            assertThat(last.status()).isEqualTo(200);
+        }
+        // the one that waited longest went; the last one, the paired one and the approved one are still there
+        assertThat(form(AuthProtocol.TOKEN, grant + first.get("device_code")).get("error")).isEqualTo("invalid_grant");
+        assertThat(form(AuthProtocol.TOKEN, grant + last.get("device_code")).get("error")).isEqualTo("authorization_pending");
+        assertThat(deviceAuthorizationService.waitingForOffer(offer)).isNotNull();
+        assertThat(form(AuthProtocol.TOKEN, grant + paired.get("device_code")).get("error")).isEqualTo("authorization_pending");
+        assertThat(form(AuthProtocol.TOKEN, grant + approved.get("device_code")).status()).isEqualTo(200);
+    }
+
+    @Test
     void aDeniedDeviceIsTold() {
         Answer codes = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=car");
         deviceAuthorizationService.deny(codes.get("user_code"));

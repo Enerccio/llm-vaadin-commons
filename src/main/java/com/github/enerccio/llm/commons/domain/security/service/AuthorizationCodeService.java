@@ -63,7 +63,7 @@ public interface AuthorizationCodeService {
      * {@code invalid_request} for a missing or weak PKCE challenge)
      * @throws IllegalArgumentException when the client is unknown or the redirect URI is not one it registered: the browser must not
      *                                  be sent there, the endpoint shows the message
-     * @throws IllegalStateException    when the device login is turned off or too many requests wait
+     * @throws IllegalStateException    when the device login is turned off
      */
     Started start(String issuer, String clientId, String redirectUri, String responseType, String state, String codeChallenge,
                   String codeChallengeMethod) throws Exception;

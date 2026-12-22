@@ -13,6 +13,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -104,9 +105,6 @@ public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationServic
                 throw new IllegalArgumentException("The pairing offer is not valid any more: show the QR code again");
             }
         }
-        if (byDeviceCode.size() >= MAX_WAITING) {
-            throw new IllegalStateException("Too many devices are waiting");
-        }
         byte[] secret = new byte[32];
         RANDOM.nextBytes(secret);
         String deviceCode = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
@@ -118,8 +116,11 @@ public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationServic
         String name = StringUtils.abbreviate(StringUtils.defaultIfBlank(StringUtils.strip(clientName), id), 100);
         Pending pending = new Pending(deviceCode, userCode, id, name, now() + EXPIRES_SECONDS * 1000);
         pending.offer = StringUtils.isBlank(offer) ? null : offer;
-        byDeviceCode.put(deviceCode, pending);
-        byUserCode.put(userCode, pending);
+        synchronized (this) {
+            makeRoom();
+            byDeviceCode.put(deviceCode, pending);
+            byUserCode.put(userCode, pending);
+        }
         String page = AuthProtocol.verificationUri(baseUrl);
         return new DeviceAuthorization(deviceCode, display(userCode), page,
                 page + "=" + URLEncoder.encode(display(userCode), StandardCharsets.UTF_8), EXPIRES_SECONDS, INTERVAL_SECONDS);
@@ -184,6 +185,20 @@ public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationServic
     private void forget(Pending pending) {
         byDeviceCode.remove(pending.deviceCode);
         byUserCode.remove(pending.userCode);
+    }
+
+    /**
+     * Keeps the waiting devices under {@link #MAX_WAITING}: while there is no room the one that waited longest is forgotten, so
+     * devices nobody approves cannot keep a new one out. First those nobody answered that came without a pairing offer, then those
+     * with one, last the approved ones that did not fetch their tokens yet.
+     */
+    private void makeRoom() {
+        while (byDeviceCode.size() >= MAX_WAITING) {
+            byDeviceCode.values().stream()
+                    .min(Comparator.<Pending>comparingInt(p -> p.issued != null ? 2 : p.offer != null && !p.denied ? 1 : 0)
+                            .thenComparingLong(p -> p.expires))
+                    .ifPresent(this::forget);
+        }
     }
 
     private void forgetExpired() {

@@ -163,7 +163,8 @@ or Spring; an application's own protocol module can refer to its schemas.
 
 `OAuthServlet` (mapped to `OAuthServlet.PATHS`) hands the calls to `OAuthEndpoint`, which also gives `authInfo(base)`
 (what is offered and where) for an application that describes its API. `DeviceAuthorizationService` keeps the waiting
-devices in memory (ten minutes); the user approves one in `DeviceApprovalDialog` (the application's main view opens it
+devices in memory (ten minutes, at most 200: a new one takes the place of the one that waited longest, an approved one
+last); the user approves one in `DeviceApprovalDialog` (the application's main view opens it
 for `/?device=<code>` with `DeviceApprovalDialog.openIfAsked(location, ...)`) or by showing a QR code in
 `PairDeviceDialog`: the `PairingLink` `<application id>://pair?server=...&offer=...`, which the client sends back as
 `pairing_offer` so the screen that showed it approves the device by itself.
@@ -175,7 +176,7 @@ agents). It is offered when the application declares a bean of `AuthorizationCod
 register a client, so a registration proves nothing: the client's id carries its name and redirect URIs (no table,
 nothing lost in a restart), and the dialog shows the client's name and where it returns to (the host of the redirect
 URI). Redirect URIs are `https`, `http` only on the loopback address (any port, RFC 8252), or an app's own scheme that
-is not one a browser runs (`javascript:`, `data:`, `file:` ... are refused). Requests wait ten minutes in memory.
+is not one a browser runs (`javascript:`, `data:`, `file:` ... are refused). Requests wait ten minutes in memory (at most 200: a new one takes the place of the one that waited longest).
 
 What is offered is the administrator's `ApiAccess` (`ApiAccessService`, Administration → API access, `ApiAccessView`):
 keys, the device login, the API for everyone, the lifetimes of the access and refresh tokens. Turning a way off stops
