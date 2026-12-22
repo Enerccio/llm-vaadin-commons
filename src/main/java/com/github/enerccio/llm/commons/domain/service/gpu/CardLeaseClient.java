@@ -21,7 +21,7 @@ public interface CardLeaseClient {
          * Asks for the card with what the lock needs and waits until it is granted (the arbiter switched the card); a holder that asks again
          * gives the card back first and waits at the end of the queue.
          *
-         * @param cancelled asked while waiting; when it says yes the place in the queue is given up
+         * @param cancelled asked while waiting; when it says yes the place in the queue is given up (the connection may be closed for it)
          * @throws GpuException the switch failed, the connection closed, or the wait was cancelled ({@link GpuException#isCancelled()})
          */
         void acquire(String lockName, CardNeed need, BooleanSupplier cancelled) throws GpuException;

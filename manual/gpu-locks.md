@@ -89,7 +89,9 @@ the lease, one holder at a time, FIFO, and gpu-control switches the card itself.
 
 `WebSocketCardLeaseClient` is the client (`java.net.http.WebSocket`, `X-Control-Token`, JSON text messages; `http(s)://` becomes `ws(s)://`
 and an address without a path gets `/gpu/lease`). It answers gpu-control's pings by itself and takes a connection that heard nothing for 90
-seconds as lost. `CardLeaseArbiterTest` drives the arbiter with a fake client.
+seconds as lost. An acquire that is cancelled closes its connection (the messages name no request, so the next acquire connects again and
+no answer on its way meets it). `CardLeaseArbiterTest` drives the arbiter with a fake client, `WebSocketCardLeaseClientTest` the client
+against a WebSocket server of the test.
 
 ## Variables
 

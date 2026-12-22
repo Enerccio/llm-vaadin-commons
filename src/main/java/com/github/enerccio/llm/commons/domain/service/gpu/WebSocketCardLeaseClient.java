@@ -21,7 +21,8 @@ import java.util.function.BooleanSupplier;
 /**
  * The client of gpu-control's {@code /gpu/lease}: one WebSocket per GPU, JSON text messages ({@code acquire}, {@code release}; the answers
  * {@code queued}, {@code granted}, {@code failed}, {@code release_requested}, {@code error}). gpu-control pings every 20 seconds and the
- * Java client answers by itself; a connection that hears nothing for {@link #SILENCE} is taken as lost.
+ * Java client answers by itself; a connection that hears nothing for {@link #SILENCE} is taken as lost. An acquire that is cancelled closes
+ * its connection (the answers name no request: the next acquire gets a connection of its own).
  */
 public final class WebSocketCardLeaseClient implements CardLeaseClient {
 
@@ -71,7 +72,12 @@ public final class WebSocketCardLeaseClient implements CardLeaseClient {
             throw new GpuException("The card arbiter at " + uri + " can't be reached: "
                     + (cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage()), cause);
         }
-        lease.watch = Watchdog.INSTANCE.scheduleWithFixedDelay(lease::checkSilence, 15, 15, TimeUnit.SECONDS);
+        ScheduledFuture<?> watch = Watchdog.INSTANCE.scheduleWithFixedDelay(lease::checkSilence, 15, 15, TimeUnit.SECONDS);
+        lease.watch = watch;
+        if (lease.closed.get()) {
+            // it closed before its watch was known: nothing else ends the watch
+            watch.cancel(false);
+        }
         log.info("Connected to the card arbiter at {}", uri);
         return lease;
     }
@@ -109,7 +115,16 @@ public final class WebSocketCardLeaseClient implements CardLeaseClient {
             message.addProperty("lock", lockName);
             message.add("models", GSON.toJsonTree(need.models()));
             message.add("containers", GSON.toJsonTree(need.containers()));
-            send(message);
+            try {
+                send(message);
+            } catch (GpuException e) {
+                if (e.isCancelled()) {
+                    // interrupted while it was sent: the arbiter may have it
+                    giveUp();
+                    Thread.currentThread().interrupt();
+                }
+                throw e;
+            }
             while (true) {
                 try {
                     JsonObject granted = answer.get(POLL_MILLIS, TimeUnit.MILLISECONDS);
@@ -118,19 +133,28 @@ public final class WebSocketCardLeaseClient implements CardLeaseClient {
                     return;
                 } catch (TimeoutException e) {
                     if (cancelled != null && cancelled.getAsBoolean()) {
-                        pending = null;
-                        release();
+                        giveUp();
                         throw GpuException.cancelled();
                     }
                 } catch (InterruptedException e) {
+                    giveUp();
                     Thread.currentThread().interrupt();
-                    pending = null;
-                    release();
                     throw GpuException.cancelled();
                 } catch (ExecutionException e) {
                     throw e.getCause() instanceof GpuException gpu ? gpu : new GpuException(String.valueOf(e.getCause()), e.getCause());
                 }
             }
+        }
+
+        /**
+         * The acquire is given up: the connection is closed, which gives up the place (or the card, granted meanwhile). The messages name no
+         * request, so an answer to this acquire that is still on its way must not meet the next one: that one connects again.
+         */
+        private void giveUp() {
+            pending = null;
+            // clears an interrupt of the thread for the close, the caller sets it again
+            Thread.interrupted();
+            close();
         }
 
         private static String list(JsonObject message, String name) {
