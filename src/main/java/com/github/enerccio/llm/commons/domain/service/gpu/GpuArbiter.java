@@ -531,6 +531,8 @@ public final class GpuArbiter {
             } catch (GpuException | RuntimeException e) {
                 if (!(e instanceof GpuException gpu && gpu.isCancelled())) {
                     log.warn("GPU {}: the card arbiter did not give the card to \"{}\": {}", state.gpuUuid, waiter.lock().name(), e.getMessage());
+                    // the arbiter may still hold this program in its queue (or as the holder of a card it did not switch)
+                    releaseCard(state);
                 }
                 finished[0] = true;
                 finish(state, null, Map.of(), null, null);

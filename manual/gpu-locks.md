@@ -73,7 +73,8 @@ the lease, one holder at a time, FIFO, and gpu-control switches the card itself.
   steps answered: the arbiter frees the card itself), then `takeCard`: connect when no connection to that arbiter is open
   (`CardLeaseClient.connect`, one connection per GPU, kept between switches), ask with the need filled with the job's variables
   (`CardNeed.with`) and wait for `granted` (the job's cancel gives the place up), then the always and acquire steps as before. A failed grant
-  or an unreachable arbiter fails the job and leaves the GPU unknown; failed acquire steps give the card back.
+  or an unreachable arbiter fails the job and leaves the GPU unknown; a failed grant and failed acquire steps give the card back
+  (`release`).
 - A job of the **loaded lock** joins only while the card is held for it (`holdsCard`): the connection is open, to the same arbiter, not asked
   back, and the job's filled need equals the granted one (`State.loadedNeed`); otherwise it is a switch (to the same lock: release, ask again).
 - `release_requested` (`CardLeaseClient.Listener.releaseRequested`): no new job of the loaded lock is admitted; when the last one ends and

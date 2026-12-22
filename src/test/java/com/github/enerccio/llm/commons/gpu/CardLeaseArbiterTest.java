@@ -228,6 +228,7 @@ class CardLeaseArbiterTest {
                 .hasMessageContaining("big did not load");
         assertThat(log).doesNotContain("load llm");
         assertThat(arbiter.loadedLock("gpu")).isNull();
+        assertThat(log).as("the place the arbiter may still keep is given back").containsExactly("connect test-app", "card [big][]", "card back");
 
         client.failWith = null;
         get(arbiter.acquireAsync("llm", null)).close();
