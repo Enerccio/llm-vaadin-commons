@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * <pre>
  *   java tools/ClaudeProxy.java                                  # http://127.0.0.1:8099/v1, models haiku, sonnet, opus
- *   java tools/ClaudeProxy.java --port 8099 --model haiku --models haiku,sonnet --timeout-minutes 10 --claude /path/to/claude
+ *   java tools/ClaudeProxy.java --port 8099 --model haiku --models haiku,sonnet --timeout-minutes 10 --max-body-mb 64 --claude /path/to/claude
  * </pre>
  *
  * In the application: an OpenAI-compatible AI with the base URI {@code http://127.0.0.1:8099/v1}, any API key, and one of the
@@ -55,8 +55,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * have no equivalent and are ignored (logged once).</li>
  * </ul>
  * One request at a time (the others wait). A tool that has not ended after {@code --timeout-minutes} (a fraction is allowed) is
- * stopped, whether it is answering, thinking or not reading its prompt, and the request fails. Listens on 127.0.0.1 only. Runs on the login of the {@code claude} tool: keep it a
- * local development tool (a subscription's terms may limit powering another application with it), never part of the product.
+ * stopped, whether it is answering, thinking or not reading its prompt, and the request fails. A request that fails before
+ * anything was answered (the tool does not start, ends with an error, is stopped) is answered with 502 and the cause; a stream
+ * that fails after text was sent ends with an {@code error} object in place of the finish reason and {@code [DONE]}.
+ * <p>
+ * Listens on 127.0.0.1 only, and serves programs, not web pages: a request with an {@code Origin} header is refused (403), a
+ * POST has to be {@code application/json} (415) and at most {@code --max-body-mb} large (413; 64 by default, images come as
+ * data URLs). Runs on the login of the {@code claude} tool: keep it a local development tool (a subscription's terms may limit
+ * powering another application with it), never part of the product.
  */
 public class ClaudeProxy {
 
@@ -70,6 +76,7 @@ public class ClaudeProxy {
     private final String defaultModel;
     private final List<String> models;
     private final long timeoutMillis;
+    private final int maxBodyBytes;
     private final Path workDir;
     private final Semaphore slot = new Semaphore(1, true);
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
@@ -79,11 +86,12 @@ public class ClaudeProxy {
         return t;
     });
 
-    ClaudeProxy(String claude, String defaultModel, List<String> models, long timeoutMillis, Path workDir) {
+    ClaudeProxy(String claude, String defaultModel, List<String> models, long timeoutMillis, int maxBodyBytes, Path workDir) {
         this.claude = claude;
         this.defaultModel = defaultModel;
         this.models = models;
         this.timeoutMillis = timeoutMillis;
+        this.maxBodyBytes = maxBodyBytes;
         this.workDir = workDir;
     }
 
@@ -92,6 +100,7 @@ public class ClaudeProxy {
         String claude = "claude", model = "haiku";
         List<String> models = List.of("haiku", "sonnet", "opus");
         double timeout = 10;
+        long maxBodyMb = 64;
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "--port" -> port = Integer.parseInt(args[++i]);
@@ -99,16 +108,18 @@ public class ClaudeProxy {
                 case "--model" -> model = args[++i];
                 case "--models" -> models = List.of(args[++i].split(","));
                 case "--timeout-minutes" -> timeout = Double.parseDouble(args[++i]);
+                case "--max-body-mb" -> maxBodyMb = Long.parseLong(args[++i]);
                 default -> {
                     System.err.println("usage: java tools/ClaudeProxy.java [--port 8099] [--model haiku] [--models haiku,sonnet,opus]"
-                            + " [--timeout-minutes 10] [--claude PATH]");
+                            + " [--timeout-minutes 10] [--max-body-mb 64] [--claude PATH]");
                     System.exit(2);
                 }
             }
         }
         // an empty folder, so the tool finds no CLAUDE.md, settings or project files
         Path workDir = Files.createTempDirectory("claude-proxy");
-        ClaudeProxy proxy = new ClaudeProxy(claude, model, models, Math.max(1L, Math.round(timeout * 60_000)), workDir);
+        ClaudeProxy proxy = new ClaudeProxy(claude, model, models, Math.max(1L, Math.round(timeout * 60_000)),
+                (int) Math.min(Math.max(1L, maxBodyMb) * 1024 * 1024, Integer.MAX_VALUE - 16), workDir);
         HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 16);
         server.createContext("/", proxy::handle);
         server.setExecutor(Executors.newFixedThreadPool(8));
@@ -118,36 +129,68 @@ public class ClaudeProxy {
 
     // ------------------------------------------------------------------ HTTP
 
-    private void handle(HttpExchange exchange) throws IOException {
+    private void handle(HttpExchange exchange) {
         try (exchange) {
-            String path = exchange.getRequestURI().getPath().replaceAll("/+$", "");
-            String method = exchange.getRequestMethod();
-            if (method.equals("GET") && path.endsWith("/models")) {
-                sendModels(exchange);
-            } else if (method.equals("POST") && path.endsWith("/chat/completions")) {
-                byte[] body = exchange.getRequestBody().readAllBytes();
-                Object parsed;
-                try {
-                    parsed = Json.parse(new String(body, StandardCharsets.UTF_8));
-                } catch (RuntimeException e) {
-                    sendError(exchange, 400, "invalid JSON: " + e.getMessage());
-                    return;
+            try {
+                route(exchange);
+            } catch (Exception e) {
+                log("request failed: " + e);
+                if (exchange.getResponseCode() == -1) {
+                    // nothing was answered yet (the tool did not start, its pipe broke): the client gets the cause
+                    try {
+                        sendError(exchange, 502, "claude: " + (e.getMessage() != null ? e.getMessage() : e.toString()));
+                    } catch (IOException ignored) {
+                        // the client went away
+                    }
                 }
-                if (!(parsed instanceof Map<?, ?>)) {
-                    sendError(exchange, 400, "the request is not a JSON object");
-                    return;
-                }
-                slot.acquireUninterruptibly();
-                try {
-                    complete(exchange, map(parsed));
-                } finally {
-                    slot.release();
-                }
-            } else {
-                sendError(exchange, 404, "no route " + method + " " + path);
             }
-        } catch (Exception e) {
-            log("request failed: " + e);
+        }
+    }
+
+    private void route(HttpExchange exchange) throws Exception {
+        String path = exchange.getRequestURI().getPath().replaceAll("/+$", "");
+        String method = exchange.getRequestMethod();
+        if (exchange.getRequestHeaders().getFirst("Origin") != null) {
+            // a script of a web page open in a browser on this machine: never a client of this tool
+            sendError(exchange, 403, "requests with an Origin header (from a web page) are not served");
+        } else if (method.equals("GET") && path.endsWith("/models")) {
+            sendModels(exchange);
+        } else if (method.equals("POST") && path.endsWith("/chat/completions")) {
+            String type = exchange.getRequestHeaders().getFirst("Content-Type");
+            if (type == null || !type.split(";")[0].strip().equalsIgnoreCase("application/json")) {
+                sendError(exchange, 415, "the Content-Type has to be application/json");
+                return;
+            }
+            String tooLarge = "the request is larger than " + maxBodyBytes + " bytes (--max-body-mb)";
+            String length = exchange.getRequestHeaders().getFirst("Content-Length");
+            if (length != null && length.matches("\\d{1,18}") && Long.parseLong(length) > maxBodyBytes) {
+                sendError(exchange, 413, tooLarge);
+                return;
+            }
+            byte[] body = exchange.getRequestBody().readNBytes(maxBodyBytes + 1);
+            if (body.length > maxBodyBytes) {
+                sendError(exchange, 413, tooLarge);
+                return;
+            }
+            Object parsed;
+            try {
+                parsed = Json.parse(new String(body, StandardCharsets.UTF_8));
+            } catch (RuntimeException e) {
+                sendError(exchange, 400, "invalid JSON: " + e.getMessage());
+                return;
+            }
+            if (!(parsed instanceof Map<?, ?>)) {
+                sendError(exchange, 400, "the request is not a JSON object");
+                return;
+            }
+            slot.acquireUninterruptibly();
+            try {
+                complete(exchange, map(parsed));
+            } finally {
+                slot.release();
+            }
+        } else {
+            sendError(exchange, 404, "no route " + method + " " + path);
         }
     }
 
@@ -301,14 +344,20 @@ public class ClaudeProxy {
             sendError(exchange, 502, "claude: " + error);
             return;
         }
+        if (error != null) {
+            // text was sent already: the stream ends with an error object, without a finish reason and [DONE], so the
+            // client reports a failed answer and not a whole one
+            log(model + " stream failed after " + seconds(start) + ": " + error);
+            event(out, error(502, "claude: " + error));
+            return;
+        }
         if (out == null) {
             startStream(exchange);
             out = exchange.getResponseBody();
             event(out, chunk(id, model, obj("role", "assistant", "content", ""), null));
         }
         Usage usage = Usage.of(result);
-        log(model + " stream in=" + usage.prompt() + " out=" + usage.completion() + " " + seconds(start) + " " + dollars(usage.cost())
-                + (error != null ? " ERROR " + error : ""));
+        log(model + " stream in=" + usage.prompt() + " out=" + usage.completion() + " " + seconds(start) + " " + dollars(usage.cost()));
         endStream(out, id, model, finishReason(stopReason != null ? stopReason : result != null ? (String) result.get("stop_reason") : null),
                 includeUsage ? usage(usage.prompt(), usage.completion(), usage.cached()) : null);
     }
@@ -771,7 +820,11 @@ public class ClaudeProxy {
     }
 
     private static void sendError(HttpExchange exchange, int status, String message) throws IOException {
-        sendJson(exchange, status, obj("error", obj("message", message, "type", status == 502 ? "upstream_error" : "invalid_request_error")));
+        sendJson(exchange, status, error(status, message));
+    }
+
+    private static Map<String, Object> error(int status, String message) {
+        return obj("error", obj("message", message, "type", status == 502 ? "upstream_error" : "invalid_request_error"));
     }
 
     // ------------------------------------------------------------------ small things

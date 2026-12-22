@@ -137,7 +137,7 @@ that base URI, any API key and one of the models it lists.
 
 ```sh
 java tools/ClaudeProxy.java                                   # models haiku, sonnet, opus; default haiku
-java tools/ClaudeProxy.java --port 8099 --model sonnet --models haiku,sonnet --timeout-minutes 10 --claude /path/to/claude
+java tools/ClaudeProxy.java --port 8099 --model sonnet --models haiku,sonnet --timeout-minutes 10 --max-body-mb 64 --claude /path/to/claude
 ```
 
 The conversation is flattened into one user message (the tool takes no earlier assistant turns; a last assistant
@@ -148,3 +148,12 @@ repaired, and after a round of results the model is reminded of the format. Imag
 `data:` URL) go with the user message through `--input-format stream-json`; mark the AI Multimodal to send them. Sampling settings (temperature, stop,
 max tokens...) have no equivalent and are ignored. One request at a time. A development tool only: never part of a
 release, and what an application sends through it goes to Anthropic.
+
+A `claude` that has not ended after `--timeout-minutes` (a fraction is allowed) is stopped, also when it does not read
+its prompt, and the request fails. A request that fails before anything was answered (the tool does not start, ends with
+an error or is stopped) gets a 502 with the cause. A stream that fails after text was sent ends with an `error` object
+(`data: {"error": {"message": ..., "type": "upstream_error"}}`) in place of the finish reason and `[DONE]`.
+
+The server listens on 127.0.0.1 and serves programs, not web pages: a request with an `Origin` header gets 403, a POST
+whose `Content-Type` is not `application/json` 415, and a body over `--max-body-mb` megabytes (64 by default; images
+come as data URLs) 413.
