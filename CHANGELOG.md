@@ -15,7 +15,7 @@ All notable changes to this library are documented in this file. The format is b
   not close stays. A page opened with an address shows its place.
 - **Command bundles.** `CommandBundleService` (bean `CommandBundleServiceImpl`) and `CommandBundle`: named sets of commands for
   kinds of agents. The application registers its bundles with their default members; an extension can add its own defaults
-  (`addDefaults` / `removeDefaults`); the administrator's choices per command (`setChoice`) win over the defaults and are kept in
+  (`addDefaults` / `removeDefaults`, kept by the bundle's id, registered or not); the administrator's choices per command (`setChoice`) win over the defaults and are kept in
   the new extended attribute `AppSettings.commandBundles`. An application that uses it declares the bean in its Spring XML.
 - **Clear ended runs.** The collapsed `RunCorner` has a button that dismisses every ended run of the user at once.
 - **`JavascriptLibrary.keepClearOf` keeps clear of several elements**: its selector may match more than one.
@@ -34,31 +34,40 @@ All notable changes to this library are documented in this file. The format is b
   thread holds. An application must add `<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`.
 - **`UIUpdateThrottle`: streamed text shown at most every 120 ms.** `update(key, change)` from the worker for every
   piece, the page runs only the latest change of each key through `ui.access` and a push; `flush()` at the end of the
-  stream runs what waits first, `cancel()` drops it.
+  stream runs what waits first, `cancel()` drops it. Every run reaches its page on a virtual thread of its own (the
+  timer only says when); an update that throws stops neither the updates after it nor the push, and is thrown on after
+  them.
 - **Files of any kind in an agent's workspace, and documents read as text.** `VirtualFileSystem.writeFile(file, source,
   maxBytes)` copies a file of the disk in, its bytes as they are (a PDF, a download), streamed and counted against the
   total and the number of files; `open(file)` reads a file of any size as a stream. `withDocuments(DocumentReader)` gives a
   view whose `readText` reads the documents the reader takes (a PDF) as their text, so `read_file`, `grep_files` and
   `merge_files` read and search them; `isDocument(file)`. The replace functions never change a document (one alone is
-  refused, one below a folder skipped). `VirtualMount.copyIn` and `open` (default: refused).
-- **Webhooks.** A user's addresses that the application tells about its events, signed JSON sent after the commit by a
-  background thread and tried again (1, 5, 30, 120, 720 minutes), with the settings' tab `WebhooksView`. The application
+  refused, one below a folder skipped), and nothing is appended to one. `VirtualMount.copyIn` and `open` (default: refused).
+- **Webhooks.** A user's addresses that the application tells about its events, signed JSON sent after the commit by
+  background threads (a user's deliveries in order, different users' at the same time; an attempt ends within
+  `WebhookSender.attemptTimeout`, 20 s) and tried again (1, 5, 30, 120, 720 minutes), with the settings' tab `WebhooksView`. The application
   lists its events with a `WebhookEventSource` bean (`WebhookEventType`: code, label, an hour for an event made once a day)
   and makes them with `WebhookService.publish`; `Webhook`, `WebhookDelivery` (tables `webhooks`, `webhook_deliveries`:
   test schema `V6__webhooks.sql`, to copy into an application's migration), `WebhookService(Impl)`, `WebhookSender`,
   `WebhookWorker`, `WebhookActor`. Headers `X-<Id>-Event`, `-Delivery`, `-Timestamp`, `-Signature` after the application's
   id. `ApiDispatcher` sets the credential of every API and MCP call as the actor of the events it causes. Keys
-  `LABEL_WEBHOOKS` ... `MSG_WEBHOOK_HOURS_HINT` (28) in every bundle. Moved here from an application.
+  `LABEL_WEBHOOKS` ... `MSG_WEBHOOK_HOURS_HINT` (28) in every bundle. Moved here from an application. The address of a webhook is looked up
+  before the transaction that saves it (`WebhookSender.checkPublicAddress`, `setAddressGuard`); a test is sent once, by
+  the one who queued it (`WebhookService.TEST_WAIT_SECONDS`); an attempt cut off by an interrupt is not counted
+  (`Answer.INTERRUPTED`); `WebhookService.findDue(now, max, withoutOwners)`.
 - **Hints of run-time template names.** `TemplateContext.extraPropertyHints()` (name → description already in the user's
   language, empty by default): the hints of a template field (`TemplateHints`) list these after `describedProperties()`,
   for names an application takes from its extensions at run time.
 - **Pause of a run.** A run made `pausable` can be paused from the panel of the runs (**Pause** / **Resume** next to
   Stop): the step in hand finishes, the next waits at `Run.awaitResume()` until Resume, Stop or a timeout. API:
   `Runs.Builder.pausable(timeout)`, `pausedWith(run)`, `Run.pause()`, `resume()`, `awaitResume()`, `isPaused()`, `isHolding()`.
+  A run paused with another goes on when the other is stopped; `Run.stop()` opens the gate also of a run without a stop
+  action (a part of a stopped run, once the stop action of the run above has run).
 - **`CancellationToken.bind()` / `CancellationToken.current()`:** binds a token to the thread that does the work, for
   the calls that do not take it as an argument. `TokenizerService.countTokens` uses it: with a bound token it waits for
   the model's server on a virtual thread, and a cancel ends the wait at once with the local estimate (and drops the
-  connection); once the token is cancelled the server is not asked again.
+  connection); once the token is cancelled the server is not asked again. An interrupt of the thread that counts ends
+  the count the same way: the thread stays interrupted, the chosen tokenizer stays chosen and no other one is asked.
 - **Custom reasoning effort.** `ReasoningEffort.CUSTOM` with the AI's `customReasoningEffort` (an extended attribute,
   `get`/`setCustomReasoningEffort`): the AI dialog shows a text field when it is picked, and an OpenAI-compatible AI sends
   the text as `reasoning_effort` exactly as written (for example `xhigh` or `off`, which some chat templates take instead
@@ -76,7 +85,8 @@ All notable changes to this library are documented in this file. The format is b
   (JSON-RPC 2.0: `initialize`, `ping`, `tools/list`, `tools/call`; versions 2025-11-25, 2025-06-18, 2025-03-26), with the
   API's keys and scopes. Tools are `McpTool`s from the application's `McpToolProvider` beans, `McpTool` beans, or an
   extension's `ApiDispatcher.registerMcpTool`; `McpTool.route` calls an `ApiRoute`, `McpTool.functions` offers
-  `@LLMFunction` methods. Listed in `ApiDocs.ROUTES`.
+  `@LLMFunction` methods. An argument that fills a segment of a route's path is one segment (no `/`, `.` or `..`). Listed
+  in `ApiDocs.ROUTES`.
 - **Authorization code grant with PKCE** for clients that open a browser (MCP clients): `GET /oauth/authorize`,
   `POST /oauth/register` (RFC 7591, public clients whose id carries their registration), `grant_type=authorization_code`
   at `/oauth/token`, the metadata of the API as a protected resource (`/.well-known/oauth-protected-resource`, RFC 9728)
@@ -90,7 +100,9 @@ All notable changes to this library are documented in this file. The format is b
   `OAuthMetadata` has `authorization_endpoint`, `registration_endpoint`, `response_types_supported`,
   `code_challenge_methods_supported` and `scopes_supported` (null without the grant; the old constructor stays, but
   clients generated from the schema are regenerated). New texts of `L`: `LABEL_ALLOW_CLIENT`, `MSG_CLIENT_WANTS`,
-  `MSG_CLIENT_REQUEST_UNKNOWN`.
+  `MSG_CLIENT_REQUEST_UNKNOWN`. Another `response_type` or a missing PKCE challenge is answered with an error page
+  (400), never a redirect; a redirect URI with a user before its host is refused; when 200 requests wait, the oldest
+  gives way to a new one.
 - **Password grant of the login of clients:** `POST /oauth/token` with `grant_type=password` (`AuthProtocol.PASSWORD_GRANT`),
   `username`, `password`, `client_id` and `client_name` gives an application's own app the pair of tokens a device gets,
   for users who have no browser at hand to approve a device. Offered while the device login is; throttled and locked
@@ -108,6 +120,13 @@ All notable changes to this library are documented in this file. The format is b
   `openIfAsked` for `/?device=<code>`) and `PairDeviceDialog`; `ApiKeysView` lists the clients and connects devices.
   **An application** declares the beans `apiAccessService` and `deviceAuthorizationService` (and optionally
   `apiConfiguration`), maps `OAuthServlet` and lists the module `protocol` before the platform.
+  **No auth lets in only the server's own calls** (`ApiCallOrigin`, `ApiKeyService.authenticateHeader(authorization,
+  origin)`, `ApiDispatcher.authenticate(authorization, origin)`): no foreign `Origin` or `Sec-Fetch-Site`, the `Host` a
+  loopback name, an IP address or the host of the public URL, so a no-auth server reached under a name sets its public
+  URL. A refresh token sent a second time deletes its device (`ApiKey.previousSecretHash`, an extended attribute);
+  devices whose refresh token expired are deleted when a new one is connected; when 200 devices wait, the oldest gives
+  way to a new one; `PairDeviceDialog` names the device that scanned the code and asks the user to approve or deny it;
+  a form with a malformed `%` is a bad request (`OAuthEndpoint.MalformedFormException`).
 - **`protocol/`**: the module `io.github.enerccio:llm-vaadin-commons-protocol` (plain Java and Gson), the wire format
   of the login of clients: `AuthProtocol` (paths, grants), the records `DeviceAuthorization`, `TokenResponse`,
   `LocalToken`, `OAuthError`, `OAuthMetadata`, `AuthInfo`, `OAuthEndpoints`, the enum `AuthMethod`, `PairingLink`,
@@ -132,7 +151,10 @@ All notable changes to this library are documented in this file. The format is b
 - Czech and Slovak texts of `L`: `LocalizationBundleCZ` (`cs`) and `LocalizationBundleSK` (`sk`), registered by an
   application like the other bundles; `PluginLocalizationBundle.CS`/`SK` with `cs(...)`/`sk(...)` for plugins.
 - `tools/ClaudeProxy.java`: an OpenAI-compatible server over the `claude` command line tool, for running an application
-  on Claude in development (flattened history, streaming, structured output, emulated function calls).
+  on Claude in development (flattened history, streaming, structured output, emulated function calls). A `claude` that
+  has not ended after `--timeout-minutes` (a fraction is allowed) is stopped; a failure is a 502 with the cause or an
+  `error` object in the stream; requests with an `Origin` header (403), a POST that is not `application/json` (415) and
+  a body over `--max-body-mb` (413, 64 by default) are refused.
 - **Card arbiter of a GPU**: a GPU can take turns with other programs through gpu-control's `/gpu/lease` (a WebSocket;
   the open connection is the lease, one holder at a time, the switch done by gpu-control). `Gpu.arbiterUrl` /
   `arbiterToken` and `GpuLock.cardModels` / `cardContainers` (what the card must hold for the lock, variables allowed);
@@ -142,6 +164,10 @@ All notable changes to this library are documented in this file. The format is b
   `GpuArbiter.LockDef` has the components `card` and `need`, `GpuStatus` the component `cardHolder` (the old
   constructors stay). **An application needs a migration** that adds `gpus.arbiter_url varchar(2000)`,
   `gpus.arbiter_token clob`, `gpu_locks.card_models varchar(2000)` and `gpu_locks.card_containers varchar(2000)`.
+  `GpuArbiter.cardArbiterIs(gpuUuid, endpoint)` tells the arbiter the card arbiter a GPU has now (`GpuService.saveGpu` /
+  `deleteGpu` call it after the commit): the connection is closed when the GPU names none, another one, or is deleted
+  (after the running jobs and the release when the card is held). A failed grant of the card gives the place back; an
+  acquire that is cancelled or interrupted closes its connection, the next one connects again.
   New texts of `L`: `LABEL_CARD_ARBITER`, `LABEL_CARD_ARBITER_TOKEN`, `LABEL_CARD_MODELS`, `LABEL_CARD_CONTAINERS`,
   `LABEL_WAITING_FOR_CARD`, `HELP_GPU_CARD_ARBITER`, `HELP_GPU_LOCK_CARD_NEED`.
 - `DialogShortcuts.submitWith(button, busy, fields...)`: the keys do nothing while `busy` says the button's work runs, for
@@ -150,6 +176,10 @@ All notable changes to this library are documented in this file. The format is b
 ### Changed
 
 - German texts address the user with "du" everywhere.
+- **`WriteTransaction.begin` throws inside a read-only transaction** (`IllegalStateException`); it joins only a
+  read-write one.
+- **A saved login whose replaced secret is used again after its five minutes is deleted**: the cookie was copied, so
+  both holders log in again.
 - A request of an AI with a GPU lock that runs without it says so in the log (WARN): the lock no longer exists or its GPU
   was deleted (`GpuArbiter`, was DEBUG), there is no GPU service (`GatedInferenceService`) or no AI gate
   (`InferenceServicesImpl.forAI`). `GatedInferenceService` logs at DEBUG which lock a request takes.
@@ -185,7 +215,8 @@ All notable changes to this library are documented in this file. The format is b
 - **Charts follow a theme switch**: switching between the light and the dark theme (`ThemeSwitch`) recolors the charts
   already on the page (`chart-connector.js` watches the page's `theme` attribute and `color-scheme` style and sets the
   text and grid colors in each chart's configuration); they kept the colors of the theme they were drawn in, the dark
-  theme's light text unreadable on the light background.
+  theme's light text unreadable on the light background. Each chart takes the colors of its own element; a chart whose
+  element has left the page is destroyed.
 - Counting the tokens of an AI with a GPU lock no longer loads its model outside the lock: while the GPU does not hold the
   lock (another lock is loaded, or the card arbiter gave the card to another program), the count is the local estimate,
   not a request to the model's server (which loaded the model over what the GPU held and ran out of memory). New
@@ -205,8 +236,17 @@ All notable changes to this library are documented in this file. The format is b
   saved twice. The keys of `DialogShortcuts.submitWith` now do nothing once the dialog of the button is closed, and
   `TextInputDialog` hands its text over once and closes before it runs the action.
 - A double click on the main button of a dialog that closes ran it twice (the second click reached the button before the
-  browser had closed the dialog): `DialogShortcuts.submitWith` now disables the button while its dialog is closed and
-  enables it again when the dialog opens; `submitWith(button)` without fields gives only this guard.
+  browser had closed the dialog): `DialogShortcuts.submitWith` now disables the button when its dialog closes and
+  enables it again when the browser has closed the dialog (or the dialog opens before that), so a button disabled before
+  the next opening stays disabled; `submitWith(button)` without fields gives only this guard.
+- **A path hidden while a change waits for the workspace is not changed.** `VirtualFileSystem` asks what is hidden
+  again under the lock of the workspace, right before every change.
+- `JavascriptLibrary.keepClearOf` kept its listeners of the page (window resize, a body observer) and with them the
+  root and anchor for as long as the page lived; they now hold the root weakly (`llmcOnPage`) and the observers are
+  disconnected when the root has left the page.
+- `CancellationToken.onCancel`: a listener added while the token is cancelled ran twice; it runs once.
+- A query string of an API call with a `%` that is not followed by two hexadecimal digits was an internal error; it
+  is a bad request (400).
 
 ## [1.0.0] - 2026-11-30
 

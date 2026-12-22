@@ -34,7 +34,7 @@ Three entities of the installation (`BaseEntity`, not owned by a user), changed 
 
 Deletes are hard: a GPU takes its locks with it, a step is taken out of the locks first. A uuid that names no lock any more means *no lock*.
 
-An application creates the columns of the card arbiter with a migration (Marginalia's `V34__gpu_card_arbiter.sql`, the test schema's
+An application creates the columns of the card arbiter with a migration (the test schema's
 `V5__gpu_card_arbiter.sql`): `gpus.arbiter_url varchar(2000)`, `gpus.arbiter_token clob`, `gpu_locks.card_models varchar(2000)` and
 `gpu_locks.card_containers varchar(2000)`, all nullable.
 
