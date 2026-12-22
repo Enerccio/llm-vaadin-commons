@@ -117,6 +117,8 @@ PageHistory.changed(PageHistory.Change.REPLACE);       // a new item was saved a
 - **Dialogs** need no code. Back closes the top modal `Dialog` as Esc does: `setCloseOnEsc(false)` keeps it open, an
   `addDialogCloseActionListener` is called instead. A dialog closed by its button takes its step with it. Forward does not open a
   dialog again. A modeless window (`FloatingWindow` on the desktop) stands beside the views and is no step.
+- While the component given to `start` is not attached (another route is shown), the history does nothing: the browser's
+  moves are the router's, and neither `changed` nor a dialog makes or changes a step.
 - `leave` may open a dialog: when it closes and `then` did not run, the page stays and the browser goes to its step again.
 - `show` runs before the first response, when the page was opened with an address. What else the address asks for is read in
   `ui.beforeClientResponse` from `ui.getActiveViewLocation()`: a page that logs in by itself is built before the router knows it.

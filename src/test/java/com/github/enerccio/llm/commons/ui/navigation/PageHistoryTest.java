@@ -6,6 +6,7 @@ import com.github.mvysny.kaributesting.v10.MockVaadin;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.Location;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -321,5 +322,29 @@ class PageHistoryTest {
         press(-1);
         assertThat(page.at).containsEntry("view", "a");
         assertThat(browser.steps.get(browser.index).view()).containsEntry("view", "a");
+    }
+
+    @Test
+    void aPageThatIsNotShownMakesNoSteps() {
+        Div root = new Div();
+        UI.getCurrent().add(root);
+        history.start(page, root, new Location(""));
+        settle();
+        page.open("a", Change.OPEN);
+        assertThat(steps()).containsExactly("", "a");
+
+        // another route is shown: the steps are the router's
+        UI.getCurrent().remove(root);
+        page.open("b", Change.OPEN);
+        page.open("c", Change.REPLACE);
+        Dialog dialog = dialog();
+        assertThat(steps()).containsExactly("", "a");
+        assertThat(browser.index).isEqualTo(1);
+        dialog.close();
+        settle();
+
+        UI.getCurrent().add(root);
+        page.open("d", Change.OPEN);
+        assertThat(steps()).containsExactly("", "a", "d");
     }
 }

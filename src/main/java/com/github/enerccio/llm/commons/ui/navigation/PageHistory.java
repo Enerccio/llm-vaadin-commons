@@ -149,6 +149,7 @@ public final class PageHistory {
      *
      * @param view the page
      * @param root its component: while it is not attached (another route is shown), the browser's moves are the router's
+     *             and neither a change of the page nor a dialog makes or changes a step
      */
     public void start(View view, Component root) {
         ui.beforeClientResponse(ui, _ -> start(view, root, ui.getActiveViewLocation()));
@@ -187,7 +188,7 @@ public final class PageHistory {
 
     /** The page is somewhere else; several calls in one request are one step. */
     private void viewChanged(Change how) {
-        if (view == null || showing) {
+        if (view == null || showing || !shown()) {
             return;
         }
         // going somewhere weighs more than what follows from it
@@ -195,6 +196,11 @@ public final class PageHistory {
             change = how;
         }
         later();
+    }
+
+    /** Whether the page is the one in the browser: while another route is shown, the history is the router's. */
+    private boolean shown() {
+        return root != null && root.isAttached();
     }
 
     /** The router sets its own handler when the page is first reported, which may be after the start. */
@@ -207,7 +213,7 @@ public final class PageHistory {
     }
 
     private void browserMoved(History.HistoryStateChangeEvent event) {
-        if (!event.getLocation().getPath().equals(path) || root == null || !root.isAttached()) {
+        if (!event.getLocation().getPath().equals(path) || !shown()) {
             if (previous != null) {
                 previous.onHistoryStateChange(event);
             }
@@ -319,7 +325,7 @@ public final class PageHistory {
 
     /** Brings the browser to where the page is. One move at a time: the next one follows when the browser reports it. */
     void sync() {
-        if (view == null || awaited != null && System.currentTimeMillis() - awaitedSince < LOST_AFTER_MS) {
+        if (view == null || !shown() || awaited != null && System.currentTimeMillis() - awaitedSince < LOST_AFTER_MS) {
             return;
         }
         awaited = null;
