@@ -230,6 +230,35 @@ class WebhookTest extends PlatformTestBase {
         assertThat(webhookService.recentDeliveries(created.webhook(), 10)).hasSize(2);
     }
 
+    /** A queued test is its caller's to send: the background sender takes it only when it was left waiting, and once. */
+    @Test
+    void aQueuedTestIsSentOnceByTheOneWhoQueuedIt() throws Exception {
+        localUser();
+        WebhookService.Created created = hook(Set.of());
+        long queued = System.currentTimeMillis();
+        long ping = webhookService.queueTest(created.webhook());
+        assertThat(webhookService.findDelivery(ping).getNextAttempt())
+                .isGreaterThanOrEqualTo(queued + WebhookService.TEST_WAIT_SECONDS * 1000L);
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).as("not the background sender's yet").isZero();
+        assertThat(received).isEmpty();
+
+        assertThat(webhookService.attempt(ping, System.currentTimeMillis()).getStatus()).isEqualTo(WebhookDeliveryStatus.DELIVERED);
+        assertThat(received).hasSize(1);
+        assertThat(worker.deliverDue(Long.MAX_VALUE)).isZero();
+        assertThat(received).hasSize(1);
+
+        // one nobody sent (its sender is gone) is sent by the background sender after the wait, once, with no retry
+        answer = 500;
+        long left = webhookService.queueTest(created.webhook());
+        long later = System.currentTimeMillis() + WebhookService.TEST_WAIT_SECONDS * 1000L + 1000;
+        assertThat(worker.deliverDue(later)).isEqualTo(1);
+        assertThat(received).hasSize(2);
+        WebhookDelivery given = webhookService.findDelivery(left);
+        assertThat(given.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
+        assertThat(given.getNextAttempt()).isNull();
+        assertThat(worker.deliverDue(Long.MAX_VALUE)).isZero();
+    }
+
     @Test
     void anEventGoesOnlyToTheWebhooksThatWantIt() throws Exception {
         localUser();

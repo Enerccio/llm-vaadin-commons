@@ -34,6 +34,12 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
     /** The minutes after a failed attempt the next one is made; after the last one the delivery is given up. */
     int[] RETRY_MINUTES = {1, 5, 30, 120, 720};
 
+    /**
+     * The seconds the {@code ping} of {@link #queueTest} is left to the one who queued it ({@link #sendTest},
+     * {@link #attempt}): only after them does the background sender take it, as a delivery nobody sent.
+     */
+    int TEST_WAIT_SECONDS = 120;
+
     /** A new webhook and its secret, shown once. */
     record Created(Webhook webhook, String secret) {
     }
@@ -90,7 +96,11 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
      */
     WebhookDelivery sendTest(Webhook webhook) throws Exception;
 
-    /** Stores the {@code ping} of {@link #sendTest} for the user's webhook; the delivery's id. */
+    /**
+     * Stores the {@code ping} of {@link #sendTest} for the user's webhook; the delivery's id, for {@link #attempt}. The
+     * background sender leaves it alone for {@link #TEST_WAIT_SECONDS}, so it is sent once, by the caller; one still
+     * waiting after that (its sender is gone) is sent by the background sender, once.
+     */
     long queueTest(Webhook webhook) throws Exception;
 
     /** The delivery as stored, {@code null} when there is none. */

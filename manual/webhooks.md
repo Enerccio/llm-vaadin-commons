@@ -54,7 +54,9 @@ signature and refuses an old timestamp.
 
 An answer 2xx delivers the event. Any other answer, none, or one that has not ended within the time of an attempt (20 seconds)
 is tried again after 1, 5, 30, 120 and 720 minutes (`WebhookService.RETRY_MINUTES`), then given up. The test (`ping`) is sent
-once, at once.
+once, at once, by the one who asked for it: `sendTest` on its own thread, or `queueTest` and then `attempt` with the id on a
+thread of the application. The background sender leaves a queued test alone for `WebhookService.TEST_WAIT_SECONDS` (120) and
+sends one that is still waiting then, once.
 
 A receiver answers quickly and does its work afterwards: while one of a user's receivers is being called, that user's other
 deliveries wait for it (they keep their order); other users' deliveries do not. A call cut off because the server stops is not

@@ -326,6 +326,9 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
         envelope.add("data", data == null ? new JsonObject() : data);
         String body = GSON.toJson(envelope);
         long now = System.currentTimeMillis();
+        // a test is its caller's to send (sendTest, attempt): the background sender takes it only when it was left waiting
+        boolean test = WebhookEventType.PING.getCode().equals(event.getCode());
+        long due = test ? now + TEST_WAIT_SECONDS * 1000L : now;
         List<WebhookDelivery> queued = new ArrayList<>();
         for (Webhook webhook : to) {
             WebhookDelivery delivery = new WebhookDelivery();
@@ -335,11 +338,11 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
             delivery.setType(event.getCode());
             delivery.setStatus(WebhookDeliveryStatus.PENDING);
             delivery.setAttempts(0);
-            delivery.setNextAttempt(now);
+            delivery.setNextAttempt(due);
             delivery.setBody(body);
             queued.add(deliveryRepository.save(delivery));
         }
-        if (!WebhookEventType.PING.getCode().equals(event.getCode())) {
+        if (!test) {
             wakeAfterCommit();
         }
         return queued;
