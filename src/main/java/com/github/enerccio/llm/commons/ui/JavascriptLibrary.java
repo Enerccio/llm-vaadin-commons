@@ -2032,10 +2032,11 @@ public final class JavascriptLibrary {
      * is no room on the right. Checked again when another element is shown, hidden, moved (dragged, slid) or resized,
      * when the anchor changes place (a dialog puts it into another corner) and when the window is resized; not while another
      * element is dragged (attribute {@code data-dragging}, {@link #makeDraggable}): the anchor moves once, when it is dropped. Not on
-     * a phone's width, where the layout is different.
+     * a phone's width, where the layout is different. It lasts while the root is in the page: when the root has left it, the
+     * page keeps nothing of it (call it again for a root that is put back).
      */
     public static void keepClearOf(Element root, Element anchor, String selector) {
-        root.executeJs("""
+        root.executeJs(PAGE_LISTENER + """
                 const root = $0, anchor = $1, selector = $2;
                 if (root.__keepClear) return;
                 root.__keepClear = true;
@@ -2078,14 +2079,27 @@ public final class JavascriptLibrary {
                   }
                 };
                 const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-                window.addEventListener('resize', schedule);
-                // not the change of the shift itself
-                new MutationObserver(records => { if (records.some(r => r.target !== root)) schedule(); }).observe(document.body,
-                    { subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'popover', 'data-dragging'] });
+                // the listeners of the page hold the root weakly and go with it
+                root.__keepClearSchedule = schedule;
                 // another element that slides aside has its place only at the end of the slide
-                document.addEventListener('transitionend', e => {
+                root.__keepClearSlid = e => {
                   if (e.propertyName === 'translate' && e.target.matches && e.target.matches(selector)) schedule();
+                };
+                window.llmcOnPage(window, 'resize', root, '__keepClearSchedule', false);
+                window.llmcOnPage(document, 'transitionend', root, '__keepClearSlid', false);
+                const observer = new MutationObserver(records => {
+                  if (!root.isConnected) {
+                    // the root left the page: the observers of the page let go of it
+                    observer.disconnect();
+                    resize.disconnect();
+                    root.__keepClear = false;
+                    return;
+                  }
+                  // not the change of the shift itself
+                  if (records.some(r => r.target !== root)) schedule();
                 });
+                observer.observe(document.body,
+                    { subtree: true, attributes: true, attributeFilter: ['style', 'hidden', 'popover', 'data-dragging'] });
                 schedule();
                 """, root, anchor, selector);
     }
