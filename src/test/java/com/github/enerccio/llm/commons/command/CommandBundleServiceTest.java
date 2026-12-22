@@ -85,6 +85,32 @@ class CommandBundleServiceTest extends PlatformTestBase {
     }
 
     @Test
+    void defaultsAddedBeforeTheBundleIsRegisteredHoldOnceItIs() throws Exception {
+        String later = uniqueName("later-bundle");
+        Predicate<CommandDefinition> mine = definition -> definition.instance() == extension;
+        bundles.addDefaults(later, mine);
+        assertThat(bundles.isDefault(later, command("bundle-test-extension"))).as("no bundle yet").isFalse();
+        assertThat(bundles.members(later).test(command("bundle-test-extension"))).isFalse();
+        try {
+            bundles.registerBundle(new CommandBundle(later, L.LABEL_NAME, null, definition -> definition.instance() == suite));
+            assertThat(bundles.members(later).test(command("bundle-test-extension"))).isTrue();
+            assertThat(bundles.members(later).test(command("bundle-test-own"))).isTrue();
+
+            // they are the extension's: the bundle taken away and registered again still has them
+            bundles.unregisterBundle(later);
+            assertThat(bundles.members(later).test(command("bundle-test-extension"))).isFalse();
+            bundles.registerBundle(new CommandBundle(later, L.LABEL_NAME, null, _ -> false));
+            assertThat(bundles.members(later).test(command("bundle-test-extension"))).isTrue();
+
+            bundles.removeDefaults(later, mine);
+            assertThat(bundles.members(later).test(command("bundle-test-extension"))).isFalse();
+        } finally {
+            bundles.removeDefaults(later, mine);
+            bundles.unregisterBundle(later);
+        }
+    }
+
+    @Test
     void theChoiceOfTheAdministratorWinsAndStaysWhenTheExtensionComesBack() throws Exception {
         Predicate<CommandDefinition> mine = definition -> definition.instance() == extension;
         bundles.addDefaults(id, mine);

@@ -126,7 +126,9 @@ application may be given. `CommandBundleService` (bean `CommandBundleServiceImpl
 - The application registers its bundles when it starts (`registerBundle`); the predicate of the bundle says which commands are in it
   by default.
 - An extension that knows a bundle adds its own defaults in `onExtensionLoad` (`addDefaults(bundleId, predicate)`) and removes them
-  in `onExtensionUnload`, so its commands join the bundle with it and leave with it.
+  in `onExtensionUnload`, so its commands join the bundle with it and leave with it. The defaults are kept by the bundle's id,
+  whether or not a bundle of that id is registered: an extension that loads before the bundle is registered has its commands in
+  it from the registration on, and they stay through `unregisterBundle` and a new `registerBundle` of the id.
 - The administrator puts a command in or takes it out (`setChoice(bundleId, commandName, true/false)`; `null` gives the default
   back). The choices are kept in `AppSettings.commandBundles` (per bundle, per command name) and win over the defaults, also when the
   extension is installed again.

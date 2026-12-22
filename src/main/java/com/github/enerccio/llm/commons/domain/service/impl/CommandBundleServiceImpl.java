@@ -35,6 +35,7 @@ public class CommandBundleServiceImpl implements CommandBundleService {
     private AdminGuard adminGuard;
 
     private final Map<String, CommandBundle> bundles = new LinkedHashMap<>();
+    // by the id of the bundle, registered or not: an extension may load before the bundle is registered
     private final Map<String, List<Predicate<CommandDefinition>>> added = new ConcurrentHashMap<>();
 
     @Override
@@ -60,15 +61,22 @@ public class CommandBundleServiceImpl implements CommandBundleService {
     @Override
     public void addDefaults(String bundleId, Predicate<CommandDefinition> defaults) {
         if (bundleId != null && defaults != null) {
-            added.computeIfAbsent(bundleId, _ -> new CopyOnWriteArrayList<>()).add(defaults);
+            added.compute(bundleId, (_, list) -> {
+                List<Predicate<CommandDefinition>> all = list == null ? new CopyOnWriteArrayList<>() : list;
+                all.add(defaults);
+                return all;
+            });
         }
     }
 
     @Override
     public void removeDefaults(String bundleId, Predicate<CommandDefinition> defaults) {
-        List<Predicate<CommandDefinition>> list = bundleId == null ? null : added.get(bundleId);
-        if (list != null) {
-            list.remove(defaults);
+        if (bundleId != null && defaults != null) {
+            // the last one takes the id's list with it
+            added.computeIfPresent(bundleId, (_, list) -> {
+                list.remove(defaults);
+                return list.isEmpty() ? null : list;
+            });
         }
     }
 

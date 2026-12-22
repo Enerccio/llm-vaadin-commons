@@ -19,7 +19,10 @@ public interface CommandBundleService {
     /** Registers the bundle, replacing one of the same id. */
     void registerBundle(CommandBundle bundle);
 
-    /** Removes the bundle of the id (the choices stay in the settings). */
+    /**
+     * Removes the bundle of the id. The choices stay in the settings and the defaults added with {@link #addDefaults}
+     * stay with the id (they are their extension's): a bundle registered with the id again has both.
+     */
     void unregisterBundle(String id);
 
     /** The registered bundles, in the order of registration. */
@@ -28,7 +31,11 @@ public interface CommandBundleService {
     /** The bundle of the id, null when there is none. */
     CommandBundle getBundle(String id);
 
-    /** Adds commands to the defaults of the bundle (an extension, on load); does nothing for an unknown bundle. */
+    /**
+     * Adds commands to the defaults of the bundle of the id (an extension, on load). The bundle need not be registered
+     * yet: the defaults are kept for the id and hold from the moment a bundle of that id is registered, whichever of
+     * the two loads first. They stay until {@link #removeDefaults}.
+     */
     void addDefaults(String bundleId, Predicate<CommandDefinition> defaults);
 
     /** Removes defaults added with {@link #addDefaults} (the same object). */
