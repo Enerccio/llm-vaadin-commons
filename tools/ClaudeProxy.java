@@ -23,6 +23,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * A development-only OpenAI-compatible server whose answers come from the {@code claude} command line tool, so a dev run of the
@@ -53,7 +54,8 @@ import java.util.concurrent.TimeUnit;
  * <li>{@code reasoning_effort} goes to {@code --effort}. Sampling settings (temperature, top_p, stop, penalties, max tokens...)
  * have no equivalent and are ignored (logged once).</li>
  * </ul>
- * One request at a time (the others wait). Listens on 127.0.0.1 only. Runs on the login of the {@code claude} tool: keep it a
+ * One request at a time (the others wait). A tool that has not ended after {@code --timeout-minutes} (a fraction is allowed) is
+ * stopped, whether it is answering, thinking or not reading its prompt, and the request fails. Listens on 127.0.0.1 only. Runs on the login of the {@code claude} tool: keep it a
  * local development tool (a subscription's terms may limit powering another application with it), never part of the product.
  */
 public class ClaudeProxy {
@@ -67,7 +69,7 @@ public class ClaudeProxy {
     private final String claude;
     private final String defaultModel;
     private final List<String> models;
-    private final long timeoutMinutes;
+    private final long timeoutMillis;
     private final Path workDir;
     private final Semaphore slot = new Semaphore(1, true);
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
@@ -77,11 +79,11 @@ public class ClaudeProxy {
         return t;
     });
 
-    ClaudeProxy(String claude, String defaultModel, List<String> models, long timeoutMinutes, Path workDir) {
+    ClaudeProxy(String claude, String defaultModel, List<String> models, long timeoutMillis, Path workDir) {
         this.claude = claude;
         this.defaultModel = defaultModel;
         this.models = models;
-        this.timeoutMinutes = timeoutMinutes;
+        this.timeoutMillis = timeoutMillis;
         this.workDir = workDir;
     }
 
@@ -89,14 +91,14 @@ public class ClaudeProxy {
         int port = 8099;
         String claude = "claude", model = "haiku";
         List<String> models = List.of("haiku", "sonnet", "opus");
-        long timeout = 10;
+        double timeout = 10;
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "--port" -> port = Integer.parseInt(args[++i]);
                 case "--claude" -> claude = args[++i];
                 case "--model" -> model = args[++i];
                 case "--models" -> models = List.of(args[++i].split(","));
-                case "--timeout-minutes" -> timeout = Long.parseLong(args[++i]);
+                case "--timeout-minutes" -> timeout = Double.parseDouble(args[++i]);
                 default -> {
                     System.err.println("usage: java tools/ClaudeProxy.java [--port 8099] [--model haiku] [--models haiku,sonnet,opus]"
                             + " [--timeout-minutes 10] [--claude PATH]");
@@ -106,7 +108,7 @@ public class ClaudeProxy {
         }
         // an empty folder, so the tool finds no CLAUDE.md, settings or project files
         Path workDir = Files.createTempDirectory("claude-proxy");
-        ClaudeProxy proxy = new ClaudeProxy(claude, model, models, timeout, workDir);
+        ClaudeProxy proxy = new ClaudeProxy(claude, model, models, Math.max(1L, Math.round(timeout * 60_000)), workDir);
         HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 16);
         server.createContext("/", proxy::handle);
         server.setExecutor(Executors.newFixedThreadPool(8));
@@ -236,9 +238,10 @@ public class ClaudeProxy {
 
     /** The streamed text of a request with no schema and no functions: the deltas of the tool as they come. */
     private void streamText(HttpExchange exchange, String model, Prompt prompt, String id, boolean includeUsage, long start) throws Exception {
-        Process process = start(model, prompt, true);
-        StringBuilder err = drain(process);
-        ScheduledFuture<?> kill = watchdog.schedule(process::destroyForcibly, timeoutMinutes, TimeUnit.MINUTES);
+        Tool tool = start(model, prompt, true);
+        Process process = tool.process();
+        StringBuilder err = tool.err();
+        ScheduledFuture<?> kill = tool.kill();
         OutputStream out = null;
         Map<String, Object> result = null;
         String stopReason = null;
@@ -291,7 +294,7 @@ public class ClaudeProxy {
             kill.cancel(false);
         }
         process.waitFor(30, TimeUnit.SECONDS);
-        String error = result == null ? "no result (exit " + exitOf(process) + "): " + err.toString().strip()
+        String error = result == null ? "no result, " + tool.ended(err.toString().strip())
                 : Boolean.TRUE.equals(result.get("is_error")) ? String.valueOf(result.get("result")) : null;
         if (error != null && out == null) {
             log(model + " failed after " + seconds(start) + ": " + error);
@@ -329,9 +332,10 @@ public class ClaudeProxy {
     }
 
     private Run runJson(String model, Prompt prompt) throws Exception {
-        Process process = start(model, prompt, false);
-        StringBuilder err = drain(process);
-        ScheduledFuture<?> kill = watchdog.schedule(process::destroyForcibly, timeoutMinutes, TimeUnit.MINUTES);
+        Tool tool = start(model, prompt, false);
+        Process process = tool.process();
+        StringBuilder err = tool.err();
+        ScheduledFuture<?> kill = tool.kill();
         String out;
         try {
             out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -348,7 +352,7 @@ public class ClaudeProxy {
             }
             result = map(Json.parse(json));
         } catch (RuntimeException e) {
-            return new Run(null, null, null, 0, 0, 0, 0, "exit " + exitOf(process) + ": " + (err + out).strip());
+            return new Run(null, null, null, 0, 0, 0, 0, tool.ended((err + out).strip()));
         }
         if (Boolean.TRUE.equals(result.get("is_error"))) {
             return new Run(null, null, null, 0, 0, 0, 0, String.valueOf(result.get("result")));
@@ -359,7 +363,23 @@ public class ClaudeProxy {
                 usage.cached(), usage.cost(), null);
     }
 
-    private Process start(String model, Prompt prompt, boolean stream) throws IOException {
+    /**
+     * A started tool: its process, what it wrote to the standard error so far, the watchdog that stops it after the timeout
+     * and whether the watchdog did.
+     */
+    private record Tool(Process process, StringBuilder err, ScheduledFuture<?> kill, AtomicBoolean timedOut) {
+        /** How it ended, with what it said (the standard error, an output that is no result). */
+        String ended(String said) {
+            return (timedOut.get() ? "stopped after the timeout" : "exit " + exitOf(process)) + (said.isEmpty() ? "" : ": " + said);
+        }
+    }
+
+    /**
+     * Starts the tool. The watchdog and the reader of the standard error run from the start, and the prompt is written on a
+     * thread of its own: a tool that does not read its input, or stops reading it, is stopped by the watchdog like one that
+     * never answers.
+     */
+    private Tool start(String model, Prompt prompt, boolean stream) throws IOException {
         List<String> command = new ArrayList<>(List.of(claude, "-p", "--model", model, "--tools", "", "--strict-mcp-config",
                 "--no-session-persistence", "--disable-slash-commands", "--setting-sources", ""));
         boolean images = !prompt.images().isEmpty();
@@ -385,18 +405,34 @@ public class ClaudeProxy {
         if (prompt.effort() != null) {
             command.addAll(List.of("--effort", prompt.effort()));
         }
-        Process process = new ProcessBuilder(command).directory(workDir.toFile()).start();
-        try (OutputStream in = process.getOutputStream()) {
-            if (images) {
-                List<Object> content = new ArrayList<>(prompt.images());
-                content.add(obj("type", "text", "text", prompt.user()));
-                in.write((Json.write(obj("type", "user", "message", obj("role", "user", "content", content))) + "\n")
-                        .getBytes(StandardCharsets.UTF_8));
-            } else {
-                in.write(prompt.user().getBytes(StandardCharsets.UTF_8));
-            }
+        byte[] input;
+        if (images) {
+            List<Object> content = new ArrayList<>(prompt.images());
+            content.add(obj("type", "text", "text", prompt.user()));
+            input = (Json.write(obj("type", "user", "message", obj("role", "user", "content", content))) + "\n")
+                    .getBytes(StandardCharsets.UTF_8);
+        } else {
+            input = prompt.user().getBytes(StandardCharsets.UTF_8);
         }
-        return process;
+        Process process = new ProcessBuilder(command).directory(workDir.toFile()).start();
+        AtomicBoolean timedOut = new AtomicBoolean();
+        ScheduledFuture<?> kill = watchdog.schedule(() -> {
+            timedOut.set(true);
+            // its children too: one that outlives it would keep the output open
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
+            process.destroyForcibly();
+        }, timeoutMillis, TimeUnit.MILLISECONDS);
+        StringBuilder err = drain(process);
+        Thread writer = new Thread(() -> {
+            try (OutputStream in = process.getOutputStream()) {
+                in.write(input);
+            } catch (IOException e) {
+                // the tool ended or closed its input before it read everything: its exit and standard error say why
+            }
+        }, "claude-stdin");
+        writer.setDaemon(true);
+        writer.start();
+        return new Tool(process, err, kill, timedOut);
     }
 
     /** Reads the standard error aside, so a full pipe never stops the tool. */
