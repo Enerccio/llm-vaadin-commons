@@ -273,7 +273,50 @@ class CardLeaseArbiterTest {
         get(arbiter.acquireAsync("llm", null)).close();
         get(arbiter.acquireAsync("plain", null)).close();
 
-        assertThat(log).containsExactly("connect test-app", "card [big][]", "load llm", "free llm", "card back", "load plain");
+        assertThat(log).containsExactly("connect test-app", "card [big][]", "load llm", "free llm", "card back", "load plain", "close");
+        assertThat(client.connection.isOpen()).as("a GPU without a card arbiter keeps no connection to one").isFalse();
+    }
+
+    @Test
+    void aGpuThatLostItsArbiterGivesTheCardBackAndClosesTheConnection() throws Exception {
+        cardLock("llm", "gpu", "big", "");
+        get(arbiter.acquireAsync("llm", null)).close();
+
+        arbiter.cardArbiterIs("gpu", ARBITER);
+        assertThat(client.connection.isOpen()).as("the same arbiter: nothing changes").isTrue();
+
+        // the GPU was deleted, or its definition names no arbiter any more
+        locks.clear();
+        arbiter.cardArbiterIs("gpu", null);
+        awaitLog("close");
+
+        assertThat(log).containsExactly("connect test-app", "card [big][]", "load llm", "free llm", "card back", "close");
+        assertThat(arbiter.loadedLock("gpu")).isNull();
+    }
+
+    @Test
+    void theConnectionOfALostArbiterIsClosedOnlyAfterTheRunningJobs() throws Exception {
+        cardLock("llm", "gpu", "big", "");
+        GpuLease running = get(arbiter.acquireAsync("llm", null));
+
+        arbiter.cardArbiterIs("gpu", null);
+        assertThat(client.connection.isOpen()).as("a job works on the card").isTrue();
+        assertThat(log).doesNotContain("card back");
+
+        running.close();
+        awaitLog("close");
+        assertThat(log).containsExactly("connect test-app", "card [big][]", "load llm", "free llm", "card back", "close");
+    }
+
+    @Test
+    void aConnectionThatHoldsNothingIsClosedAtOnceWhenTheArbiterIsGone() throws Exception {
+        cardLock("llm", "gpu", "big", "");
+        get(arbiter.acquireAsync("llm", null)).close();
+        assertThat(arbiter.unload("gpu").get(10, TimeUnit.SECONDS)).isNull();
+
+        arbiter.cardArbiterIs("gpu", new CardArbiterEndpoint("ws://another:8000", "secret", "test-app"));
+
+        assertThat(client.connection.isOpen()).isFalse();
     }
 
     @Test

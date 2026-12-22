@@ -135,9 +135,7 @@ public class GpuServiceImpl implements GpuService {
                             continue;
                         }
                         Gpu gpu = lock.getGpu();
-                        CardArbiterEndpoint card = gpu.hasArbiter()
-                                ? new CardArbiterEndpoint(gpu.getArbiterUrl().strip(), gpu.getArbiterToken(), BuildInfo.current().getId())
-                                : null;
+                        CardArbiterEndpoint card = card(gpu);
                         // with a card arbiter the lease says what the card holds: the acquire steps need not run before every job
                         defs.put(lock.getUuid(), new LockDef(lock.getUuid(), lock.getName(), gpu.getUuid(), lock.getMaxConcurrent(),
                                 steps(lock.getAcquireSteps()), steps(lock.getReleaseSteps()), gpu.isUsedOutside() && card == null,
@@ -154,6 +152,27 @@ public class GpuServiceImpl implements GpuService {
                 }
                 return read;
             });
+        }
+    }
+
+    private static CardArbiterEndpoint card(Gpu gpu) {
+        return gpu.hasArbiter() ? new CardArbiterEndpoint(gpu.getArbiterUrl().strip(), gpu.getArbiterToken(), BuildInfo.current().getId()) : null;
+    }
+
+    /**
+     * Tells the arbiter the card arbiter of the GPU (null: none, or the GPU is deleted) once the change is stored, so that a connection to
+     * another one does not stay open.
+     */
+    private void cardArbiterChanged(String gpuUuid, CardArbiterEndpoint card) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    arbiter.cardArbiterIs(gpuUuid, card);
+                }
+            });
+        } else {
+            arbiter.cardArbiterIs(gpuUuid, card);
         }
     }
 
@@ -217,6 +236,7 @@ public class GpuServiceImpl implements GpuService {
         }
         Gpu saved = gpuRepository.save(gpu);
         changed();
+        cardArbiterChanged(saved.getUuid(), card(saved));
         return saved;
     }
 
@@ -233,6 +253,7 @@ public class GpuServiceImpl implements GpuService {
         }
         gpuRepository.delete(stored, true);
         changed();
+        cardArbiterChanged(stored.getUuid(), null);
     }
 
     @Override

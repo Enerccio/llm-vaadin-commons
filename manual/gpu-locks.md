@@ -80,6 +80,9 @@ the lease, one holder at a time, FIFO, and gpu-control switches the card itself.
 - `release_requested` (`CardLeaseClient.Listener.releaseRequested`): no new job of the loaded lock is admitted; when the last one ends and
   nothing of this GPU waits, `letGoIfAsked` runs the release steps and gives the card back (an unload on its own), else the next job's switch
   does. A closed connection (`closed`) is the same, plus the connection is dropped; the next switch connects again.
+- A GPU whose definition names no arbiter any more, or another one, or that is deleted (`saveGpu` / `deleteGpu` call
+  `GpuArbiter.cardArbiterIs(gpu, endpoint)` after the commit): a connection that holds nothing is closed at once; a card held over it is
+  asked back as above, and the connection is closed after the release. A switch to a lock without an arbiter closes the connection too.
 - `queued` names the holder: `GpuStatus.cardHolder` while the GPU waits (shown in the GPU panel).
 - `unload(gpu)` gives the card back too. A failure of the always steps of a job of a card lock does not unload it at once (other jobs may run on
   the card): it is asked back, so it lets go when idle.

@@ -134,6 +134,8 @@ public final class GpuArbiter {
         boolean releaseRequested;
         /** The program that holds the card while this GPU waits for it, as the arbiter said. */
         String cardHolder;
+        /** The connection is of an arbiter the GPU does not have any more: it is closed once the card is given back. */
+        boolean dropConnection;
         /** The variables of the last job of the loaded lock: its release steps are filled with them. */
         Map<String, String> loadedVariables = Map.of();
         /** {@link #LAST_TEXT_MODEL} per lock uuid. */
@@ -280,6 +282,55 @@ public final class GpuArbiter {
             return !state.releaseRequested && state.connection != null && state.connection.isOpen()
                     && lock.card().equals(state.connection.endpoint());
         }
+    }
+
+    /**
+     * The card arbiter of the GPU as it is defined now, null for none (also for a GPU that was deleted): a connection to another arbiter is
+     * closed. A card that is held over it goes back first, as when the arbiter asks for it: the running jobs finish, no new one starts on
+     * it, the release steps run.
+     */
+    public void cardArbiterIs(String gpuUuid, CardArbiterEndpoint endpoint) {
+        State state = state(gpuUuid);
+        List<Runnable> after = new ArrayList<>();
+        CardLeaseClient.Connection close = null;
+        synchronized (state) {
+            if (state.connection == null || state.connection.endpoint().equals(endpoint)) {
+                return;
+            }
+            state.dropConnection = true;
+            if (!state.switching) {
+                close = settleDrop(state);
+                admit(state, after);
+                positions(state, after);
+            }
+        }
+        if (close != null) {
+            close.close();
+        }
+        run(after);
+    }
+
+    /**
+     * What is to be done with a connection that is to go: a card held over it is asked back (the connection goes after the release), a
+     * connection that holds nothing is taken out and returned, to be closed outside of the monitor. Called with the monitor of the state,
+     * when no switch runs.
+     */
+    private static CardLeaseClient.Connection settleDrop(State state) {
+        if (!state.dropConnection) {
+            return null;
+        }
+        if (state.connection == null) {
+            state.dropConnection = false;
+            return null;
+        }
+        if (state.loaded != null && state.loaded.card() != null) {
+            state.releaseRequested = true;
+            return null;
+        }
+        state.dropConnection = false;
+        CardLeaseClient.Connection connection = state.connection;
+        state.connection = null;
+        return connection;
     }
 
     /** The uuid of the lock the GPU is loaded with, null when none is known. */
@@ -524,6 +575,12 @@ public final class GpuArbiter {
             return;
         }
         CardNeed granted = null;
+        if (waiter.lock().card() == null) {
+            // the GPU has no card arbiter (any more): a connection to one is not kept
+            synchronized (state) {
+                state.dropConnection = state.connection != null;
+            }
+        }
         if (waiter.lock().card() != null) {
             granted = waiter.lock().need().with(variables);
             try {
@@ -569,6 +626,7 @@ public final class GpuArbiter {
             connection = state.connection;
             state.releaseRequested = false;
             state.cardHolder = null;
+            state.dropConnection = false;
             if (connection != null && (!connection.isOpen() || !endpoint.equals(connection.endpoint()))) {
                 stale = connection;
                 connection = null;
@@ -595,7 +653,10 @@ public final class GpuArbiter {
         }
     }
 
-    /** Gives the card's lease back, if a connection is open; the connection stays for the next switch. */
+    /**
+     * Gives the card's lease back, if a connection is open; the connection stays for the next switch (unless the GPU has no card arbiter
+     * any more: the end of the switch closes it).
+     */
     private static void releaseCard(State state) {
         CardLeaseClient.Connection connection;
         synchronized (state) {
@@ -754,6 +815,7 @@ public final class GpuArbiter {
      */
     private void finish(State state, LockDef loaded, Map<String, String> variables, Held held, CardNeed need) {
         List<Runnable> after = new ArrayList<>();
+        CardLeaseClient.Connection close;
         synchronized (state) {
             state.loaded = loaded;
             state.loadedNeed = loaded == null ? null : need;
@@ -763,8 +825,12 @@ public final class GpuArbiter {
             if (held != null) {
                 state.active++;
             }
+            close = settleDrop(state);
             admit(state, after);
             positions(state, after);
+        }
+        if (close != null) {
+            close.close();
         }
         run(after);
     }
