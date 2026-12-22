@@ -110,7 +110,8 @@ A tokenizer may ask the model's server, which can load the model first and keep 
 can be stopped binds its `CancellationToken` to its thread (`token.bind()`, closed when the work is done; found with
 `CancellationToken.current()`): then `countTokens` waits for the server on a virtual thread, and a cancel ends the wait
 at once with the local estimate and interrupts the count, which drops its connection. Once the token is cancelled the
-server is not asked again, and the chosen tokenizer stays chosen (a stop is not its failure).
+server is not asked again, and the chosen tokenizer stays chosen (a stop is not its failure). An interrupt of the
+thread that counts does the same: the count ends with the local estimate, the thread stays interrupted.
 
 ## Functions and tools
 

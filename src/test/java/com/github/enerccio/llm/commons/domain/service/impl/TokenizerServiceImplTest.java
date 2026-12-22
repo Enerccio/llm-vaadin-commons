@@ -165,6 +165,76 @@ class TokenizerServiceImplTest {
         assertThat(service.cachedStrategies()).isZero();
     }
 
+    @Test
+    void anInterruptOfTheWorkThatCountsEndsTheCountAndKeepsTheStrategy() throws Exception {
+        java.util.concurrent.CountDownLatch counting = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch counterInterrupted = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean block = new java.util.concurrent.atomic.AtomicBoolean();
+        AtomicInteger calls = new AtomicInteger();
+        TokenizerServiceImpl blocking = new TokenizerServiceImpl() {
+            @Override
+            protected TokenizerResolver resolverFor(AI ai) {
+                return new TokenizerResolver() {
+                    @Override
+                    public TokenizerKey keyFor(AI ai) {
+                        return TokenizerKey.of("blocking");
+                    }
+
+                    @Override
+                    public List<TokenizerStrategy> chain(TokenizerKey key, AI ai) {
+                        return List.of(new TokenizerStrategy() {
+                            @Override
+                            public long countTokens(AI ai, String text) throws Exception {
+                                calls.incrementAndGet();
+                                if (block.get()) {
+                                    counting.countDown();
+                                    try {
+                                        Thread.sleep(60_000);
+                                    } catch (InterruptedException e) {
+                                        counterInterrupted.countDown();
+                                        throw e;
+                                    }
+                                }
+                                return 1000;
+                            }
+
+                            @Override
+                            public String getName() {
+                                return "BLOCKING";
+                            }
+                        });
+                    }
+                };
+            }
+        };
+        blocking.countTokens(ai(), TEXT);
+        assertThat(blocking.cachedStrategies()).isEqualTo(1);
+        block.set(true);
+
+        java.util.concurrent.CompletableFuture<Long> counted = new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.atomic.AtomicBoolean flag = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread work = Thread.ofPlatform().start(() -> {
+            com.github.enerccio.llm.commons.domain.service.CancellationToken token =
+                    new com.github.enerccio.llm.commons.domain.service.CancellationToken();
+            try (var ignored = token.bind()) {
+                long tokens = blocking.countTokens(ai(), TEXT);
+                flag.set(Thread.currentThread().isInterrupted());
+                counted.complete(tokens);
+            } catch (Throwable e) {
+                counted.completeExceptionally(e);
+            }
+        });
+        assertThat(counting.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        work.interrupt();
+
+        assertThat(counted.get(5, java.util.concurrent.TimeUnit.SECONDS)).as("the local estimate")
+                .isEqualTo(blocking.countTokensApprox(TEXT));
+        assertThat(flag).as("the work still sees its interrupt").isTrue();
+        assertThat(counterInterrupted.await(5, java.util.concurrent.TimeUnit.SECONDS)).as("the count on the server ends too").isTrue();
+        assertThat(calls).as("no strategy is probed after it").hasValue(2);
+        assertThat(blocking.cachedStrategies()).as("the strategy did not fail").isEqualTo(1);
+    }
+
     // ---- images
 
     /** A 1500 x 1000 PNG: 2000 tokens by the estimate. */

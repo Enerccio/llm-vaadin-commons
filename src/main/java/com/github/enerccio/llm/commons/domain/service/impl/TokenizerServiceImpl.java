@@ -167,6 +167,10 @@ public class TokenizerServiceImpl implements TokenizerService {
             } catch (CancellationException e) {
                 // stopped while the server counted: not a failure of the strategy
                 return countTokensApprox(text);
+            } catch (InterruptedException e) {
+                // nor is an interrupt of the thread that counts: its work is to end, no server is asked any more
+                Thread.currentThread().interrupt();
+                return countTokensApprox(text);
             } catch (Exception e) {
                 log.warn("Cached strategy '{}' failed for {}, invalidating...", cachedStrategy.getName(), tokenizerKey);
                 strategyCache.remove(key);
@@ -183,6 +187,9 @@ public class TokenizerServiceImpl implements TokenizerService {
                 return count;
             } catch (CancellationException e) {
                 return countTokensApprox(text);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return countTokensApprox(text);
             } catch (Exception e) {
                 log.debug("Strategy '{}' unviable for {}: {}", strategy.getName(), tokenizerKey, e.getMessage());
             }
@@ -195,7 +202,8 @@ public class TokenizerServiceImpl implements TokenizerService {
      * Counts with the strategy. With a {@link CancellationToken#current() token of the work}, the count runs on a virtual thread
      * that the caller waits for: a server that loads the model before it answers keeps the work waiting for minutes, and a stop
      * must not wait for that. A cancel ends the wait with a {@link CancellationException} and interrupts the count (a read of a
-     * socket on a virtual thread ends there, the connection is dropped, so the server is told).
+     * socket on a virtual thread ends there, the connection is dropped, so the server is told). An interrupt of the caller
+     * interrupts the count too and is thrown on.
      */
     private static long count(TokenizerStrategy strategy, AI ai, String text, CancellationToken stop) throws Exception {
         if (stop == null) {
@@ -221,6 +229,10 @@ public class TokenizerServiceImpl implements TokenizerService {
         counter.start();
         try {
             return counted.get();
+        } catch (InterruptedException e) {
+            // the caller is to end: the count ends with it (its connection is dropped)
+            counter.interrupt();
+            throw e;
         } catch (ExecutionException e) {
             if (e.getCause() instanceof Exception cause) {
                 throw cause;
