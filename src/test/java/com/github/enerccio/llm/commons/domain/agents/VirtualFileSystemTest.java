@@ -890,6 +890,13 @@ class VirtualFileSystemTest {
         assertThatThrownBy(() -> docs.readText(p("/none.pdf"))).isInstanceOf(VirtualFileException.class).hasMessageContaining("no file");
         // the views made from it keep the reader
         assertThat(docs.hiding(path -> false).readText(p("/a.pdf"))).isEqualTo("text of 7 bytes");
+        // text is not appended to the bytes of a document (append_file, save_command_result); to another file it is
+        assertThatThrownBy(() -> docs.writeText(p("/a.pdf"), "more", true)).isInstanceOf(VirtualFileException.class)
+                .hasMessageContaining("document");
+        assertThat(docs.readText(p("/a.pdf"))).isEqualTo("text of 7 bytes");
+        docs.writeText(p("/a.md"), "one", false);
+        docs.writeText(p("/a.md"), " two", true);
+        assertThat(docs.readText(p("/a.md"))).isEqualTo("one two");
     }
 
 }

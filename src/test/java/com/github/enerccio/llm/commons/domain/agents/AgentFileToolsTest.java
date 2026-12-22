@@ -920,6 +920,9 @@ class AgentFileToolsTest {
         assertThat(read("/docs/a.pdf")).contains("the dragon sleeps");
         assertThat(ok(a -> tools.grepFiles(a, "dragon", "/docs", false, false, null))).contains("/docs/a.pdf").contains("the dragon sleeps");
         assertThat(error(a -> tools.replaceInFile(a, "/docs/a.pdf", "dragon", "cat", null, null, null))).contains("document");
+        // nothing is appended to its bytes
+        assertThat(error(a -> tools.appendFile(a, "/docs/a.pdf", "more"))).contains("document");
+        ok(a -> tools.appendFile(a, "/docs/b.md", "more\n"));
         // replacing below a folder leaves the document alone
         ok(a -> tools.replaceInFile(a, "/docs", "nothing", "something", null, null, null));
         try (var in = fs.open(fs.parse("/docs/a.pdf"))) {

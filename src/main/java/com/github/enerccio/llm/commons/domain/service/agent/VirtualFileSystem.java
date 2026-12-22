@@ -120,7 +120,8 @@ public final class VirtualFileSystem {
 
     /**
      * The same files, and {@link #readText} reads the documents the reader takes (a PDF) as their text: {@code read_file},
-     * {@code grep_files} and the other functions that read text read them too. They are still not written as text.
+     * {@code grep_files} and the other functions that read text read them too. They are still not written as text:
+     * nothing is appended to one ({@link #writeText}).
      */
     public VirtualFileSystem withDocuments(DocumentReader reader) {
         return copyWith(writeScope, hidden, listener, reader);
@@ -520,12 +521,18 @@ public final class VirtualFileSystem {
 
     /**
      * Creates or replaces a file (or appends to it) with the text, in UTF-8.
+     *
+     * @throws VirtualFileException when the text is to be appended to a document ({@link #isDocument}): its content is
+     *                              not the text that is read of it
      */
     public void writeText(VirtualPath file, String text, boolean append) {
         if (text.indexOf('\0') >= 0) {
             throw new VirtualFileException("Only text can be written, the content has a NUL character");
         }
         refuseHidden(file, true);
+        if (append && isDocument(file)) {
+            throw new VirtualFileException(file + " is a document you read as text; it can't be changed. Write what you need into a text file");
+        }
         VirtualMount mount = writableMountFor(file);
         change(() -> mount.write(file, text.getBytes(StandardCharsets.UTF_8), append), l -> l.written(file));
     }
