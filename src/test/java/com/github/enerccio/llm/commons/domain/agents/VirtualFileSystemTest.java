@@ -757,6 +757,47 @@ class VirtualFileSystemTest {
         assertThat(names("/notes")).as("the whole view").containsExactly("/notes/public.md", "/notes/secret.md");
     }
 
+    /**
+     * What is hidden is asked again under the lock of the workspace, right before the change: a path that became hidden
+     * after the first look (the application marked it while it held the lock) is not written.
+     */
+    @Test
+    void aPathHiddenWhileAChangeWaitsIsNotChanged() throws Exception {
+        write("/notes/a.md", "a");
+        write("/notes/b.md", "b");
+        java.io.ByteArrayOutputStream packed = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(packed)) {
+            out.putNextEntry(new java.util.zip.ZipEntry("in.md"));
+            out.write('x');
+            out.closeEntry();
+        }
+        byte[] zip = packed.toByteArray();
+        byte[] image = TestImages.image(2, 2, "png");
+        fs.writeArchive(p("/pack.zip"), zip);
+        Path source = Files.writeString(home.resolve("source.txt"), "from the disk");
+        List<java.util.function.Consumer<VirtualFileSystem>> changes = List.of(
+                view -> view.writeText(p("/notes/a.md"), "changed", false),
+                view -> view.writeText(p("/notes/a.md"), "more", true),
+                view -> view.writeFile(p("/notes/a.md"), source, 1000),
+                view -> view.writeImage(p("/notes/a.md"), image),
+                view -> view.writeArchive(p("/notes/a.md"), zip),
+                view -> view.unzip(p("/pack.zip"), p("/notes/a.md")),
+                view -> view.createFolder(p("/notes/a.md")),
+                view -> view.delete(p("/notes/a.md"), false),
+                view -> view.move(p("/notes/a.md"), p("/notes/c.md")),
+                view -> view.move(p("/notes/b.md"), p("/notes/a.md")),
+                view -> view.copy(p("/notes/a.md"), p("/notes/c.md")),
+                view -> view.copy(p("/notes/b.md"), p("/notes/a.md")));
+        for (java.util.function.Consumer<VirtualFileSystem> change : changes) {
+            // not hidden at the first look, hidden from then on
+            java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+            VirtualFileSystem view = fs.hiding(path -> path.toString().equals("/notes/a.md") && asked.getAndIncrement() > 0);
+            assertThatThrownBy(() -> change.accept(view)).isInstanceOf(VirtualFileException.class);
+            assertThat(read("/notes/a.md")).isEqualTo("a");
+            assertThat(names("/notes")).containsExactly("/notes/a.md", "/notes/b.md");
+        }
+    }
+
     @Test
     void aHidingViewChangesNothingThatItHides() {
         write("/notes/public.md", "public words");
