@@ -356,7 +356,7 @@ public final class Runs {
          * Whether it can be paused now: it was made {@link Builder#pausable pausable}, it neither ended nor was asked to stop.
          */
         public boolean canPause() {
-            return pauseTimeout != null && !ended && !stopping;
+            return pauseTimeout != null && !ended && !stopping && !stopActed;
         }
 
         /**
@@ -409,7 +409,8 @@ public final class Runs {
 
         /**
          * The gate of a pausable run, called by its work between two steps: returns at once when the run is not paused (nor the run it
-         * is {@link Builder#pausedWith paused with}); otherwise it holds until it is resumed, stopped or ended, or until its timeout
+         * is {@link Builder#pausedWith paused with}); otherwise it holds until it is resumed, stopped or ended (or the other run
+         * is stopped or ended), or until its timeout
          * passed (then the pause is over as after {@link #resume()}, of the other run too). A timeout of zero or less holds until the run
          * is resumed. One pause is one hold: the gates after it go on.
          *
@@ -457,7 +458,8 @@ public final class Runs {
             if (ended || stopActed) {
                 return false;
             }
-            return paused || pausedWith != null && pausedWith.isPaused();
+            // the pause of a run that was stopped holds nobody: the run that waits for this one could never end
+            return paused || pausedWith != null && pausedWith.isPaused() && !pausedWith.stopActed;
         }
 
         private void wakePause() {
@@ -466,7 +468,7 @@ public final class Runs {
             }
         }
 
-        /** Whether it was asked to stop and has not ended yet. */
+        /** Whether its own way to stop was used and it has not ended yet (never for a run {@link #canStop() without one}). */
         public boolean isStopping() {
             return stopping && !ended;
         }
@@ -720,11 +722,19 @@ public final class Runs {
         }
 
         /**
-         * Asks the run to stop (the work stops, then it ends its run); a window closes. Nothing happens when it ended.
+         * Asks the run to stop (the work stops, then it ends its run); a window closes. Nothing happens when it ended. A work that
+         * holds at its {@link #awaitResume() gate} goes on, also the work of a run without a way to stop of its own (a part of this
+         * run, once this run's stop has run) and of the runs {@link Builder#pausedWith paused with} it.
          */
         public void stop() {
+            stopWork();
+            // what has no stop of its own is stopped by the run above it: its gate opens once that stop has run
+            openGates();
+        }
+
+        private void stopWork() {
             for (Run child : children) {
-                child.stop();
+                child.stopWork();
             }
             Runnable action = stop;
             if (ended || action == null) {
@@ -738,10 +748,30 @@ public final class Runs {
                 log.warn("The run {} could not be stopped: {}", getSource(), e.getMessage());
             }
             // a held work goes on to see the stop, once the action has marked it (before, it could take the next step)
-            stopActed = true;
-            wakePause();
+            openGate();
             if (first) {
                 changed();
+            }
+        }
+
+        /** The gates of this run and of its parts that are still closed to a stop. */
+        private void openGates() {
+            for (Run child : children) {
+                child.openGates();
+            }
+            if (!ended && !stopActed) {
+                openGate();
+            }
+        }
+
+        /** The stop is done: its work does not hold any more, nor the work of the runs paused with it. */
+        private void openGate() {
+            stopActed = true;
+            wakePause();
+            for (Run run : RUNS) {
+                if (run.pausedWith == this) {
+                    run.wakePause();
+                }
             }
         }
 

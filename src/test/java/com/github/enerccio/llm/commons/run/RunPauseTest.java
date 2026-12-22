@@ -179,6 +179,71 @@ class RunPauseTest {
     }
 
     @Test
+    void aRunPausedWithAnotherGoesOnWhenTheOtherIsStopped() throws Exception {
+        Runs.Run planner = pausable(Duration.ZERO);
+        Runs.Run step = Runs.run("test", () -> "after").onStop(() -> {
+        }).pausable(() -> Duration.ZERO).pausedWith(planner).start();
+
+        planner.pause();
+        CompletableFuture<Boolean> held = gate(step);
+        waitUntilHolding(step);
+        Instant before = Instant.now();
+        planner.stop();
+
+        assertThat(held.get(5, TimeUnit.SECONDS)).as("the pause of a stopped run holds nobody").isTrue();
+        assertThat(Duration.between(before, Instant.now())).as("its gate is woken, not found at a check")
+                .isLessThan(Duration.ofMillis(400));
+        assertThat(step.isHolding()).isFalse();
+        assertThat(step.awaitResume()).as("nor the gates after it").isFalse();
+    }
+
+    @Test
+    void stopOpensTheGateOfARunWithoutAWayToStop() throws Exception {
+        Runs.Run run = Runs.run("test", () -> "steps").pausable(() -> Duration.ZERO).start();
+
+        run.pause();
+        CompletableFuture<Boolean> held = gate(run);
+        waitUntilHolding(run);
+        run.stop();
+
+        assertThat(held.get(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(run.isStopping()).as("nothing of its own stops it").isFalse();
+        assertThat(run.canPause()).isFalse();
+        assertThat(run.awaitResume()).isFalse();
+    }
+
+    @Test
+    void theStopOfARunOpensTheGateOfItsPartOnceItsStopActionRan() throws Exception {
+        // the part has no way to stop of its own: its work sees the stop in what the action of the run above marked
+        java.util.concurrent.atomic.AtomicBoolean marked = new java.util.concurrent.atomic.AtomicBoolean();
+        Runs.Run whole = Runs.run("test", () -> "whole").onStop(() -> {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            marked.set(true);
+        }).start();
+        Runs.Run part = Runs.run("test", () -> "part").partOf(whole).pausable(() -> Duration.ZERO).start();
+        part.pause();
+        CompletableFuture<Boolean> seen = new CompletableFuture<>();
+        Thread.ofVirtual().start(() -> {
+            try {
+                part.awaitResume();
+                seen.complete(marked.get());
+            } catch (Throwable e) {
+                seen.completeExceptionally(e);
+            }
+        });
+        waitUntilHolding(part);
+
+        Thread.ofVirtual().start(whole::stop);
+
+        assertThat(seen.get(5, TimeUnit.SECONDS)).as("the stop action ran before the part went on").isTrue();
+        assertThat(part.isHolding()).isFalse();
+    }
+
+    @Test
     void anEndedRunNeitherHoldsNorCanBePaused() throws Exception {
         Runs.Run run = pausable(Duration.ZERO);
 

@@ -186,6 +186,8 @@ Long work is tracked twice, in memory:
   the timeout (read from the supplier each time it holds; zero or less waits until Resume). `isPaused()` is the user's
   pause, `isHolding()` / `getResumesAt()` that the work waits now and until when. `Builder.pausedWith(other)` makes a run
   hold also while another is paused (a run that the other waits for); its Resume, and its timeout, end the pause of both.
+  `Run.stop()` opens the gate: of the run, of its parts that have no stop of their own (once the stop of the run has
+  run, so that their work sees it) and of the runs paused with it.
 - **`Jobs`** (`domain.service.job`): every request to a model is a call of the job of its thread; ended jobs are
   written with their calls (`JobService`) for the administrators' job log, and `JobsView` shows the running ones.
 
