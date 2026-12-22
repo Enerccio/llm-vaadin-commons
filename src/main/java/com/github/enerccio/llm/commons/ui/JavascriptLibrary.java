@@ -232,8 +232,8 @@ public final class JavascriptLibrary {
     }
 
     /**
-     * Makes the dialogs (those open and those that open later) end where the side drawer begins ({@link #SIDE_DRAWER_WIDTH}),
-     * or puts them back. A dialog's overlay is inside its shadow root, so a page rule can't move it: while {@code on} a
+     * Makes the dialogs (those open and those that open later, also one opened from another dialog, which is put inside it)
+     * end where the side drawer begins ({@link #SIDE_DRAWER_WIDTH}), or puts them back. A dialog's overlay is inside its shadow root, so a page rule can't move it: while {@code on} a
      * small stylesheet is added to the shadow root of every {@code vaadin-dialog}. Not on a phone's width.
      */
     public static void makeRoomInDialogs(Page page, boolean on) {
@@ -252,14 +252,18 @@ public final class JavascriptLibrary {
                   const remove = d => {
                     if (d.shadowRoot) d.shadowRoot.adoptedStyleSheets = d.shadowRoot.adoptedStyleSheets.filter(x => x !== sheet);
                   };
+                  // a dialog opened from a modal dialog is put inside that dialog, and a dialog may come with what holds it
                   const observer = new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => {
-                    if (n.tagName === 'VAADIN-DIALOG') requestAnimationFrame(() => add(n));
+                    if (n.nodeType !== 1) return;
+                    const dialogs = [...n.querySelectorAll('vaadin-dialog')];
+                    if (n.localName === 'vaadin-dialog') dialogs.unshift(n);
+                    if (dialogs.length) requestAnimationFrame(() => dialogs.forEach(add));
                   })));
                   room = window.__sideDrawerRoom = { sheet, add, remove, observer };
                 }
                 if (on) {
                   document.querySelectorAll('vaadin-dialog').forEach(room.add);
-                  room.observer.observe(document.body, { childList: true });
+                  room.observer.observe(document.body, { childList: true, subtree: true });
                 } else {
                   room.observer.disconnect();
                   document.querySelectorAll('vaadin-dialog').forEach(room.remove);
