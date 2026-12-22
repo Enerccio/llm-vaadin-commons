@@ -43,16 +43,23 @@ public class CancellationToken {
 
     /**
      * Adds a listener run when the token is cancelled (at once if it already is), besides the single callback of
-     * {@link #setOnCancelCallback}.
+     * {@link #setOnCancelCallback}. It runs once, also when it is added while another thread cancels the token.
      *
      * @return removes the listener again
      */
     public Runnable onCancel(Runnable listener) {
-        listeners.add(listener);
+        // added while the token is cancelled, it is met by the cancel and by the check below: it runs for the first of them only
+        AtomicBoolean ran = new AtomicBoolean();
+        Runnable once = () -> {
+            if (ran.compareAndSet(false, true)) {
+                listener.run();
+            }
+        };
+        listeners.add(once);
         if (cancelled.get()) {
-            listener.run();
+            once.run();
         }
-        return () -> listeners.remove(listener);
+        return () -> listeners.remove(once);
     }
 
     /**
