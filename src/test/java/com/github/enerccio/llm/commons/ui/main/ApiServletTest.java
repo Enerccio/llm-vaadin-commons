@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.ui.main;
 
+import com.github.enerccio.llm.commons.api.ApiConfiguration;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -31,6 +32,9 @@ class ApiServletTest extends PlatformTestBase {
 
     @Autowired
     private ApiKeyService apiKeyService;
+
+    @Autowired
+    private ApiConfiguration configuration;
 
     /** A request that tells whether its body was asked for. */
     private static final class Request extends MockHttpServletRequest {
@@ -100,6 +104,51 @@ class ApiServletTest extends PlatformTestBase {
     void pagesWithoutAKeyStillAnswer() throws Exception {
         MockHttpServletResponse response = call(new Request("GET", ApiDispatcher.PREFIX + "/openapi.json", null, ""));
         assertThat(response.getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void noAuthLetsInOnlyCallsOfTheServersOwn() throws Exception {
+        User admin = createUser(uniqueName("admin"), DEFAULT_PASSWORD, true);
+        loginAs(new User());
+        configuration.setNoAuth(true);
+        configuration.setNoAuthUser(admin.getLogin());
+        try {
+            String path = ApiDispatcher.PREFIX + "/version";
+            assertThat(noAuthCall(path, "localhost:8080", null, null)).isEqualTo(200);
+            assertThat(noAuthCall(path, "localhost:8080", "http://localhost:8080", "same-origin")).isEqualTo(200);
+            // a page of another site in a browser on the same machine
+            assertThat(noAuthCall(path, "localhost:8080", "https://evil.example", null)).isEqualTo(401);
+            assertThat(noAuthCall(path, "localhost:8080", null, "cross-site")).isEqualTo(401);
+            // a name somebody else points at the machine
+            assertThat(noAuthCall(path, "rebind.example:8080", null, null)).isEqualTo(401);
+            assertThat(noAuthCall(path, "rebind.example:8080", "http://rebind.example:8080", "same-origin")).isEqualTo(401);
+            configuration.setPublicUrl("http://rebind.example:8080");
+            assertThat(noAuthCall(path, "rebind.example:8080", "http://rebind.example:8080", "same-origin")).isEqualTo(200);
+        } finally {
+            configuration.setNoAuth(false);
+            configuration.setNoAuthUser(null);
+            configuration.setPublicUrl(null);
+        }
+    }
+
+    @Test
+    void aKeyWorksFromAnyOrigin() throws Exception {
+        Request request = new Request("GET", ApiDispatcher.PREFIX + "/version", key(false, ApiScope.READ), "");
+        request.addHeader("Host", "app.example.com");
+        request.addHeader("Origin", "https://other.example");
+        assertThat(call(request).getStatus()).isEqualTo(200);
+    }
+
+    private int noAuthCall(String path, String host, String origin, String fetchSite) throws Exception {
+        Request request = new Request("GET", path, null, "");
+        request.addHeader("Host", host);
+        if (origin != null) {
+            request.addHeader("Origin", origin);
+        }
+        if (fetchSite != null) {
+            request.addHeader("Sec-Fetch-Site", fetchSite);
+        }
+        return call(request).getStatus();
     }
 
     @Test

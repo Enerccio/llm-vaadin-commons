@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.ui.main;
 
+import com.github.enerccio.llm.commons.api.ApiCallOrigin;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -49,7 +50,7 @@ public class ApiServlet extends HttpServlet {
         // the key first: the body of a caller without one is never read into memory
         ApiKeyService.Principal principal;
         try {
-            principal = dispatcher.authenticate(authorization);
+            principal = dispatcher.authenticate(authorization, origin(context, request));
         } catch (Exception e) {
             log("API: the key could not be checked", e);
             write(response, ApiResponse.error(500, "Internal error"));
@@ -75,6 +76,16 @@ public class ApiServlet extends HttpServlet {
             answer = answer.withHeader("WWW-Authenticate", challenge(context, request));
         }
         write(response, answer);
+    }
+
+    /**
+     * Where the call came from: its {@code Origin}, {@code Host} and {@code Sec-Fetch-Site} headers, and whether it arrived on the
+     * local socket. Without credentials only a call of the server's own is let in by no auth.
+     */
+    static ApiCallOrigin origin(WebApplicationContext context, HttpServletRequest request) {
+        boolean local = context.getBean(ApiAccessService.class).configuration()
+                .isLocalSocket(request.getLocalAddr(), request.getLocalPort());
+        return new ApiCallOrigin(request.getHeader("Origin"), request.getHeader("Host"), request.getHeader("Sec-Fetch-Site"), local);
     }
 
     /**

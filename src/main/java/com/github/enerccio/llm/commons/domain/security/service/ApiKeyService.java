@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.security.service;
 
+import com.github.enerccio.llm.commons.api.ApiCallOrigin;
 import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
 import com.github.enerccio.llm.commons.domain.security.model.ApiKeyKind;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
@@ -178,4 +179,17 @@ public interface ApiKeyService extends ExtendableService<ApiKey, ApiKeyRepositor
      * @return null when the call has no valid credentials
      */
     Principal authenticateHeader(String authorization) throws Exception;
+
+    /**
+     * {@link #authenticateHeader(String)} for a call that came over HTTP: a call without credentials is let in by no auth only when
+     * it is the server's own ({@link ApiCallOrigin#isOwn}), so a page of another site in a browser on the same machine is not the
+     * local user. A call with a credential is not judged by where it came from.
+     *
+     * @param authorization the header, null for none
+     * @param origin        where the call came from, null for a call made inside the server
+     * @return null when the call has no valid credentials
+     */
+    default Principal authenticateHeader(String authorization, ApiCallOrigin origin) throws Exception {
+        return authorization == null && origin != null && !origin.localSocket() ? null : authenticateHeader(authorization);
+    }
 }

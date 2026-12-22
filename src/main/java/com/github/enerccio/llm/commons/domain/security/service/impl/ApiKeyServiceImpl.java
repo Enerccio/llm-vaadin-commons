@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.security.service.impl;
 
+import com.github.enerccio.llm.commons.api.ApiCallOrigin;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.llm.commons.domain.security.model.ApiAccess;
 import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
@@ -321,10 +322,19 @@ public class ApiKeyServiceImpl extends ExtendableServiceImpl<ApiKey, ApiKeyRepos
     @Override
     @CommonTx
     public Principal authenticateHeader(String authorization) throws Exception {
+        return authenticateHeader(authorization, null);
+    }
+
+    @Override
+    @CommonTx
+    public Principal authenticateHeader(String authorization, ApiCallOrigin origin) throws Exception {
         if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             return authenticate(authorization.substring(7).strip());
         }
         if (authorization != null || apiAccessService == null || !apiAccessService.configuration().isNoAuth()) {
+            return null;
+        }
+        if (origin != null && !origin.isOwn(apiAccessService.configuration())) {
             return null;
         }
         User user = apiAccessService.localUser();

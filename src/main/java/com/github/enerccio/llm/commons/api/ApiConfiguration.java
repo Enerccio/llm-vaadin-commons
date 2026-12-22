@@ -12,7 +12,8 @@ import java.nio.file.Path;
  * {@code <id>.api.public-url} and {@code <id>.api.local-socket}; without the bean the defaults apply (all off).
  * <p>
  * {@link #isNoAuth() No auth} is for development and localhost setups: a call without credentials then acts as
- * {@link #getNoAuthUser()} (the first administrator when not set).
+ * {@link #getNoAuthUser()} (the first administrator when not set), when it is the server's own ({@link ApiCallOrigin#isOwn}: not
+ * of a page of another site, and sent to a loopback name, an IP address or the host of {@link #getPublicUrl()}).
  */
 public class ApiConfiguration {
 
@@ -21,7 +22,7 @@ public class ApiConfiguration {
     private String publicUrl;
     private Path localSocket;
 
-    /** Whether a call without credentials is let in, as {@link #getNoAuthUser()}. */
+    /** Whether a call without credentials that is the server's own ({@link ApiCallOrigin#isOwn}) is let in, as {@link #getNoAuthUser()}. */
     public boolean isNoAuth() {
         return noAuth;
     }

@@ -156,10 +156,22 @@ public class ApiDispatcher {
      * @throws Exception the key could not be checked
      */
     public Principal authenticate(String authorization) throws Exception {
+        return authenticate(authorization, null);
+    }
+
+    /**
+     * {@link #authenticate(String)} for a call that came over HTTP: without credentials it is let in by no auth only when it is the
+     * server's own ({@link ApiCallOrigin#isOwn}).
+     *
+     * @param origin where the call came from, null for a call made inside the server
+     * @return null for no key or one that is not valid
+     * @throws Exception the key could not be checked
+     */
+    public Principal authenticate(String authorization, ApiCallOrigin origin) throws Exception {
         // nobody yet: a session bean asked for meanwhile must not open a session of the container
         try (ApiRequestAttributes anonymous = new ApiRequestAttributes(new User(), targets().newSessionPoint());
              InRequestScope _ = new InRequestScope(anonymous)) {
-            return apiKeyService.authenticateHeader(authorization);
+            return apiKeyService.authenticateHeader(authorization, origin);
         }
     }
 

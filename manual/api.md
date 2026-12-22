@@ -108,7 +108,14 @@ only the prefix and a SHA-256 of the whole text, and a text authenticates only a
 expired credential, a refresh token, a kind the administrator turned off, a deleted user, or one who may no longer use
 the API. `authenticateHeader(authorization)` does the same for the whole `Authorization` header and, when the
 configuration lets calls without credentials in ([no auth](#clients)), gives a call without the header the local user
-with `AuthMethod.NONE`.
+with `AuthMethod.NONE`. The servlet calls `authenticateHeader(authorization, origin)` with the call's `ApiCallOrigin`
+(its `Origin`, `Host` and `Sec-Fetch-Site` headers, and whether it came on the local socket): no auth lets a call
+without credentials in only when it is the server's own (`ApiCallOrigin.isOwn`). The `Host` is `localhost`, a name
+under `.localhost`, an IP address or the host of `publicUrl`; an `Origin`, when the call has one, has the host and port
+of the `Host` or is the origin of `publicUrl`; `Sec-Fetch-Site`, when the call has it, is `same-origin` or `none`. A
+call on the local socket is always the server's own. So a page of another site in a browser on the same machine, and a
+name somebody else points at the machine, get `401`; a call with a credential is not judged by where it came from. A
+server with no auth that is reached under a name sets `publicUrl`.
 
 Users manage their credentials in the settings (`ApiKeysView`: the keys and the connected clients, which they can
 revoke; a device with both its rows). A user may have them when they are an administrator, have the `API` permission,
@@ -175,7 +182,7 @@ keys, the device login, the API for everyone, the lifetimes of the access and re
 its credentials at once; turning it on brings them back. The defaults are keys on, the device login off; an application
 changes them with the `defaultOauth` / `defaultTokens` / `defaultEveryone` properties of the `apiAccessService` bean. The
 server's own settings are the `apiConfiguration` bean (`ApiConfiguration`): `noAuth` and `noAuthUser` (a call without
-credentials acts as that user, else the first administrator; development only), `publicUrl` (the address in the links,
+credentials [of the server's own](#keys) acts as that user, else the first administrator; development only), `publicUrl` (the address in the links,
 else the call's `Host`) and `localSocket` (the Unix domain socket a desktop launcher opens; a call on it has no port and
 the socket's path as its local address, `isLocalSocket`). A local client works whatever the administrator offers.
 
@@ -224,7 +231,7 @@ user on its worker. The language of a call is the user's. For the time of the ca
 ## Calls
 
 Every call needs `Authorization: Bearer <credential>` (a key, or the access token of a client); without a valid one
-the answer is `401`, unless no auth is on and the call sends no `Authorization` at all. Errors are
+the answer is `401`, unless no auth is on and the call sends no `Authorization` at all and is the server's own. Errors are
 `{"error": "..."}` with `400`, `403` (a scope the key lacks), `404`, `409`, `413`, `422` (a command that reported an
 error), `429` (too many runs), `500`, `503`.
 
