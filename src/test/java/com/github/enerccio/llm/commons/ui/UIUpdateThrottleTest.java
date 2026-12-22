@@ -25,8 +25,11 @@ class UIUpdateThrottleTest {
         final LinkedBlockingQueue<Command> accesses = new LinkedBlockingQueue<>();
         final AtomicInteger pushes = new AtomicInteger();
 
+        final List<Thread> callers = new java.util.concurrent.CopyOnWriteArrayList<>();
+
         @Override
         public Future<Void> access(Command command) {
+            callers.add(Thread.currentThread());
             accesses.add(command);
             return CompletableFuture.completedFuture(null);
         }
@@ -112,5 +115,63 @@ class UIUpdateThrottleTest {
         assertThat(ui.runNext()).isTrue();
 
         assertThat(shown).isEmpty();
+    }
+
+    @Test
+    void theTimerHandsTheRunOverSoThatASlowPageKeepsNoOtherWaiting() throws Exception {
+        // a page whose access runs on its caller, as Vaadin does when the session is free, and takes long
+        java.util.concurrent.CountDownLatch slowEntered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        UI slow = new UI() {
+            @Override
+            public Future<Void> access(Command command) {
+                slowEntered.countDown();
+                try {
+                    release.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return CompletableFuture.completedFuture(null);
+            }
+        };
+        QueuedUI other = new QueuedUI();
+        List<String> shown = new ArrayList<>();
+        try {
+            new UIUpdateThrottle(slow, 10).update(() -> {
+            });
+            assertThat(slowEntered.await(2, TimeUnit.SECONDS)).isTrue();
+
+            new UIUpdateThrottle(other, 10).update(() -> shown.add("other"));
+
+            assertThat(other.runNext()).as("the other page is reached while the slow one is busy").isTrue();
+            assertThat(shown).containsExactly("other");
+            assertThat(other.callers).allSatisfy(thread -> assertThat(thread.isVirtual()).isTrue());
+        } finally {
+            release.countDown();
+        }
+    }
+
+    @Test
+    void anUpdateThatThrowsLosesNeitherTheRestOfItsBatchNorThePush() throws Exception {
+        QueuedUI ui = new QueuedUI();
+        UIUpdateThrottle throttle = new UIUpdateThrottle(ui, 50);
+        List<String> shown = new ArrayList<>();
+
+        throttle.update("answer", () -> {
+            throw new IllegalStateException("answer broke");
+        });
+        throttle.update("thinking", () -> shown.add("thinking"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(ui::runNext).isInstanceOf(IllegalStateException.class)
+                .hasMessage("answer broke");
+        assertThat(shown).containsExactly("thinking");
+        assertThat(ui.pushes).hasValue(1);
+
+        throttle.update("answer", () -> {
+            throw new IllegalStateException("answer broke");
+        });
+        throttle.update("thinking", () -> shown.add("thinking 2"));
+        org.assertj.core.api.Assertions.assertThatThrownBy(throttle::flush).isInstanceOf(IllegalStateException.class);
+        assertThat(shown).as("the end of the stream runs the rest too").containsExactly("thinking", "thinking 2");
     }
 }

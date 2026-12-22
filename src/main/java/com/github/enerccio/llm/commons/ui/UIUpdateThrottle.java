@@ -20,6 +20,9 @@ import java.util.function.LongSupplier;
  * The end of the stream (completion, error, cancel) calls {@link #flush} in its own {@code ui.access} before it changes the page:
  * the waiting updates run first, in order, and none runs after it. The waiting update is taken inside the page's access, so a timer
  * that fires late finds nothing to run.
+ * <p>
+ * The timer only says when: each run goes to the page on a virtual thread of its own, so a page whose session is slow keeps no other
+ * page waiting. An update that throws does not stop the updates after it, nor the push; the first failure is thrown on once they ran.
  */
 public final class UIUpdateThrottle {
 
@@ -78,13 +81,37 @@ public final class UIUpdateThrottle {
             scheduled = true;
             delay = Math.max(0, lastRun + millis - clock.getAsLong());
         }
-        TIMER.schedule(this::runInPage, delay, TimeUnit.MILLISECONDS);
+        // the timer is one thread for every page: it hands the run over (ui.access may run the page's waiting accesses on its caller)
+        TIMER.schedule(() -> {
+            Thread.ofVirtual().name("ui-update").start(this::runInPage);
+        }, delay, TimeUnit.MILLISECONDS);
     }
 
     /** Runs the waiting updates now, in the page: call it in {@code ui.access} (the session is held) at the end of the stream. */
     public void flush() {
-        for (Runnable update : take()) {
-            update.run();
+        rethrow(runAll(take()));
+    }
+
+    /** Runs every update; the first failure (the later ones suppressed in it), null when none failed. */
+    private static RuntimeException runAll(List<Runnable> updates) {
+        RuntimeException failure = null;
+        for (Runnable update : updates) {
+            try {
+                update.run();
+            } catch (RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+        return failure;
+    }
+
+    private static void rethrow(RuntimeException failure) {
+        if (failure != null) {
+            throw failure;
         }
     }
 
@@ -100,10 +127,9 @@ public final class UIUpdateThrottle {
                 if (updates.isEmpty()) {
                     return;
                 }
-                for (Runnable update : updates) {
-                    update.run();
-                }
+                RuntimeException failure = runAll(updates);
                 UIPushGuard.push(ui);
+                rethrow(failure);
             });
         } catch (UIDetachedException e) {
             cancel();

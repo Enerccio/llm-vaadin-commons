@@ -148,6 +148,8 @@ the whole text so far, every time. `UIUpdateThrottle` collects them: the worker 
 and the page runs only the latest change of each key, through `ui.access` and a push, at most every
 `DEFAULT_MILLIS` (120 ms). A change shows the whole state so far. The end of the stream (completion, error, stop) calls
 `flush()` first in its own `ui.access`: what waits runs before it, and nothing runs after it. `cancel()` drops what waits.
+Each run reaches its page on a virtual thread of its own (the timer only says when), so a page with a slow session keeps no
+other page waiting; a change that throws stops neither the changes after it nor the push, and is thrown on after them.
 With a pull stream (`InferenceAsyncController`), call `continueInference()` in the callback, not inside the access, so the
 model's reading does not wait for the page.
 
