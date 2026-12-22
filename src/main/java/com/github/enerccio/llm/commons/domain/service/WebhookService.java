@@ -45,7 +45,8 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
 
     /**
      * What is wrong with the address for the current user: not http(s), no host, too long, or (without the permission
-     * for local addresses) on the server's machine or its network.
+     * for local addresses) on the server's machine or its network. Without that permission the host is looked up (the
+     * network): call it outside a transaction.
      *
      * @return null when it can be called
      */
@@ -58,14 +59,16 @@ public interface WebhookService extends ExtendableService<Webhook, WebhookReposi
     WebhookEventType eventType(String code);
 
     /**
-     * Creates a webhook of the current user with a new secret.
+     * Creates a webhook of the current user with a new secret. The address is checked ({@link #checkUrl}) before the
+     * transaction that saves it begins, so the lookup of its host holds up no other writer; a caller that is in a
+     * transaction of its own has the lookup inside it, so call this outside one.
      *
      * @param events the codes of the events it is told about
      * @param hours  the hours of the scheduled events by their code ({@code null} values and missing events: the default)
      */
     Created create(String name, String url, boolean enabled, Set<String> events, Map<String, Integer> hours) throws Exception;
 
-    /** Changes the user's webhook (as {@link #create}); the secret stays. */
+    /** Changes the user's webhook (as {@link #create}, the address checked outside the transaction too); the secret stays. */
     Webhook update(Webhook webhook, String name, String url, boolean enabled, Set<String> events, Map<String, Integer> hours)
             throws Exception;
 

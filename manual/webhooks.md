@@ -59,7 +59,8 @@ An answer 2xx delivers the event. Any other answer, or none, is tried again afte
 
 An administrator, or a user with the permission `NOTIFICATIONS`. The server calls only addresses on the internet unless the
 permission also allows local ones (`notificationsAllowLocal`: the server's machine, private networks); the address is checked
-when it is saved and again when it is connected to (`OutboundAddressGuard`). A delivery of a user who lost the permission, of a
+when it is saved and again when it is connected to (`OutboundAddressGuard`). `create` and `update` look the host up before
+their transaction begins, so no other writer waits for the network; call them (and `checkUrl`) outside a transaction. A delivery of a user who lost the permission, of a
 webhook deleted or turned off, or whose secret can't be read is given up without a call.
 
 ## Making events

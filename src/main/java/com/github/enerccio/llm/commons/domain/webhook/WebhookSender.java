@@ -40,9 +40,21 @@ public class WebhookSender {
     private final HttpClient localClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
             .connectTimeout(CONNECT_TIMEOUT).build();
 
+    private OutboundAddressGuard guard = OutboundAddressGuard.DEFAULT;
+
     // the host is looked up once, when the connection opens, and the checked address is the one it connects to
-    private final HttpClient publicClient = OutboundAddressGuard.DEFAULT.publicOnly(HttpClient.newBuilder()
-            .followRedirects(HttpClient.Redirect.NEVER).connectTimeout(CONNECT_TIMEOUT)).build();
+    private HttpClient publicClient = publicClient(guard);
+
+    private static HttpClient publicClient(OutboundAddressGuard guard) {
+        return guard.publicOnly(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).connectTimeout(CONNECT_TIMEOUT))
+                .build();
+    }
+
+    /** The guard that says which addresses are public, for the check and the calls ({@link OutboundAddressGuard#DEFAULT} when not set). */
+    public void setAddressGuard(OutboundAddressGuard guard) {
+        this.guard = guard == null ? OutboundAddressGuard.DEFAULT : guard;
+        this.publicClient = publicClient(this.guard);
+    }
 
     /** What an attempt got: the status of the answer ({@code null}: none) and why it failed ({@code null}: it did not). */
     public record Answer(Integer status, String error) {
@@ -83,14 +95,26 @@ public class WebhookSender {
         }
     }
 
-    /** What is wrong with calling the address without the permission for local addresses, {@code null} when nothing. */
+    /**
+     * What is wrong with calling the address without the permission for local addresses, {@code null} when nothing. It
+     * looks the host up (the network: never inside a transaction), with {@link OutboundAddressGuard#DEFAULT}.
+     */
     public static String checkPublic(String url) {
+        return checkPublic(url, OutboundAddressGuard.DEFAULT);
+    }
+
+    /** As {@link #checkPublic(String)}, with this sender's guard ({@link #setAddressGuard}). */
+    public String checkPublicAddress(String url) {
+        return checkPublic(url, guard);
+    }
+
+    private static String checkPublic(String url, OutboundAddressGuard guard) {
         String problem = checkSyntax(url);
         if (problem != null) {
             return problem;
         }
         try {
-            OutboundAddressGuard.DEFAULT.resolvePublic(URI.create(url.strip()).getHost());
+            guard.resolvePublic(URI.create(url.strip()).getHost());
             return null;
         } catch (OutboundAddressGuard.RefusedAddressException e) {
             return ONLY_PUBLIC;

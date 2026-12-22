@@ -28,7 +28,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -36,6 +39,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.concurrent.Callable;
 
 public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRepository> implements WebhookService {
 
@@ -64,6 +68,10 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
 
     @Autowired
     private ObjectProvider<WebhookEventSource> sources;
+
+    @Autowired
+    @Qualifier(CommonTx.QUALIFIER)
+    private PlatformTransactionManager transactionManager;
 
     @Override
     public List<WebhookEventType> eventTypes() {
@@ -118,40 +126,85 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
         return holder == null || holder.isDeleted() ? null : holder;
     }
 
+    // no transaction of its own: the permission is read in one (through the proxy), the host looked up after it ended
     @Override
-    @CommonTxReadOnly
     public String checkUrl(String url) throws Exception {
-        return mayUseLocalAddresses(currentUser) ? WebhookSender.checkSyntax(url) : WebhookSender.checkPublic(url);
+        return self.mayUseLocalAddresses(currentUser) ? WebhookSender.checkSyntax(url) : sender.checkPublicAddress(url);
     }
 
+    // no transaction of its own: what needs the network is checked first, then the webhook is saved in one
     @Override
-    @CommonTx
     public Created create(String name, String url, boolean enabled, Set<String> events, Map<String, Integer> hours)
             throws Exception {
-        requireMayUse();
-        Webhook webhook = new Webhook();
-        fill(webhook, name, url, enabled, events, hours);
-        String secret = sender.newSecret();
-        webhook.setSecret(secret);
-        return new Created(save(webhook), secret);
+        checkBeforeSaving(name, url);
+        return inTransaction(() -> {
+            requireMayUse();
+            Webhook webhook = new Webhook();
+            fill(webhook, name, url, enabled, events, hours);
+            String secret = sender.newSecret();
+            webhook.setSecret(secret);
+            return new Created(save(webhook), secret);
+        });
     }
 
     @Override
-    @CommonTx
     public Webhook update(Webhook webhook, String name, String url, boolean enabled, Set<String> events,
                           Map<String, Integer> hours) throws Exception {
-        requireMayUse();
-        Webhook own = own(webhook);
-        fill(own, name, url, enabled, events, hours);
-        return save(own);
+        checkBeforeSaving(name, url);
+        return inTransaction(() -> {
+            requireMayUse();
+            Webhook own = own(webhook);
+            fill(own, name, url, enabled, events, hours);
+            return save(own);
+        });
     }
 
-    private void fill(Webhook webhook, String name, String url, boolean enabled, Set<String> events,
-                      Map<String, Integer> hours) throws Exception {
+    /** The checks of a webhook that is to be saved, the lookup of its host among them: before the write transaction. */
+    private void checkBeforeSaving(String name, String url) throws Exception {
+        if (!self.mayUse(currentUser)) {
+            throw new SecurityException("You may not have webhooks");
+        }
+        checkName(name);
+        String problem = checkUrl(url);
+        if (problem != null) {
+            throw new IllegalArgumentException(problem);
+        }
+    }
+
+    private static void checkName(String name) {
         if (StringUtils.isBlank(name) || name.strip().length() > MAX_NAME) {
             throw new IllegalArgumentException("The name is empty or longer than " + MAX_NAME + " characters");
         }
-        String problem = checkUrl(url);
+    }
+
+    /** Runs the work in a read-write transaction (the caller's when there is one). */
+    private <V> V inTransaction(Callable<V> work) throws Exception {
+        try {
+            return new TransactionTemplate(transactionManager).execute(_ -> {
+                try {
+                    return work.call();
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new CheckedFailure(e);
+                }
+            });
+        } catch (CheckedFailure e) {
+            throw (Exception) e.getCause();
+        }
+    }
+
+    private static final class CheckedFailure extends RuntimeException {
+        CheckedFailure(Exception cause) {
+            super(cause);
+        }
+    }
+
+    // inside the transaction: the address was looked up before it (checkBeforeSaving), here only what needs no network
+    private void fill(Webhook webhook, String name, String url, boolean enabled, Set<String> events,
+                      Map<String, Integer> hours) throws Exception {
+        checkName(name);
+        String problem = WebhookSender.checkSyntax(url);
         if (problem != null) {
             throw new IllegalArgumentException(problem);
         }

@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.webhook;
 
+import com.github.enerccio.llm.commons.domain.security.OutboundAddressGuard;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
 import com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -53,6 +55,9 @@ class WebhookTest extends PlatformTestBase {
 
     @Autowired
     private WebhookWorker worker;
+
+    @Autowired
+    private WebhookSender sender;
 
     /** What the receiver got: the headers it looks at and the body. */
     record Received(Map<String, String> headers, String body) {
@@ -237,6 +242,39 @@ class WebhookTest extends PlatformTestBase {
         assertThat(given.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
         assertThat(given.getAttempts()).isZero();
         assertThat(received).isEmpty();
+    }
+
+    /** The host of an address is looked up before the transaction that saves the webhook: no writer waits for the network. */
+    @Test
+    void theAddressIsLookedUpOutsideTheTransactionThatSavesIt() throws Exception {
+        User user = login();
+        setPermission(user, PermissionType.NOTIFICATIONS, true);
+        List<Boolean> inTransaction = new CopyOnWriteArrayList<>();
+        sender.setAddressGuard(new OutboundAddressGuard(host -> {
+            inTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
+            return new InetAddress[] {InetAddress.getByAddress(host, new byte[] {93, (byte) 184, (byte) 216, 34})};
+        }, OutboundAddressGuard::isPrivate));
+        try {
+            WebhookService.Created created = webhookService.create(uniqueName("hook"), "https://hooks.example/in", true, Set.of(), null);
+            assertThat(inTransaction).isNotEmpty().containsOnly(false);
+            inTransaction.clear();
+            Webhook changed = webhookService.update(created.webhook(), "renamed", "https://other.example/in", false, Set.of(), null);
+            assertThat(inTransaction).isNotEmpty().containsOnly(false);
+            assertThat(changed.getName()).isEqualTo("renamed");
+            assertThat(changed.getUrl()).isEqualTo("https://other.example/in");
+            inTransaction.clear();
+            assertThat(webhookService.checkUrl("https://third.example/in")).isNull();
+            assertThat(inTransaction).containsOnly(false);
+
+            // what is wrong is said before anything is saved, and a failure inside saves nothing
+            assertThatThrownBy(() -> webhookService.create(" ", "https://hooks.example/in", true, Set.of(), null))
+                    .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> webhookService.create(uniqueName("hook"), "https://hooks.example/in", true, Set.of("no.such.event"), null))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Unknown event");
+            assertThat(webhookService.findAllForUser()).hasSize(1);
+        } finally {
+            sender.setAddressGuard(null);
+        }
     }
 
     @Test
