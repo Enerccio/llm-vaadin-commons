@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * The OAuth endpoints of the login of clients ({@link AuthProtocol}): reads the call (a small form) and hands it to
@@ -57,8 +58,15 @@ public class OAuthServlet extends HttpServlet {
         ApiAccessService access = context.getBean(ApiAccessService.class);
         boolean local = access.configuration().isLocalSocket(request.getLocalAddr(), request.getLocalPort());
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        write(response, endpoint(context).handle(request.getMethod(), path, OAuthEndpoint.form(query(request.getQueryString())), body,
-                baseUrl(request), local, request.getRemoteAddr()));
+        Map<String, String> query;
+        try {
+            query = OAuthEndpoint.form(query(request.getQueryString()));
+        } catch (OAuthEndpoint.MalformedFormException e) {
+            write(response, ApiResponse.error(400, e.getMessage()));
+            return;
+        }
+        write(response, endpoint(context).handle(request.getMethod(), path, query, body, baseUrl(request), local,
+                request.getRemoteAddr()));
     }
 
     private OAuthEndpoint endpoint(WebApplicationContext context) {

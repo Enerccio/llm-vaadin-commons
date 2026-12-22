@@ -157,9 +157,18 @@ public class OAuthEndpoint {
                 return register(body);
             }
             return oauthError(404, "invalid_request", "Not found: " + path);
+        } catch (MalformedFormException e) {
+            return oauthError(400, "invalid_request", e.getMessage());
         } catch (Exception e) {
             log.error("OAuth: {} {} failed", method, path, e);
             return oauthError(500, "server_error", "Internal error");
+        }
+    }
+
+    /** A form or a query string that can't be read: a {@code %} that is not followed by two hexadecimal digits. */
+    public static final class MalformedFormException extends IllegalArgumentException {
+        MalformedFormException() {
+            super("The form or the query string is not valid: a % is followed by two hexadecimal digits");
         }
     }
 
@@ -401,7 +410,11 @@ public class OAuthEndpoint {
         return new ApiResponse(status, JSON, GSON.toJson(value).getBytes(StandardCharsets.UTF_8), null);
     }
 
-    /** The fields of a form body or a query string ({@code a=1&b=2}), the first value of each. */
+    /**
+     * The fields of a form body or a query string ({@code a=1&b=2}), the first value of each.
+     *
+     * @throws MalformedFormException when a {@code %} is not followed by two hexadecimal digits; {@link #handle} answers {@code 400}
+     */
     public static Map<String, String> form(byte[] body) {
         Map<String, String> form = new HashMap<>();
         if (body == null || body.length == 0) {
@@ -409,8 +422,14 @@ public class OAuthEndpoint {
         }
         for (String pair : new String(body, StandardCharsets.UTF_8).split("&")) {
             int eq = pair.indexOf('=');
-            String name = URLDecoder.decode(eq < 0 ? pair : pair.substring(0, eq), StandardCharsets.UTF_8).strip();
-            String value = eq < 0 ? "" : URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8);
+            String name;
+            String value;
+            try {
+                name = URLDecoder.decode(eq < 0 ? pair : pair.substring(0, eq), StandardCharsets.UTF_8).strip();
+                value = eq < 0 ? "" : URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8);
+            } catch (IllegalArgumentException e) {
+                throw new MalformedFormException();
+            }
             if (!name.isEmpty()) {
                 form.putIfAbsent(name, value);
             }

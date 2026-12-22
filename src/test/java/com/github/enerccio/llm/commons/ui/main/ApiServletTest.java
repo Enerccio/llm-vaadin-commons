@@ -101,6 +101,16 @@ class ApiServletTest extends PlatformTestBase {
     }
 
     @Test
+    void aQueryStringThatIsNotValidIsABadRequest() throws Exception {
+        Request request = new Request("GET", ApiDispatcher.PREFIX + "/version", key(false, ApiScope.READ), "");
+        request.setQueryString("a=%zz");
+        MockHttpServletResponse response = call(request);
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(response.getContentAsString()).contains("query string");
+    }
+
+    @Test
     void pagesWithoutAKeyStillAnswer() throws Exception {
         MockHttpServletResponse response = call(new Request("GET", ApiDispatcher.PREFIX + "/openapi.json", null, ""));
         assertThat(response.getStatus()).isEqualTo(200);

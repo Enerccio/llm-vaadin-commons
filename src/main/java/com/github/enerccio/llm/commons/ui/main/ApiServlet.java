@@ -70,7 +70,14 @@ public class ApiServlet extends HttpServlet {
             }
         }
 
-        ApiRequest apiRequest = new ApiRequest(request.getMethod(), path, query(request.getQueryString()), authorization, body);
+        Map<String, String> query;
+        try {
+            query = query(request.getQueryString());
+        } catch (IllegalArgumentException e) {
+            write(response, ApiResponse.error(400, "The query string is not valid: a % is followed by two hexadecimal digits"));
+            return;
+        }
+        ApiRequest apiRequest = new ApiRequest(request.getMethod(), path, query, authorization, body);
         ApiResponse answer = dispatcher.handle(apiRequest, principal);
         if (answer.status() == 401) {
             answer = answer.withHeader("WWW-Authenticate", challenge(context, request));
@@ -113,6 +120,8 @@ public class ApiServlet extends HttpServlet {
     /**
      * The parameters of the query string, the first value of each. Not {@code getParameterMap()}: for a body sent as a form (what
      * {@code curl -d} does by default) it would read the body.
+     *
+     * @throws IllegalArgumentException when a {@code %} is not followed by two hexadecimal digits
      */
     static Map<String, String> query(String queryString) {
         Map<String, String> query = new HashMap<>();

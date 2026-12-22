@@ -235,6 +235,15 @@ class OAuthEndpointTest extends PlatformTestBase {
     }
 
     @Test
+    void aFormThatIsNotValidIsABadRequest() {
+        Answer token = form(AuthProtocol.TOKEN, "grant_type=%zz");
+        assertThat(token.status()).isEqualTo(400);
+        assertThat(token.get("error")).isEqualTo("invalid_request");
+        assertThat(form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=a&client_name=50%").status()).isEqualTo(400);
+        assertThat(call("POST", AuthProtocol.LOCAL, "client_id=%1", true).status()).isEqualTo(400);
+    }
+
+    @Test
     void aDeniedDeviceIsTold() {
         Answer codes = form(AuthProtocol.DEVICE_AUTHORIZATION, "client_id=car");
         deviceAuthorizationService.deny(codes.get("user_code"));
