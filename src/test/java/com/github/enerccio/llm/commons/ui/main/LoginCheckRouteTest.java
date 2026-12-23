@@ -17,6 +17,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.login.AbstractLogin;
 import com.vaadin.flow.component.login.LoginOverlay;
+import com.vaadin.flow.component.page.Page;
 import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.VaadinServletResponse;
 import com.github.mvysny.kaributesting.v10.Routes;
@@ -335,5 +336,31 @@ class LoginCheckRouteTest extends PlatformUITestBase {
 
         assertThat(response.getCookies()).filteredOn(c -> c.getName().contains("rememberMe")).isNotEmpty()
                 .allMatch(c -> c.getMaxAge() == 0);
+    }
+
+    /** An empty address is no address: the browser would stay on the page of the ended session. */
+    @Test
+    void theLogoutAtTheRootContextGoesToTheStartPage() throws Exception {
+        login();
+        assertThat(VaadinServletRequest.getCurrent().getContextPath()).isEmpty();
+        List<String> locations = new ArrayList<>();
+        UI ui = new UI() {
+            private final Page page = new Page(this) {
+                @Override
+                public void setLocation(String uri) {
+                    locations.add(uri);
+                }
+            };
+
+            @Override
+            public Page getPage() {
+                return page;
+            }
+        };
+        UI.setCurrent(ui);
+
+        new Entry().logout();
+
+        assertThat(locations).containsExactly("/");
     }
 }

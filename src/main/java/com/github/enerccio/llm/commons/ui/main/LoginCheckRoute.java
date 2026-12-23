@@ -463,7 +463,8 @@ public abstract class LoginCheckRoute extends Div implements ApplicationEntryPoi
         UI currentUi = UI.getCurrent();
         if (currentUi != null) {
             String rawContext = VaadinRequest.getCurrent().getContextPath();
-            String redirectPath = (rawContext == null || "/".equals(rawContext)) ? "/" : rawContext;
+            // the root context is "", and the browser goes nowhere for an empty address
+            String redirectPath = StringUtils.isBlank(rawContext) ? "/" : rawContext;
 
             currentUi.getPage().setLocation(redirectPath);
         }

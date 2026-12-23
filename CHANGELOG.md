@@ -190,6 +190,8 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **The logout of an application at the root context (`/`) goes to the login.** `LoginCheckRoute.logoutWithoutCookieClear` sent
+  the browser to an empty address, for which it stays where it is: the page stood there with an ended session.
 - The page's `lang` was `en` whatever the language of the interface, so screen readers, the spell check and CSS
   hyphenation went by English. `PageLanguage` sets `<html lang>` and the UI's `Locale` to the session's language, after
   every navigation (`PageLanguageInitListener`, in `META-INF/services`) and after the login;
