@@ -332,6 +332,9 @@ public enum L implements LocalizationKey {
     LABEL_DELIVERY_CODE,
     LABEL_DELIVERY_ATTEMPTS,
     LABEL_DELIVERY_ERROR,
+    LABEL_NEW_TEXT_FILE,
+    LABEL_FILE_NAME,
+    LABEL_CONTENT,
 
     // --- ENUM ---
     ENUM_AI_TYPE_OPEN_AI_COMPATIBLE,
@@ -570,6 +573,8 @@ public enum L implements LocalizationKey {
     MSG_DELETE_WEBHOOK,
     MSG_NEW_SECRET_CONFIRM,
     MSG_WEBHOOK_HOURS_HINT,
+    MSG_NEW_TEXT_FILE_HINT,
+    MSG_FILE_EXISTS,
 
     // --- HELP ---
     HELP_BACKUP_SCHEDULE,

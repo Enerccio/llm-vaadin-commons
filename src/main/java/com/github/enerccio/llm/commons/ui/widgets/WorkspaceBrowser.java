@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.NewTextFileDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -41,7 +42,7 @@ import java.util.function.BooleanSupplier;
 /**
  * Looks at a workspace of a {@link VirtualFileSystem}, for example the files an agent keeps between its runs (its notes
  * and reports): browse the folders,
- * read a text file, download a file, upload a text file or an image, create a folder, delete a file or a folder, or
+ * read a text file, download a file, upload a text file or an image, write a new text file, create a folder, delete a file or a folder, or
  * clear the whole workspace to get rid of stale notes. Goes through the same cage as the agent's own file tools, so
  * there is nothing here but the workspace, and the same limits and rules of names hold for what the user puts in (an
  * uploaded file has to be text, as the agent can only read text, an image the agent can be shown, or a zip file the
@@ -126,6 +127,7 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     private Button upButton;
     private Button clearButton;
     private Button newFolderButton;
+    private Button newFileButton;
     private Upload upload;
     private Grid<VirtualEntry> grid;
     // a phone has the buttons of the toolbar as icons and the size of a file under its name
@@ -172,7 +174,8 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
                 new TextInputDialog.Builder(loc.getValue(L.LABEL_NEW_FOLDER), this::createFolder)
                         .inputMessageLabel(loc.getValue(L.LABEL_FOLDER_NAME)).messageRequired().showCancel(true)
                         .build().open());
-        for (Button button : List.of(upButton, refreshButton, newFolderButton, clearButton)) {
+        newFileButton = new Button(loc.getValue(L.LABEL_NEW_TEXT_FILE), Solid.FILE_CIRCLE_PLUS.create(), event -> newTextFile());
+        for (Button button : List.of(upButton, refreshButton, newFolderButton, newFileButton, clearButton)) {
             button.addThemeVariants(ButtonVariant.LUMO_SMALL);
         }
         Button uploadButton = new Button(loc.getValue(L.LABEL_UPLOAD_FILE), Solid.UPLOAD.create());
@@ -188,14 +191,14 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
         pathLabel.addClassNames(CssStyles.TEXT_MONOSPACE, CssStyles.WRAP_ANYWHERE);
         if (phone) {
             for (Map.Entry<Button, LocalizationKey> entry : Map.<Button, LocalizationKey>of(upButton, L.LABEL_UP, refreshButton, L.LABEL_REFRESH,
-                    newFolderButton, L.LABEL_NEW_FOLDER, uploadButton, L.LABEL_UPLOAD_FILE, clearButton, L.LABEL_CLEAR).entrySet()) {
+                    newFolderButton, L.LABEL_NEW_FOLDER, newFileButton, L.LABEL_NEW_TEXT_FILE, uploadButton, L.LABEL_UPLOAD_FILE, clearButton, L.LABEL_CLEAR).entrySet()) {
                 entry.getKey().setText("");
                 entry.getKey().addThemeVariants(ButtonVariant.LUMO_ICON);
                 entry.getKey().setAriaLabel(loc.getValue(entry.getValue()));
                 entry.getKey().setTooltipText(loc.getValue(entry.getValue()));
             }
         }
-        HorizontalLayout toolbar = new HorizontalLayout(upButton, refreshButton, pathLabel, newFolderButton, upload,
+        HorizontalLayout toolbar = new HorizontalLayout(upButton, refreshButton, pathLabel, newFolderButton, newFileButton, upload,
                 clearButton);
         toolbar.setWidthFull();
         toolbar.setWrap(true);
@@ -380,6 +383,65 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     }
 
     /**
+     * Opens the dialog that writes a new text file into the folder that is open now.
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = NewTextFileDialog.class),
+            locals = {@APILocals(name = "target", type = VirtualPath.class),
+                    @APILocals(name = "dialog", type = NewTextFileDialog.class)})
+    NewTextFileDialog newTextFile() {
+        VirtualPath target = folder;
+        NewTextFileDialog dialog = new NewTextFileDialog(target.toString(), (name, text) -> createTextFile(target, name, text));
+        dialog.open();
+        return dialog;
+    }
+
+    /**
+     * Creates a text file in the folder and shows the folder it is in. The name may have folders ({@code notes/plot.md}),
+     * which are made when they are missing, but it only goes down from the folder. The rules of the names and the limits of
+     * the workspace hold, and what exists is not replaced.
+     *
+     * @return why the file was not created, null when it was
+     */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "parent", type = VirtualPath.class),
+                    @APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "text", type = String.class)},
+            locals = {@APILocals(name = "segment", type = String.class),
+                    @APILocals(name = "file", type = VirtualPath.class),
+                    @APILocals(name = "e", type = VirtualFileException.class)})
+    String createTextFile(VirtualPath parent, String name, String text) {
+        if (busy.getAsBoolean()) {
+            refresh();
+            return loc.getValue(L.MSG_AGENT_WORKSPACE_BUSY);
+        }
+        try {
+            for (String segment : name.split("/", -1)) {
+                if (segment.equals("..")) {
+                    // the path would follow it
+                    throw new VirtualFileException("\"..\" is not allowed in the name, the file goes into " + parent);
+                }
+                VirtualPath.checkName(segment);
+            }
+            VirtualPath file = VirtualPath.parse((parent.isRoot() ? "" : parent) + "/" + name);
+            if (files.stat(file) != null) {
+                return String.format(loc.getValue(L.MSG_FILE_EXISTS), file);
+            }
+            files.createText(file, text);
+            if (!file.getParent().equals(folder)) {
+                folder = file.getParent();
+                viewer.clear();
+                noteLabel.setText("");
+            }
+        } catch (VirtualFileException e) {
+            return e.getMessage();
+        }
+        refresh();
+        return null;
+    }
+
+    /**
      * Puts an uploaded file in the open folder. It is text (what the agent reads), an image (what it can be shown) or a
      * zip file (which the agent unpacks), within the limits of the workspace, and a file of that name is not replaced.
      */
@@ -488,6 +550,8 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
             clearButton.setTooltipText(busy.getAsBoolean() ? loc.getValue(L.MSG_AGENT_WORKSPACE_BUSY) : null);
             newFolderButton.setEnabled(!busy.getAsBoolean());
             newFolderButton.setTooltipText(busy.getAsBoolean() ? loc.getValue(L.MSG_AGENT_WORKSPACE_BUSY) : null);
+            newFileButton.setEnabled(!busy.getAsBoolean());
+            newFileButton.setTooltipText(busy.getAsBoolean() ? loc.getValue(L.MSG_AGENT_WORKSPACE_BUSY) : null);
             upload.setEnabled(!busy.getAsBoolean());
             WorkspaceUsage usage = files.getUsage();
             UIUtils.setTextIfChanged(usageLabel, entries.isEmpty() && usage.files() == 0
@@ -530,6 +594,12 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
             returns = @APIReturn(type = Button.class))
     Button getNewFolderButton() {
         return newFolderButton;
+    }
+
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = Button.class))
+    Button getNewFileButton() {
+        return newFileButton;
     }
 
     @PublicAPI(from = "1.0.0",

@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.agent.VirtualPath;
 import com.github.enerccio.llm.commons.domain.service.agent.WorkspaceLimits;
 import com.github.enerccio.llm.commons.test.PlatformTestBase;
 import com.github.enerccio.llm.commons.test.TestImages;
+import com.github.enerccio.llm.commons.ui.dialogs.NewTextFileDialog;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.data.provider.Query;
 import org.junit.jupiter.api.AfterEach;
@@ -229,6 +230,140 @@ class WorkspaceBrowserTest extends PlatformTestBase {
     }
 
     @Test
+    void aTextFileIsWrittenInTheDialogIntoTheOpenFolder() {
+        write("/reports/continuity.md", "all fine");
+        WorkspaceBrowser browser = browser();
+        browser.open(entry(browser, "reports"));
+        browser.getNewFileButton().click();
+        NewTextFileDialog dialog = browser.newTextFile();
+
+        save(dialog, " plot.md ", "žluťoučký\nkůň");
+
+        assertThat(dialog.isOpened()).isFalse();
+        assertThat(names(browser)).containsExactly("continuity.md", "plot.md");
+        assertThat(files.readText(VirtualPath.parse("/reports/plot.md"))).isEqualTo("žluťoučký\nkůň");
+    }
+
+    @Test
+    void theNameOfANewFileMayHaveFoldersAndTheContentMayBeEmpty() {
+        WorkspaceBrowser browser = browser();
+
+        save(browser.newTextFile(), "notes/people/anna.md", "");
+
+        assertThat(browser.getFolder()).as("the list shows the new file").isEqualTo(VirtualPath.parse("/notes/people"));
+        assertThat(names(browser)).containsExactly("anna.md");
+        assertThat(files.readText(VirtualPath.parse("/notes/people/anna.md"))).isEmpty();
+    }
+
+    @Test
+    void aNewFileReplacesNothingAndTheDialogKeepsWhatWasTyped() {
+        write("/notes.md", "my notes");
+        write("/reports/a.md", "a");
+        WorkspaceBrowser browser = browser();
+        NewTextFileDialog dialog = browser.newTextFile();
+
+        for (String taken : List.of("notes.md", "NOTES.md", "reports")) {
+            save(dialog, taken, "replaced");
+
+            assertThat(dialog.isOpened()).isTrue();
+            assertThat(dialog.getProblem()).as(taken).isEqualTo(taken.equals("NOTES.md")
+                    ? "There is already \"notes.md\" here; names that differ only in case are the same name"
+                    : "/" + taken + " already exists. Choose another name.");
+            assertThat(dialog.getNameField().getValue()).isEqualTo(taken);
+            assertThat(dialog.getContentField().getValue()).isEqualTo("replaced");
+        }
+        assertThat(files.readText(VirtualPath.parse("/notes.md"))).isEqualTo("my notes");
+
+        save(dialog, "other.md", "kept");
+
+        assertThat(dialog.isOpened()).isFalse();
+        assertThat(files.readText(VirtualPath.parse("/other.md"))).isEqualTo("kept");
+    }
+
+    @Test
+    void aNewFileNeedsAGoodNameBelowTheOpenFolder() {
+        write("/reports/a.md", "a");
+        WorkspaceBrowser browser = browser();
+        browser.open(entry(browser, "reports"));
+        NewTextFileDialog dialog = browser.newTextFile();
+
+        for (String bad : List.of("../plot.md", "../../plot.md", "x/../../plot.md", "/plot.md", "x//plot.md", "x/", "./plot.md",
+                "a:b.md", "a\\b.md", "plot.", "CON", "x".repeat(150), "a.md/b.md", "d/".repeat(VirtualPath.MAX_DEPTH) + "a.md")) {
+            save(dialog, bad, "text");
+
+            assertThat(dialog.isOpened()).as(bad).isTrue();
+            assertThat(dialog.getProblem()).as(bad).isNotEmpty();
+            if (bad.contains("..")) {
+                assertThat(dialog.getProblem()).isEqualTo("\"..\" is not allowed in the name, the file goes into /reports");
+            }
+        }
+        save(dialog, "  ", "text");
+        assertThat(dialog.isOpened()).isTrue();
+        assertThat(dialog.getNameField().isInvalid()).isTrue();
+        assertThat(files.getUsage().files()).isEqualTo(1);
+        assertThat(files.list(VirtualPath.ROOT)).hasSize(1);
+    }
+
+    @Test
+    void aNewFileIsNotWrittenOverAHiddenPath() {
+        write("/secret/plan.md", "the plan");
+        VirtualFileSystem view = files.hiding(path -> path.equals(VirtualPath.parse("/secret")));
+        WorkspaceBrowser browser = new WorkspaceBrowser(WorkspaceBrowser.Source.of(view), busy::get);
+        browser.create();
+        NewTextFileDialog dialog = browser.newTextFile();
+
+        for (String hidden : List.of("secret", "secret/plan.md", "secret/other.md")) {
+            save(dialog, hidden, "mine");
+
+            assertThat(dialog.isOpened()).isTrue();
+            assertThat(dialog.getProblem()).isEqualTo("/" + hidden + " can't be used, choose another name");
+        }
+        assertThat(files.readText(VirtualPath.parse("/secret/plan.md"))).isEqualTo("the plan");
+        assertThat(files.getUsage().files()).isEqualTo(1);
+    }
+
+    @Test
+    void aNewFileKeepsTheLimits() {
+        WorkspaceBrowser browser = browser();
+        NewTextFileDialog dialog = browser.newTextFile();
+
+        save(dialog, "big.txt", "x".repeat((int) LIMITS.maxFileBytes() + 1));
+        assertThat(dialog.isOpened()).isTrue();
+        assertThat(dialog.getProblem()).contains("the limit of a file is " + LIMITS.maxFileBytes());
+
+        for (int i = 0; i < LIMITS.maxFiles(); i++) {
+            write("/f" + i + ".txt", "x");
+        }
+        save(dialog, "one-more.txt", "x");
+        assertThat(dialog.isOpened()).isTrue();
+        assertThat(dialog.getProblem()).contains("the most files it can have");
+        assertThat(files.getUsage().files()).isEqualTo(LIMITS.maxFiles());
+    }
+
+    @Test
+    void aNewFileIsNotSavedOnceSomethingWorksOnTheFiles() {
+        WorkspaceBrowser browser = browser();
+        NewTextFileDialog dialog = browser.newTextFile();
+        busy.set(true);
+
+        save(dialog, "a.txt", "a");
+
+        assertThat(dialog.isOpened()).isTrue();
+        assertThat(dialog.getProblem()).isEqualTo("The agent is working. Pause it to change its files.");
+        assertThat(files.getUsage().files()).isZero();
+        busy.set(false);
+        dialog.getSaveButton().click();
+        assertThat(dialog.isOpened()).isFalse();
+        assertThat(names(browser)).containsExactly("a.txt");
+    }
+
+    private static void save(NewTextFileDialog dialog, String name, String content) {
+        dialog.getNameField().setValue(name);
+        dialog.getContentField().setValue(content);
+        dialog.getSaveButton().click();
+    }
+
+    @Test
     void anUploadedTextFileLandsInTheOpenFolder() {
         write("/reports/continuity.md", "all fine");
         WorkspaceBrowser browser = browser();
@@ -340,6 +475,7 @@ class WorkspaceBrowserTest extends PlatformTestBase {
         WorkspaceBrowser browser = browser();
 
         assertThat(browser.getNewFolderButton().isEnabled()).isFalse();
+        assertThat(browser.getNewFileButton().isEnabled()).isFalse();
         assertThat(browser.getUpload().isEnabled()).isFalse();
         browser.createFolder("drafts");
         browser.upload("a.txt", "a".getBytes(StandardCharsets.UTF_8));

@@ -349,6 +349,9 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "Code");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "Attempts");
         setValue(L.LABEL_DELIVERY_ERROR, "Problem");
+        setValue(L.LABEL_NEW_TEXT_FILE, "New text file");
+        setValue(L.LABEL_FILE_NAME, "File name");
+        setValue(L.LABEL_CONTENT, "Content");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -587,6 +590,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "Delete the webhook %s? Its waiting events are not sent.");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "Give %s a new secret? The old one stops signing at once.");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "The hours of your day at which the scheduled events are made, once a day.");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "The file goes into the folder %s. The name may have folders in it, for example notes/plot.md.");
+        setValue(L.MSG_FILE_EXISTS, "%s already exists. Choose another name.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");

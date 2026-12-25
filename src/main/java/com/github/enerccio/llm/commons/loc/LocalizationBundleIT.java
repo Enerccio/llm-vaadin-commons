@@ -349,6 +349,9 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "Codice");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "Tentativi");
         setValue(L.LABEL_DELIVERY_ERROR, "Problema");
+        setValue(L.LABEL_NEW_TEXT_FILE, "Nuovo file di testo");
+        setValue(L.LABEL_FILE_NAME, "Nome del file");
+        setValue(L.LABEL_CONTENT, "Contenuto");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -587,6 +590,8 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "Eliminare il webhook %s? I suoi eventi in attesa non vengono inviati.");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "Dare a %s un nuovo segreto? Il vecchio smette subito di firmare.");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "Le ore della tua giornata in cui gli eventi programmati vengono creati, una volta al giorno.");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "Il file viene messo nella cartella %s. Il nome può contenere cartelle, per esempio notes/plot.md.");
+        setValue(L.MSG_FILE_EXISTS, "%s esiste già. Scegli un altro nome.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "I backup pianificati più vecchi vengono eliminati, 0 li conserva tutti. I backup manuali non vengono mai eliminati.");

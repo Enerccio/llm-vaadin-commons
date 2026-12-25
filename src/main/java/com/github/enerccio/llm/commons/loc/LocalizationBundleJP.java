@@ -349,6 +349,9 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "コード");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "試行");
         setValue(L.LABEL_DELIVERY_ERROR, "問題");
+        setValue(L.LABEL_NEW_TEXT_FILE, "新しいテキストファイル");
+        setValue(L.LABEL_FILE_NAME, "ファイル名");
+        setValue(L.LABEL_CONTENT, "内容");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -587,6 +590,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "Webhook %s を削除しますか？待機中のイベントは送信されません。");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "%s に新しいシークレットを発行しますか？古いものはすぐに署名に使われなくなります。");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "予定されたイベントを1日1回作る、あなたの1日の時刻。");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "ファイルはフォルダー %s に入ります。名前にはフォルダーを含められます（例: notes/plot.md）。");
+        setValue(L.MSG_FILE_EXISTS, "%s はすでに存在します。別の名前を選んでください。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");

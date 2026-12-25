@@ -349,6 +349,9 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "Kód");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "Pokusy");
         setValue(L.LABEL_DELIVERY_ERROR, "Problém");
+        setValue(L.LABEL_NEW_TEXT_FILE, "Nový textový soubor");
+        setValue(L.LABEL_FILE_NAME, "Název souboru");
+        setValue(L.LABEL_CONTENT, "Obsah");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -587,6 +590,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "Smazat webhook %s? Jeho čekající události se neodešlou.");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "Dát %s nový tajný klíč? Starý okamžitě přestane podepisovat.");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vašeho dne, kdy vznikají plánované události, jednou denně.");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "Soubor se uloží do složky %s. Název může obsahovat složky, například notes/plot.md.");
+        setValue(L.MSG_FILE_EXISTS, "%s už existuje. Zvolte jiný název.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Starší plánované zálohy se mažou, 0 ponechá všechny. Ruční zálohy se nikdy nemažou.");

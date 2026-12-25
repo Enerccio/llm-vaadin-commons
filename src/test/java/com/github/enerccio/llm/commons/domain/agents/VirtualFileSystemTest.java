@@ -93,6 +93,17 @@ class VirtualFileSystemTest {
     }
 
     @Test
+    void createTextReplacesNothing() {
+        fs.createText(VirtualPath.parse("/notes/a.md"), "one");
+
+        for (String taken : List.of("/notes/a.md", "/notes")) {
+            assertThatThrownBy(() -> fs.createText(VirtualPath.parse(taken), "two"))
+                    .isInstanceOf(VirtualFileException.class).hasMessageContaining("exists already");
+        }
+        assertThat(fs.readText(VirtualPath.parse("/notes/a.md"))).isEqualTo("one");
+    }
+
+    @Test
     void textIsUtf8AndUnicodeNamesWork() {
         write("/\u7269\u8a9e/\u3042.txt", "\u00e9\u7269\u8a9e \ud83d\ude00");
 

@@ -551,6 +551,24 @@ public final class VirtualFileSystem {
     }
 
     /**
+     * Creates a text file like {@link #writeText}, but only where nothing is yet: that nothing is there is asked under the
+     * lock of the workspace, so a file someone else made meanwhile is not replaced.
+     *
+     * @throws VirtualFileException when a file or folder of that name exists, or the file can't be written
+     */
+    public void createText(VirtualPath file, String text) {
+        lock.lock();
+        try {
+            if (stat(file) != null) {
+                throw new VirtualFileException(file + " exists already; choose another name");
+            }
+            writeText(file, text, false);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
      * The content of a file as a stream, whatever its size and kind: for reading a large file (a PDF to convert) without
      * holding it in memory. The caller closes it.
      *

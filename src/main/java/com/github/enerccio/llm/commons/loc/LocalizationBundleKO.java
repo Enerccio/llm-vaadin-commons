@@ -349,6 +349,9 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "코드");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "시도");
         setValue(L.LABEL_DELIVERY_ERROR, "문제");
+        setValue(L.LABEL_NEW_TEXT_FILE, "새 텍스트 파일");
+        setValue(L.LABEL_FILE_NAME, "파일 이름");
+        setValue(L.LABEL_CONTENT, "내용");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -587,6 +590,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "웹훅 %s을(를) 삭제할까요? 대기 중인 이벤트는 보내지 않습니다.");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "%s에 새 비밀 키를 줄까요? 이전 키는 즉시 서명에 쓰이지 않습니다.");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "예약된 이벤트가 하루에 한 번 만들어지는 당신의 하루 중 시각.");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "파일은 %s 폴더에 저장됩니다. 이름에 폴더를 넣을 수 있습니다(예: notes/plot.md).");
+        setValue(L.MSG_FILE_EXISTS, "%s이(가) 이미 있습니다. 다른 이름을 선택하세요.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");

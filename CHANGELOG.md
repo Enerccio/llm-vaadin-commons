@@ -8,6 +8,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **A new text file in the `WorkspaceBrowser`.** The button **New text file** (icon on a phone) opens `NewTextFileDialog`
+  (`ui.dialogs`), a name (folders in it are made) and a content; the file goes into the open folder within the rules and
+  limits of the workspace, nothing is replaced, and a refusal is shown in the dialog, which keeps what was typed.
+  `VirtualFileSystem.createText(file, text)` writes a text file only where nothing is yet. Keys `LABEL_NEW_TEXT_FILE`,
+  `LABEL_FILE_NAME`, `LABEL_CONTENT`, `MSG_NEW_TEXT_FILE_HINT`, `MSG_FILE_EXISTS` in every bundle.
 - **`ui.navigation.PageHistory`: the browser's Back and Forward inside a page of one route.** The page implements
   `PageHistory.View` (where it is as the parameters of its address, going there, asking before it leaves), starts it with
   `PageHistory.of(ui).start(view, root)` and says when the user went somewhere (`PageHistory.changed(Change.OPEN)`, `BACK`,

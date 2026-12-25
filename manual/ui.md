@@ -29,7 +29,10 @@ and the scripts of `JavascriptLibrary`.
 | `ui.notifications` | The settings of the desktop notifications ([Notifications](extensions/notifications.md)) |
 
 `WorkspaceBrowser` shows the files of a `VirtualFileSystem` (an agent's workspace); its `Source` opens them for each
-look, and may add its own buttons to each row (`actions`), for a mark the application keeps on a file.
+look, and may add its own buttons to each row (`actions`), for a mark the application keeps on a file. The user can
+create folders, upload files and write a new text file (`NewTextFileDialog`, over `VirtualFileSystem.createText`), all
+within the rules of names and the limits of the file system; nothing that exists is replaced, and nothing can be
+changed while the `busy` supplier says so.
 
 Most of them are `@Configurable` (created with `new`, services injected) and many are `@Extendable`, so plugins can
 decorate them ([Extendable hooks](extensions/extendable.md)).
