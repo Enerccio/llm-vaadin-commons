@@ -25,8 +25,12 @@ import java.util.function.Supplier;
  * The {@code session} scope of Spring that also works on a thread without a request that holds a Vaadin session: a task of
  * {@code ui.access} that a worker thread runs (Vaadin runs the queued tasks of a session on the thread that unlocks it, a thread
  * of a model or a timer). There the session scoped beans ({@code user}, {@code sessionPoint}) are those of the HTTP session of
- * the Vaadin session the thread holds, the session of the page the task is for. A thread with a request context (a request, a
- * {@link ThreadCopyRequestAttributes}, a {@link DetachedRequestAttributes}) uses it as before.
+ * the Vaadin session the thread holds, the session of the page the task is for.
+ * <p>
+ * The same goes for a thread whose request context (a request, or a {@link ThreadCopyRequestAttributes}) is of another browser session than the
+ * Vaadin session it holds: a task for the page of one user that the request of another user runs has the beans of the page's user. A request
+ * context of the held session itself is used as it is, and so is a {@link DetachedRequestAttributes}, which is made current on purpose to work as
+ * its user whatever page is held: a task that such work gives to a page of another user has to clear the context itself.
  * <p>
  * Declare it as a bean in the application's Spring XML; it replaces the {@code session} scope of the web context:
  * {@code <bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />}.
@@ -78,16 +82,26 @@ public class VaadinSessionScope extends SessionScope implements BeanFactoryPostP
         }
     }
 
-    /** The context of the held Vaadin session's HTTP session while there is no request context, else nothing. */
+    /** The context of the held Vaadin session's HTTP session while there is no request context or one of another session, else nothing. */
     private ThreadCopyRequestAttributes.InRequestScope fallback() {
-        if (RequestContextHolder.getRequestAttributes() != null) {
-            return new ThreadCopyRequestAttributes.InRequestScope(null);
-        }
-        VaadinSession session = currentSession.get();
-        if (session == null || !session.hasLock() || !(session.getSession() instanceof WrappedHttpSession wrapped)) {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        VaadinSession session = request instanceof DetachedRequestAttributes ? null : currentSession.get();
+        if (session == null || !session.hasLock() || !(session.getSession() instanceof WrappedHttpSession wrapped)
+                || request != null && !ofAnother(request, wrapped.getHttpSession())) {
             return new ThreadCopyRequestAttributes.InRequestScope(null);
         }
         return new ThreadCopyRequestAttributes.InRequestScope(new HttpSessionAttributes(wrapped.getHttpSession()));
+    }
+
+    private static boolean ofAnother(RequestAttributes request, HttpSession held) {
+        if (request instanceof HttpSessionAttributes) {
+            return false; // of a lookup that goes on
+        }
+        try {
+            return !held.getId().equals(request.getSessionId());
+        } catch (IllegalStateException e) {
+            return true; // the request is over, and it had no session
+        }
     }
 
     /**

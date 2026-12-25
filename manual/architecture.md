@@ -139,9 +139,10 @@ A component changed from another thread must be changed inside `ui.access(...)`,
 Vaadin runs the queued `ui.access` tasks of a session on whichever thread unlocks it, often a worker of another
 request or another user. The application declares `VaadinSessionScope` in its Spring XML
 (`<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`): it replaces Spring's `session` scope,
-and on a thread without a request context that holds a Vaadin session, the session beans are those of that Vaadin
-session's HTTP session, the session of the page the task is for. A thread with a request context (a request, a copy, an
-agent's or API call's `DetachedRequestAttributes`) uses that context.
+and on a thread that holds a Vaadin session and has no request context, or the request (or a copy of it) of another browser
+session, the session beans are those of the held session's HTTP session, the session of the page the task is for. An
+agent's or API call's `DetachedRequestAttributes` is always used as it is: work in one that changes a page of another user
+clears the request context for the task.
 
 **Streams.** A model's answer arrives in many small pieces; changing the page for each one costs the work and the push of
 the whole text so far, every time. `UIUpdateThrottle` collects them: the worker calls `update(key, change)` with every piece,

@@ -7,9 +7,12 @@ import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -54,10 +57,44 @@ class VaadinSessionScopeTest extends PlatformUITestBase {
     }
 
     @Test
-    void aRequestContextIsUsedAsBefore() {
-        Object bean = scope.get("scopedTarget.requestBean", Object::new);
-        assertThat(RequestContextHolder.currentRequestAttributes().getAttribute("scopedTarget.requestBean",
-                RequestAttributes.SCOPE_SESSION)).isSameAs(bean);
+    void aRequestOfTheHeldSessionIsUsedAsItIs() {
+        RequestAttributes before = RequestContextHolder.getRequestAttributes();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(new MockHttpSession(null, httpSession().getId()));
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        try {
+            Object bean = scope.get("scopedTarget.requestBean", Object::new);
+            assertThat(request.getSession().getAttribute("scopedTarget.requestBean")).isSameAs(bean);
+            assertThat(httpSession().getAttribute("scopedTarget.requestBean")).isNull();
+        } finally {
+            RequestContextHolder.setRequestAttributes(before);
+        }
+    }
+
+    @Test
+    void aTaskForThePageOfAnotherSessionHasTheBeansOfThatPage() {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        Object own = new Object();
+        MockHttpServletRequest other = new MockHttpServletRequest();
+        other.getSession(true).setAttribute("scopedTarget.whose", "the other's");
+        httpSession().setAttribute("scopedTarget.whose", own);
+        RequestAttributes others = new ServletRequestAttributes(other);
+        RequestContextHolder.setRequestAttributes(others);
+        try {
+            assertThat(scope.get("scopedTarget.whose", Object::new)).isSameAs(own);
+            assertThat(scope.getConversationId()).isEqualTo(httpSession().getId());
+            assertThat(RequestContextHolder.getRequestAttributes()).as("the request's context is put back").isSameAs(others);
+
+            RequestContextHolder.setRequestAttributes(ThreadCopyRequestAttributes.create());
+            assertThat(scope.get("scopedTarget.whose", Object::new)).as("a worker of the other").isSameAs(own);
+
+            RequestContextHolder.setRequestAttributes(others);
+            assertThat(scope.remove("scopedTarget.whose")).isSameAs(own);
+            assertThat(other.getSession().getAttribute("scopedTarget.whose")).isEqualTo("the other's");
+        } finally {
+            RequestContextHolder.setRequestAttributes(request);
+            httpSession().removeAttribute("scopedTarget.whose");
+        }
     }
 
     @Test

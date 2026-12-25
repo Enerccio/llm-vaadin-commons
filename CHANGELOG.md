@@ -30,8 +30,8 @@ All notable changes to this library are documented in this file. The format is b
 - **`VaadinSessionScope`: session beans in `ui.access` tasks that a worker thread runs.** Vaadin runs the queued tasks of
   a session on the thread that unlocks it, a worker with no request, where the session beans (`user`, `sessionPoint`)
   could not resolve ("Scope 'session' is not active"). Declared as a bean in the application's Spring XML, it replaces
-  the `session` scope: without a request context, the beans are those of the HTTP session of the Vaadin session the
-  thread holds. An application must add `<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`.
+  the `session` scope: without a request context, or with one of another browser session (the request of another user
+  that runs the task), the beans are those of the HTTP session of the Vaadin session the thread holds. An application must add `<bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />`.
 - **`UIUpdateThrottle`: streamed text shown at most every 120 ms.** `update(key, change)` from the worker for every
   piece, the page runs only the latest change of each key through `ui.access` and a push; `flush()` at the end of the
   stream runs what waits first, `cancel()` drops it. Every run reaches its page on a virtual thread of its own (the
