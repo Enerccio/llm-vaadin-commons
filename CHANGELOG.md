@@ -175,6 +175,7 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Changed
 
+- `MarkdownEditor`: the preview keeps single line breaks; the two spaces at the end of a line that Markdown asks for are not needed.
 - German texts address the user with "du" everywhere.
 - **`WriteTransaction.begin` throws inside a read-only transaction** (`IllegalStateException`); it joins only a
   read-write one.

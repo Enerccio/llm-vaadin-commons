@@ -153,6 +153,8 @@ script): `value`, `placeholder`, `readOnly` and `preview` (`edit`, `live`, `prev
   full screen (Ctrl+0). A command's shortcut is its `shortcuts` field, the editor builds the key map from the commands it
   gets; matching is loose (Ctrl+Shift+B is bold too), Ctrl+Enter is not taken. `defaultTabEnable`: Tab moves the focus.
 - **The preview is sanitized** (`rehype-sanitize`): HTML in the text shows as text, `{{macros}}` stay as typed.
+- **A line break is a line break.** The preview shows every line of the text on a line of its own (`keepLineBreaks`, a small remark
+  plugin of the script), without the two spaces at the end that Markdown asks for. The text itself is not changed.
 - **Styling.** The editor renders into the light DOM, so the rules of `markdown-editor` in `platform-styles.css` reach it:
   it fills its height and its variables (`--md-editor-*`, `--color-*`) are Lumo's, which follow the color scheme by
   themselves; the script also sets `data-color-mode` from the `theme` attribute of `<html>` (a `MutationObserver`).

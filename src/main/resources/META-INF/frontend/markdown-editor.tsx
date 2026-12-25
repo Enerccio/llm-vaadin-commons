@@ -8,6 +8,8 @@
  * - The text reaches the server after a pause in typing and when the editor loses the focus, not with every key: every
  *   change of the value is a save of the entry.
  * - The preview is sanitized (rehype-sanitize): HTML in the text is shown as text, as the model gets it.
+ * - A single line break in the text is a line break in the preview (keepLineBreaks), like where the application draws Markdown;
+ *   plain Markdown joins the lines unless the first ends with two spaces.
  * - The mode the user picks (edit / live / preview) goes to the server as the state "preview", so the page can keep it.
  * - The tooltips of the toolbar come from the server (the state "labels", by command name) in the language of the page; the
  *   keyboard shortcut of a command is kept after its text.
@@ -69,6 +71,23 @@ function localized(command: any, labels: Labels) {
 const SANITIZE_SCHEMA = {
     ...defaultSchema,
     protocols: {...defaultSchema.protocols, src: [...(defaultSchema.protocols?.src ?? ['http', 'https']), 'resource']}
+};
+
+// a remark plugin: every line break inside a text becomes a break, code blocks have no text nodes and stay as they are
+const keepLineBreaks = () => (tree: any) => {
+    const walk = (node: any) => {
+        node.children = node.children?.flatMap((child: any) => {
+            if (child.type !== 'text') {
+                walk(child);
+                return [child];
+            }
+            return child.value.split(/\r?\n/).flatMap((line: string, index: number) => [
+                ...(index > 0 ? [{type: 'break'}] : []),
+                ...(line ? [{type: 'text', value: line}] : [])
+            ]);
+        });
+    };
+    walk(tree);
 };
 
 const IMAGE_TYPES = 'image/png,image/jpeg,image/gif,image/webp';
@@ -264,6 +283,7 @@ class MarkdownEditorElement extends ReactAdapterElement {
             images && !readOnly ? Array.from(files ?? []).filter(file => file.type.startsWith('image/')) : [];
 
         const previewOptions = useMemo(() => ({
+            remarkPlugins: [keepLineBreaks],
             rehypePlugins: [[rehypeSanitize, SANITIZE_SCHEMA]],
             urlTransform: (url: string) => url.startsWith('resource:')
                 ? (imageUrls?.[url.substring('resource:'.length).trim().toLowerCase()] ?? '')
