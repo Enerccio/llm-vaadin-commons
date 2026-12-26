@@ -8,7 +8,11 @@ import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
 import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -71,6 +75,19 @@ class FunctionCompilerTest {
     interface LinkedToItself {
         @LLMFunction(linkedTool = "f")
         void f(FunctionContinuation<Void> done);
+    }
+
+    @Test
+    void interfacesCompiledAtTheSameTimeDoNotDisturbEachOther() throws Exception {
+        try (ExecutorService threads = Executors.newFixedThreadPool(8)) {
+            List<Future<List<FunctionDefinition>>> compiled = new ArrayList<>();
+            for (int i = 0; i < 400; i++) {
+                compiled.add(threads.submit(() -> FunctionCompiler.compile(Tools.class)));
+            }
+            for (Future<List<FunctionDefinition>> one : compiled) {
+                assertThat(one.get()).hasSameSizeAs(FunctionCompiler.compile(Tools.class));
+            }
+        }
     }
 
     @Test

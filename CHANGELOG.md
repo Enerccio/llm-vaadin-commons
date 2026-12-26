@@ -198,6 +198,9 @@ All notable changes to this library are documented in this file. The format is b
 
 - **The logout of an application at the root context (`/`) goes to the login.** `LoginCheckRoute.logoutWithoutCookieClear` sent
   the browser to an empty address, for which it stays where it is: the page stood there with an ended session.
+- **Two answers of a language model that start at the same moment no longer fail.** `FunctionCompiler` made the schemas of
+  the functions with one generator that is not made for several threads, so the first use of two interfaces at once could
+  end in a `ConcurrentModificationException`.
 - The page's `lang` was `en` whatever the language of the interface, so screen readers, the spell check and CSS
   hyphenation went by English. `PageLanguage` sets `<html lang>` and the UI's `Locale` to the session's language, after
   every navigation (`PageLanguageInitListener`, in `META-INF/services`) and after the login;

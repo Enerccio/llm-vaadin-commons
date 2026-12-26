@@ -65,6 +65,32 @@ public final class JavascriptLibrary {
     }
 
     /**
+     * Runs {@code then} once the browser stands on the address and stays there: the router undoes a move back or forward, asks
+     * the server and makes it again after the answer. After two seconds it runs anyway.
+     *
+     * @param element any element of the page
+     * @param at      the query of the address, without the question mark
+     */
+    public static void whenInHistory(Element element, String at, Runnable then) {
+        element.executeJs("""
+                const sorted = query => { const all = new URLSearchParams(query); all.sort(); return all.toString(); };
+                const at = sorted($1), started = Date.now();
+                return new Promise(done => {
+                  let since = 0;
+                  const look = () => {
+                    const now = Date.now();
+                    if (sorted(window.location.search) !== at) since = 0;
+                    else if (!since) since = now;
+                    if (since && now - since >= 80 || now - started >= 2000) done(true);
+                    else setTimeout(look, 20);
+                  };
+                  // the answer this came with is handled first
+                  setTimeout(look, 20);
+                });
+                """, element, at).then(_ -> then.run(), _ -> then.run());
+    }
+
+    /**
      * Tells the element, with the event {@code llmc-dialogs}, that the number of open dialogs of the page changed: now, and on every
      * change. Calling it again replaces the earlier watch.
      */

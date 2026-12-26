@@ -55,6 +55,8 @@ class PageHistoryTest {
         private final List<Step> steps = new ArrayList<>();
         private final List<Integer> moves = new ArrayList<>();
         private int index;
+        private boolean slow;
+        private Runnable settling;
 
         @Override
         public void push(Step step) {
@@ -72,6 +74,16 @@ class PageHistoryTest {
         public void go(int by, Step from) {
             assertThat(from).as("counted from where the browser is").isEqualTo(steps.get(index));
             moves.add(by);
+        }
+
+        @Override
+        public void settled(Step at, Runnable then) {
+            assertThat(at).isEqualTo(steps.get(index));
+            if (slow) {
+                settling = then;
+            } else {
+                then.run();
+            }
         }
     }
 
@@ -216,6 +228,29 @@ class PageHistoryTest {
         press(-1);
         press(1);
         assertThat(browser.index).isEqualTo(1);
+        assertThat(page.at).containsEntry("view", "a");
+    }
+
+    @Test
+    void aViewOpenedFromADialogWaitsUntilTheRouterHasMadeTheMove() {
+        page.open("a", Change.OPEN);
+        Dialog dialog = dialog();
+        browser.slow = true;
+        dialog.close();
+        page.open("b", Change.OPEN);
+        assertThat(steps()).as("the dialog's step is left, the router is not done").containsExactly("", "a", "a+");
+        assertThat(browser.index).isEqualTo(1);
+        // the router tells of the same move again
+        history.moved(browser.steps.get(browser.index));
+        settle();
+        assertThat(page.at).containsEntry("view", "b");
+        assertThat(steps()).containsExactly("", "a", "a+");
+
+        browser.settling.run();
+        settle();
+        assertThat(steps()).containsExactly("", "a", "b");
+        assertThat(page.at).containsEntry("view", "b");
+        press(-1);
         assertThat(page.at).containsEntry("view", "a");
     }
 

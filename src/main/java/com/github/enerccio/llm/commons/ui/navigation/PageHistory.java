@@ -82,6 +82,9 @@ public final class PageHistory {
         void replace(Step step);
 
         void go(int steps, Step from);
+
+        /** Runs {@code then} when the browser stands on the step for good, after a move it has reported. */
+        void settled(Step at, Runnable then);
     }
 
     /** A step of the browser: a view and the number of dialogs open over it. */
@@ -114,6 +117,8 @@ public final class PageHistory {
     // the step the browser was sent to and has not reported yet
     private Step awaited;
     private long awaitedSince;
+    // the browser reported the move, which the router may still undo and make again; 0 when it is done
+    private long settlingSince;
     private Leaving leaving;
     private Change change;
     private boolean showing;
@@ -162,6 +167,7 @@ public final class PageHistory {
         steps = new ArrayList<>(List.of(step(location)));
         index = 0;
         awaited = null;
+        settlingSince = 0;
         leaving = null;
         change = null;
         install();
@@ -229,10 +235,15 @@ public final class PageHistory {
             known = to.equals(awaited);
             awaited = null;
             if (known) {
-                later();
+                settle();
                 return;
             }
         }
+        if (isSettling() && to.equals(steps.get(index))) {
+            // the same move, reported again
+            return;
+        }
+        settlingSince = 0;
         Leaving from = new Leaving(known ? index : -1, steps.get(index));
         int found = known ? find(to) : -1;
         if (found >= 0) {
@@ -275,6 +286,25 @@ public final class PageHistory {
             });
         }
         later();
+    }
+
+    /**
+     * The router reports a move of the browser before it is made: it takes the move back, asks the server and makes it
+     * again after the answer. A step made in between would end up on the wrong side of it.
+     */
+    private void settle() {
+        long since = System.currentTimeMillis();
+        settlingSince = since;
+        browser.settled(steps.get(index), () -> {
+            if (settlingSince == since) {
+                settlingSince = 0;
+                later();
+            }
+        });
+    }
+
+    private boolean isSettling() {
+        return settlingSince != 0 && System.currentTimeMillis() - settlingSince < LOST_AFTER_MS;
     }
 
     private void show(Map<String, String> location) {
@@ -325,10 +355,12 @@ public final class PageHistory {
 
     /** Brings the browser to where the page is. One move at a time: the next one follows when the browser reports it. */
     void sync() {
-        if (view == null || !shown() || awaited != null && System.currentTimeMillis() - awaitedSince < LOST_AFTER_MS) {
+        if (view == null || !shown() || awaited != null && System.currentTimeMillis() - awaitedSince < LOST_AFTER_MS
+                || isSettling()) {
             return;
         }
         awaited = null;
+        settlingSince = 0;
         int dialogs = openDialogs().size();
         if (leaving != null) {
             if (dialogs > 0) {
@@ -498,6 +530,11 @@ public final class PageHistory {
         public void go(int steps, Step from) {
             JavascriptLibrary.goInHistory(ui.getElement(), steps,
                     location(path, from).getQueryParameters().getQueryString());
+        }
+
+        @Override
+        public void settled(Step at, Runnable then) {
+            JavascriptLibrary.whenInHistory(ui.getElement(), location(path, at).getQueryParameters().getQueryString(), then);
         }
     }
 }

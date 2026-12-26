@@ -169,7 +169,10 @@ public final class FunctionCompiler {
             // any JSON; the generator would describe the node classes instead
             return FunctionJson.MAPPER.createObjectNode();
         }
-        return SCHEMAS.generateSchema(genericType);
+        // the generator keeps what it is making in itself, two threads would write over each other
+        synchronized (SCHEMAS) {
+            return SCHEMAS.generateSchema(genericType);
+        }
     }
 
     /**
