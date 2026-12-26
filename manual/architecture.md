@@ -89,7 +89,11 @@ three annotations of `domain.traits`:
   (`WriteTransaction.begin(transactionManager, entityManagerFactory)`, `entityManager()`, `commit()`; `close()` rolls
   back what was not committed; it joins a read-write transaction of the thread and throws inside a read-only one), never `createEntityManager()` with `getTransaction().begin()`: that transaction is not
   Spring's, so it reads from the read-only pool (its first write fails with `SQLITE_BUSY_SNAPSHOT` when another writer
-  commits in between) and Hibernate allocates the ids of its new rows on another connection.
+  commits in between).
+- **Ids belong to the transaction.** `BaseEntity.id` is a `@TransactionalId`: `TransactionalIdGenerator` draws blocks of ids
+  from the entity's `_SEQ` table on the transaction's own connection and drops what is left of a block when the transaction
+  ends, so a rollback takes everything back and the ids have gaps. An entity never uses `@GeneratedValue`: Hibernate's
+  generator commits the connection it draws on, which here is the one of the running transaction.
 - **Close every cursor before the commit.** The SQLite driver begins the next transaction (`BEGIN IMMEDIATE`) right
   after a commit, and a connection with a statement still open does not wait for the lock: when another writer holds
   it, the commit fails with `SQLITE_BUSY` although the data is saved. `getResultStream()` leaves its result set open

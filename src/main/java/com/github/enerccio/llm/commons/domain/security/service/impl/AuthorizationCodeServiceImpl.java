@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
 /** {@link AuthorizationCodeService} in memory; the ids of clients carry their registration. */
@@ -59,12 +60,15 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
     @Autowired
     private User currentUser;
 
-    private record Pending(String id, Client client, String redirectUri, String state, String challenge, String issuer, long expires) {
+    private record Pending(String id, Client client, String redirectUri, String state, String challenge, String issuer, long expires,
+                           long number) {
     }
 
     private record Code(Client client, String redirectUri, String challenge, String login, long expires) {
     }
 
+    /** Counts the requests: several may come in one millisecond. */
+    private final AtomicLong numbers = new AtomicLong();
     private final Map<String, Pending> requests = new ConcurrentHashMap<>();
     private final Map<String, Code> codes = new ConcurrentHashMap<>();
 
@@ -138,9 +142,10 @@ public class AuthorizationCodeServiceImpl implements AuthorizationCodeService {
         synchronized (requests) {
             // no room: the request that waited longest goes, so requests nobody answers cannot keep a new login out
             while (requests.size() >= MAX_WAITING) {
-                requests.values().stream().min(Comparator.comparingLong(Pending::expires)).ifPresent(p -> requests.remove(p.id()));
+                requests.values().stream().min(Comparator.comparingLong(Pending::number)).ifPresent(p -> requests.remove(p.id()));
             }
-            requests.put(id, new Pending(id, client, target, state, codeChallenge, issuer, now() + REQUEST_SECONDS * 1000));
+            requests.put(id, new Pending(id, client, target, state, codeChallenge, issuer, now() + REQUEST_SECONDS * 1000,
+                    numbers.incrementAndGet()));
         }
         return new Started(id, null);
     }

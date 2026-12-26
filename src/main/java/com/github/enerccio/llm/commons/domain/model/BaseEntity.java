@@ -13,7 +13,7 @@ import java.util.Objects;
 public class BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @TransactionalId
     private Long id;
 
     @Column(unique = true, nullable = false, length = 36)

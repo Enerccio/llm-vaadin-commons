@@ -198,6 +198,10 @@ All notable changes to this library are documented in this file. The format is b
 
 - **The logout of an application at the root context (`/`) goes to the login.** `LoginCheckRoute.logoutWithoutCookieClear` sent
   the browser to an empty address, for which it stays where it is: the page stood there with an ended session.
+- **A transaction that is rolled back leaves nothing behind.** When it drew a new block of ids after its first write,
+  Hibernate's generator committed the running transaction, and what was written until then stayed. `BaseEntity` draws its
+  ids with `TransactionalIdGenerator` (`@TransactionalId`) inside the transaction; the `_SEQ` tables stay as they are, no
+  migration is needed. An entity of an application with its own `@GeneratedValue` should use `@TransactionalId` too.
 - **Two answers of a language model that start at the same moment no longer fail.** `FunctionCompiler` made the schemas of
   the functions with one generator that is not made for several threads, so the first use of two interfaces at once could
   end in a `ConcurrentModificationException`.

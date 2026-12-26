@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** {@link DeviceAuthorizationService} in memory. */
 public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationService {
@@ -32,7 +33,11 @@ public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationServic
     @Autowired
     private ApiAccessService apiAccessService;
 
+    /** Counts the devices: several may come in one millisecond. */
+    private static final AtomicLong NUMBERS = new AtomicLong();
+
     private static final class Pending {
+        final long number = NUMBERS.incrementAndGet();
         final String deviceCode;
         final String userCode;
         final String clientId;
@@ -196,7 +201,7 @@ public class DeviceAuthorizationServiceImpl implements DeviceAuthorizationServic
         while (byDeviceCode.size() >= MAX_WAITING) {
             byDeviceCode.values().stream()
                     .min(Comparator.<Pending>comparingInt(p -> p.issued != null ? 2 : p.offer != null && !p.denied ? 1 : 0)
-                            .thenComparingLong(p -> p.expires))
+                            .thenComparingLong(p -> p.number))
                     .ifPresent(this::forget);
         }
     }

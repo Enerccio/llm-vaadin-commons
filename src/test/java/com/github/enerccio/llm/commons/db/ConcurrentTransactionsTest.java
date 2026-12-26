@@ -172,4 +172,58 @@ class ConcurrentTransactionsTest extends PlatformTestBase {
         });
         assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test WHERE writer = 4", Integer.class)).isEqualTo(1);
     }
+
+    /** Ids are drawn in blocks of 50: more notes than that in one transaction draw a block after the first note is written. */
+    @Test
+    void aRolledBackTransactionLeavesNothingAlsoWhenItDrewIds() {
+        String name = "rolled back " + java.util.UUID.randomUUID();
+        TransactionTemplate readWrite = new TransactionTemplate(transactionManager);
+        for (int round = 0; round < 3; round++) {
+            assertThatThrownBy(() -> readWrite.executeWithoutResult(_ -> {
+                save(name, 120);
+                throw new IllegalStateException("fails at the end");
+            })).hasMessage("fails at the end");
+            assertThat(notes(name)).isZero();
+        }
+    }
+
+    @Test
+    void idsStayAheadOfTheRowsWhenTransactionsAreRolledBackInBetween() throws Exception {
+        String name = "ids " + java.util.UUID.randomUUID();
+        TransactionTemplate readWrite = new TransactionTemplate(transactionManager);
+        try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
+            List<Future<?>> done = new ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                int round = i;
+                done.add(pool.submit(() -> readWrite.executeWithoutResult(status -> {
+                    save(name, 30);
+                    if (round % 3 == 0) {
+                        status.setRollbackOnly();
+                    }
+                })));
+            }
+            for (Future<?> future : done) {
+                future.get(60, TimeUnit.SECONDS);
+            }
+        }
+        assertThat(notes(name)).isEqualTo(26 * 30);
+        // the next block begins 49 before the value of the table: every id in use is below it, also after a restart
+        assertThat(jdbc.queryForObject("SELECT (SELECT next_val FROM test_notes_SEQ) - 49 - (SELECT max(id) FROM test_notes)", Long.class))
+                .isPositive();
+    }
+
+    private void save(String name, int count) {
+        EntityManager em = org.springframework.orm.jpa.EntityManagerFactoryUtils.getTransactionalEntityManager(entityManagerFactory);
+        for (int i = 0; i < count; i++) {
+            TestNote note = new TestNote();
+            note.setUuid(java.util.UUID.randomUUID().toString());
+            note.setName(name);
+            em.persist(note);
+            em.flush();
+        }
+    }
+
+    private int notes(String name) {
+        return jdbc.queryForObject("SELECT count(*) FROM test_notes WHERE name = ?", Integer.class, name);
+    }
 }
