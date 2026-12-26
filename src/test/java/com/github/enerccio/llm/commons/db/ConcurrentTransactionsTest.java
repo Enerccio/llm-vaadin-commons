@@ -77,6 +77,43 @@ class ConcurrentTransactionsTest extends PlatformTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test", Integer.class)).isEqualTo(THREADS * ROUNDS);
     }
 
+    /**
+     * A thread that waits inside SQLite keeps its carrier: when as many virtual threads wait as there are carriers, the one that holds the lock can't go
+     * on, and all of them fail after the busy timeout. So they have to wait in Java.
+     */
+    @Test
+    void moreVirtualThreadsThanCarriersWriteOneAfterTheOther() throws Exception {
+        TransactionTemplate readWrite = new TransactionTemplate(transactionManager);
+        int writers = Runtime.getRuntime().availableProcessors() * 4;
+        try (ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<?>> done = new ArrayList<>();
+            for (int writer = 0; writer < writers; writer++) {
+                int id = writer;
+                done.add(threads.submit(() -> readWrite.executeWithoutResult(_ -> {
+                    jdbc.update("INSERT INTO concurrent_tx_test (writer) VALUES (?)", id);
+                    // leaves its carrier while it holds the lock
+                    java.util.concurrent.locks.LockSupport.parkNanos(Duration.ofMillis(5).toNanos());
+                })));
+            }
+            for (Future<?> future : done) {
+                future.get(60, TimeUnit.SECONDS);
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test", Integer.class)).isEqualTo(writers);
+    }
+
+    /** What a stopped job still stores is stored: the wait for the lock is not cut short, and the thread stays interrupted. */
+    @Test
+    void anInterruptedThreadStillWrites() {
+        Thread.currentThread().interrupt();
+        try {
+            new TransactionTemplate(transactionManager).executeWithoutResult(_ -> jdbc.update("INSERT INTO concurrent_tx_test (writer) VALUES (1)"));
+        } finally {
+            assertThat(Thread.interrupted()).isTrue();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM concurrent_tx_test", Integer.class)).isEqualTo(1);
+    }
+
     @Test
     void aReadOnlyTransactionDoesNotWaitForAWriterThatHoldsTheLock() throws Exception {
         TransactionTemplate readWrite = new TransactionTemplate(transactionManager);

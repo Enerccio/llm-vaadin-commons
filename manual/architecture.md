@@ -83,7 +83,7 @@ three annotations of `domain.traits`:
 - **A self-call is not transactional.** `this.save(...)` inside a service bypasses the proxy. A service that needs its
   own transactional method from a callback injects itself (`@Autowired private FooService self`).
 - **Keep transactions short.** SQLite has one writer at a time: `ReadWriteRoutingDataSource` gives a read-write
-  transaction a connection that starts with the write lock (`IMMEDIATE`), so writers queue, while read-only
+  transaction a connection that starts with the write lock (`IMMEDIATE`), so writers queue (in Java, in the `Dialect`: a virtual thread that waits inside SQLite would keep its carrier), while read-only
   transactions never wait. Never call a model, wait for a user or sleep inside a transaction. A transaction the code
   works on an entity manager outside a service (a data migration in batches) uses a `WriteTransaction`
   (`WriteTransaction.begin(transactionManager, entityManagerFactory)`, `entityManager()`, `commit()`; `close()` rolls

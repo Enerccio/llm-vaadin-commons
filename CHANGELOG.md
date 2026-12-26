@@ -196,6 +196,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **Write transactions on virtual threads no longer block each other on a computer with few processors.** They waited for the
+  write lock inside SQLite, which keeps the carrier thread; with as many waiting as there are carriers, the transaction that held
+  the lock could not go on, and the others failed with *database is locked* after 10 seconds. `ReadWriteRoutingDataSource.Dialect`
+  now lets one write transaction run at a time and the others wait in Java, in their order. Nothing to change in an application.
 - **The logout of an application at the root context (`/`) goes to the login.** `LoginCheckRoute.logoutWithoutCookieClear` sent
   the browser to an empty address, for which it stays where it is: the page stood there with an ended session.
 - **A transaction that is rolled back leaves nothing behind.** When it drew a new block of ids after its first write,
