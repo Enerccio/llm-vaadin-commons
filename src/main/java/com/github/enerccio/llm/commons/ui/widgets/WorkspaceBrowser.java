@@ -32,7 +32,6 @@ import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -304,9 +303,11 @@ public class WorkspaceBrowser extends VerticalLayout implements LLMInteract {
     private Anchor downloadAnchor(VirtualEntry entry, Button button) {
         Anchor anchor = new Anchor(new InputStreamDownloadHandler((InputStreamDownloadCallback) downloadEvent -> {
             try {
-                byte[] content = source.open().read(entry.path());
-                return new DownloadResponse(new ByteArrayInputStream(content), entry.path().getName(),
-                        "application/octet-stream", content.length);
+                // a stream: a file of any size and kind, such as a PDF larger than a text file may be
+                VirtualFileSystem files = source.open();
+                VirtualEntry now = files.stat(entry.path());
+                return new DownloadResponse(files.open(entry.path()), entry.path().getName(),
+                        "application/octet-stream", now == null ? entry.size() : now.size());
             } catch (Exception e) {
                 throw new IOException(e);
             }
