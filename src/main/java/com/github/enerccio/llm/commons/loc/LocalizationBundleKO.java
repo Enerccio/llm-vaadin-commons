@@ -352,6 +352,13 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "새 텍스트 파일");
         setValue(L.LABEL_FILE_NAME, "파일 이름");
         setValue(L.LABEL_CONTENT, "내용");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "저장 위치");
+        setValue(L.LABEL_STORAGE_LOCATION, "저장 위치");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "저장 위치 추가");
+        setValue(L.LABEL_STORAGE_FOLDER, "서버의 폴더");
+        setValue(L.LABEL_STORAGE_MODE, "파일 처리 방식");
+        setValue(L.LABEL_STORAGE_USERS, "사용할 수 있는 사용자");
+        setValue(L.LABEL_EXTERNAL_FILE, "외부 파일");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -411,6 +418,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "대기 중");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "전송됨");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "실패");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "관리형");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "연결형");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "내부 서버 오류");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 제공자 응답: %s");
@@ -443,6 +452,16 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "에이전트 작업이 실패했습니다: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "키를 저장할 수 없습니다: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "웹훅을 저장하지 못했습니다: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "이름을 입력하세요.");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "다른 저장 위치가 이 이름을 사용하고 있습니다.");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "폴더의 전체 경로를 입력하세요.");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "서버에 폴더가 없습니다.");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "애플리케이션이 폴더를 읽을 수 없습니다.");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "애플리케이션이 폴더에 쓸 수 없습니다.");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "이 폴더는 애플리케이션 데이터를 포함하거나 그 안에 있습니다. 다른 폴더를 선택하세요.");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "폴더가 다른 저장 위치의 폴더와 겹칩니다. 연결형끼리만 겹칠 수 있습니다.");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "이 폴더는 이 설치 또는 다른 설치의 저장 위치에 속합니다. 빈 폴더를 선택하세요.");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "디스크가 마운트되지 않은 것 같습니다. 이 저장 위치의 파일 %s이(가) 폴더에 없습니다. 삭제했다면 %s 텍스트로 다시 만드세요.");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "양식을 저장할 수 없습니다.");
@@ -592,6 +611,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "예약된 이벤트가 하루에 한 번 만들어지는 당신의 하루 중 시각.");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "파일은 %s 폴더에 저장됩니다. 이름에 폴더를 넣을 수 있습니다(예: notes/plot.md).");
         setValue(L.MSG_FILE_EXISTS, "%s이(가) 이미 있습니다. 다른 이름을 선택하세요.");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "폴더를 사용할 수 있습니다.");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "저장 위치 %s을(를) 제거하시겠습니까? 리소스가 사용하는 파일 %s개를 사용할 수 없게 됩니다. 파일은 삭제되지 않습니다.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");
@@ -644,6 +665,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "설정에서 인증 없음이 켜져 있습니다. 자격 증명이 없는 호출은 %s(으)로 동작합니다. 개발 및 로컬 환경 전용입니다.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "입력한 그대로 reasoning_effort로 보냅니다(예: xhigh, off). OpenAI 호환 모델만 사용하며, 다른 공급자는 기본값을 씁니다.");
         setValue(L.HELP_RUN_PAUSE, "진행 중인 단계는 끝내고, 다음 단계 전에 재개하거나 일시 정지 시간이 끝날 때까지 기다립니다");
+        setValue(L.HELP_STORAGE_LOCATIONS, "동영상 같은 큰 파일을 위한, 데이터 폴더 밖의 폴더입니다(예: 마운트한 디스크). 선택한 사용자만 저장 위치를 사용할 수 있습니다.");
+        setValue(L.HELP_STORAGE_MODE, "관리형: 업로드한 파일을 여기에 저장하고, 리소스 파일 정리에서 사용하지 않는 파일을 삭제합니다. 연결형: 이미 있는 파일을 읽기만 하고 변경하거나 삭제하지 않습니다. 나중에 바꿀 수 없습니다.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
         setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");

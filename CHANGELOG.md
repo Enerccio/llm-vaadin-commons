@@ -8,6 +8,18 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **External files of resources, in storage locations.** An administrator opens folders outside the data folder (a mounted disk) to
+  chosen users: `StorageLocationService` (bean `StorageLocationServiceImpl`), with `StorageLocationsPanel` and `StorageLocationDialog` for
+  the Admin page. In a *managed* location the application stores files (`store`, from a stream, a folder per user), and
+  `ResourceGarbageService` / `ResourceGarbagePanel` delete those no resource uses (`managedLocations()`, `listFiles(ManagedLocation)`); the
+  files of a *linked* one are only listed and referenced (`listFiles`, `attach`). `Resource.isExternal()` marks such a resource, its path is
+  `<id of the location>/<path in it>`; paths are resolved inside the location (no `..`, no link out of it), and a file is unavailable, never
+  an error, when its location is gone, not mounted, or not the owner's to use. The flag and the locations (`AppSettings.storageLocations`)
+  are extended attributes: **no migration**. An application that offers it declares the bean in its Spring XML and shows the panel; without
+  the bean external files are unavailable and nothing else changes. Keys `LABEL_STORAGE_LOCATIONS` ... `HELP_STORAGE_MODE` (23) in every
+  bundle.
+- **`ResourceStreamHandler`** (`ui.widgets`): streams the file of a resource from the disk and answers HTTP range requests, so a browser can
+  seek in a big video; the right is checked at every request (`ResourceService.findForReader`). `ByteRange` (`utils`) reads the header.
 - **A new text file in the `WorkspaceBrowser`.** The button **New text file** (icon on a phone) opens `NewTextFileDialog`
   (`ui.dialogs`), a name (folders in it are made) and a content; the file goes into the open folder within the rules and
   limits of the workspace, nothing is replaced, and a refusal is shown in the dialog, which keeps what was typed.

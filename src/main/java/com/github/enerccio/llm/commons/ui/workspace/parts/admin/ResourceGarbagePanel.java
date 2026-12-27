@@ -4,6 +4,7 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.ResourceGarbageService;
 import com.github.enerccio.llm.commons.domain.service.ResourceGarbageService.DeleteResult;
+import com.github.enerccio.llm.commons.domain.service.ResourceGarbageService.ManagedLocation;
 import com.github.enerccio.llm.commons.domain.service.ResourceGarbageService.StoredFile;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
@@ -32,9 +33,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 /**
  * Garbage collection of the files of resources ({@link ResourceGarbageService}): the scan lists the files that no resource
@@ -63,6 +66,8 @@ public class ResourceGarbagePanel implements LLMInteract {
     private Button closeButton;
     private List<StoredFile> unused = List.of();
     private int scanned;
+    /** The names of the storage locations by id. */
+    private Map<String, String> locationNames = Map.of();
     private String found = "";
 
     /** The panel for a desktop screen. */
@@ -127,7 +132,7 @@ public class ResourceGarbagePanel implements LLMInteract {
         selection.setSelectAllCheckboxVisibility(GridMultiSelectionModel.SelectAllCheckboxVisibility.VISIBLE);
         grid.addSelectionListener(e -> selectionChanged());
 
-        grid.addColumn(StoredFile::path)
+        grid.addColumn(this::pathOf)
                 .setHeader(loc.getValue(L.LABEL_FILE))
                 .setFlexGrow(1);
         grid.addColumn(file -> FileUtils.byteCountToDisplaySize(file.size()))
@@ -152,6 +157,15 @@ public class ResourceGarbagePanel implements LLMInteract {
         layout.setFlexGrow(1, grid);
         show(List.of(), 0);
         return layout;
+    }
+
+    /** The path in the data folder, or the name of the storage location and the path in it. */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "file", type = StoredFile.class)})
+    private String pathOf(StoredFile file) {
+        return ResourceGarbageService.EXTERNAL.equals(file.kind())
+                ? locationNames.getOrDefault(file.userFolder(), file.userFolder()) + ": " + file.name() : file.path();
     }
 
     /**
@@ -202,6 +216,7 @@ public class ResourceGarbagePanel implements LLMInteract {
     @PublicAPI(from = "1.0.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "folders", type = List.class),
+                    @APILocals(name = "locations", type = List.class),
                     @APILocals(name = "e", type = Exception.class),
                     @APILocals(name = "result", type = AtomicReference.class),
                     @APILocals(name = "count", type = AtomicInteger.class),
@@ -209,19 +224,22 @@ public class ResourceGarbagePanel implements LLMInteract {
                     @APILocals(name = "progress", type = ProgressBarDialog.class)})
     private void scan() {
         List<String> folders;
+        List<ManagedLocation> locations;
         try {
             folders = resourceGarbageService.userFolders();
+            locations = resourceGarbageService.managedLocations();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
             return;
         }
+        locationNames = locations.stream().collect(Collectors.toMap(ManagedLocation::id, ManagedLocation::name));
         AtomicReference<List<StoredFile>> result = new AtomicReference<>();
         AtomicInteger count = new AtomicInteger();
         AtomicReference<Exception> failure = new AtomicReference<>();
 
         ProgressBarDialog progress = new ProgressBarDialog(true, true);
         progress.setTitle(loc.getValue(L.MSG_SCANNING_RESOURCE_FILES));
-        progress.setTotal((long) folders.size() + 1);
+        progress.setTotal((long) folders.size() + locations.size() + 1);
         progress.create();
         progress.setAction(dialog -> {
             try {
@@ -231,6 +249,13 @@ public class ResourceGarbagePanel implements LLMInteract {
                         return;
                     }
                     all.addAll(resourceGarbageService.listFiles(folder));
+                    dialog.updateProgress();
+                }
+                for (ManagedLocation location : locations) {
+                    if (dialog.isCancelled()) {
+                        return;
+                    }
+                    all.addAll(resourceGarbageService.listFiles(location));
                     dialog.updateProgress();
                 }
                 result.set(resourceGarbageService.findUnused(all));

@@ -352,6 +352,13 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "Nový textový súbor");
         setValue(L.LABEL_FILE_NAME, "Názov súboru");
         setValue(L.LABEL_CONTENT, "Obsah");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "Úložiská");
+        setValue(L.LABEL_STORAGE_LOCATION, "Úložisko");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "Pridať úložisko");
+        setValue(L.LABEL_STORAGE_FOLDER, "Priečinok na serveri");
+        setValue(L.LABEL_STORAGE_MODE, "Zaobchádzanie so súbormi");
+        setValue(L.LABEL_STORAGE_USERS, "Používatelia, ktorí ho smú používať");
+        setValue(L.LABEL_EXTERNAL_FILE, "Externý súbor");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -411,6 +418,8 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Čaká");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručené");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Zlyhalo");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "Spravované");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "Prepojené");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interná chyba servera");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovateľ hlási: %s");
@@ -443,6 +452,16 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Akcia agenta zlyhala: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Kľúč sa nepodarilo uložiť: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "Zadajte názov.");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "Tento názov už má iné úložisko.");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "Zadajte úplnú cestu k priečinku.");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "Priečinok na serveri neexistuje.");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "Aplikácia nemôže priečinok čítať.");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "Aplikácia nemôže do priečinka zapisovať.");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "Priečinok obsahuje dáta aplikácie alebo leží v nich. Zvoľte iný.");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "Priečinok sa prekrýva s priečinkom iného úložiska. Prekrývať sa smú len prepojené.");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Priečinok patrí inému úložisku tejto alebo inej inštalácie. Zvoľte prázdny priečinok.");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Disk pravdepodobne nie je pripojený: súbor %s tohto úložiska v priečinku nie je. Ak bol odstránený, vytvorte ho znova s textom %s.");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Formulár sa nedá uložiť.");
@@ -592,6 +611,8 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vášho dňa, keď vznikajú plánované udalosti, raz denne.");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "Súbor sa uloží do priečinka %s. Názov môže obsahovať priečinky, napríklad notes/plot.md.");
         setValue(L.MSG_FILE_EXISTS, "%s už existuje. Zvoľte iný názov.");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "Priečinok funguje.");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "Odobrať úložisko %s? Počet jeho súborov, ktoré používajú zdroje: %s. Prestanú byť dostupné. Žiadny súbor sa neodstráni.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minúta hodina deň-v-mesiaci mesiac deň-v-týždni - napr. \"0 3 * * *\" každý deň o 3:00, \"0 */6 * * *\" každých 6 hodín, \"30 2 * * 1\" v pondelok o 2:30. Funguje aj @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Staršie plánované zálohy sa odstraňujú, 0 ponechá všetky. Ručné zálohy sa nikdy neodstraňujú.");
@@ -644,6 +665,8 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "V konfigurácii je zapnutý prístup bez overenia: volanie bez prihlasovacích údajov koná ako %s. Len pre vývoj a lokálne inštalácie.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Posiela sa ako reasoning_effort presne tak, ako je napísané, napríklad xhigh alebo off. Používajú ho len modely kompatibilné s OpenAI; ostatní poskytovatelia použijú svoje predvolené nastavenie.");
         setValue(L.HELP_RUN_PAUSE, "Nechá prebiehajúci krok dobehnúť a pred ďalším čaká, kým beh neobnovíte alebo nevyprší čas pauzy");
+        setValue(L.HELP_STORAGE_LOCATIONS, "Priečinky mimo dátového priečinka pre veľké súbory, ako sú videá, napríklad na pripojenom disku. Úložisko môžu používať len používatelia, ktorých vyberiete.");
+        setValue(L.HELP_STORAGE_MODE, "Spravované: nahrané súbory sa ukladajú sem a upratovanie súborov zdrojov odstraňuje nepoužívané. Prepojené: súbory, ktoré tu už sú, sa len čítajú, nikdy sa nemenia ani neodstraňujú. Neskôr sa to nedá zmeniť.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Pokyny pre tento ťah.");
         setValue(L.DESC_MACRO_USER, "Meno používateľa (meno persony v SillyTavern).");

@@ -351,6 +351,13 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "Neue Textdatei");
         setValue(L.LABEL_FILE_NAME, "Dateiname");
         setValue(L.LABEL_CONTENT, "Inhalt");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "Speicherorte");
+        setValue(L.LABEL_STORAGE_LOCATION, "Speicherort");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "Speicherort hinzufügen");
+        setValue(L.LABEL_STORAGE_FOLDER, "Ordner auf dem Server");
+        setValue(L.LABEL_STORAGE_MODE, "Umgang mit den Dateien");
+        setValue(L.LABEL_STORAGE_USERS, "Benutzer, die ihn verwenden dürfen");
+        setValue(L.LABEL_EXTERNAL_FILE, "Externe Datei");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -409,6 +416,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Wartend");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Zugestellt");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Fehlgeschlagen");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "Verwaltet");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "Verknüpft");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Interner Serverfehler");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Der Anbieter meldet: %s");
@@ -441,6 +450,16 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Die Aktion des Agenten ist fehlgeschlagen: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Der Schlüssel konnte nicht gespeichert werden: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "Der Webhook wurde nicht gespeichert: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "Gib einen Namen ein.");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "Ein anderer Speicherort hat diesen Namen.");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "Gib den vollständigen Pfad des Ordners ein.");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "Der Ordner existiert auf dem Server nicht.");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "Die Anwendung kann den Ordner nicht lesen.");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "Die Anwendung kann nicht in den Ordner schreiben.");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "Der Ordner enthält die Daten der Anwendung oder liegt darin. Wähle einen anderen.");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "Der Ordner überschneidet sich mit dem eines anderen Speicherorts. Nur verknüpfte dürfen sich überschneiden.");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Der Ordner gehört zu einem anderen Speicherort dieser oder einer anderen Installation. Wähle einen leeren Ordner.");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Der Datenträger ist wahrscheinlich nicht eingehängt: Die Datei %s dieses Speicherorts ist nicht im Ordner. Wurde sie gelöscht, lege sie mit dem Text %s neu an.");
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Das Formular kann nicht gespeichert werden.");
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE_EXT, "Das Formular kann nicht gespeichert werden. Ungültige Felder: ");
@@ -588,6 +607,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "Die Stunden deines Tages, zu denen die geplanten Ereignisse einmal am Tag entstehen.");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "Die Datei kommt in den Ordner %s. Der Name darf Ordner enthalten, zum Beispiel notes/plot.md.");
         setValue(L.MSG_FILE_EXISTS, "%s gibt es schon. Wähle einen anderen Namen.");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "Der Ordner funktioniert.");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "Speicherort %s entfernen? Ressourcen verwenden %s seiner Dateien, die dann nicht mehr verfügbar sind. Es wird keine Datei gelöscht.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "Minute Stunde Tag-des-Monats Monat Wochentag – z. B. „0 3 * * *“ jeden Tag um 3:00, „0 */6 * * *“ alle 6 Stunden, „30 2 * * 1“ montags um 2:30. @daily, @weekly und @monthly funktionieren ebenfalls.");
         setValue(L.HELP_BACKUP_KEEP, "Ältere geplante Sicherungen werden gelöscht, 0 behält alle. Manuelle Sicherungen werden nie gelöscht.");
@@ -639,6 +660,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "In der Konfiguration ist keine Authentifizierung eingeschaltet: Ein Aufruf ohne Anmeldedaten handelt als %s. Nur für Entwicklung und lokale Installationen.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Wird unverändert als reasoning_effort gesendet, zum Beispiel xhigh oder off. Nur OpenAI-kompatible Modelle verwenden es; andere Anbieter nutzen ihren Standard.");
         setValue(L.HELP_RUN_PAUSE, "Lässt den laufenden Schritt zu Ende laufen und wartet vor dem nächsten, bis du fortsetzt oder die Pause abläuft");
+        setValue(L.HELP_STORAGE_LOCATIONS, "Ordner außerhalb des Datenordners für große Dateien wie Videos, zum Beispiel auf einem eingehängten Datenträger. Nur die von dir gewählten Benutzer können einen Speicherort verwenden.");
+        setValue(L.HELP_STORAGE_MODE, "Verwaltet: Uploads werden hier gespeichert, und die Bereinigung der Ressourcendateien löscht die unbenutzten. Verknüpft: Bereits vorhandene Dateien werden nur gelesen, nie geändert oder gelöscht. Das lässt sich später nicht ändern.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

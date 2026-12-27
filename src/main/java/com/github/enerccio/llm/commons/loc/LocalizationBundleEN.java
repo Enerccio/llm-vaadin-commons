@@ -352,6 +352,13 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "New text file");
         setValue(L.LABEL_FILE_NAME, "File name");
         setValue(L.LABEL_CONTENT, "Content");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "Storage locations");
+        setValue(L.LABEL_STORAGE_LOCATION, "Storage location");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "Add storage location");
+        setValue(L.LABEL_STORAGE_FOLDER, "Folder on the server");
+        setValue(L.LABEL_STORAGE_MODE, "Use of the files");
+        setValue(L.LABEL_STORAGE_USERS, "Users who may use it");
+        setValue(L.LABEL_EXTERNAL_FILE, "External file");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -411,6 +418,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Waiting");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Delivered");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Failed");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "Managed");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "Linked");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Internal Server Error");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Provider says: %s");
@@ -443,6 +452,16 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "The agent action failed: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "The key could not be saved: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "The webhook was not saved: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "Enter a name.");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "Another storage location has this name.");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "Enter the full path of the folder.");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "The folder does not exist on the server.");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "The application can not read the folder.");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "The application can not write into the folder.");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "The folder holds the data of the application, or lies in it. Choose another one.");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "The folder overlaps the one of another storage location. Only linked ones may overlap.");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "The folder belongs to another storage location, of this or another installation. Choose an empty folder.");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "The disk is probably not mounted: the file %s of this storage location is not in the folder. If it was deleted, create it again with the text %s.");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Cannot save form.");
@@ -592,6 +611,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "The hours of your day at which the scheduled events are made, once a day.");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "The file goes into the folder %s. The name may have folders in it, for example notes/plot.md.");
         setValue(L.MSG_FILE_EXISTS, "%s already exists. Choose another name.");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "The folder works.");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "Remove the storage location %s? Resources use %s of its files, which become unavailable. No file is deleted.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");
@@ -644,6 +665,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "No authentication is on in the configuration: a call without credentials acts as %s. Only for development and localhost setups.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Sent as reasoning_effort exactly as written, for example xhigh or off. Only OpenAI-compatible models use it; other providers use their default.");
         setValue(L.HELP_RUN_PAUSE, "Lets the step in progress finish, then waits before the next one until you resume it or the pause times out");
+        setValue(L.HELP_STORAGE_LOCATIONS, "Folders outside the data folder for big files such as videos, for example on a mounted disk. Only the users you choose can use a location.");
+        setValue(L.HELP_STORAGE_MODE, "Managed: uploads are written here, and the clean-up of resource files deletes the unused ones. Linked: files that are here already are only read, never changed or deleted. This can not be changed later.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
         setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");

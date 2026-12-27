@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.repository.ResourceRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.SharedResources;
+import com.github.enerccio.llm.commons.domain.service.StorageLocationService;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
@@ -23,6 +24,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.*;
@@ -38,6 +40,10 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
     /** What others share with the user (the files of a published object); may be missing. */
     @Autowired(required = false)
     private SharedResources sharedResources;
+
+    /** The files of external resources; an application without the bean has none available. */
+    @Autowired(required = false)
+    private StorageLocationService storageLocationService;
 
     @Override
     @CommonTx
@@ -58,6 +64,8 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         resource.setSize(content.length);
         resource.setHash(DigestUtils.sha256Hex(content));
         resource.setPath(null);
+        // the content of an external file is replaced by a file of the user, a linked file is never written
+        resource.setExternal(false);
 
         File existing = sameContent(resource, other -> Arrays.equals(FileUtils.readFileToByteArray(other), content));
         if (existing != null) {
@@ -79,14 +87,14 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
      */
     private File sameContent(Resource resource, SameContent check) throws Exception {
         Resource existing = findByHash(resource.getHash(), currentUser);
-        if (existing == null || existing.getPath() == null || existing.getMimeType() == null
+        if (existing == null || existing.isExternal() || existing.getPath() == null || existing.getMimeType() == null
                 || existing.getSize() != resource.getSize() || isImage(existing.getMimeType()) != isImage(resource.getMimeType())) {
             return null;
         }
         File other = fileOf(existing, currentUser);
         try {
             return other.isFile() && check.test(other) ? other : null;
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             // the file of the other resource is gone, this one gets its own
             return null;
         }
@@ -377,7 +385,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
     @Override
     @NoTx
     public byte[] getResourceData(Resource resource) throws Exception {
-        return FileUtils.readFileToByteArray(getResourceFile(resource));
+        return read(resource, getResourceFile(resource));
     }
 
     @Override
@@ -386,7 +394,19 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         return fileOf(resource, resource.getServedFrom() != null ? resource.getServedFrom() : currentUser);
     }
 
-    private File fileOf(Resource resource, User owner) {
+    private static byte[] read(Resource resource, File file) throws IOException {
+        if (resource.isExternal() && file.length() > MAX_EXTERNAL_BYTES_IN_MEMORY) {
+            throw new IOException("The external file is too large to be read into memory");
+        }
+        return FileUtils.readFileToByteArray(file);
+    }
+
+    private File fileOf(Resource resource, User owner) throws Exception {
+        if (resource.isExternal()) {
+            File file = storageLocationService == null ? null : storageLocationService.resolve(resource, owner);
+            // callers ask whether the file exists: this one never does
+            return file != null ? file : new File(configuration.getResourcesFolder(owner), resource.getUuid() + ".unavailable");
+        }
         if (isImage(resource.getMimeType())) {
             return new File(configuration.getImagesFolder(owner), resource.getPath());
         }
@@ -404,10 +424,29 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         if (resource == null) {
             return null;
         }
-        // the reader's request, not the owner's, asks for the file later: tell where it is
+        return servedToReader(resource);
+    }
+
+    /** The reader's request, not the owner's, asks for the file later: tell where it is. */
+    private static Resource servedToReader(Resource resource) {
         resource.setServedFrom(resource.getOwner());
         resource.getServedFrom().getLogin();
         return resource;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Resource findForReader(String resourceUuid, String sharedUuid) throws Exception {
+        Resource own = findForUser(resourceUuid);
+        if (own != null || sharedResources == null || StringUtils.isAnyBlank(resourceUuid, sharedUuid)) {
+            return own;
+        }
+        // the images have a setting of the object of their own
+        Resource shared = sharedResources.findForReader(resourceUuid, sharedUuid, currentUser, false);
+        if (shared == null) {
+            shared = sharedResources.findForReader(resourceUuid, sharedUuid, currentUser, true);
+        }
+        return shared == null ? null : servedToReader(shared);
     }
 
     @Override
@@ -421,7 +460,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         if (resource == null || resource.getPath() == null) {
             return null;
         }
-        return FileUtils.readFileToByteArray(fileOf(resource, resource.getOwner()));
+        return read(resource, fileOf(resource, resource.getOwner()));
     }
 
     @Override
@@ -435,7 +474,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
             return null;
         }
         File file = fileOf(original, owner);
-        if (!file.isFile()) {
+        if (!file.isFile() || original.isExternal() && file.length() > MAX_IMAGE_BYTES) {
             return null;
         }
         return uploadImage(StringUtils.defaultIfBlank(original.getOriginalName(), uuid), FileUtils.readFileToByteArray(file));
@@ -454,6 +493,7 @@ public class ResourceServiceImpl extends ExtendableServiceImpl<Resource, Resourc
         copy.setHash(current.getHash());
         copy.setSize(current.getSize());
         copy.setPath(current.getPath());
+        copy.setExternal(current.isExternal());
         // the data of the extensions about the file goes with it
         copy.setAttributes(current.getAttributes().deepCopy());
         return save(copy);

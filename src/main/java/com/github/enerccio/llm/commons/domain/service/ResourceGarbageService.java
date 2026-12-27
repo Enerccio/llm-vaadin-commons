@@ -13,6 +13,9 @@ import java.util.List;
  * a soft deleted one too (it can be restored from the trash); the files nothing points to can be downloaded and
  * deleted. Files are matched by their name (a random UUID plus extension) in all user folders, also the ones of deleted users
  * ({@code <login>-deleted}), whose resources are still in the database until the cleanup purges them.
+ * <p>
+ * The files of the managed storage locations ({@link StorageLocationService}) are collected the same way, by the path in the
+ * location. A linked location, and one that is not available now, is never looked at.
  */
 public interface ResourceGarbageService {
 
@@ -21,12 +24,20 @@ public interface ResourceGarbageService {
      */
     String IMAGES = "images";
     String RESOURCES = "resources";
+    /** The kind of a file of a managed storage location; the "user folder" is the id of the location, the name {@code <user>/<file>}. */
+    String EXTERNAL = "external";
+
+    /**
+     * External files younger than this (milliseconds) are never listed as unused nor deleted: the upload may still run, its
+     * resource is saved at the end.
+     */
+    long EXTERNAL_GRACE_MILLIS = 60 * 60 * 1000L;
 
     /**
      * A file in a resource folder of a user.
      *
-     * @param userFolder   name of the folder of the user in the data folder
-     * @param kind         {@link #IMAGES} or {@link #RESOURCES}
+     * @param userFolder   name of the folder of the user in the data folder, the id of the storage location for {@link #EXTERNAL}
+     * @param kind         {@link #IMAGES}, {@link #RESOURCES} or {@link #EXTERNAL}
      * @param name         name of the file
      * @param size         bytes
      * @param lastModified milliseconds since the epoch
@@ -60,6 +71,16 @@ public interface ResourceGarbageService {
      */
     List<StoredFile> listFiles(String userFolder) throws Exception;
 
+    /** A managed storage location whose files can be collected. */
+    record ManagedLocation(String id, String name) {
+    }
+
+    /** The managed storage locations that are available now. */
+    List<ManagedLocation> managedLocations() throws Exception;
+
+    /** The files the application stored in the managed location; none when it is not available. */
+    List<StoredFile> listFiles(ManagedLocation location) throws Exception;
+
     /**
      * @return those of the files that no resource points to
      */
@@ -67,7 +88,8 @@ public interface ResourceGarbageService {
 
     /**
      * @return the file on the disk
-     * @throws IllegalArgumentException if it is not a regular file in a resource folder of the data folder
+     * @throws IllegalArgumentException if it does not name a file of a resource folder of the data folder
+     * @throws java.io.IOException      if its storage location is not available
      */
     File getFile(StoredFile file) throws Exception;
 

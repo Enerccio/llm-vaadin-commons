@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.domain.model.impl;
 
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.*;
 
 /**
@@ -38,6 +39,15 @@ public class Resource extends ExtendableEntity {
     private String clazz;
 
     /**
+     * Whether the file is in a storage location of the administrator ({@code StorageLocationService}) and not in the
+     * folder of the owner. An extended attribute, no column: no query filters by it (an external file has no
+     * {@link #hash}, so the search for the same content never finds it).
+     */
+    @Transient
+    @ExtendedAttribute
+    private Boolean external = false;
+
+    /**
      * Set only on a resource that {@code ResourceService} gave to a reader of somebody else's published object: the owner, whose folder holds the
      * file. Never stored.
      */
@@ -66,7 +76,23 @@ public class Resource extends ExtendableEntity {
         this.mimeType = mimeType;
     }
 
-    /** The path of the file in the resources folder of the owner. */
+    /**
+     * Whether the file is in a storage location ({@code StorageLocationService}); the {@link #getPath() path} then is
+     * {@code <id of the location>/<path in it>}. Read the file through {@code ResourceService}, never by the path.
+     */
+    public boolean isExternal() {
+        return Boolean.TRUE.equals(external);
+    }
+
+    /** Sets whether the file is in a storage location. */
+    public void setExternal(boolean external) {
+        this.external = external;
+    }
+
+    /**
+     * The name of the file in the images or resources folder of the owner; for an {@link #isExternal() external} file
+     * the id of the storage location and the path in it, never an absolute path.
+     */
     public String getPath() {
         return path;
     }
@@ -86,7 +112,7 @@ public class Resource extends ExtendableEntity {
         this.originalName = originalName;
     }
 
-    /** The hash of the content, which finds a file that is stored already. */
+    /** The hash of the content, which finds a file that is stored already; {@code null} for an {@link #isExternal() external} file. */
     public String getHash() {
         return hash;
     }

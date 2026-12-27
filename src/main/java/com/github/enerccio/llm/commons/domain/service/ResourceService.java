@@ -10,7 +10,11 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
-/** The stored files of the users (images, attachments, files of the workspace): upload, read, deduplicate by hash, list and count. */
+/**
+ * The stored files of the users (images, attachments, files of the workspace): upload, read, deduplicate by hash, list and count.
+ * The file of an {@link Resource#isExternal() external} resource is in a storage location ({@link StorageLocationService}, which
+ * makes such resources); it is read here like any other, and is missing while it is not available.
+ */
 public interface ResourceService extends ExtendableService<Resource, ResourceRepository> {
 
     /** Stores the content as a new resource of the current user; the file of one with the same content is reused. */
@@ -55,17 +59,30 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     /** The resource of the user whose content has the hash, {@code null} when there is none. */
     Resource findByHash(String hash, User owner) throws Exception;
 
-    /** The content of the file of the resource. */
+    /**
+     * The largest external file {@link #getResourceData} and {@link #readForReader} read into memory.
+     */
+    int MAX_EXTERNAL_BYTES_IN_MEMORY = 256 * 1024 * 1024;
+
+    /**
+     * The content of the file of the resource. A big file is streamed instead ({@link #getResourceFile},
+     * {@code ui.widgets.ResourceStreamHandler}).
+     *
+     * @throws java.io.IOException when the file is missing or not available, or an external one is larger than
+     *                             {@link #MAX_EXTERNAL_BYTES_IN_MEMORY}
+     */
     byte[] getResourceData(Resource resource) throws Exception;
 
     /**
-     * @return the file with the content of the resource of the current user, for streaming it (it may not exist)
+     * @return the file with the content of the resource of the current user, for streaming it. It may not exist: always
+     * ask {@code isFile()}, the file of an external resource is not there while it is not available
      */
     File getResourceFile(Resource resource) throws Exception;
 
     /**
      * Makes another resource of the current user for the same file, for an object that must not share the resource
-     * with the original (a cloned object). Files are never changed, so the copy does not copy the file. The data of the
+     * with the original (a cloned object). Files are never changed, so the copy does not copy the file (an external one neither,
+     * available or not). The data of the
      * extensions ({@link Resource#getAttributes()}) is copied.
      *
      * @return the copy, not linked to anything
@@ -168,7 +185,8 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
     /**
      * Replaces the content of the resource of the current user: the new content is written as a new file and the
      * resource points to it, so everything that references the resource keeps working. The old file stays in the
-     * folder. An image can be replaced only by an image (see {@link #uploadImage}).
+     * folder. The new file of an external resource is stored in the folder of the user, the resource is not external any more and the
+     * external file is left alone. An image can be replaced only by an image (see {@link #uploadImage}).
      *
      * @throws IllegalArgumentException if the resource is not the user's, or the content is not acceptable
      */
@@ -195,6 +213,16 @@ public interface ResourceService extends ExtendableService<Resource, ResourceRep
      * @return the image, null when it is none of these
      */
     Resource findImageForReader(String uuid, String manuscriptUuid) throws Exception;
+
+    /**
+     * A resource of the current user of any type, or one linked to an object they may view ({@link SharedResources}): what
+     * {@link #findImageForReader} is for images and {@link #readForReader} for the others, without reading the file. The file of the
+     * returned resource is given by {@link #getResourceFile} either way.
+     *
+     * @param sharedUuid the uuid of the published object, {@code null} for the user's own resources only
+     * @return the resource, null when it is none of these
+     */
+    Resource findForReader(String resourceUuid, String sharedUuid) throws Exception;
 
     /**
      * The content of a resource that is linked to an object the current user may view: their own, or a published

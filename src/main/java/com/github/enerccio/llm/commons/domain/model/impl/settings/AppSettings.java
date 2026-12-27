@@ -176,6 +176,16 @@ public class AppSettings extends Setting {
     @Transient
     private JsonObject commandBundles = new JsonObject();
 
+    // storage locations
+
+    /**
+     * The storage locations for external files, by id (name, folder, mode, uuids of the users); read and written by
+     * {@code StorageLocationService} only.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "storageLocations")
+    @Transient
+    private JsonObject storageLocations = new JsonObject();
+
     // writing statistics
 
     /**
@@ -408,5 +418,18 @@ public class AppSettings extends Setting {
 
     public void setCommandBundles(JsonObject commandBundles) {
         this.commandBundles = commandBundles;
+    }
+
+    /** The storage locations, see the field; never null. */
+    public JsonObject getStorageLocations() {
+        if (storageLocations == null) {
+            storageLocations = new JsonObject();
+        }
+        return storageLocations;
+    }
+
+    /** Sets the storage locations. */
+    public void setStorageLocations(JsonObject storageLocations) {
+        this.storageLocations = storageLocations;
     }
 }

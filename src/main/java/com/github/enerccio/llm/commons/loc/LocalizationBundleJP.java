@@ -352,6 +352,13 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "新しいテキストファイル");
         setValue(L.LABEL_FILE_NAME, "ファイル名");
         setValue(L.LABEL_CONTENT, "内容");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "保存場所");
+        setValue(L.LABEL_STORAGE_LOCATION, "保存場所");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "保存場所を追加");
+        setValue(L.LABEL_STORAGE_FOLDER, "サーバー上のフォルダー");
+        setValue(L.LABEL_STORAGE_MODE, "ファイルの扱い");
+        setValue(L.LABEL_STORAGE_USERS, "使用できるユーザー");
+        setValue(L.LABEL_EXTERNAL_FILE, "外部ファイル");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -411,6 +418,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "待機中");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "配信済み");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "失敗");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "管理");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "リンク");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部サーバーエラー");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s プロバイダーからの応答：%s");
@@ -443,6 +452,16 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "エージェントの操作に失敗しました: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "キーを保存できませんでした: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "名前を入力してください。");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "この名前の保存場所がすでにあります。");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "フォルダーの完全なパスを入力してください。");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "フォルダーがサーバー上にありません。");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "アプリケーションがフォルダーを読み取れません。");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "アプリケーションがフォルダーに書き込めません。");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "このフォルダーはアプリケーションのデータを含むか、その中にあります。別のフォルダーを選んでください。");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "フォルダーが別の保存場所のフォルダーと重なっています。重なってよいのはリンクの保存場所だけです。");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "このフォルダーは、このインストールまたは別のインストールの保存場所のものです。空のフォルダーを選んでください。");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "ディスクがマウントされていない可能性があります。この保存場所のファイル %s がフォルダーにありません。削除した場合は、%s という内容で作り直してください。");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "フォームを保存できません。");
@@ -592,6 +611,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "予定されたイベントを1日1回作る、あなたの1日の時刻。");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "ファイルはフォルダー %s に入ります。名前にはフォルダーを含められます（例: notes/plot.md）。");
         setValue(L.MSG_FILE_EXISTS, "%s はすでに存在します。別の名前を選んでください。");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "フォルダーは使用できます。");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "保存場所 %s を外しますか？リソースが使っている %s 個のファイルが利用できなくなります。ファイルは削除されません。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");
@@ -644,6 +665,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "設定で認証なしが有効になっています。認証情報のない呼び出しは %s として動作します。開発およびローカルホスト環境専用です。");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "書いたとおり reasoning_effort として送られます(例: xhigh、off)。OpenAI 互換のモデルだけが使い、他のプロバイダーは既定値を使います。");
         setValue(L.HELP_RUN_PAUSE, "実行中のステップは最後まで行い、次のステップの前で、再開するか一時停止の時間が切れるまで待ちます");
+        setValue(L.HELP_STORAGE_LOCATIONS, "動画などの大きなファイルのための、データフォルダーの外にあるフォルダーです（マウントしたディスクなど）。選んだユーザーだけが保存場所を使えます。");
+        setValue(L.HELP_STORAGE_MODE, "管理: アップロードしたファイルをここに保存し、リソースファイルの整理で使われていないものを削除します。リンク: すでにあるファイルを読み取るだけで、変更も削除もしません。後から変更することはできません。");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
         setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");

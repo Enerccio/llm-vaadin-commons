@@ -352,6 +352,13 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_NEW_TEXT_FILE, "Nový textový soubor");
         setValue(L.LABEL_FILE_NAME, "Název souboru");
         setValue(L.LABEL_CONTENT, "Obsah");
+        setValue(L.LABEL_STORAGE_LOCATIONS, "Úložiště");
+        setValue(L.LABEL_STORAGE_LOCATION, "Úložiště");
+        setValue(L.LABEL_ADD_STORAGE_LOCATION, "Přidat úložiště");
+        setValue(L.LABEL_STORAGE_FOLDER, "Složka na serveru");
+        setValue(L.LABEL_STORAGE_MODE, "Zacházení se soubory");
+        setValue(L.LABEL_STORAGE_USERS, "Uživatelé, kteří je smějí používat");
+        setValue(L.LABEL_EXTERNAL_FILE, "Externí soubor");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -411,6 +418,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ENUM_DELIVERY_STATUS_PENDING, "Čeká");
         setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručeno");
         setValue(L.ENUM_DELIVERY_STATUS_FAILED, "Selhalo");
+        setValue(L.ENUM_STORAGE_MODE_MANAGED, "Spravované");
+        setValue(L.ENUM_STORAGE_MODE_LINKED, "Propojené");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "Vnitřní chyba serveru");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s Poskytovatel hlásí: %s");
@@ -443,6 +452,16 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.ERROR_AGENT_ACTION_FAILED, "Akce agenta selhala: %s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "Klíč se nepodařilo uložit: %s");
         setValue(L.ERROR_WEBHOOK_SAVE, "Webhook nebyl uložen: %s");
+        setValue(L.ERROR_STORAGE_NAME_MISSING, "Zadejte název.");
+        setValue(L.ERROR_STORAGE_NAME_TAKEN, "Tento název už má jiné úložiště.");
+        setValue(L.ERROR_STORAGE_FOLDER_NOT_ABSOLUTE, "Zadejte úplnou cestu ke složce.");
+        setValue(L.ERROR_STORAGE_FOLDER_MISSING, "Složka na serveru neexistuje.");
+        setValue(L.ERROR_STORAGE_NOT_READABLE, "Aplikace nemůže složku číst.");
+        setValue(L.ERROR_STORAGE_NOT_WRITABLE, "Aplikace nemůže do složky zapisovat.");
+        setValue(L.ERROR_STORAGE_PROTECTED_FOLDER, "Složka obsahuje data aplikace nebo leží v nich. Zvolte jinou.");
+        setValue(L.ERROR_STORAGE_OVERLAPS, "Složka se překrývá se složkou jiného úložiště. Překrývat se smějí jen propojená.");
+        setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Složka patří jinému úložišti této nebo jiné instalace. Zvolte prázdnou složku.");
+        setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Disk pravděpodobně není připojený: soubor %s tohoto úložiště ve složce není. Pokud byl smazán, vytvořte ho znovu s textem %s.");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Formulář nelze uložit.");
@@ -592,6 +611,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vašeho dne, kdy vznikají plánované události, jednou denně.");
         setValue(L.MSG_NEW_TEXT_FILE_HINT, "Soubor se uloží do složky %s. Název může obsahovat složky, například notes/plot.md.");
         setValue(L.MSG_FILE_EXISTS, "%s už existuje. Zvolte jiný název.");
+        setValue(L.MSG_STORAGE_LOCATION_WORKS, "Složka funguje.");
+        setValue(L.MSG_DELETE_STORAGE_LOCATION, "Odebrat úložiště %s? Počet jeho souborů, které používají zdroje: %s. Přestanou být dostupné. Žádný soubor se nesmaže.");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Starší plánované zálohy se mažou, 0 ponechá všechny. Ruční zálohy se nikdy nemažou.");
@@ -644,6 +665,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.HELP_NO_AUTH, "V konfiguraci je zapnutý přístup bez ověření: volání bez přihlašovacích údajů jedná jako %s. Jen pro vývoj a místní instalace.");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "Posílá se jako reasoning_effort přesně tak, jak je napsáno, například xhigh nebo off. Používají ho jen modely kompatibilní s OpenAI; ostatní poskytovatelé použijí své výchozí nastavení.");
         setValue(L.HELP_RUN_PAUSE, "Nechá probíhající krok doběhnout a před dalším čeká, dokud běh neobnovíte nebo nevyprší čas pauzy");
+        setValue(L.HELP_STORAGE_LOCATIONS, "Složky mimo datovou složku pro velké soubory, jako jsou videa, například na připojeném disku. Úložiště mohou používat jen uživatelé, které vyberete.");
+        setValue(L.HELP_STORAGE_MODE, "Spravované: nahrané soubory se ukládají sem a úklid souborů zdrojů maže nepoužívané. Propojené: soubory, které tu už jsou, se jen čtou, nikdy se nemění ani nemažou. Později to nelze změnit.");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Instrukce pro tento tah.");
         setValue(L.DESC_MACRO_USER, "Jméno uživatele (jméno persony v SillyTavern).");
