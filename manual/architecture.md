@@ -10,6 +10,8 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/bound
   - src/main/java/com/github/enerccio/llm/commons/ReadWriteRoutingDataSource.java
   - src/main/java/com/github/enerccio/llm/commons/WriteTransaction.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/OwnPushConnection.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/OwnPushConnectionFactory.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIUpdateThrottle.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
@@ -139,6 +141,11 @@ was closed.
 
 A component changed from another thread must be changed inside `ui.access(...)`, and the change sent with
 `UIPushGuard.push(ui)` (the application's shell has `@Push`).
+
+The connection those pushes go through is an `OwnPushConnection`, which Vaadin finds through `META-INF/services`
+(`OwnPushConnectionFactory`). It counts as lost only when its own connection ends. Vaadin looks the page of an ended connection up by its
+number, and after a restart of the server a tab from before comes back with the number of a new one: it is refused, and the new tab keeps
+its updates. An application needs no code for it, and must not declare a `PushConnectionFactory` of its own.
 
 Vaadin runs the queued `ui.access` tasks of a session on whichever thread unlocks it, often a worker of another
 request or another user. The application declares `VaadinSessionScope` in its Spring XML

@@ -208,6 +208,10 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **A page keeps its updates when a tab from before a restart comes back.** With more than one tab open, the old tab reconnected with the
+  number of the new page; Vaadin refused it and marked the connection of the new page as lost, which then showed changes from other threads
+  only after its next request. `OwnPushConnection` (`ui`, found through `META-INF/services`) is lost only with its own connection. Nothing
+  to change in an application.
 - **Write transactions on virtual threads no longer block each other on a computer with few processors.** They waited for the
   write lock inside SQLite, which keeps the carrier thread; with as many waiting as there are carriers, the transaction that held
   the lock could not go on, and the others failed with *database is locked* after 10 seconds. `ReadWriteRoutingDataSource.Dialect`
