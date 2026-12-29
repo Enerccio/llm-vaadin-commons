@@ -190,6 +190,10 @@ All notable changes to this library are documented in this file. The format is b
 - `DialogShortcuts.submitWith(button, busy, fields...)`: the keys do nothing while `busy` says the button's work runs, for
   a button that turns into Stop while it works (a second Enter no longer stops what the first one started).
 
+- **`AI.sendsReasoning(message)`**: whether the thinking of a message goes back to the model with it (an OpenAI-compatible AI as its
+  `ReasoningPassthrough` says, any other AI `false`). An application that estimates the tokens of a conversation counts the reasoning of a
+  message when it does.
+
 ### Changed
 
 - `MarkdownEditor`: the preview keeps single line breaks; the two spaces at the end of a line that Markdown asks for are not needed.

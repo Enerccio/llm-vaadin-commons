@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.llm.commons.concurrent.AsyncRunnableWrapper;
 import com.github.enerccio.llm.commons.domain.collections.AIType;
-import com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.llm.commons.domain.collections.ReasoningEffort;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -610,7 +609,7 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
             switch (msg.getRole()) {
                 case SYSTEM -> messages.add(ChatCompletionMessageParam.ofSystem(toSystemMessage(msg)));
                 case USER -> messages.add(ChatCompletionMessageParam.ofUser(toUserMessage(msg)));
-                case ASSISTANT -> messages.add(ChatCompletionMessageParam.ofAssistant(toAssistantMessage(msg, ai.getReasoningPassthrough())));
+                case ASSISTANT -> messages.add(ChatCompletionMessageParam.ofAssistant(toAssistantMessage(msg, ai.sendsReasoning(msg))));
                 case TOOL -> {
                     if (msg.getToolCallId() == null) {
                         throw new IllegalArgumentException("Tool message has no toolCallId");
@@ -708,25 +707,9 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         return ChatCompletionFunctionTool.builder().function(definition.build()).build();
     }
 
-    /**
-     * Whether the thinking of the message is sent back: never for {@code NONE}; for {@code TOOL_CALLS} only for the calls the model made
-     * in the turn that is going on (the tool calls go on with the thoughts that made them, a later turn starts without them, as the
-     * documentation of Gemma 4 asks); for {@code ALWAYS} for every message that has it.
-     */
-    static boolean sendsReasoning(LLMChatMessage msg, ReasoningPassthrough mode) {
-        if (msg.getReasoning() == null || mode == null) {
-            return false;
-        }
-        return switch (mode) {
-            case NONE -> false;
-            case TOOL_CALLS -> msg.hasToolCalls() && msg.isReasoningInTurn();
-            case ALWAYS -> true;
-        };
-    }
-
-    private static ChatCompletionAssistantMessageParam toAssistantMessage(LLMChatMessage msg, ReasoningPassthrough mode) {
+    private static ChatCompletionAssistantMessageParam toAssistantMessage(LLMChatMessage msg, boolean withReasoning) {
         ChatCompletionAssistantMessageParam.Builder builder = ChatCompletionAssistantMessageParam.builder();
-        if (sendsReasoning(msg, mode)) {
+        if (withReasoning) {
             builder.putAdditionalProperty("reasoning_content", JsonValue.from(msg.getReasoning()));
         }
         if (msg.getContent() != null) {

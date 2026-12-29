@@ -2,6 +2,7 @@ package com.github.enerccio.llm.commons.domain.model.impl;
 
 import com.github.enerccio.llm.commons.domain.model.converter.EncryptedStringConverter;
 import com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.*;
@@ -133,6 +134,23 @@ public class OpenAICompatible extends AI {
     /** Sets the value of {@link #getReasoningPassthrough()}. */
     public void setReasoningPassthrough(ReasoningPassthrough reasoningPassthrough) {
         this.reasoningPassthrough = reasoningPassthrough == ReasoningPassthrough.NONE ? null : reasoningPassthrough;
+    }
+
+    /**
+     * As {@link #getReasoningPassthrough()} says: never for {@code NONE}; for {@code TOOL_CALLS} only for the calls the model made
+     * in the turn that is going on (the tool calls go on with the thoughts that made them, a later turn starts without them, as the
+     * documentation of Gemma 4 asks); for {@code ALWAYS} for every message that has it.
+     */
+    @Override
+    public boolean sendsReasoning(LLMChatMessage message) {
+        if (message.getReasoning() == null) {
+            return false;
+        }
+        return switch (getReasoningPassthrough()) {
+            case NONE -> false;
+            case TOOL_CALLS -> message.hasToolCalls() && message.isReasoningInTurn();
+            case ALWAYS -> true;
+        };
     }
 
     /** How the tokens are counted, {@code null} for automatic (the server's tokenizer endpoints, then a local estimate). */

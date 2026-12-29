@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.collections.PromptPlacement;
 import com.github.enerccio.llm.commons.domain.collections.ReasoningEffort;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.*;
 
@@ -343,6 +344,14 @@ public class AI extends ExtendableEntity {
     /** Sets the context size of the model in tokens. */
     public void setMaxContext(Integer maxContext) {
         this.maxContext = maxContext;
+    }
+
+    /**
+     * Whether the thinking of the message ({@link LLMChatMessage#getReasoning()}) is sent back to the model with it, so it takes room in
+     * the context: whoever estimates the tokens of a request counts it then. Never, unless the kind of AI sends it.
+     */
+    public boolean sendsReasoning(LLMChatMessage message) {
+        return false;
     }
 
     /** Whether the AI is shared with all users: they can pick it for their work, only its owner (an administrator) sees and changes it. */

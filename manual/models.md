@@ -41,6 +41,10 @@ OpenAI-compatible AI sends it as `reasoning_effort` in lower case; with `CUSTOM`
 (`xhigh`, `off`...), and nothing when that text is empty. A `reasoning_effort` in the AI's additional parameters takes
 precedence over both.
 
+Whether the thinking of an earlier answer goes back to the model is the AI's `ReasoningPassthrough` (`NONE`, `TOOL_CALLS`,
+`ALWAYS`, OpenAI-compatible AIs only). `AI.sendsReasoning(message)` tells it for one message: whoever estimates the tokens of a
+conversation counts `message.getReasoning()` when it is true.
+
 A **`Protocol`** (`ChatCompletionProtocol`) is how requests are made: sampling, the maximum of generated tokens,
 reasoning, structured output, merging subsequent roles. An application picks the protocol per request.
 
