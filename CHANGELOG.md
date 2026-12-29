@@ -212,6 +212,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **The model's text in the `RunCorner` can be scrolled while the model writes.** It follows the end until the user scrolls up and again when
+  they are back at the bottom; an entry stays in the page when another run starts or ends. The text is longer (`Runs.Text.KEPT`), and it is in
+  the browser only (`shownTextsForTest()`). `JavascriptLibrary.showLiveText(element, text, restart)` does the same for any small box.
 - **A stream the caller ends itself (`InferenceAsyncController.terminateInference`) is over for everybody.** Its connection of the AI is
   given back, and the listeners (`InferenceListener`) hear that it was cancelled, with the text and the reasoning that came; it stayed
   *running* for them before. A service that wraps the callbacks of another uses `InferenceAsyncController.whenTerminated`.

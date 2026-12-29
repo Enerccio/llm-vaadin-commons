@@ -816,6 +816,43 @@ public final class JavascriptLibrary {
     }
 
     /**
+     * Shows the end of a text a model writes in a small box that scrolls, and follows it while the box is at its bottom. When the user
+     * scrolls up, the box keeps the text it has, also its beginning, which the end of a longer text no longer has: what they read does not
+     * move. Back at the bottom it shows the newest text and follows it again. The text is set in the browser only, the element must have no
+     * content of its own on the server.
+     *
+     * @param element the box, the element that scrolls
+     * @param text    the text as it is now
+     * @param restart the box was not shown before this (closed, or another text): it follows the text again
+     */
+    public static void showLiveText(Element element, String text, boolean restart) {
+        element.executeJs(INSTALL_STICKY_SCROLL + """
+                const el = $0;
+                installSticky(el);
+                if (!el._showLive) {
+                  el._stick = true;
+                  el._showLive = () => {
+                    el.textContent = el._liveNext;
+                    el._liveNext = null;
+                    el.scrollTop = el.scrollHeight;
+                    el._lastTop = el.scrollTop;
+                  };
+                  el.addEventListener('scroll', () => {
+                    if (el._stick && el._liveNext !== null) el._showLive();
+                  }, {passive: true});
+                }
+                if ($2 || el.clientHeight === 0) {
+                  el._stick = true;
+                } else if (el.scrollTop < el._lastTop - 1 && el.scrollHeight - el.scrollTop - el.clientHeight >= 8) {
+                  // scrolled up a moment ago, the browser has not sent the event yet
+                  el._stick = false;
+                }
+                el._liveNext = $1;
+                if (el._stick) el._showLive();
+                """, element, text, restart);
+    }
+
+    /**
      * Scrolls to the bottom while the element is stuck to it, i.e. until the user scrolls up; reaching the bottom again
      * sticks it again.
      */

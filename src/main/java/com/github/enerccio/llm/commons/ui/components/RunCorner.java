@@ -45,7 +45,7 @@ import java.util.*;
 public class RunCorner extends Div {
 
     /** The end of the model's text an entry shows. */
-    static final int SHOWN_TEXT = 600;
+    static final int SHOWN_TEXT = Runs.Text.KEPT;
 
     @Autowired
     private Localization loc;
@@ -196,10 +196,9 @@ public class RunCorner extends Div {
         }
         waiting = nowWaiting;
 
-        list.removeAll();
-        entries.clear();
         panel.setVisible(!items.isEmpty());
         if (items.isEmpty()) {
+            showEntries(List.of());
             return;
         }
         boolean anyRunning = items.stream().anyMatch(Item::running);
@@ -217,13 +216,34 @@ public class RunCorner extends Div {
         toggle.setIcon((expanded ? Solid.CHEVRON_DOWN : Solid.CHEVRON_UP).create());
         toggle.setTooltipText(loc.getValue(expanded ? L.LABEL_MINIMIZE : L.LABEL_AGENT_RUNS));
         list.setVisible(expanded);
-        if (!expanded) {
-            return;
-        }
+        // closed, the entries go: opened again, their texts are followed from the end
+        showEntries(expanded ? items : List.of());
+    }
+
+    /**
+     * Shows the items. The entry of an item that was shown already stays in the page, so that a text the user scrolled is not put back
+     * to its end when another run starts or ends.
+     */
+    private void showEntries(List<Item> items) {
+        Map<Object, Entry> shown = new LinkedHashMap<>();
         for (Item item : items) {
-            Entry entry = new Entry(item);
-            entries.put(item.key(), entry);
-            list.add(entry.root);
+            Entry entry = entries.remove(item.key());
+            if (entry == null) {
+                entry = new Entry(item);
+            } else {
+                entry.show(item);
+            }
+            shown.put(item.key(), entry);
+        }
+        entries.values().forEach(gone -> list.remove(gone.root));
+        entries.clear();
+        entries.putAll(shown);
+        int index = 0;
+        for (Entry entry : shown.values()) {
+            if (index >= list.getComponentCount() || list.getComponentAt(index) != entry.root) {
+                list.addComponentAtIndex(index, entry.root);
+            }
+            index++;
         }
     }
 
@@ -285,40 +305,51 @@ public class RunCorner extends Div {
      * The entry of one item: what it does, where, how far, the end of the model's text and its buttons.
      */
     private final class Entry {
-        private final Item item;
+        private Item item;
         private final Div root = new Div();
+        // what the entry says and its progress: a click opens its window again (the buttons are apart)
+        private final Div body = new Div();
+        private final Span label = new Span();
+        private final Span container = new Span();
         private final Span status = new Span();
         private final Div text = new Div();
+        private final ProgressBar bar = new ProgressBar();
+        private final Div buttons = new Div();
+        // the end of the model's text the box was given, empty while it is hidden
+        private String shownText = "";
 
         Entry(Item item) {
-            this.item = item;
             root.addClassName(CssStyles.RUN_CORNER_ENTRY);
-            // what the entry says and its progress: a click opens its window again (the buttons are apart)
-            Div body = new Div();
             body.addClassName(CssStyles.RUN_CORNER_BODY);
-            Span label = new Span(item.label());
             label.addClassName(CssStyles.RUN_CORNER_LABEL);
-            body.add(label);
-            Runs.Run run = item.run();
-            if (run != null && run.getContainerName() != null && !item.label().contains(run.getContainerName())) {
-                Span container = new Span(run.getContainerName());
-                container.addClassName(CssStyles.RUN_CORNER_STATUS);
-                body.add(container);
-            }
+            container.addClassName(CssStyles.RUN_CORNER_STATUS);
             status.addClassName(CssStyles.RUN_CORNER_STATUS);
             text.addClassName(CssStyles.RUN_CORNER_TEXT);
-            body.add(status, text);
-            if (item.running() && (run == null || !run.isHolding())) {
-                ProgressBar bar = new ProgressBar();
-                bar.setIndeterminate(true);
-                body.add(bar);
-            }
-            Runnable open = opener();
-            if (open != null) {
-                body.addClassName(CssStyles.CURSOR_POINTER);
-                body.addClickListener(_ -> open.run());
-            }
-            root.add(body, buttons());
+            text.setVisible(false);
+            bar.setIndeterminate(true);
+            buttons.addClassName(CssStyles.RUN_CORNER_BUTTONS);
+            body.add(label, container, status, text, bar);
+            body.addClickListener(_ -> {
+                Runnable open = opener();
+                if (open != null) {
+                    open.run();
+                }
+            });
+            root.add(body, buttons);
+            show(item);
+        }
+
+        /** Shows the item as it is now; the box of the text stays, with where the user scrolled it. */
+        void show(Item item) {
+            this.item = item;
+            Runs.Run run = item.run();
+            label.setText(item.label());
+            boolean named = run != null && run.getContainerName() != null && !item.label().contains(run.getContainerName());
+            container.setText(named ? run.getContainerName() : "");
+            container.setVisible(named);
+            bar.setVisible(item.running() && (run == null || !run.isHolding()));
+            body.setClassName(CssStyles.CURSOR_POINTER, opener() != null);
+            fillButtons();
             update();
         }
 
@@ -343,9 +374,8 @@ public class RunCorner extends Div {
             return null;
         }
 
-        private Div buttons() {
-            Div buttons = new Div();
-            buttons.addClassName(CssStyles.RUN_CORNER_BUTTONS);
+        private void fillButtons() {
+            buttons.removeAll();
             PageRuns.Run window = item.window();
             Runs.Run run = item.run();
             if (window != null && window.isMinimised()) {
@@ -403,7 +433,6 @@ public class RunCorner extends Div {
                 close.addThemeVariants(ButtonVariant.LUMO_SMALL);
                 buttons.add(close);
             }
-            return buttons;
         }
 
         void update() {
@@ -443,11 +472,11 @@ public class RunCorner extends Div {
                 state += " · " + JobFormat.duration(run.getStarted(), null);
             }
             status.setText(state);
-            text.setText(shown);
             text.setVisible(!shown.isEmpty());
-            if (!shown.isEmpty()) {
-                JavascriptLibrary.scrollToBottom(text.getElement());
+            if (!shown.isEmpty() && !shown.equals(shownText)) {
+                JavascriptLibrary.showLiveText(text.getElement(), shown, shownText.isEmpty());
             }
+            shownText = shown;
         }
     }
 
@@ -474,6 +503,11 @@ public class RunCorner extends Div {
 
     Div chipForTest() {
         return chip;
+    }
+
+    /** The ends of the models' texts the entries show, for tests: the browser has them, not the components. */
+    public List<String> shownTextsForTest() {
+        return entries.values().stream().map(entry -> entry.shownText).toList();
     }
 
    /** Whether the panel is expanded, for tests. */
