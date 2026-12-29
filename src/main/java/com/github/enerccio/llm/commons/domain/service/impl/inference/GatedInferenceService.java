@@ -485,7 +485,8 @@ public class GatedInferenceService implements InferenceService {
                 @Override
                 public void onChunk(InferenceAsyncController controller, ChunkType chunkType, String text) throws Exception {
                     chunk(chunkType, text);
-                    callback.onChunk(controller, chunkType, text);
+                    // a caller that ends the stream itself hears nothing more: the place is given back here
+                    callback.onChunk(controller.whenTerminated(Flight.this::end), chunkType, text);
                 }
 
                 @Override

@@ -1,6 +1,7 @@
 package com.github.enerccio.llm.commons.inference;
 
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.Outcome;
@@ -17,6 +18,7 @@ import com.github.enerccio.llm.commons.test.PlatformTestBase;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -64,6 +66,9 @@ class InferenceListenerTest extends PlatformTestBase {
             return responses.get(index).get(10, TimeUnit.SECONDS);
         }
     }
+
+    @Autowired
+    private AIService aiService;
 
     private Recorder recorder;
 
@@ -183,6 +188,103 @@ class InferenceListenerTest extends PlatformTestBase {
         assertThat(response.outcome()).isEqualTo(Outcome.CANCELLED);
         assertThat(response.text()).startsWith("a s");
         assertThat(response.error()).isNull();
+    }
+
+    @Test
+    void aStreamStoppedWhileTheModelThinksIsReportedWithTheReasoningThatCame() throws Exception {
+        login();
+        Recorder seen = install();
+        llm.enqueue(MockLLMResponse.text("never read").withReasoning("first ", "second ", "third ", "fourth ", "fifth ", "sixth ")
+                .chunkDelay(Duration.ofMillis(150)));
+
+        CancellationToken token = inferenceServices.forAI(createAI()).stream(PAYLOAD, null, new InferenceCollector());
+        stopAfterTheFirstPieces(seen, token);
+
+        Response response = seen.response(0);
+        assertThat(response.outcome()).isEqualTo(Outcome.CANCELLED);
+        assertThat(response.reasoning()).startsWith("first second ");
+        assertThat(response.text()).isEmpty();
+    }
+
+    @Test
+    void aRoundStoppedWhileTheModelThinksIsReportedWithTheReasoningThatCame() throws Exception {
+        login();
+        Recorder seen = install();
+        llm.enqueue(MockLLMResponse.text("never read").withReasoning("first ", "second ", "third ", "fourth ", "fifth ", "sixth ")
+                .chunkDelay(Duration.ofMillis(150)));
+
+        CancellationToken token = inferenceServices.forAI(createAI()).round(PAYLOAD, null, null, new InferenceService.InferenceRoundCallback() {
+            @Override
+            public void onRound(String text, List<com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall> calls,
+                                InferenceService.RoundUsage usage) {
+            }
+
+            @Override
+            public void onCancel() {
+            }
+
+            @Override
+            public void onError(Throwable exception) {
+            }
+        });
+        stopAfterTheFirstPieces(seen, token);
+
+        Response response = seen.response(0);
+        assertThat(response.outcome()).isEqualTo(Outcome.CANCELLED);
+        assertThat(response.reasoning()).startsWith("first second ");
+    }
+
+    @Test
+    void aStreamTheCallerEndsIsReportedAsCancelledAndGivesItsConnectionBack() throws Exception {
+        login();
+        Recorder seen = install();
+        OpenAICompatible ai = createAI();
+        ai.setMaxConcurrentRequests(1);
+        aiService.save(ai);
+        llm.enqueue(MockLLMResponse.text("never read").withReasoning("first ", "second ", "third "), MockLLMResponse.text("next"));
+
+        inferenceServices.forAI(ai).stream(PAYLOAD, null, new InferenceService.InferenceAsyncCallback() {
+            @Override
+            public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
+                if (text.startsWith("second")) {
+                    controller.terminateInference();
+                } else {
+                    controller.continueInference();
+                }
+            }
+
+            @Override
+            public void onCompletion() {
+            }
+
+            @Override
+            public void onCancel() {
+            }
+
+            @Override
+            public void onError(Throwable exception) {
+            }
+
+            @Override
+            public boolean isDead() {
+                return false;
+            }
+        });
+
+        Response response = seen.response(0);
+        assertThat(response.outcome()).isEqualTo(Outcome.CANCELLED);
+        assertThat(response.reasoning()).isEqualTo("first second ");
+        // the only connection of the AI is free again
+        InferenceCollector next = new InferenceCollector();
+        inferenceServices.forAI(ai).stream(PAYLOAD, null, next);
+        assertThat(next.await(Duration.ofSeconds(10))).isEqualTo(InferenceCollector.Outcome.COMPLETED);
+    }
+
+    private static void stopAfterTheFirstPieces(Recorder seen, CancellationToken token) throws Exception {
+        for (int i = 0; i < 400 && seen.chunks.size() < 2; i++) {
+            Thread.sleep(25);
+        }
+        token.cancel();
     }
 
     @Test

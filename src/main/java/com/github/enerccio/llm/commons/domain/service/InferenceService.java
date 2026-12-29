@@ -377,8 +377,31 @@ public interface InferenceService {
 
         /** Lets the stream go on. */
         void continueInference();
-        /** Ends the stream. */
+        /** Ends the stream: the caller has what it wants, its callback hears nothing more (no completion, no cancel). */
         void terminateInference();
+
+        /**
+         * This controller for a callback that is wrapped: {@code ended} runs after the caller ended the stream, since the callback is
+         * not told of it.
+         */
+        default InferenceAsyncController whenTerminated(Runnable ended) {
+            InferenceAsyncController wrapped = this;
+            return new InferenceAsyncController() {
+                @Override
+                public void continueInference() {
+                    wrapped.continueInference();
+                }
+
+                @Override
+                public void terminateInference() {
+                    try {
+                        wrapped.terminateInference();
+                    } finally {
+                        ended.run();
+                    }
+                }
+            };
+        }
 
     }
 

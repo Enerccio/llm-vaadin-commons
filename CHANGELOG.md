@@ -212,6 +212,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **A stream the caller ends itself (`InferenceAsyncController.terminateInference`) is over for everybody.** Its connection of the AI is
+  given back, and the listeners (`InferenceListener`) hear that it was cancelled, with the text and the reasoning that came; it stayed
+  *running* for them before. A service that wraps the callbacks of another uses `InferenceAsyncController.whenTerminated`.
 - **A page keeps its updates when a tab from before a restart comes back.** With more than one tab open, the old tab reconnected with the
   number of the new page; Vaadin refused it and marked the connection of the new page as lost, which then showed changes from other threads
   only after its next request. `OwnPushConnection` (`ui`, found through `META-INF/services`) is lost only with its own connection. Nothing

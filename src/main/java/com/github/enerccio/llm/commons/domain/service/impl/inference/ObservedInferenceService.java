@@ -271,7 +271,8 @@ public class ObservedInferenceService implements InferenceService {
                 @Override
                 public void onChunk(InferenceAsyncController controller, ChunkType chunkType, String chunk) throws Exception {
                     chunk(chunkType, chunk);
-                    callback.onChunk(controller, chunkType, chunk);
+                    // a caller that ends the stream itself hears nothing more, the listeners still hear how it ended
+                    callback.onChunk(controller.whenTerminated(() -> finish(Outcome.CANCELLED, null, null, null)), chunkType, chunk);
                 }
 
                 @Override
