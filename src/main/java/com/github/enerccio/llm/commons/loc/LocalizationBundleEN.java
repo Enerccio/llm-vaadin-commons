@@ -364,6 +364,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "Model to replace");
         setValue(L.LABEL_REPLACE_IT_WITH, "Replace it with");
         setValue(L.LABEL_EXTENSIONS, "Extensions");
+        setValue(L.LABEL_LIMIT_REASONING, "Limit the reasoning");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "Reasoning Token Budget");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
@@ -623,6 +625,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "The model was replaced in %d places");
         setValue(L.MSG_MODEL_NOT_USED, "The model is not used in the chosen areas, nothing was changed");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "a request is being answered");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "Enter how many tokens the model may think.");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "The reasoning token budget must be lower than Max Response Tokens (%d): the answer needs the rest.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
@@ -680,6 +684,8 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "Managed: uploads are written here, and the clean-up of resource files deletes the unused ones. Linked: files that are here already are only read, never changed or deleted. This can not be changed later.");
         setValue(L.HELP_REPLACE_MODEL, "Puts another model everywhere the first one is used. Protocols and the dates of the last change stay as they are.");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "The models chosen in the settings of the extensions, and those they keep with your work. Only extensions that are loaded are changed.");
+        setValue(L.HELP_LIMIT_REASONING, "The model stops thinking after a number of tokens and writes the answer. The provider has to support it (llama.cpp, vLLM, OpenRouter, Claude and Gemini models that take a budget); another one ignores it or refuses the request.");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "The reasoning counts into Max Response Tokens, so the budget must be lower.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");

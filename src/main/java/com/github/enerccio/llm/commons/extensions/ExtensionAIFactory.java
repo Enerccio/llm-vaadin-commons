@@ -58,4 +58,14 @@ public interface ExtensionAIFactory {
         return null;
     }
 
+    /**
+     * Whether the provider limits the thinking of its models to the reasoning token budget of the AI
+     * ({@code TokenLimits.reasoningTokens(ai, protocol)}, which its inference service sends). The AI dialog shows the budget only then.
+     *
+     * @return false (the default) when the provider has no such setting
+     */
+    default boolean supportsReasoningBudget() {
+        return false;
+    }
+
 }

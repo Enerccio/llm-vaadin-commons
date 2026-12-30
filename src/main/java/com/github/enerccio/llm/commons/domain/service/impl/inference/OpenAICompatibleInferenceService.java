@@ -445,6 +445,16 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
         return effort == ReasoningEffort.CUSTOM ? ai.getCustomReasoningEffort() : effort.name().toLowerCase(Locale.ROOT);
     }
 
+    /** Whether the address is OpenRouter's, which has names of its own for the reasoning. */
+    static boolean isOpenRouter(String uri) {
+        try {
+            String host = uri == null ? null : java.net.URI.create(uri.trim()).getHost();
+            return host != null && (host.equalsIgnoreCase("openrouter.ai") || host.toLowerCase(Locale.ROOT).endsWith(".openrouter.ai"));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     private interface FunctionObserver {
         void onFunctionCall(LLMToolCall call, String result, boolean failed) throws Exception;
     }
@@ -656,8 +666,26 @@ public class OpenAICompatibleInferenceService implements InferenceService, Initi
             }
         }
 
+        int reasoningTokens = TokenLimits.reasoningTokens(ai, protocol);
+        boolean openRouter = isOpenRouter(ai.getUri());
+        if (reasoningTokens > 0) {
+            if (openRouter) {
+                if (!overridden.contains("reasoning")) {
+                    paramsBuilder.putAdditionalBodyProperty("reasoning", JsonValue.from(Map.of("max_tokens", reasoningTokens)));
+                }
+            } else {
+                // there is no common name: llama.cpp reads the first, vLLM the second, and each ignores the other
+                for (String name : List.of("thinking_budget_tokens", "thinking_token_budget")) {
+                    if (!overridden.contains(name)) {
+                        paramsBuilder.putAdditionalBodyProperty(name, JsonValue.from(reasoningTokens));
+                    }
+                }
+            }
+        }
+
         String effortValue = Boolean.TRUE.equals(ai.getEnabledReasoning()) ? reasoningEffortValue(ai) : null;
-        if (effortValue != null && !overridden.contains("reasoning_effort")) {
+        // OpenRouter takes the effort or the budget, not both
+        if (effortValue != null && !overridden.contains("reasoning_effort") && !(openRouter && reasoningTokens > 0)) {
             paramsBuilder.putAdditionalBodyProperty("reasoning_effort", JsonValue.from(effortValue));
             paramsBuilder.putAdditionalBodyProperty("allowed_openai_params", JsonValue.from(List.of("reasoning_effort")));
         }

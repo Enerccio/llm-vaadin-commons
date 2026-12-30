@@ -82,6 +82,9 @@ service reads them from the `AI` and the `Protocol`. The reasoning effort can be
 types for an OpenAI-compatible model (`AI.getCustomReasoningEffort()`); a provider whose API takes fixed levels treats it
 as its default (a `switch` over the effort needs a branch for it).
 
+A provider that can limit the thinking overrides `supportsReasoningBudget()` of its factory, then the dialog offers the budget, and sends
+`TokenLimits.reasoningTokens(ai, protocol)` when it is greater than 0.
+
 **Secrets.** The attributes are not encrypted. Store an API key with `inferenceServices.protectSecret(key)` and read it
 with `revealSecret` (`null` for a key of another installation). Never show a stored key: disable the field and offer a
 reset.

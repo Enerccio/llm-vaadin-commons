@@ -364,6 +364,8 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "Modello da sostituire");
         setValue(L.LABEL_REPLACE_IT_WITH, "Sostituisci con");
         setValue(L.LABEL_EXTENSIONS, "Estensioni");
+        setValue(L.LABEL_LIMIT_REASONING, "Limita il ragionamento");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "Budget di token per il ragionamento");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
@@ -623,6 +625,8 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "Il modello è stato sostituito in %d punti");
         setValue(L.MSG_MODEL_NOT_USED, "Il modello non è usato nelle aree scelte, non è stato cambiato nulla");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "è in corso la risposta a una richiesta");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "Inserisci quanti token il modello può usare per ragionare.");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "Il budget di token per il ragionamento deve essere inferiore ai token massimi di risposta (%d): la risposta ha bisogno del resto.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");
@@ -680,6 +684,8 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "Gestita: i file caricati vengono salvati qui e la pulizia dei file delle risorse elimina quelli inutilizzati. Collegata: i file già presenti vengono solo letti, mai modificati o eliminati. Non si può cambiare in seguito.");
         setValue(L.HELP_REPLACE_MODEL, "Mette un altro modello ovunque sia usato il primo. I protocolli e le date dell'ultima modifica restano come sono.");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "I modelli scelti nelle impostazioni delle estensioni e quelli che conservano con il tuo lavoro. Vengono modificate solo le estensioni caricate.");
+        setValue(L.HELP_LIMIT_REASONING, "Il modello smette di ragionare dopo un certo numero di token e scrive la risposta. Il fornitore deve supportarlo (llama.cpp, vLLM, OpenRouter, i modelli Claude e Gemini che accettano un budget); un altro lo ignora o rifiuta la richiesta.");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "Il ragionamento conta nei token massimi di risposta, quindi il budget deve essere inferiore.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Le istruzioni di questo turno.");

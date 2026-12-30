@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol;
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
@@ -65,5 +66,27 @@ class TokenLimitsTest {
         assertThat(TokenLimits.responseTokens(ai(null, null), null)).isZero();
         assertThat(TokenLimits.promptTokens(ai(100, 500), null)).as("never negative").isZero();
         assertThat(TokenLimits.promptTokens(null, null)).isZero();
+    }
+
+    @Test
+    void theReasoningBudgetLeavesRoomForTheAnswer() {
+        AI ai = new AI();
+        ai.setEnabledReasoning(true);
+        ai.setMaxCompletionTokens(4000);
+        ai.setReasoningTokenBudget(2000);
+        assertThat(TokenLimits.reasoningTokens(ai, null)).as("off").isZero();
+
+        ai.setReasoningBudgetEnabled(true);
+        assertThat(TokenLimits.reasoningTokens(ai, null)).isEqualTo(2000);
+        ChatCompletionProtocol protocol = new ChatCompletionProtocol();
+        protocol.setReplyTokens(1000);
+        assertThat(TokenLimits.reasoningTokens(ai, protocol)).as("a shorter answer of the protocol").isEqualTo(999);
+
+        ai.setReasoningEffort(com.github.enerccio.llm.commons.domain.collections.ReasoningEffort.NONE);
+        assertThat(TokenLimits.reasoningTokens(ai, null)).as("no reasoning").isZero();
+        ai.setReasoningEffort(null);
+        ai.setEnabledReasoning(false);
+        assertThat(TokenLimits.reasoningTokens(ai, null)).isZero();
+        assertThat(TokenLimits.reasoningTokens(null, null)).isZero();
     }
 }

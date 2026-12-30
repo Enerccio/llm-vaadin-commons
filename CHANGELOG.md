@@ -8,6 +8,11 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **A reasoning token budget for an AI.** `AI.isReasoningBudgetEnabled` and `getReasoningTokenBudget` (extended attributes, **no
+  migration**), a check box and a field in the `AIDialog`, which refuses a budget that is not lower than the response tokens.
+  `TokenLimits.reasoningTokens(ai, protocol)` is what applies to a request (0: no limit). An OpenAI-compatible AI sends it as
+  `thinking_budget_tokens` and `thinking_token_budget`, to OpenRouter as `reasoning.max_tokens`; an extension's provider says that it
+  takes one with `ExtensionAIFactory.supportsReasoningBudget()` (default false: the dialog hides it). Six new keys in every bundle.
 - **Replacing a model everywhere.** `ReplaceModelDialog` (`ui.dialogs`) takes the model to replace, the new one and a checkbox per area;
   `ModelReplacementService` does it in one transaction and refuses a model in use (`ModelInUseException`). An area is a `ModelScope` bean:
   the library has the one of the extensions (`ExtensionModelScope`), an application adds its own. An extension that stores a model

@@ -364,6 +364,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "Nahrazovaný model");
         setValue(L.LABEL_REPLACE_IT_WITH, "Nahradit modelem");
         setValue(L.LABEL_EXTENSIONS, "Rozšíření");
+        setValue(L.LABEL_LIMIT_REASONING, "Omezit uvažování");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "Rozpočet tokenů na uvažování");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilní s OpenAI");
@@ -623,6 +625,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "Model byl nahrazen na %d místech");
         setValue(L.MSG_MODEL_NOT_USED, "Model se ve zvolených oblastech nepoužívá, nic se nezměnilo");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "právě se odpovídá na požadavek");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "Zadejte, kolik tokenů smí model použít na uvažování.");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "Rozpočet tokenů na uvažování musí být nižší než maximální počet tokenů odpovědi (%d): zbytek potřebuje odpověď.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuta hodina den-v-měsíci měsíc den-v-týdnu - např. \"0 3 * * *\" každý den ve 3:00, \"0 */6 * * *\" každých 6 hodin, \"30 2 * * 1\" v pondělí ve 2:30. Funguje také @daily, @weekly a @monthly.");
@@ -680,6 +684,8 @@ public class LocalizationBundleCZ extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "Spravované: nahrané soubory se ukládají sem a úklid souborů zdrojů maže nepoužívané. Propojené: soubory, které tu už jsou, se jen čtou, nikdy se nemění ani nemažou. Později to nelze změnit.");
         setValue(L.HELP_REPLACE_MODEL, "Dá jiný model všude, kde se používá ten první. Protokoly a data poslední změny zůstanou, jak jsou.");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Modely zvolené v nastavení rozšíření a ty, které si ukládají k vaší práci. Změní se jen načtená rozšíření.");
+        setValue(L.HELP_LIMIT_REASONING, "Model po daném počtu tokenů přestane uvažovat a napíše odpověď. Poskytovatel to musí podporovat (llama.cpp, vLLM, OpenRouter, modely Claude a Gemini, které rozpočet přijímají); jiný to ignoruje nebo požadavek odmítne.");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "Uvažování se počítá do maximálního počtu tokenů odpovědi, rozpočet proto musí být nižší.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Instrukce pro tento tah.");

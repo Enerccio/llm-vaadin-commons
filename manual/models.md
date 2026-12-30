@@ -41,7 +41,8 @@ With reasoning on, an AI has a **reasoning effort** (`ReasoningEffort`: `NONE`, 
 OpenAI-compatible AI sends it as `reasoning_effort` in lower case; with `CUSTOM` it sends the AI's custom text
 (`getCustomReasoningEffort()`, an extended attribute) exactly as written, for a model whose chat template takes other values
 (`xhigh`, `off`...), and nothing when that text is empty. A `reasoning_effort` in the AI's additional parameters takes
-precedence over both.
+precedence over both. `isReasoningBudgetEnabled()` and `getReasoningTokenBudget()` limit how many tokens the model may think;
+`TokenLimits.reasoningTokens(ai, protocol)` gives the budget of a request, always lower than the response size, 0 for no limit.
 
 Whether the thinking of an earlier answer goes back to the model is the AI's `ReasoningPassthrough` (`NONE`, `TOOL_CALLS`,
 `ALWAYS`, OpenAI-compatible AIs only). `AI.sendsReasoning(message)` tells it for one message: whoever estimates the tokens of a

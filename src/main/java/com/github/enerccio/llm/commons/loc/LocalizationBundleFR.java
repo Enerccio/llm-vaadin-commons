@@ -364,6 +364,8 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "Modèle à remplacer");
         setValue(L.LABEL_REPLACE_IT_WITH, "Remplacer par");
         setValue(L.LABEL_EXTENSIONS, "Extensions");
+        setValue(L.LABEL_LIMIT_REASONING, "Limiter le raisonnement");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "Budget de jetons de raisonnement");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible OpenAI");
@@ -623,6 +625,8 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "Le modèle a été remplacé à %d endroits");
         setValue(L.MSG_MODEL_NOT_USED, "Le modèle n'est pas utilisé dans les zones choisies, rien n'a été modifié");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "une requête est en cours de réponse");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "Indiquez combien de jetons le modèle peut utiliser pour raisonner.");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "Le budget de jetons de raisonnement doit être inférieur au nombre maximal de jetons de réponse (%d) : la réponse a besoin du reste.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute heure jour-du-mois mois jour-de-la-semaine - p. ex. \"0 3 * * *\" tous les jours à 3 h 00, \"0 */6 * * *\" toutes les 6 heures, \"30 2 * * 1\" le lundi à 2 h 30. @daily, @weekly et @monthly fonctionnent aussi.");
@@ -680,6 +684,8 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "Géré : les fichiers envoyés sont écrits ici, et le nettoyage des fichiers de ressources supprime ceux qui sont inutilisés. Lié : les fichiers déjà présents sont seulement lus, jamais modifiés ni supprimés. Ce choix ne peut pas être modifié ensuite.");
         setValue(L.HELP_REPLACE_MODEL, "Met un autre modèle partout où le premier est utilisé. Les protocoles et les dates de dernière modification ne changent pas.");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Les modèles choisis dans les réglages des extensions et ceux qu'elles gardent avec votre travail. Seules les extensions chargées sont modifiées.");
+        setValue(L.HELP_LIMIT_REASONING, "Le modèle cesse de raisonner après un certain nombre de jetons et écrit la réponse. Le fournisseur doit le prendre en charge (llama.cpp, vLLM, OpenRouter, les modèles Claude et Gemini qui acceptent un budget) ; un autre l'ignore ou refuse la requête.");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "Le raisonnement compte dans le nombre maximal de jetons de réponse, le budget doit donc être inférieur.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Les instructions de ce tour.");

@@ -129,6 +129,36 @@ class AICrudTest extends ExtendableCrudContract<AI> {
         assertThat(llm.lastCompletionRequest().getBody().get("reasoning_effort").getAsString()).isEqualTo("xhigh");
     }
 
+    private com.google.gson.JsonObject requestOf(AI ai) throws Exception {
+        llm.reply("ok");
+        InferenceCollector collector = new InferenceCollector();
+        inferenceServices.forAI(ai).stream(List.of(LLMChatMessage.of(LLMRole.USER, "hi")), collector);
+        assertThat(collector.await(Duration.ofSeconds(10))).isEqualTo(InferenceCollector.Outcome.COMPLETED);
+        return llm.lastCompletionRequest().getBody();
+    }
+
+    @Test
+    void sendsTheReasoningBudgetWhenItIsOn() throws Exception {
+        AI ai = newEntity();
+        ai.setMaxCompletionTokens(4000);
+        ai.setReasoningTokenBudget(1500);
+        ai = aiService.save(ai);
+        assertThat(requestOf(ai).keySet()).as("off").doesNotContain("thinking_budget_tokens", "thinking_token_budget");
+
+        ai.setReasoningBudgetEnabled(true);
+        ai = aiService.save(ai);
+        AI stored = aiService.findForUser(ai.getUuid());
+        assertThat(stored.isReasoningBudgetEnabled()).isTrue();
+        assertThat(stored.getReasoningTokenBudget()).isEqualTo(1500);
+        com.google.gson.JsonObject request = requestOf(ai);
+        assertThat(request.get("thinking_budget_tokens").getAsInt()).isEqualTo(1500);
+        assertThat(request.get("thinking_token_budget").getAsInt()).isEqualTo(1500);
+        assertThat(request.get("reasoning_effort").getAsString()).isEqualTo("high");
+
+        ai.setEnabledReasoning(false);
+        assertThat(requestOf(aiService.save(ai)).keySet()).as("no reasoning").doesNotContain("thinking_budget_tokens");
+    }
+
     @Test
     void sendsNoReasoningEffortWhenTheCustomOneIsEmpty() throws Exception {
         AI ai = newEntity();

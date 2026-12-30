@@ -107,6 +107,8 @@ public class AIServiceImpl extends ExtendableServiceImpl<AI, AIRepository> imple
         copy.setEnabledReasoning(original.getEnabledReasoning());
         copy.setReasoningEffort(original.getReasoningEffort());
         copy.setCustomReasoningEffort(original.getCustomReasoningEffort());
+        copy.setReasoningBudgetEnabled(original.isReasoningBudgetEnabled());
+        copy.setReasoningTokenBudget(original.getReasoningTokenBudget());
         copy.setMaxCompletionTokens(original.getMaxCompletionTokens());
         copy.setMaxContext(original.getMaxContext());
         copy.setMaxConcurrentRequests(original.getMaxConcurrentRequests());

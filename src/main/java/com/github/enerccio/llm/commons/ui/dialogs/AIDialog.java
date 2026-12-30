@@ -94,6 +94,8 @@ public class AIDialog extends Dialog implements LLMInteract {
     private Checkbox enabledReasoningCheckbox;
     private ComboBox<ReasoningEffort> reasoningEffortCombo;
     private TextField customReasoningEffortField;
+    private Checkbox reasoningBudgetCheckbox;
+    private IntegerField reasoningBudgetField;
     private ComboBox<ReasoningPassthrough> reasoningPassthroughCombo;
 
     // Per type fields (in tab 2)
@@ -179,6 +181,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         generalFormLayout.setColspan(jailbreakField, 2);
         generalFormLayout.add(enabledReasoningCheckbox, reasoningEffortCombo);
         generalFormLayout.add(customReasoningEffortField, 2);
+        generalFormLayout.add(reasoningBudgetCheckbox, reasoningBudgetField);
         generalFormLayout.add(maxConcurrentField, 2);
         generalFormLayout.add(gpuLockSelect, 2);
         generalFormLayout.add(multimodalCheckbox, 2);
@@ -238,7 +241,7 @@ public class AIDialog extends Dialog implements LLMInteract {
         footerLayout.add(cancelButton, saveButton);
         getFooter().add(footerLayout);
         DialogShortcuts.submitWith(saveButton, nameField, maxContextField, maxResponseField, maxConcurrentField, jailbreakField,
-                urlField, apiKeyField, additionalParametersField, requestTimeoutField, maxRetriesField);
+                urlField, apiKeyField, additionalParametersField, requestTimeoutField, maxRetriesField, reasoningBudgetField);
     }
 
     /**
@@ -268,6 +271,9 @@ public class AIDialog extends Dialog implements LLMInteract {
         }
         if (context != null && response != null && context > 0 && response > 0 && response >= context) {
             problems.add("\"" + maxResponseField.getLabel() + "\": must be smaller than \"" + maxContextField.getLabel() + "\"");
+        }
+        if (reasoningBudgetField != null && reasoningBudgetError() != null) {
+            problems.add("\"" + reasoningBudgetField.getLabel() + "\": must be greater than zero and smaller than \"" + maxResponseField.getLabel() + "\"");
         }
         if (typeCombo.getValue() == AIType.OPEN_AI_COMPATIBLE && additionalParametersField != null
                 && StringUtils.isNotBlank(additionalParametersField.getValue())) {
@@ -374,6 +380,21 @@ public class AIDialog extends Dialog implements LLMInteract {
             customReasoningEffortField.setEnabled(Boolean.TRUE.equals(event.getValue()));
         });
         reasoningEffortCombo.addValueChangeListener(event -> customReasoningEffortField.setVisible(event.getValue() == ReasoningEffort.CUSTOM));
+
+        reasoningBudgetCheckbox = new Checkbox(loc.getValue(L.LABEL_LIMIT_REASONING));
+        reasoningBudgetCheckbox.setHelperText(loc.getValue(L.HELP_LIMIT_REASONING));
+        reasoningBudgetField = new IntegerField(loc.getValue(L.LABEL_REASONING_TOKEN_BUDGET));
+        reasoningBudgetField.setHelperText(loc.getValue(L.HELP_REASONING_TOKEN_BUDGET));
+        reasoningBudgetField.setMin(1);
+        reasoningBudgetField.setWidthFull();
+        // the field says what is wrong by itself, see updateReasoningBudget
+        reasoningBudgetField.setManualValidation(true);
+        reasoningBudgetCheckbox.addValueChangeListener(_ -> updateReasoningBudget());
+        reasoningBudgetField.addValueChangeListener(_ -> updateReasoningBudget());
+        maxResponseField.addValueChangeListener(_ -> updateReasoningBudget());
+        enabledReasoningCheckbox.addValueChangeListener(_ -> updateReasoningBudget());
+        reasoningEffortCombo.addValueChangeListener(_ -> updateReasoningBudget());
+        updateReasoningBudget();
 
         reasoningPassthroughCombo = new ComboBox<>(loc.getValue(L.LABEL_REASONING_PASSTHROUGH));
         reasoningPassthroughCombo.setItems(ReasoningPassthrough.values());
@@ -517,6 +538,8 @@ public class AIDialog extends Dialog implements LLMInteract {
             dynamicFormLayout.setColspan(providerCombo, 2);
             addExtensionSettings();
         }
+        // the provider decides whether there is a budget
+        updateReasoningBudget();
     }
 
     /**
@@ -612,6 +635,8 @@ public class AIDialog extends Dialog implements LLMInteract {
         reasoningEffortCombo.setEnabled(Boolean.TRUE.equals(ai.getEnabledReasoning()));
         customReasoningEffortField.setValue(Objects.toString(ai.getCustomReasoningEffort(), ""));
         customReasoningEffortField.setEnabled(Boolean.TRUE.equals(ai.getEnabledReasoning()));
+        reasoningBudgetField.setValue(ai.getReasoningTokenBudget());
+        reasoningBudgetCheckbox.setValue(ai.isReasoningBudgetEnabled());
 
         if (ai.getAiType() == AIType.OPEN_AI_COMPATIBLE && ai instanceof OpenAICompatible compatible) {
             reasoningPassthroughCombo.setValue(compatible.getReasoningPassthrough());
@@ -927,16 +952,19 @@ public class AIDialog extends Dialog implements LLMInteract {
         copy.setEnabledReasoning(enabledReasoningCheckbox.getValue());
         copy.setReasoningEffort(reasoningEffortCombo.getValue());
         copy.setCustomReasoningEffort(customReasoningEffortField.getValue());
+        copy.setReasoningBudgetEnabled(reasoningBudgetCheckbox.getValue());
+        copy.setReasoningTokenBudget(reasoningBudgetField.getValue());
         extensionForm.apply(copy);
         return copy;
     }
 
-    @PublicAPI(from = "1.0.0",
+    @PublicAPI(from = "1.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "name", type = String.class),
                     @APILocals(name = "type", type = AIType.class),
                     @APILocals(name = "maxContext", type = Integer.class),
                     @APILocals(name = "maxResponse", type = Integer.class),
+                    @APILocals(name = "budgetError", type = String.class),
                     @APILocals(name = "additionalParams", type = String.class),
                     @APILocals(name = "jsonElement", type = JsonElement.class),
                     @APILocals(name = "e", type = Exception.class),
@@ -959,6 +987,13 @@ public class AIDialog extends Dialog implements LLMInteract {
 
         if (maxResponse >= maxContext) {
             Notification.warning(loc.getValue(L.MSG_AI_RESPONSE_EXCEEDS_CONTEXT));
+            return;
+        }
+
+        String budgetError = reasoningBudgetError();
+        if (budgetError != null) {
+            updateReasoningBudget();
+            Notification.warning(budgetError);
             return;
         }
 
@@ -1039,6 +1074,8 @@ public class AIDialog extends Dialog implements LLMInteract {
             ai.setEnabledReasoning(enabledReasoningCheckbox.getValue());
             ai.setReasoningEffort(reasoningEffortCombo.getValue());
             ai.setCustomReasoningEffort(customReasoningEffortField.getValue());
+            ai.setReasoningBudgetEnabled(reasoningBudgetCheckbox.getValue());
+            ai.setReasoningTokenBudget(reasoningBudgetField.getValue());
 
             if (type == AIType.OPEN_AI_COMPATIBLE && ai instanceof OpenAICompatible compatible) {
                 compatible.setReasoningPassthrough(reasoningPassthroughCombo.getValue());
@@ -1073,6 +1110,53 @@ public class AIDialog extends Dialog implements LLMInteract {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Whether the reasoning token budget applies as the dialog is filled now: reasoning is on and the provider takes a budget. */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = boolean.class))
+    private boolean isReasoningBudgetUsable() {
+        return Boolean.TRUE.equals(enabledReasoningCheckbox.getValue()) && reasoningEffortCombo.getValue() != ReasoningEffort.NONE
+                && isReasoningBudgetSupported();
+    }
+
+    /** Every OpenAI compatible provider may take a budget, an extension says whether its provider does. */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = boolean.class))
+    private boolean isReasoningBudgetSupported() {
+        return typeCombo.getValue() != AIType.EXTENSION || extensionFactory != null && extensionFactory.supportsReasoningBudget();
+    }
+
+    /** What is wrong with the reasoning token budget, null when it can be saved (also while it does not apply). */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = String.class),
+            locals = {@APILocals(name = "budget", type = Integer.class),
+                    @APILocals(name = "maxResponse", type = Integer.class)})
+    private String reasoningBudgetError() {
+        if (!isReasoningBudgetUsable() || !Boolean.TRUE.equals(reasoningBudgetCheckbox.getValue())) {
+            return null;
+        }
+        Integer budget = reasoningBudgetField.getValue();
+        if (budget == null || budget <= 0) {
+            return loc.getValue(L.MSG_REASONING_BUDGET_REQUIRED);
+        }
+        Integer maxResponse = maxResponseField.getValue();
+        return maxResponse != null && budget >= maxResponse
+                ? String.format(loc.getValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE), maxResponse) : null;
+    }
+
+    /** Shows the budget where the provider takes one, lets it be changed while reasoning is on, and marks a wrong one. */
+    @PublicAPI(from = "1.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "error", type = String.class)})
+    private void updateReasoningBudget() {
+        reasoningBudgetCheckbox.setVisible(isReasoningBudgetSupported());
+        reasoningBudgetField.setVisible(isReasoningBudgetSupported());
+        reasoningBudgetCheckbox.setEnabled(isReasoningBudgetUsable());
+        reasoningBudgetField.setEnabled(isReasoningBudgetUsable() && Boolean.TRUE.equals(reasoningBudgetCheckbox.getValue()));
+        String error = reasoningBudgetError();
+        reasoningBudgetField.setErrorMessage(error);
+        reasoningBudgetField.setInvalid(error != null);
     }
 
     /**

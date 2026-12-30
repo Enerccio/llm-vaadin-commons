@@ -83,6 +83,16 @@ public class AI extends ExtendableEntity {
     @ExtendedAttribute
     private String customReasoningEffort;
 
+    /** Whether the tokens the model may think are limited to {@link #reasoningTokenBudget}. */
+    @Transient
+    @ExtendedAttribute
+    private Boolean reasoningBudgetEnabled;
+
+    /** The most tokens the model may think in an answer, kept while the limit is off. */
+    @Transient
+    @ExtendedAttribute
+    private Integer reasoningTokenBudget;
+
     /**
      * Whether the model is multimodal (takes images): the application sends it the images that belong to a request. A
      * model without vision refuses such a request. Off when never set. The field keeps its old name because it is the key of the stored extended attribute.
@@ -314,6 +324,29 @@ public class AI extends ExtendableEntity {
     /** Sets how much the model may think. */
     public void setReasoningEffort(ReasoningEffort reasoningEffort) {
         this.reasoningEffort = reasoningEffort;
+    }
+
+    /** Whether the thinking of the model is limited, see {@link #getReasoningTokenBudget()}. Off when never set. */
+    public boolean isReasoningBudgetEnabled() {
+        return Boolean.TRUE.equals(reasoningBudgetEnabled);
+    }
+
+    /** Turns the limit of the thinking on or off. */
+    public void setReasoningBudgetEnabled(boolean reasoningBudgetEnabled) {
+        this.reasoningBudgetEnabled = reasoningBudgetEnabled;
+    }
+
+    /**
+     * The most tokens the model may think in an answer as it was entered, null when never set. What applies to a request is
+     * {@code TokenLimits.reasoningTokens}.
+     */
+    public Integer getReasoningTokenBudget() {
+        return reasoningTokenBudget;
+    }
+
+    /** Sets the most tokens the model may think in an answer; it has to be smaller than {@link #getMaxCompletionTokens()}, the answer needs the rest. */
+    public void setReasoningTokenBudget(Integer reasoningTokenBudget) {
+        this.reasoningTokenBudget = reasoningTokenBudget;
     }
 
     /** The reasoning effort sent as written with {@link ReasoningEffort#CUSTOM}, {@code null} when none is set. */

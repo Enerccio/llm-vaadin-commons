@@ -364,6 +364,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "置き換えるモデル");
         setValue(L.LABEL_REPLACE_IT_WITH, "新しいモデル");
         setValue(L.LABEL_EXTENSIONS, "拡張機能");
+        setValue(L.LABEL_LIMIT_REASONING, "推論を制限する");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "推論トークンの上限");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
@@ -623,6 +625,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "%d か所でモデルを置き換えました");
         setValue(L.MSG_MODEL_NOT_USED, "選んだ範囲ではこのモデルは使われていません。何も変更されませんでした");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "リクエストに応答中");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "モデルが推論に使えるトークン数を入力してください。");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "推論トークンの上限は最大応答トークン数 (%d) より小さくする必要があります。残りは回答に使われます。");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
@@ -680,6 +684,8 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "管理: アップロードしたファイルをここに保存し、リソースファイルの整理で使われていないものを削除します。リンク: すでにあるファイルを読み取るだけで、変更も削除もしません。後から変更することはできません。");
         setValue(L.HELP_REPLACE_MODEL, "最初のモデルが使われているすべての場所を別のモデルに置き換えます。プロトコルと最終更新日時はそのままです。");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "拡張機能の設定で選んだモデルと、作品と一緒に保存されているモデル。読み込まれている拡張機能だけが変更されます。");
+        setValue(L.HELP_LIMIT_REASONING, "指定したトークン数でモデルが推論をやめ、回答を書きます。プロバイダーの対応が必要です (llama.cpp、vLLM、OpenRouter、上限を受け付ける Claude と Gemini のモデル)。対応していない場合は無視されるか、リクエストが拒否されます。");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "推論は最大応答トークン数に含まれるため、上限はそれより小さくする必要があります。");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");

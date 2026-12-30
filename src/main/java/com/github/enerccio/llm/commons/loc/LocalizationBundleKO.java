@@ -364,6 +364,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "바꿀 모델");
         setValue(L.LABEL_REPLACE_IT_WITH, "새 모델");
         setValue(L.LABEL_EXTENSIONS, "확장 기능");
+        setValue(L.LABEL_LIMIT_REASONING, "추론 제한");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "추론 토큰 예산");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
@@ -623,6 +625,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "%d곳에서 모델을 바꿨습니다");
         setValue(L.MSG_MODEL_NOT_USED, "선택한 영역에서 이 모델을 사용하지 않습니다. 변경된 내용이 없습니다");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "요청에 응답하는 중");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "모델이 추론에 사용할 수 있는 토큰 수를 입력하세요.");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "추론 토큰 예산은 최대 응답 토큰(%d)보다 작아야 합니다. 나머지는 답변에 필요합니다.");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
@@ -680,6 +684,8 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "관리형: 업로드한 파일을 여기에 저장하고, 리소스 파일 정리에서 사용하지 않는 파일을 삭제합니다. 연결형: 이미 있는 파일을 읽기만 하고 변경하거나 삭제하지 않습니다. 나중에 바꿀 수 없습니다.");
         setValue(L.HELP_REPLACE_MODEL, "첫 번째 모델을 사용하는 모든 곳에 다른 모델을 넣습니다. 프로토콜과 마지막 수정 날짜는 그대로입니다.");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "확장 기능 설정에서 선택한 모델과 작업에 함께 저장된 모델입니다. 로드된 확장 기능만 변경됩니다.");
+        setValue(L.HELP_LIMIT_REASONING, "모델이 정해진 토큰 수만큼 추론한 뒤 답변을 씁니다. 제공자가 지원해야 합니다(llama.cpp, vLLM, OpenRouter, 예산을 받는 Claude 및 Gemini 모델). 지원하지 않으면 무시하거나 요청을 거부합니다.");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "추론은 최대 응답 토큰에 포함되므로 예산은 그보다 작아야 합니다.");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");

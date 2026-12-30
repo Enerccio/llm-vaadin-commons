@@ -1,5 +1,6 @@
 package com.github.enerccio.llm.commons.domain.components;
 
+import com.github.enerccio.llm.commons.domain.collections.ReasoningEffort;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 
@@ -26,6 +27,19 @@ public final class TokenLimits {
      */
     public static int responseTokens(AI ai, Protocol protocol) {
         return limit(protocol == null ? null : protocol.getReplyTokens(), ai == null ? null : ai.getMaxCompletionTokens());
+    }
+
+    /**
+     * The most tokens the model may think: the reasoning budget of the AI when its reasoning and the budget are on, always less than the
+     * response size (a protocol can allow a shorter one), so that something is left for the answer. 0 means not limited.
+     */
+    public static int reasoningTokens(AI ai, Protocol protocol) {
+        if (ai == null || !Boolean.TRUE.equals(ai.getEnabledReasoning()) || ai.getReasoningEffort() == ReasoningEffort.NONE
+                || !ai.isReasoningBudgetEnabled() || !isSet(ai.getReasoningTokenBudget())) {
+            return 0;
+        }
+        int response = responseTokens(ai, protocol);
+        return response > 1 ? Math.min(ai.getReasoningTokenBudget(), response - 1) : ai.getReasoningTokenBudget();
     }
 
     /**
