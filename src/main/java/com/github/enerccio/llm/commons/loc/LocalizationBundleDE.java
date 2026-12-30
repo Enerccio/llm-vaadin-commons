@@ -358,6 +358,12 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Umgang mit den Dateien");
         setValue(L.LABEL_STORAGE_USERS, "Benutzer, die ihn verwenden dürfen");
         setValue(L.LABEL_EXTERNAL_FILE, "Externe Datei");
+        setValue(L.LABEL_REPLACE, "Ersetzen");
+        setValue(L.LABEL_REPLACE_MODEL, "Modell ersetzen");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Zu ersetzendes Modell");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Ersetzen durch");
+        setValue(L.LABEL_EXTENSIONS, "Erweiterungen");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI-kompatibel");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -460,6 +466,8 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "Der Ordner überschneidet sich mit dem eines anderen Speicherorts. Nur verknüpfte dürfen sich überschneiden.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Der Ordner gehört zu einem anderen Speicherort dieser oder einer anderen Installation. Wähle einen leeren Ordner.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Der Datenträger ist wahrscheinlich nicht eingehängt: Die Datei %s dieses Speicherorts ist nicht im Ordner. Wurde sie gelöscht, lege sie mit dem Text %s neu an.");
+        setValue(L.ERROR_MODEL_IN_USE, "Das Modell wird gerade verwendet und kann jetzt nicht ersetzt werden: %s");
+
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Das Formular kann nicht gespeichert werden.");
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE_EXT, "Das Formular kann nicht gespeichert werden. Ungültige Felder: ");
@@ -609,6 +617,10 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s gibt es schon. Wähle einen anderen Namen.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "Der Ordner funktioniert.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "Speicherort %s entfernen? Ressourcen verwenden %s seiner Dateien, die dann nicht mehr verfügbar sind. Es wird keine Datei gelöscht.");
+        setValue(L.MSG_MODEL_REPLACED, "Das Modell wurde an %d Stellen ersetzt");
+        setValue(L.MSG_MODEL_NOT_USED, "Das Modell wird in den gewählten Bereichen nicht verwendet, es wurde nichts geändert");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "eine Anfrage wird gerade beantwortet");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "Minute Stunde Tag-des-Monats Monat Wochentag – z. B. „0 3 * * *“ jeden Tag um 3:00, „0 */6 * * *“ alle 6 Stunden, „30 2 * * 1“ montags um 2:30. @daily, @weekly und @monthly funktionieren ebenfalls.");
         setValue(L.HELP_BACKUP_KEEP, "Ältere geplante Sicherungen werden gelöscht, 0 behält alle. Manuelle Sicherungen werden nie gelöscht.");
@@ -662,6 +674,9 @@ public class LocalizationBundleDE extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Lässt den laufenden Schritt zu Ende laufen und wartet vor dem nächsten, bis du fortsetzt oder die Pause abläuft");
         setValue(L.HELP_STORAGE_LOCATIONS, "Ordner außerhalb des Datenordners für große Dateien wie Videos, zum Beispiel auf einem eingehängten Datenträger. Nur die von dir gewählten Benutzer können einen Speicherort verwenden.");
         setValue(L.HELP_STORAGE_MODE, "Verwaltet: Uploads werden hier gespeichert, und die Bereinigung der Ressourcendateien löscht die unbenutzten. Verknüpft: Bereits vorhandene Dateien werden nur gelesen, nie geändert oder gelöscht. Das lässt sich später nicht ändern.");
+        setValue(L.HELP_REPLACE_MODEL, "Setzt überall, wo das erste Modell verwendet wird, ein anderes ein. Protokolle und das Datum der letzten Änderung bleiben, wie sie sind.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Die Modelle aus den Einstellungen der Erweiterungen und die, die sie bei deiner Arbeit speichern. Nur geladene Erweiterungen werden geändert.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Die Anweisungen für diesen Zug.");
         setValue(L.DESC_MACRO_USER, "Der Name des Benutzers (der Persona-Name von SillyTavern).");

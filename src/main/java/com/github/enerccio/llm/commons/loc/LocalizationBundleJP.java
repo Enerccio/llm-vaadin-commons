@@ -359,6 +359,12 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "ファイルの扱い");
         setValue(L.LABEL_STORAGE_USERS, "使用できるユーザー");
         setValue(L.LABEL_EXTERNAL_FILE, "外部ファイル");
+        setValue(L.LABEL_REPLACE, "置換");
+        setValue(L.LABEL_REPLACE_MODEL, "モデルを置き換える");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "置き換えるモデル");
+        setValue(L.LABEL_REPLACE_IT_WITH, "新しいモデル");
+        setValue(L.LABEL_EXTENSIONS, "拡張機能");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 互換");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "チャット補完");
@@ -462,6 +468,7 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "フォルダーが別の保存場所のフォルダーと重なっています。重なってよいのはリンクの保存場所だけです。");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "このフォルダーは、このインストールまたは別のインストールの保存場所のものです。空のフォルダーを選んでください。");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "ディスクがマウントされていない可能性があります。この保存場所のファイル %s がフォルダーにありません。削除した場合は、%s という内容で作り直してください。");
+        setValue(L.ERROR_MODEL_IN_USE, "このモデルは使用中のため、今は置き換えられません: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "フォームを保存できません。");
@@ -613,6 +620,10 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s はすでに存在します。別の名前を選んでください。");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "フォルダーは使用できます。");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "保存場所 %s を外しますか？リソースが使っている %s 個のファイルが利用できなくなります。ファイルは削除されません。");
+        setValue(L.MSG_MODEL_REPLACED, "%d か所でモデルを置き換えました");
+        setValue(L.MSG_MODEL_NOT_USED, "選んだ範囲ではこのモデルは使われていません。何も変更されませんでした");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "リクエストに応答中");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 時 日 月 曜日 - 例：\"0 3 * * *\" は毎日3:00、\"0 */6 * * *\" は6時間ごと、\"30 2 * * 1\" は毎週月曜日の2:30。@daily、@weekly、@monthly も使えます。");
         setValue(L.HELP_BACKUP_KEEP, "古い定期バックアップは削除されます。0 ですべて保持します。手動バックアップは削除されません。");
@@ -667,6 +678,9 @@ public class LocalizationBundleJP extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "実行中のステップは最後まで行い、次のステップの前で、再開するか一時停止の時間が切れるまで待ちます");
         setValue(L.HELP_STORAGE_LOCATIONS, "動画などの大きなファイルのための、データフォルダーの外にあるフォルダーです（マウントしたディスクなど）。選んだユーザーだけが保存場所を使えます。");
         setValue(L.HELP_STORAGE_MODE, "管理: アップロードしたファイルをここに保存し、リソースファイルの整理で使われていないものを削除します。リンク: すでにあるファイルを読み取るだけで、変更も削除もしません。後から変更することはできません。");
+        setValue(L.HELP_REPLACE_MODEL, "最初のモデルが使われているすべての場所を別のモデルに置き換えます。プロトコルと最終更新日時はそのままです。");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "拡張機能の設定で選んだモデルと、作品と一緒に保存されているモデル。読み込まれている拡張機能だけが変更されます。");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "このターンの指示。");
         setValue(L.DESC_MACRO_USER, "ユーザーの名前（SillyTavern のペルソナ名）。");

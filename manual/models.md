@@ -12,6 +12,8 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceServices.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/AIGate.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/ModelScope.java
+  - src/main/java/com/github/enerccio/llm/commons/domain/service/ModelReplacementService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/AILimitService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/UsageService.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/TokenizerService.java
@@ -104,6 +106,30 @@ Never call a model inside a transaction or on the UI thread: run it on a worker 
   period (added in SQL, so parallel requests lose nothing).
 - **Session id**: `InferenceServices.currentSessionId()` is a stable, derived id of the user and the kind of work
   (`Configuration.hmac`), sent to the model server so that a proxy can keep a cache slot per conversation.
+
+## Replacing a model
+
+`ReplaceModelDialog` puts another model everywhere the current user uses the first one. The work is in `ModelReplacementService`:
+`getScopes()`, `findUses(ai)` and `replace(from, to, scopeIds)`, which returns how many references were replaced. All areas are changed
+in one transaction, an exception takes back everything.
+
+An area is a `ModelScope` bean: an id, a name and a help text for its checkbox, `replace(ModelReplacement)` and, when only the area knows
+it, `findUses` (for example an agent that waits for the user). The library has `ExtensionModelScope`, which calls every
+[replacer of an extension](extensions/index.md); an application declares one bean per area of its own, in the order of
+the checkboxes:
+
+```xml
+<bean class="com.github.enerccio.llm.commons.extensions.ModelReplacers" />
+<bean class="com.example.app.ProjectModelScope" />
+<bean class="com.github.enerccio.llm.commons.domain.service.impl.ExtensionModelScope" />
+<bean class="com.github.enerccio.llm.commons.domain.service.impl.ModelReplacementServiceImpl" />
+```
+
+A scope changes only what the current user owns (a shared model is used by others too) and saves with `saveWithoutModification`, so the
+dates of the last change stay.
+
+A model in use is refused with `ModelInUseException`: a request is on its way to it or waits at the gate, a run that asked it
+(`Run.isUsingModel`) still works, or a scope reports a use. What another user does with a shared model is not named.
 
 ## Tokenizers
 

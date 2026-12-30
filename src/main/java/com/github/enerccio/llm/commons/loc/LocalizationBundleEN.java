@@ -359,6 +359,12 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Use of the files");
         setValue(L.LABEL_STORAGE_USERS, "Users who may use it");
         setValue(L.LABEL_EXTERNAL_FILE, "External file");
+        setValue(L.LABEL_REPLACE, "Replace");
+        setValue(L.LABEL_REPLACE_MODEL, "Replace a model");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Model to replace");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Replace it with");
+        setValue(L.LABEL_EXTENSIONS, "Extensions");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI Compatible");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -462,6 +468,7 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "The folder overlaps the one of another storage location. Only linked ones may overlap.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "The folder belongs to another storage location, of this or another installation. Choose an empty folder.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "The disk is probably not mounted: the file %s of this storage location is not in the folder. If it was deleted, create it again with the text %s.");
+        setValue(L.ERROR_MODEL_IN_USE, "The model is in use and can't be replaced now: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Cannot save form.");
@@ -613,6 +620,10 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s already exists. Choose another name.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "The folder works.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "Remove the storage location %s? Resources use %s of its files, which become unavailable. No file is deleted.");
+        setValue(L.MSG_MODEL_REPLACED, "The model was replaced in %d places");
+        setValue(L.MSG_MODEL_NOT_USED, "The model is not used in the chosen areas, nothing was changed");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "a request is being answered");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute hour day-of-month month day-of-week - e.g. \"0 3 * * *\" every day at 3:00, \"0 */6 * * *\" every 6 hours, \"30 2 * * 1\" Mondays at 2:30. @daily, @weekly and @monthly work too.");
         setValue(L.HELP_BACKUP_KEEP, "Older scheduled backups are deleted, 0 keeps all. Manual backups are never deleted.");
@@ -667,6 +678,9 @@ public class LocalizationBundleEN extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Lets the step in progress finish, then waits before the next one until you resume it or the pause times out");
         setValue(L.HELP_STORAGE_LOCATIONS, "Folders outside the data folder for big files such as videos, for example on a mounted disk. Only the users you choose can use a location.");
         setValue(L.HELP_STORAGE_MODE, "Managed: uploads are written here, and the clean-up of resource files deletes the unused ones. Linked: files that are here already are only read, never changed or deleted. This can not be changed later.");
+        setValue(L.HELP_REPLACE_MODEL, "Puts another model everywhere the first one is used. Protocols and the dates of the last change stay as they are.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "The models chosen in the settings of the extensions, and those they keep with your work. Only extensions that are loaded are changed.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "The instructions for this turn.");
         setValue(L.DESC_MACRO_USER, "The name of the user (SillyTavern's persona name).");

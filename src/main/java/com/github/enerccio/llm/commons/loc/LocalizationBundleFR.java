@@ -359,6 +359,12 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Utilisation des fichiers");
         setValue(L.LABEL_STORAGE_USERS, "Utilisateurs autorisés");
         setValue(L.LABEL_EXTERNAL_FILE, "Fichier externe");
+        setValue(L.LABEL_REPLACE, "Remplacer");
+        setValue(L.LABEL_REPLACE_MODEL, "Remplacer un modèle");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Modèle à remplacer");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Remplacer par");
+        setValue(L.LABEL_EXTENSIONS, "Extensions");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -462,6 +468,7 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "Le dossier chevauche celui d'un autre emplacement de stockage. Seuls les emplacements liés peuvent se chevaucher.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Le dossier appartient à un autre emplacement de stockage, de cette installation ou d'une autre. Choisissez un dossier vide.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Le disque n'est probablement pas monté : le fichier %s de cet emplacement n'est pas dans le dossier. S'il a été supprimé, recréez-le avec le texte %s.");
+        setValue(L.ERROR_MODEL_IN_USE, "Le modèle est en cours d'utilisation et ne peut pas être remplacé maintenant : %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Impossible d'enregistrer le formulaire.");
@@ -613,6 +620,10 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s existe déjà. Choisissez un autre nom.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "Le dossier fonctionne.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "Retirer l'emplacement de stockage %s ? Des ressources utilisent %s de ses fichiers, qui deviendront indisponibles. Aucun fichier n'est supprimé.");
+        setValue(L.MSG_MODEL_REPLACED, "Le modèle a été remplacé à %d endroits");
+        setValue(L.MSG_MODEL_NOT_USED, "Le modèle n'est pas utilisé dans les zones choisies, rien n'a été modifié");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "une requête est en cours de réponse");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minute heure jour-du-mois mois jour-de-la-semaine - p. ex. \"0 3 * * *\" tous les jours à 3 h 00, \"0 */6 * * *\" toutes les 6 heures, \"30 2 * * 1\" le lundi à 2 h 30. @daily, @weekly et @monthly fonctionnent aussi.");
         setValue(L.HELP_BACKUP_KEEP, "Les sauvegardes planifiées plus anciennes sont supprimées, 0 les garde toutes. Les sauvegardes manuelles ne sont jamais supprimées.");
@@ -667,6 +678,9 @@ public class LocalizationBundleFR extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Laisse l'étape en cours se terminer, puis attend avant la suivante jusqu'à ce que vous repreniez ou que la pause expire");
         setValue(L.HELP_STORAGE_LOCATIONS, "Dossiers hors du dossier de données pour les gros fichiers comme les vidéos, par exemple sur un disque monté. Seuls les utilisateurs que vous choisissez peuvent utiliser un emplacement.");
         setValue(L.HELP_STORAGE_MODE, "Géré : les fichiers envoyés sont écrits ici, et le nettoyage des fichiers de ressources supprime ceux qui sont inutilisés. Lié : les fichiers déjà présents sont seulement lus, jamais modifiés ni supprimés. Ce choix ne peut pas être modifié ensuite.");
+        setValue(L.HELP_REPLACE_MODEL, "Met un autre modèle partout où le premier est utilisé. Les protocoles et les dates de dernière modification ne changent pas.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Les modèles choisis dans les réglages des extensions et ceux qu'elles gardent avec votre travail. Seules les extensions chargées sont modifiées.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Les instructions de ce tour.");
         setValue(L.DESC_MACRO_USER, "Le nom de l'utilisateur (le nom de persona de SillyTavern).");

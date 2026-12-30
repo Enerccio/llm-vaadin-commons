@@ -103,6 +103,11 @@ the same key replaces the old one and keeps its place.
   run)` is shown for its kinds; `run` gets the `InferenceScope(kind, scope)` on screen at the click. The application
   puts an `InferenceScopeActionBar(kind, scope supplier, iconsOnly)` where it shows such a run; the bar hides itself
   while it has no button.
+- **`ModelReplacers`**: what an extension that stores a model does when the user [replaces a model](../models.md#replacing-a-model). A
+  `Replacer(key, label, action)`; the action gets a `ModelReplacement` with the old and the new `AI`, changes what the
+  extension stores for the current user (`replaceIn(json, fields)` replaces the uuids and ids in a JSON tree, `matches` compares
+  one value), saves it without a new date and returns how many references it replaced. It runs in the transaction of the whole
+  replacement: an exception takes back all of it.
 
 ```java
 userExtensions.register(bundle.getSymbolicName(),

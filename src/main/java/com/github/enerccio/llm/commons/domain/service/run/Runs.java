@@ -227,6 +227,8 @@ public final class Runs {
         private final Instant started = Instant.now();
         private final List<Hold> holds = new CopyOnWriteArrayList<>();
         private final Text text = new Text();
+        // the uuids of the models it asked, see isUsingModel
+        private final Set<String> models = java.util.concurrent.ConcurrentHashMap.newKeySet();
         private final AtomicBoolean noticed = new AtomicBoolean();
         private volatile boolean ended;
         private volatile boolean stopping;
@@ -537,6 +539,25 @@ public final class Runs {
             if (parent != null) {
                 parent.requestStarted();
             }
+        }
+
+        /** The run asks the model with the uuid (its request may still wait for a connection). */
+        public void asksModel(String uuid) {
+            if (uuid == null) {
+                return;
+            }
+            models.add(uuid);
+            if (parent != null) {
+                parent.asksModel(uuid);
+            }
+        }
+
+        /**
+         * Whether the run works with the model: it asked it before and goes on, so it may ask it again. A run that waits for the user or
+         * lives only as long as its window does not, unless a thread works for it.
+         */
+        public boolean isUsingModel(String uuid) {
+            return !ended && uuid != null && models.contains(uuid) && (isWorking() || !waitingForUser && !window);
         }
 
         /** The request of the run waits for a connection: {@code ahead} before it, 0 when it is sent. */

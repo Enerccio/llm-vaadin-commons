@@ -359,6 +359,12 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Uso dei file");
         setValue(L.LABEL_STORAGE_USERS, "Utenti che possono usarla");
         setValue(L.LABEL_EXTERNAL_FILE, "File esterno");
+        setValue(L.LABEL_REPLACE, "Sostituisci");
+        setValue(L.LABEL_REPLACE_MODEL, "Sostituisci un modello");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Modello da sostituire");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Sostituisci con");
+        setValue(L.LABEL_EXTENSIONS, "Estensioni");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatibile con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -462,6 +468,7 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "La cartella si sovrappone a quella di un'altra posizione di archiviazione. Solo quelle collegate possono sovrapporsi.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "La cartella appartiene a un'altra posizione di archiviazione, di questa o di un'altra installazione. Scegli una cartella vuota.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Probabilmente il disco non è montato: il file %s di questa posizione non è nella cartella. Se è stato eliminato, ricrealo con il testo %s.");
+        setValue(L.ERROR_MODEL_IN_USE, "Il modello è in uso e non può essere sostituito ora: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Impossibile salvare il modulo.");
@@ -613,6 +620,10 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s esiste già. Scegli un altro nome.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "La cartella funziona.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "Rimuovere la posizione di archiviazione %s? Le risorse usano %s dei suoi file, che non saranno più disponibili. Nessun file viene eliminato.");
+        setValue(L.MSG_MODEL_REPLACED, "Il modello è stato sostituito in %d punti");
+        setValue(L.MSG_MODEL_NOT_USED, "Il modello non è usato nelle aree scelte, non è stato cambiato nulla");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "è in corso la risposta a una richiesta");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto ora giorno-del-mese mese giorno-della-settimana - ad es. \"0 3 * * *\" ogni giorno alle 3:00, \"0 */6 * * *\" ogni 6 ore, \"30 2 * * 1\" i lunedì alle 2:30. Funzionano anche @daily, @weekly e @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "I backup pianificati più vecchi vengono eliminati, 0 li conserva tutti. I backup manuali non vengono mai eliminati.");
@@ -667,6 +678,9 @@ public class LocalizationBundleIT extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Lascia finire il passo in corso, poi attende prima del successivo finché non riprendi o la pausa scade");
         setValue(L.HELP_STORAGE_LOCATIONS, "Cartelle fuori dalla cartella dei dati per file grandi come i video, per esempio su un disco montato. Solo gli utenti che scegli possono usare una posizione.");
         setValue(L.HELP_STORAGE_MODE, "Gestita: i file caricati vengono salvati qui e la pulizia dei file delle risorse elimina quelli inutilizzati. Collegata: i file già presenti vengono solo letti, mai modificati o eliminati. Non si può cambiare in seguito.");
+        setValue(L.HELP_REPLACE_MODEL, "Mette un altro modello ovunque sia usato il primo. I protocolli e le date dell'ultima modifica restano come sono.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "I modelli scelti nelle impostazioni delle estensioni e quelli che conservano con il tuo lavoro. Vengono modificate solo le estensioni caricate.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Le istruzioni di questo turno.");
         setValue(L.DESC_MACRO_USER, "Il nome dell'utente (il nome della persona di SillyTavern).");

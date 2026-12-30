@@ -359,6 +359,12 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "파일 처리 방식");
         setValue(L.LABEL_STORAGE_USERS, "사용할 수 있는 사용자");
         setValue(L.LABEL_EXTERNAL_FILE, "외부 파일");
+        setValue(L.LABEL_REPLACE, "바꾸기");
+        setValue(L.LABEL_REPLACE_MODEL, "모델 바꾸기");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "바꿀 모델");
+        setValue(L.LABEL_REPLACE_IT_WITH, "새 모델");
+        setValue(L.LABEL_EXTENSIONS, "확장 기능");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "OpenAI 호환");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "채팅 완성");
@@ -462,6 +468,7 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "폴더가 다른 저장 위치의 폴더와 겹칩니다. 연결형끼리만 겹칠 수 있습니다.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "이 폴더는 이 설치 또는 다른 설치의 저장 위치에 속합니다. 빈 폴더를 선택하세요.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "디스크가 마운트되지 않은 것 같습니다. 이 저장 위치의 파일 %s이(가) 폴더에 없습니다. 삭제했다면 %s 텍스트로 다시 만드세요.");
+        setValue(L.ERROR_MODEL_IN_USE, "모델이 사용 중이어서 지금은 바꿀 수 없습니다: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "양식을 저장할 수 없습니다.");
@@ -613,6 +620,10 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s이(가) 이미 있습니다. 다른 이름을 선택하세요.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "폴더를 사용할 수 있습니다.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "저장 위치 %s을(를) 제거하시겠습니까? 리소스가 사용하는 파일 %s개를 사용할 수 없게 됩니다. 파일은 삭제되지 않습니다.");
+        setValue(L.MSG_MODEL_REPLACED, "%d곳에서 모델을 바꿨습니다");
+        setValue(L.MSG_MODEL_NOT_USED, "선택한 영역에서 이 모델을 사용하지 않습니다. 변경된 내용이 없습니다");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "요청에 응답하는 중");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "분 시 일 월 요일 - 예: \"0 3 * * *\"은 매일 3:00, \"0 */6 * * *\"은 6시간마다, \"30 2 * * 1\"은 월요일 2:30. @daily, @weekly, @monthly도 사용할 수 있습니다.");
         setValue(L.HELP_BACKUP_KEEP, "오래된 예약 백업이 삭제됩니다. 0은 모두 보관합니다. 수동 백업은 삭제되지 않습니다.");
@@ -667,6 +678,9 @@ public class LocalizationBundleKO extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "진행 중인 단계는 끝내고, 다음 단계 전에 재개하거나 일시 정지 시간이 끝날 때까지 기다립니다");
         setValue(L.HELP_STORAGE_LOCATIONS, "동영상 같은 큰 파일을 위한, 데이터 폴더 밖의 폴더입니다(예: 마운트한 디스크). 선택한 사용자만 저장 위치를 사용할 수 있습니다.");
         setValue(L.HELP_STORAGE_MODE, "관리형: 업로드한 파일을 여기에 저장하고, 리소스 파일 정리에서 사용하지 않는 파일을 삭제합니다. 연결형: 이미 있는 파일을 읽기만 하고 변경하거나 삭제하지 않습니다. 나중에 바꿀 수 없습니다.");
+        setValue(L.HELP_REPLACE_MODEL, "첫 번째 모델을 사용하는 모든 곳에 다른 모델을 넣습니다. 프로토콜과 마지막 수정 날짜는 그대로입니다.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "확장 기능 설정에서 선택한 모델과 작업에 함께 저장된 모델입니다. 로드된 확장 기능만 변경됩니다.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "이번 턴의 지시.");
         setValue(L.DESC_MACRO_USER, "사용자의 이름(SillyTavern의 페르소나 이름).");

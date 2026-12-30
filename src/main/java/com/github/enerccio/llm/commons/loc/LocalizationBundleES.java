@@ -358,6 +358,12 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Uso de los archivos");
         setValue(L.LABEL_STORAGE_USERS, "Usuarios que pueden usarla");
         setValue(L.LABEL_EXTERNAL_FILE, "Archivo externo");
+        setValue(L.LABEL_REPLACE, "Reemplazar");
+        setValue(L.LABEL_REPLACE_MODEL, "Reemplazar un modelo");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Modelo que se reemplaza");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Reemplazar por");
+        setValue(L.LABEL_EXTENSIONS, "Extensiones");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Compatible con OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -460,6 +466,8 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "La carpeta se solapa con la de otra ubicación de almacenamiento. Solo las enlazadas pueden solaparse.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "La carpeta pertenece a otra ubicación de almacenamiento, de esta instalación o de otra. Elige una carpeta vacía.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Probablemente el disco no está montado: el archivo %s de esta ubicación no está en la carpeta. Si se eliminó, créalo de nuevo con el texto %s.");
+        setValue(L.ERROR_MODEL_IN_USE, "El modelo está en uso y no se puede reemplazar ahora: %s");
+
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "No se puede guardar el formulario.");
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE_EXT, "No se puede guardar el formulario. Campos no válidos: ");
@@ -609,6 +617,10 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s ya existe. Elige otro nombre.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "La carpeta funciona.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "¿Quitar la ubicación de almacenamiento %s? Hay recursos que usan %s de sus archivos, que dejarán de estar disponibles. No se elimina ningún archivo.");
+        setValue(L.MSG_MODEL_REPLACED, "El modelo se reemplazó en %d lugares");
+        setValue(L.MSG_MODEL_NOT_USED, "El modelo no se usa en las áreas elegidas, no se cambió nada");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "se está respondiendo una solicitud");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minuto hora día-del-mes mes día-de-la-semana - p. ej. \"0 3 * * *\" todos los días a las 3:00, \"0 */6 * * *\" cada 6 horas, \"30 2 * * 1\" los lunes a las 2:30. También funcionan @daily, @weekly y @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Las copias programadas más antiguas se eliminan; 0 las conserva todas. Las copias manuales nunca se eliminan.");
@@ -662,6 +674,9 @@ public class LocalizationBundleES extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Deja terminar el paso en curso y espera antes del siguiente hasta que lo reanudes o se agote la pausa");
         setValue(L.HELP_STORAGE_LOCATIONS, "Carpetas fuera de la carpeta de datos para archivos grandes como vídeos, por ejemplo en un disco montado. Solo los usuarios que elijas pueden usar una ubicación.");
         setValue(L.HELP_STORAGE_MODE, "Gestionada: los archivos subidos se guardan aquí y la limpieza de archivos de recursos elimina los que no se usan. Enlazada: los archivos que ya están aquí solo se leen, nunca se modifican ni se eliminan. No se puede cambiar después.");
+        setValue(L.HELP_REPLACE_MODEL, "Pone otro modelo en todos los lugares donde se usa el primero. Los protocolos y las fechas del último cambio no se modifican.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Los modelos elegidos en los ajustes de las extensiones y los que guardan con tu trabajo. Solo se cambian las extensiones cargadas.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Las instrucciones de este turno.");
         setValue(L.DESC_MACRO_USER, "El nombre del usuario (el nombre de persona de SillyTavern).");

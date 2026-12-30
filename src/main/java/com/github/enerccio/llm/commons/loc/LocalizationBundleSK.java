@@ -359,6 +359,12 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "Zaobchádzanie so súbormi");
         setValue(L.LABEL_STORAGE_USERS, "Používatelia, ktorí ho smú používať");
         setValue(L.LABEL_EXTERNAL_FILE, "Externý súbor");
+        setValue(L.LABEL_REPLACE, "Nahradiť");
+        setValue(L.LABEL_REPLACE_MODEL, "Nahradiť model");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "Nahrádzaný model");
+        setValue(L.LABEL_REPLACE_IT_WITH, "Nahradiť modelom");
+        setValue(L.LABEL_EXTENSIONS, "Rozšírenia");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "Kompatibilné s OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "Chat Completion");
@@ -462,6 +468,7 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "Priečinok sa prekrýva s priečinkom iného úložiska. Prekrývať sa smú len prepojené.");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "Priečinok patrí inému úložisku tejto alebo inej inštalácie. Zvoľte prázdny priečinok.");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "Disk pravdepodobne nie je pripojený: súbor %s tohto úložiska v priečinku nie je. Ak bol odstránený, vytvorte ho znova s textom %s.");
+        setValue(L.ERROR_MODEL_IN_USE, "Model sa práve používa a nedá sa teraz nahradiť: %s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "Formulár sa nedá uložiť.");
@@ -613,6 +620,10 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s už existuje. Zvoľte iný názov.");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "Priečinok funguje.");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "Odobrať úložisko %s? Počet jeho súborov, ktoré používajú zdroje: %s. Prestanú byť dostupné. Žiadny súbor sa neodstráni.");
+        setValue(L.MSG_MODEL_REPLACED, "Model bol nahradený na %d miestach");
+        setValue(L.MSG_MODEL_NOT_USED, "Model sa vo zvolených oblastiach nepoužíva, nič sa nezmenilo");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "práve sa odpovedá na požiadavku");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "minúta hodina deň-v-mesiaci mesiac deň-v-týždni - napr. \"0 3 * * *\" každý deň o 3:00, \"0 */6 * * *\" každých 6 hodín, \"30 2 * * 1\" v pondelok o 2:30. Funguje aj @daily, @weekly a @monthly.");
         setValue(L.HELP_BACKUP_KEEP, "Staršie plánované zálohy sa odstraňujú, 0 ponechá všetky. Ručné zálohy sa nikdy neodstraňujú.");
@@ -667,6 +678,9 @@ public class LocalizationBundleSK extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "Nechá prebiehajúci krok dobehnúť a pred ďalším čaká, kým beh neobnovíte alebo nevyprší čas pauzy");
         setValue(L.HELP_STORAGE_LOCATIONS, "Priečinky mimo dátového priečinka pre veľké súbory, ako sú videá, napríklad na pripojenom disku. Úložisko môžu používať len používatelia, ktorých vyberiete.");
         setValue(L.HELP_STORAGE_MODE, "Spravované: nahrané súbory sa ukladajú sem a upratovanie súborov zdrojov odstraňuje nepoužívané. Prepojené: súbory, ktoré tu už sú, sa len čítajú, nikdy sa nemenia ani neodstraňujú. Neskôr sa to nedá zmeniť.");
+        setValue(L.HELP_REPLACE_MODEL, "Dá iný model všade, kde sa používa ten prvý. Protokoly a dátumy poslednej zmeny zostanú, ako sú.");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "Modely zvolené v nastaveniach rozšírení a tie, ktoré si ukladajú k vašej práci. Zmenia sa len načítané rozšírenia.");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "Pokyny pre tento ťah.");
         setValue(L.DESC_MACRO_USER, "Meno používateľa (meno persony v SillyTavern).");

@@ -299,6 +299,9 @@ public class GatedInferenceService implements InferenceService {
          * Takes the place and sends the request, now or when its turn comes.
          */
         CancellationToken start(InferenceOutcomeCallback outcome, Send send) throws Exception {
+            if (run != null && ai != null) {
+                run.asksModel(ai.getUuid());
+            }
             CompletableFuture<Permit> place = place(ahead -> {
                 if (run != null) {
                     run.waiting(ahead);

@@ -8,6 +8,12 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Added
 
+- **Replacing a model everywhere.** `ReplaceModelDialog` (`ui.dialogs`) takes the model to replace, the new one and a checkbox per area;
+  `ModelReplacementService` does it in one transaction and refuses a model in use (`ModelInUseException`). An area is a `ModelScope` bean:
+  the library has the one of the extensions (`ExtensionModelScope`), an application adds its own. An extension that stores a model
+  registers a `ModelReplacers.Replacer` and gets a `ModelReplacement` (the old and the new model, `replaceIn(json, fields)`). An application
+  declares the beans `ModelReplacers`, `ExtensionModelScope` and `ModelReplacementServiceImpl`. `Runs.Run.asksModel` and `isUsingModel`: the
+  models a run works with. New keys `LABEL_REPLACE` ... `HELP_REPLACE_MODEL_EXTENSIONS` (11) in every bundle.
 - **External files of resources, in storage locations.** An administrator opens folders outside the data folder (a mounted disk) to
   chosen users: `StorageLocationService` (bean `StorageLocationServiceImpl`), with `StorageLocationsPanel` and `StorageLocationDialog` for
   the Admin page. In a *managed* location the application stores files (`store`, from a stream, a folder per user), and
