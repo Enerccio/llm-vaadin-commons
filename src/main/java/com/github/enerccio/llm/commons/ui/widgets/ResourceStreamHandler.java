@@ -3,6 +3,7 @@ package com.github.enerccio.llm.commons.ui.widgets;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.utils.ByteRange;
+import com.vaadin.flow.dom.DisabledUpdateMode;
 import com.vaadin.flow.server.VaadinResponse;
 import com.vaadin.flow.server.streams.DownloadEvent;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -61,6 +62,18 @@ public class ResourceStreamHandler implements DownloadHandler {
     public ResourceStreamHandler asDownload() {
         download = true;
         return this;
+    }
+
+    /** A picture is shown whether the control around it is enabled or not (the hidden tab of a tab sheet is disabled); the right is checked anyway. */
+    @Override
+    public DisabledUpdateMode getDisabledUpdateMode() {
+        return DisabledUpdateMode.ALWAYS;
+    }
+
+    /** What a window shows behind a modal one is still seen. */
+    @Override
+    public boolean isAllowInert() {
+        return true;
     }
 
     @Override

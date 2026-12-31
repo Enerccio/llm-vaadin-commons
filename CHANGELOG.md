@@ -223,6 +223,9 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **The keys of the page stay out of the windows over it.** `JavascriptLibrary.fireShortcutEvents` fires only in the window that has the
+  focus (else the last one that covers the page): <kbd>Ctrl/Cmd+Enter</kbd> in the text area of a dialog reached the page below, not the
+  dialog's own button (`DialogShortcuts`).
 - **The model's text in the `RunCorner` can be scrolled while the model writes.** It follows the end until the user scrolls up and again when
   they are back at the bottom; an entry stays in the page when another run starts or ends. The text is longer (`Runs.Text.KEPT`), and it is in
   the browser only (`shownTextsForTest()`). `JavascriptLibrary.showLiveText(element, text, restart)` does the same for any small box.

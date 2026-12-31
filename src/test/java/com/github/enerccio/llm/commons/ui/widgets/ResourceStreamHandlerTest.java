@@ -77,6 +77,14 @@ class ResourceStreamHandlerTest extends PlatformTestBase {
         return response;
     }
 
+    /** The hidden tab of a tab sheet is disabled and what is behind a modal window is inert: their pictures are asked for all the same. */
+    @Test
+    void aDisabledOrCoveredElementGetsItsFile() {
+        ResourceStreamHandler handler = new ResourceStreamHandler(video.getUuid());
+        assertThat(handler.getDisabledUpdateMode()).isEqualTo(com.vaadin.flow.dom.DisabledUpdateMode.ALWAYS);
+        assertThat(handler.isAllowInert()).isTrue();
+    }
+
     @Test
     void wholeFileSaysThatPartsMayBeAskedFor() throws Exception {
         MockHttpServletResponse response = request(new ResourceStreamHandler(video.getUuid()));

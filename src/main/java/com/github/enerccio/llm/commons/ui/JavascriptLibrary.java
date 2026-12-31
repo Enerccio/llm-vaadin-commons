@@ -1646,7 +1646,7 @@ public final class JavascriptLibrary {
      * Makes the element fire {@code llmc-shortcut} ({@code detail}: the id of the action) when the user presses the
      * key of an action. The keys are the page wide map in {@code window.llmcKeys} ({@link #setShortcutKeys}), so
      * a change of the settings reaches the open tabs. The shortcut fires only while the element is visible (the tab is
-     * the open one) and nothing is open above it (a dialog over the page); a key without Ctrl, Alt or Meta fires only
+     * the open one) and no other window has the focus or covers it (a dialog over the page); a key without Ctrl, Alt or Meta fires only
      * when no input has the focus. On a Mac a combination with Cmd that no action has fires the action of the same combination with
      * Ctrl. Done once for an element.
      *
@@ -1669,9 +1669,11 @@ public final class JavascriptLibrary {
                         id = find('Ctrl+' + combo.replace('Meta+', ''));
                     }
                     if (!id) { return; }
-                    var overlays = document.querySelectorAll('vaadin-dialog-overlay[opened], vaadin-confirm-dialog-overlay[opened]');
-                    if (overlays.length > 0 && !overlays[overlays.length - 1].contains(el)) { return; }
                     var active = document.activeElement;
+                    // the keys belong to the window that has the focus, else to the last one that covers the page
+                    var modal = Array.from(document.querySelectorAll('vaadin-dialog[opened], vaadin-confirm-dialog[opened]')).filter(function (d) { return !d.modeless; });
+                    var front = active && active.closest && active.closest('vaadin-dialog[opened], vaadin-confirm-dialog[opened]') || modal[modal.length - 1];
+                    if (front && !front.contains(el)) { return; }
                     while (active && active.shadowRoot && active.shadowRoot.activeElement) { active = active.shadowRoot.activeElement; }
                     if (!/(Ctrl|Alt|Meta)\\+./.test(combo)) {
                         if (active && (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(active.tagName) >= 0 || active.isContentEditable)) { return; }
