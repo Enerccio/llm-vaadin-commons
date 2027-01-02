@@ -236,6 +236,10 @@ All notable changes to this library are documented in this file. The format is b
   number of the new page; Vaadin refused it and marked the connection of the new page as lost, which then showed changes from other threads
   only after its next request. `OwnPushConnection` (`ui`, found through `META-INF/services`) is lost only with its own connection. Nothing
   to change in an application.
+- **A menu of a `MenuRegistry` follows the extensions.** `BuiltMenu.refresh(definition)` makes the items again when the definition has other
+  entries, so an extension that is loaded or replaced while a page is open gets its items there; they were only hidden after the unload. What
+  was added to the menu directly stays behind them, and a `MenuItem` of `get(key)` is not to be kept. New: `MenuRegistry.onChange(component,
+  refresh)` for a menu that is always in the page. An application calls it for such menus and refreshes the others with a new definition.
 - **A `FloatingWindow` that nearly fills the page stands in its middle.** One of 90vw or more was placed at the right and low, with uneven space around it;
   a tall one has the same space above and below it. Smaller windows stay at the right.
 - **A page notices that its push connection is dead.** After the computer slept, the network changed or a proxy dropped the idle connection, the

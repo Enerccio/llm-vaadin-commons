@@ -31,8 +31,9 @@ public final class BuiltMenu<H, T> {
     private final Map<String, MenuItem> items = new LinkedHashMap<>();
     private final Map<String, MenuItem> groups = new HashMap<>();
     private final Map<String, List<String>> shownChoices = new LinkedHashMap<>();
-    // the entries the Vaadin items were made for; a definition that is asked later (the keys of the user changed) is a new tree
-    private final List<MenuNode<H, T>> roots;
+    private final HasMenuItems menu;
+    // the entries the Vaadin items were made for; a definition that is asked later is a new tree, often of the same entries
+    private List<MenuNode<H, T>> roots = List.of();
     private MenuDefinition<?, H, T> definition;
 
     BuiltMenu(MenuDefinition<?, H, T> definition, HasMenuItems menu, Localization loc, H host, Supplier<T> target) {
@@ -40,11 +41,78 @@ public final class BuiltMenu<H, T> {
         this.loc = loc;
         this.host = host;
         this.target = target;
-        this.roots = definition.getRoots();
+        this.menu = menu;
+        refresh(definition);
+    }
+
+    // makes the Vaadin items of the entries again; what others added to the menu stays, after them
+    private void rebuild(List<MenuNode<H, T>> entries) {
+        List<Component> own = new ArrayList<>();
+        for (MenuNode<H, T> node : roots) {
+            own.add(menuItems.get(node));
+            if (separators.containsKey(node)) {
+                own.add(separators.get(node));
+            }
+        }
+        List<Component> others = children(menu).stream().filter(child -> own.stream().noneMatch(mine -> mine == child)).toList();
+        // not one by one: an item that is no child any more (an extension took it out) would be refused
+        if (!own.isEmpty() || !others.isEmpty()) {
+            removeAll(menu);
+        }
+        menuItems.clear();
+        contents.clear();
+        separators.clear();
+        items.clear();
+        groups.clear();
+        shownChoices.clear();
+        roots = entries;
         for (MenuNode<H, T> node : roots) {
             add(menu, node);
         }
-        refresh(definition);
+        others.forEach(other -> addAgain(menu, other));
+    }
+
+    private static boolean sameEntries(List<? extends MenuNode<?, ?>> one, List<? extends MenuNode<?, ?>> other) {
+        if (one.size() != other.size()) {
+            return false;
+        }
+        for (int i = 0; i < one.size(); i++) {
+            MenuNode<?, ?> a = one.get(i);
+            MenuNode<?, ?> b = other.get(i);
+            if (!a.getId().equals(b.getId()) || a.getItem() != b.getItem() || a.group() != b.group() || !sameEntries(a.getChildren(), b.getChildren())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<Component> children(HasMenuItems menu) {
+        return switch (menu) {
+            case ContextMenuBase<?, ?, ?> contextMenu -> contextMenu.getChildren().toList();
+            case SubMenuBase<?, ?, ?> subMenu -> subMenu.getChildren().toList();
+            default -> List.of();
+        };
+    }
+
+    private static void removeAll(HasMenuItems menu) {
+        if (menu instanceof ContextMenuBase<?, ?, ?> contextMenu) {
+            contextMenu.removeAll();
+        } else if (menu instanceof SubMenuBase<?, ?, ?> subMenu) {
+            subMenu.removeAll();
+        }
+    }
+
+    // Vaadin adds no item that can be ticked as a component
+    private static void addAgain(HasMenuItems menu, Component component) {
+        if (component instanceof MenuItem item && item.isCheckable()) {
+            boolean checked = item.isChecked();
+            item.setCheckable(false);
+            addComponent(menu, item);
+            item.setCheckable(true);
+            item.setChecked(checked);
+        } else {
+            addComponent(menu, component);
+        }
     }
 
     private void add(HasMenuItems menu, MenuNode<H, T> node) {
@@ -110,10 +178,15 @@ public final class BuiltMenu<H, T> {
 
     /**
      * Works out the text, the visibility, the enabled and ticked state and the key of every item again, for the keys of the definition
-     * (a new one after the user changed them). The menu keeps the shape it was built with, the definition only gives the keys.
+     * (a new one after the user changed them). When the definition has other entries than the menu (an extension was loaded, unloaded or
+     * replaced), the items are made again, so an item of {@link #get} is not to be kept; what was added to the menu directly stays
+     * behind them.
      */
     public void refresh(MenuDefinition<?, H, T> definition) {
         this.definition = definition;
+        if (!sameEntries(roots, definition.getRoots())) {
+            rebuild(definition.getRoots());
+        }
         refreshLevel(roots, target == null ? null : target.get());
     }
 
@@ -186,7 +259,7 @@ public final class BuiltMenu<H, T> {
     }
 
     /**
-     * Refreshes with the definition the menu has.
+     * Refreshes with the definition the menu has; the entries stay the same, see {@link #refresh(MenuDefinition)}.
      */
     public void refresh() {
         refresh(definition);

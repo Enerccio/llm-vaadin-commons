@@ -210,7 +210,9 @@ bindings the moment it is registered.
 nothing in the menus already built with it. The editor asks `definition(kind, phone, bindings)` for the tree of a menu as it is
 now and builds it into a `ContextMenu` or the sub menu of a menu bar item, `build(menu, loc, host, () -> target)`; the
 `BuiltMenu` finds an item by key (`get(key)`) and works out the texts, the visibility, the state and the keys again on
-`refresh()` (call it when the menu opens). `children(kind, path)` and `positionOf(kind, id)` tell an extension where things
+`refresh()`. `refresh(definition)` with a new definition also gives the menu the items that are registered now: call it when the
+menu opens, and for a menu that is always in the page, such as the sub menu of a menu bar item, pass it to
+`onChange(component, refresh)`, which runs it in the page whenever an extension registers or unregisters something. `children(kind, path)` and `positionOf(kind, id)` tell an extension where things
 are now.
 
 ## Keyboard shortcuts

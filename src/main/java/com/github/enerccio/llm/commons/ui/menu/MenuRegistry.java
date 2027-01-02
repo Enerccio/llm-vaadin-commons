@@ -6,8 +6,16 @@ import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
 import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutAction;
 import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutRegistry;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.shared.Registration;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -15,8 +23,8 @@ import java.util.stream.Collectors;
  * The items of the menus of an editor, by the kind of menu ({@code K}, an enum of the application: the menu of the editor, the menu
  * of one of its items, ...). The application registers its own (a subclass that is a Spring bean registers them when it starts), an
  * extension registers its items when it is loaded and unregisters them in {@code onExtensionUnload} (a bundle that is unloaded loses
- * the rest by its name). The editor asks for a {@link MenuDefinition} of a kind and builds its menu from it, so a menu has the items
- * that are registered when it is built. Items and groups are named by plain string keys: the application keeps its keys where its
+ * the rest by its name). The editor asks for a {@link MenuDefinition} of a kind and builds its menu from it; a menu that is refreshed with
+ * a new definition gets the items that are registered then, see {@link #onChange}. Items and groups are named by plain string keys: the application keeps its keys where its
  * extensions find them.
  * <p>
  * Every item that has an action is also an action of the key bindings of the user (see {@link ShortcutRegistry}): it is listed in the
@@ -43,6 +51,9 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
     private final Map<String, String> groupOwners = new HashMap<>();
     private final Map<String, Long> groupOrder = new HashMap<>();
     private long sequence;
+    // the open pages, told when the entries change
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private volatile long changes;
 
     /**
      * Adds the item (one with the same key is replaced); a sub menu item comes after its parent. An item that has an action becomes an
@@ -50,7 +61,12 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
      *
      * @param owner who registers it, the symbolic name of the bundle of an extension; see {@link #unregisterAll}
      */
-    public synchronized void register(String owner, I item) {
+    public void register(String owner, I item) {
+        add(owner, item);
+        changed();
+    }
+
+    private synchronized void add(String owner, I item) {
         I replaced = items.put(item.getKey(), item);
         if (replaced != null && replaced != item) {
             replaced.retire();
@@ -72,7 +88,13 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
      * @param owner who registers it, see {@link #unregisterAll}
      * @param path  the names of the group and of the groups it is in, outermost first, separated by {@code /}
      */
-    public synchronized MenuGroup<K> group(String owner, K kind, String path, Function<Localization, String> label) {
+    public MenuGroup<K> group(String owner, K kind, String path, Function<Localization, String> label) {
+        MenuGroup<K> group = addGroup(owner, kind, path, label);
+        changed();
+        return group;
+    }
+
+    private synchronized MenuGroup<K> addGroup(String owner, K kind, String path, Function<Localization, String> label) {
         String normalized = MenuPath.join(MenuPath.parse(path));
         MenuGroup<K> group = new MenuGroup<>(kind, normalized, label);
         String id = groupId(kind, normalized);
@@ -83,7 +105,7 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
     }
 
     /** A group with a localized text; see {@link #group(String, Enum, String, Function)}. */
-    public synchronized MenuGroup<K> group(String owner, K kind, String path, LocalizationKey label) {
+    public MenuGroup<K> group(String owner, K kind, String path, LocalizationKey label) {
         return group(owner, kind, path, loc -> loc.getValue(label));
     }
 
@@ -104,7 +126,12 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
     }
 
     /** Removes the item of the key. */
-    public synchronized void unregister(String key) {
+    public void unregister(String key) {
+        remove(key);
+        changed();
+    }
+
+    private synchronized void remove(String key) {
         I removed = items.remove(key);
         owners.remove(key);
         itemOrder.remove(key);
@@ -122,15 +149,76 @@ public class MenuRegistry<K extends Enum<K>, H, T, I extends MenuItemDefinition<
      * Removes the items and the groups an owner registered.
      */
     @Override
-    public synchronized void unregisterAll(String owner) {
+    public void unregisterAll(String owner) {
+        removeAll(owner);
+        changed();
+    }
+
+    private synchronized void removeAll(String owner) {
         new ArrayList<>(owners.entrySet()).stream().filter(entry -> Objects.equals(owner, entry.getValue()))
-                .map(Map.Entry::getKey).forEach(this::unregister);
+                .map(Map.Entry::getKey).forEach(this::remove);
         new ArrayList<>(groupOwners.entrySet()).stream().filter(entry -> Objects.equals(owner, entry.getValue()))
                 .map(Map.Entry::getKey).forEach(id -> {
                     groups.remove(id);
                     groupOwners.remove(id);
                     groupOrder.remove(id);
                 });
+    }
+
+    // outside of the lock of the registry: a listener can run the change of a page at once, which asks the registry
+    private void changed() {
+        synchronized (this) {
+            changes++;
+        }
+        listeners.forEach(Runnable::run);
+    }
+
+    /**
+     * Keeps a menu that is always there (the sub menu of a menu bar item) up to date: runs the refresh in the page of the component when
+     * items or groups are registered or unregistered while the component is attached, once for several changes, and when it is attached
+     * again after a change. The refresh gives the menu the definition of now, {@code menu.refresh(registry.definition(...))}. A menu
+     * that is refreshed with a new definition each time it opens needs none of it.
+     */
+    public void onChange(Component component, Runnable refresh) {
+        long[] seen = {changes};
+        AtomicReference<Registration> listening = new AtomicReference<>();
+        Consumer<UI> listen = ui -> {
+            AtomicBoolean waiting = new AtomicBoolean();
+            Runnable listener = () -> {
+                if (!waiting.compareAndSet(false, true)) {
+                    return;
+                }
+                try {
+                    ui.access(() -> {
+                        waiting.set(false);
+                        seen[0] = changes;
+                        if (component.isAttached()) {
+                            refresh.run();
+                        }
+                    });
+                } catch (UIDetachedException e) {
+                    // the page is closed
+                    waiting.set(false);
+                }
+            };
+            listeners.add(listener);
+            Registration previous = listening.getAndSet(() -> listeners.remove(listener));
+            if (previous != null) {
+                previous.remove();
+            }
+            if (seen[0] != changes) {
+                seen[0] = changes;
+                refresh.run();
+            }
+        };
+        component.addAttachListener(event -> listen.accept(event.getUI()));
+        component.addDetachListener(_ -> {
+            Registration registration = listening.getAndSet(null);
+            if (registration != null) {
+                registration.remove();
+            }
+        });
+        component.getUI().ifPresent(listen);
     }
 
     /** The item of the key, {@code null} when there is none. */
