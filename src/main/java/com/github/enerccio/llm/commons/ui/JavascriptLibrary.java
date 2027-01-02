@@ -38,6 +38,49 @@ public final class JavascriptLibrary {
                 element, warn);
     }
 
+    // --- the push connection ---
+
+    /**
+     * Has the page check that its push connection is alive, see {@link PushCheck}: it fires the events <i>llmc-push-ask</i> (with a number,
+     * answered by {@link #pushArrived}), and, when no answer came, <i>llmc-push-lost</i> and then <i>llmc-push-again</i> on the element.
+     *
+     * @param body the element of the page
+     */
+    public static void watchPush(Element body) {
+        body.executeJs("""
+                if ($0.__llmcPush) return;
+                const ANSWER = 10000, PAUSE = 30000, EVERY = 60000;
+                const state = $0.__llmcPush = { number: 0, arrived: 0, proof: Date.now(), busy: false };
+                const fire = name => $0.dispatchEvent(new CustomEvent(name, { detail: state.number }));
+                const check = () => {
+                  if (state.busy || document.hidden || !navigator.onLine) return;
+                  state.busy = true;
+                  state.number++;
+                  fire('llmc-push-ask');
+                  setTimeout(() => {
+                    if (state.arrived >= state.number || document.hidden || !navigator.onLine) { state.busy = false; return; }
+                    console.warn('No answer over the push connection, it is opened again');
+                    fire('llmc-push-lost');
+                    setTimeout(() => {
+                      fire('llmc-push-again');
+                      // time for the new connection and what was missed, before it is asked again
+                      setTimeout(() => { state.busy = false; }, ANSWER);
+                    }, 500);
+                  }, ANSWER);
+                };
+                const used = () => { if (Date.now() - state.proof > PAUSE) check(); };
+                document.addEventListener('visibilitychange', used);
+                window.addEventListener('online', check);
+                ['pointerdown', 'keydown'].forEach(name => window.addEventListener(name, used, { capture: true, passive: true }));
+                setInterval(check, EVERY);
+                """, body);
+    }
+
+    /** The answer to the question with this number, sent over the push connection. */
+    public static void pushArrived(Element body, int number) {
+        body.executeJs("const s = $0.__llmcPush; if (s) { s.arrived = Math.max(s.arrived, $1); s.proof = Date.now(); }", body, number);
+    }
+
     // --- the browser's history ---
 
     /**

@@ -236,6 +236,10 @@ All notable changes to this library are documented in this file. The format is b
   number of the new page; Vaadin refused it and marked the connection of the new page as lost, which then showed changes from other threads
   only after its next request. `OwnPushConnection` (`ui`, found through `META-INF/services`) is lost only with its own connection. Nothing
   to change in an application.
+- **A page notices that its push connection is dead.** After the computer slept, the network changed or a proxy dropped the idle connection, the
+  browser was not told: the page got no changes of other threads, and a window that was disabled until a worker enabled it stayed disabled
+  until a refresh. `PushCheck` (`ui`, found through `META-INF/services`) has every page ask for an answer over the connection and opens a new
+  one when none comes; the page gets what it missed. Nothing to change in an application.
 - **Write transactions on virtual threads no longer block each other on a computer with few processors.** They waited for the
   write lock inside SQLite, which keeps the carrier thread; with as many waiting as there are carriers, the transaction that held
   the lock could not go on, and the others failed with *database is locked* after 10 seconds. `ReadWriteRoutingDataSource.Dialect`

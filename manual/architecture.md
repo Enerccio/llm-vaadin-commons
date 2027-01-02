@@ -12,6 +12,8 @@ covers:
   - src/main/java/com/github/enerccio/llm/commons/WriteTransaction.java
   - src/main/java/com/github/enerccio/llm/commons/ui/OwnPushConnection.java
   - src/main/java/com/github/enerccio/llm/commons/ui/OwnPushConnectionFactory.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/PushCheck.java
+  - src/main/java/com/github/enerccio/llm/commons/ui/PushCheckInitListener.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIPushGuard.java
   - src/main/java/com/github/enerccio/llm/commons/ui/UIUpdateThrottle.java
   - src/main/java/com/github/enerccio/llm/commons/domain/service/run
@@ -146,6 +148,12 @@ The connection those pushes go through is an `OwnPushConnection`, which Vaadin f
 (`OwnPushConnectionFactory`). It counts as lost only when its own connection ends. Vaadin looks the page of an ended connection up by its
 number, and after a restart of the server a tab from before comes back with the number of a new one: it is refused, and the new tab keeps
 its updates. An application needs no code for it, and must not declare a `PushConnectionFactory` of its own.
+
+A connection can also end without the browser being told (a computer that slept, another network, a proxy that forgot an idle connection). `PushCheck`
+watches for it in every page with push (`PushCheckInitListener`, `META-INF/services`): the page asks for an answer over the connection when it is
+shown again or used after a pause, when the network is back, and once a minute while it is visible. When none comes in 10 seconds the
+push is switched off and on, which opens a new connection, and Vaadin sends what was missed. The questions are heard in a page that is disabled
+or behind a modal window too.
 
 Vaadin runs the queued `ui.access` tasks of a session on whichever thread unlocks it, often a worker of another
 request or another user. The application declares `VaadinSessionScope` in its Spring XML
