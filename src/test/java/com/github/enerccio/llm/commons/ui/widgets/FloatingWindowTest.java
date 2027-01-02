@@ -183,4 +183,16 @@ class FloatingWindowTest extends PlatformTestBase {
         assertThat(stopped.get()).as("nowhere to fold to").isEqualTo(1);
         assertThat(floating.isLive()).isFalse();
     }
+
+    @Test
+    void aWindowThatFillsThePageStandsInItsMiddleAndASmallerOneAtTheRight() {
+        assertThat(FloatingWindow.left("96vw")).isEqualTo("calc((100vw - 96vw) / 2 - 16px)");
+        assertThat(FloatingWindow.left("100%")).isEqualTo("calc((100vw - 100%) / 2 - 16px)");
+        for (String width : new String[]{"70vw", "900px", "min(96vw, 64em)", "9vw"}) {
+            assertThat(FloatingWindow.left(width)).isEqualTo("max(0px, calc(100vw - " + width + " - 24px))");
+        }
+        assertThat(FloatingWindow.top("94vh")).isEqualTo("max(-16px, min(64px, calc((100vh - 94vh) / 2 - 16px)))");
+        assertThat(FloatingWindow.top("auto")).isEqualTo("64px");
+        assertThat(FloatingWindow.top(null)).isEqualTo("64px");
+    }
 }

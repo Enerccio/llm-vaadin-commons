@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * Makes the window of a model run (the application's model windows, the generators of the plugins) one the user can work beside: on
@@ -63,6 +64,11 @@ public final class FloatingWindow {
     private final Dialog dialog;
     private final String source;
     private final Supplier<String> label;
+    /** Vaadin places a dialog in an area with this margin to the page (--vaadin-dialog-viewport-margin), so it is part of every position. */
+    private static final String MARGIN = "16px";
+    /** 90vw and more. */
+    private static final Pattern FILLS_THE_PAGE = Pattern.compile("(9\\d(\\.\\d+)?|100)(vw|%)");
+
     private final Runnable stop;
     private final boolean stoppable;
     private final Button minimise;
@@ -174,18 +180,26 @@ public final class FloatingWindow {
     }
 
     /**
-     * At the right, never out of the page at the left; below the top bar, higher up for a tall window (a window of 94vh would stand
-     * out of the page at the bottom, with its buttons).
+     * At the right, never out of the page at the left, and below the top bar. A window that nearly fills the page stands in its middle,
+     * with the same space on both sides: there is nothing left to read beside it.
      */
     private void place() {
-        String height = dialog.getHeight();
-        // a height that is not a length ("auto") would make the calc invalid
-        dialog.setTop(height == null || !height.matches(".*\\d.*") ? "64px" : "max(0px, min(64px, calc(100vh - " + height + " - 16px)))");
+        dialog.setTop(top(dialog.getHeight()));
         String width = dialog.getWidth();
         if (width != null) {
-            placedLeft = "max(0px, calc(100vw - " + width + " - 24px))";
+            placedLeft = left(width);
             dialog.setLeft(placedLeft);
         }
+    }
+
+    /** Below the top bar, higher up for a tall window, which has the same space above and below it. */
+    static String top(String height) {
+        // a height that is not a length ("auto") would make the calc invalid
+        return height == null || !height.matches(".*\\d.*") ? "64px" : "max(-" + MARGIN + ", min(64px, calc((100vh - " + height + ") / 2 - " + MARGIN + ")))";
+    }
+
+    static String left(String width) {
+        return FILLS_THE_PAGE.matcher(width.strip()).matches() ? "calc((100vw - " + width + ") / 2 - " + MARGIN + ")" : "max(0px, calc(100vw - " + width + " - 24px))";
     }
 
     /**

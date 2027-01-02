@@ -236,6 +236,8 @@ All notable changes to this library are documented in this file. The format is b
   number of the new page; Vaadin refused it and marked the connection of the new page as lost, which then showed changes from other threads
   only after its next request. `OwnPushConnection` (`ui`, found through `META-INF/services`) is lost only with its own connection. Nothing
   to change in an application.
+- **A `FloatingWindow` that nearly fills the page stands in its middle.** One of 90vw or more was placed at the right and low, with uneven space around it;
+  a tall one has the same space above and below it. Smaller windows stay at the right.
 - **A page notices that its push connection is dead.** After the computer slept, the network changed or a proxy dropped the idle connection, the
   browser was not told: the page got no changes of other threads, and a window that was disabled until a worker enabled it stayed disabled
   until a refresh. `PushCheck` (`ui`, found through `META-INF/services`) has every page ask for an answer over the connection and opens a new
