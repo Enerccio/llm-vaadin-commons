@@ -86,12 +86,16 @@ public class Notification extends com.vaadin.flow.component.notification.Notific
         } else if (notificationVariant == NotificationVariant.LUMO_CONTRAST) {
             UiProblems.warning(message);
         }
+        create(message, duration, htmlEscape, notificationVariant).open();
+    }
+
+    static com.vaadin.flow.component.notification.Notification create(String message, int duration, boolean htmlEscape, NotificationVariant notificationVariant) {
         com.vaadin.flow.component.notification.Notification notification = new com.vaadin.flow.component.notification.Notification();
         notification.addThemeVariants(notificationVariant);
         // an error stays until the user closes it: one that disappears before it is read is no help (the duration of an error is ignored)
         notification.setDuration(notificationVariant == NotificationVariant.LUMO_ERROR ? DURATION_INFINITE : duration);
         notification.add(getMessage(message, notification, htmlEscape));
-        notification.open();
+        return notification;
     }
 
     private static Component getMessage(String message, com.vaadin.flow.component.notification.Notification notification, boolean htmlEscape) {
@@ -102,7 +106,11 @@ public class Notification extends com.vaadin.flow.component.notification.Notific
 
         HorizontalLayout layout = new HorizontalLayout();
         layout.add(new HtmlText(message));
-        layout.add(new Button(Solid.CLOSE.create(),event -> notification.close()));
+        Button close = new Button(Solid.CLOSE.create());
+        // a modal window opened after the notification makes the rest of the page inert, and the server drops the clicks on that: this one counts,
+        // the notification is shown above the window
+        close.getElement().addEventListener("click", event -> notification.close()).allowInert();
+        layout.add(close);
         layout.setAlignItems(FlexComponent.Alignment.CENTER);
 
         return layout;

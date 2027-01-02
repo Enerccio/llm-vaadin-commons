@@ -43,7 +43,8 @@ decorate them ([Extendable hooks](extensions/extendable.md)).
 is the session's ([Localization](localization.md)).
 
 **Notifications.** `Notification.success(message)` / `error(message)` escape the message; pass `htmlEscape = false`
-only for markup the code wrote itself, never for text a user, a model or a server gave.
+only for markup the code wrote itself, never for text a user, a model or a server gave. An error stays until the user closes it,
+also above a modal window that opens later.
 
 **Dialogs that take input** put the cursor into their first field and send with the keyboard:
 

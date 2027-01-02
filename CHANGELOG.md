@@ -223,6 +223,8 @@ All notable changes to this library are documented in this file. The format is b
 
 ### Fixed
 
+- **A notification can be closed under a modal window that was opened after it.** The server dropped the click of its button, as of everything
+  a modal window makes inert, so an error (which stays until it is closed) stayed above the window.
 - **The keys of the page stay out of the windows over it.** `JavascriptLibrary.fireShortcutEvents` fires only in the window that has the
   focus (else the last one that covers the page): <kbd>Ctrl/Cmd+Enter</kbd> in the text area of a dialog reached the page below, not the
   dialog's own button (`DialogShortcuts`).
